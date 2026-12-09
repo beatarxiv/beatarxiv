@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Validate all BeatArXiv papers, SHA-256 baseline pins, verifier self-tests, and privacy rules.
+
+Zero third-party dependencies (Python 3.10+ standard library only).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_PATH = REPO_ROOT / "schemas" / "paper.schema.json"
+
+def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    props = schema["properties"]
+    return {
+        "statuses": set(props["status"]["enum"]),
+        "directions": set(props["bound"]["properties"]["direction"]["enum"]),
+        "verif_kinds": set(props["verification"]["properties"]["kind"]["enum"]),
+    }
+
+_ENUMS = _load_schema_enums()
+VALID_STATUSES = _ENUMS["statuses"]
+VALID_DIRECTIONS = _ENUMS["directions"]
+VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
+
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
+ARXIV_ID_RE = re.compile(r"^[0-9]{4}\.[0-9]{4,5}(v[0-9]+)?$")
+ARXIV_URL_RE = re.compile(r"^https://arxiv\.org/abs/[0-9]{4}\.[0-9]{4,5}(v[0-9]+)?$")
+CAT_RE = re.compile(r"^[a-z-]+(\.[A-Za-z-]+)?$")
+TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
+URL_RE = re.compile(r"^https?://\S+$")
+DOI_RE = re.compile(r"^10\.[0-9]{4,9}/\S+$")
+DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+PY_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
+JSON_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.json$")
+
+FORBIDDEN_PRIVACY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("personal Linux home path", re.compile(r"/" + "home" + r"/[a-z0-9_.-]+", re.IGNORECASE)),
+    ("personal macOS home path", re.compile(r"/" + "Users" + r"/[a-z0-9_.-]+")),
+    ("HPC scratch path", re.compile(r"/" + "scratch" + r"/[a-z0-9_.-]+", re.IGNORECASE)),
+    ("GitHub personal token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b")),
+    ("OpenAI/Anthropic API key", re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}\b")),
+    ("private key header", re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----")),
+]
+
+TEXT_EXTENSIONS = {
+    ".md", ".txt", ".json", ".jsonl", ".csv", ".tsv", ".yaml", ".yml",
+    ".py", ".html", ".css", ".js", ".cff", ".toml", ".sh", "",
+}
+
+
+def _is_num(x: Any) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _safe_relpath(rel: str, pdir: Path) -> Path | None:
+    p = Path(rel)
+    if p.is_absolute() or ".." in p.parts:
+        return None
+    resolved = (pdir / p).resolve()
+    try:
+        resolved.relative_to(pdir.resolve())
+    except ValueError:
+        return None
+    return resolved
+
+
+def validate_paper_data(data: Any, expected_id: str) -> list[str]:
+    if not isinstance(data, dict):
+        return ["root must be a JSON object"]
+
+    required = {
+        "id", "arxiv_id", "arxiv_url", "title", "authors", "published_date",
+        "category", "status", "summary", "bound", "verification", "tags",
+        "source_attribution", "verified_improvements",
+    }
+    allowed = required | {"non_claims"}
+    errors: list[str] = []
+
+    missing = sorted(required - set(data.keys()))
+    extra = sorted(set(data.keys()) - allowed)
+    if missing:
+        errors.append(f"missing required keys: {missing}")
+    if extra:
+        errors.append(f"unexpected extra keys: {extra}")
+
+    pid = data.get("id")
+    if not isinstance(pid, str) or not ID_RE.match(pid):
+        errors.append(f"invalid id: {pid!r}")
+    elif pid != expected_id:
+        errors.append(f"id {pid!r} does not match folder name {expected_id!r}")
+
+    aid = data.get("arxiv_id")
+    aurl = data.get("arxiv_url")
+    if not isinstance(aid, str) or not ARXIV_ID_RE.match(aid):
+        errors.append(f"invalid arxiv_id: {aid!r}")
+    if not isinstance(aurl, str) or not ARXIV_URL_RE.match(aurl):
+        errors.append(f"invalid arxiv_url: {aurl!r}")
+    elif isinstance(aid, str) and not aurl.endswith(aid):
+        errors.append(f"arxiv_url {aurl!r} does not match arxiv_id {aid!r}")
+
+    title = data.get("title")
+    if not isinstance(title, str) or not (5 <= len(title) <= 180):
+        errors.append("title must be 5..180 chars")
+
+    authors = data.get("authors")
+    if not isinstance(authors, list) or not authors or any(not isinstance(a, str) or not (2 <= len(a) <= 80) for a in authors):
+        errors.append("authors must be a non-empty list of strings")
+
+    pdate = data.get("published_date")
+    if not isinstance(pdate, str) or not DATE_RE.match(pdate):
+        errors.append(f"published_date must be YYYY-MM-DD, got {pdate!r}")
+
+    cat = data.get("category")
+    if not isinstance(cat, str) or not CAT_RE.match(cat):
+        errors.append(f"invalid category: {cat!r}")
+
+    if data.get("status") not in VALID_STATUSES:
+        errors.append(f"invalid status: {data.get('status')!r}")
+
+    summary = data.get("summary")
+    if not isinstance(summary, str) or not (20 <= len(summary) <= 500):
+        errors.append("summary must be 20..500 chars")
+
+    bound = data.get("bound")
+    if not isinstance(bound, dict):
+        errors.append("bound must be an object")
+    else:
+        b_req = {"metric_name", "direction", "paper_baseline", "best_verified", "next_target", "baseline_label", "target_description"}
+        if set(bound.keys()) != b_req:
+            errors.append(f"bound keys must be {sorted(b_req)}")
+        else:
+            if bound["direction"] not in VALID_DIRECTIONS:
+                errors.append(f"bound.direction invalid: {bound['direction']!r}")
+            for nk in ("paper_baseline", "best_verified", "next_target"):
+                if not _is_num(bound[nk]):
+                    errors.append(f"bound.{nk} must be a number")
+            if not isinstance(bound["baseline_label"], str) or not (3 <= len(bound["baseline_label"]) <= 160):
+                errors.append("bound.baseline_label invalid")
+            if not isinstance(bound["target_description"], str) or not (5 <= len(bound["target_description"]) <= 240):
+                errors.append("bound.target_description invalid")
+
+    verif = data.get("verification")
+    if not isinstance(verif, dict):
+        errors.append("verification must be an object")
+    else:
+        v_req = {"kind", "verifier"}
+        v_all = v_req | {"pins"}
+        if not v_req.issubset(verif.keys()) or not set(verif.keys()).issubset(v_all):
+            errors.append("verification has invalid keys")
+        if verif.get("kind") not in VALID_VERIF_KINDS:
+            errors.append(f"verification.kind invalid: {verif.get('kind')!r}")
+        if not isinstance(verif.get("verifier"), str) or not PY_PATH_RE.match(verif["verifier"]):
+            errors.append(f"verification.verifier invalid: {verif.get('verifier')!r}")
+        if verif.get("pins") is not None and (not isinstance(verif["pins"], str) or not JSON_PATH_RE.match(verif["pins"])):
+            errors.append(f"verification.pins invalid: {verif.get('pins')!r}")
+
+    tags = data.get("tags")
+    if not isinstance(tags, list) or not (1 <= len(tags) <= 10) or len(set(tags)) != len(tags) or any(not isinstance(t, str) or not TAG_RE.match(t) for t in tags):
+        errors.append("tags must be 1..10 unique kebab-case strings")
+
+    sa = data.get("source_attribution")
+    if not isinstance(sa, dict) or set(sa.keys()) != {"origin", "license", "url"}:
+        errors.append("source_attribution must have keys origin, license, url")
+    else:
+        if not isinstance(sa["url"], str) or not URL_RE.match(sa["url"]):
+            errors.append("source_attribution.url must be http(s) URL")
+
+    vi = data.get("verified_improvements")
+    if not isinstance(vi, list):
+        errors.append("verified_improvements must be a list")
+    else:
+        for idx, item in enumerate(vi):
+            if not isinstance(item, dict):
+                errors.append(f"verified_improvements[{idx}] must be an object")
+                continue
+            r_k = {"contributor", "handle", "date", "metric_value", "summary"}
+            a_k = r_k | {"model", "artifact", "doi", "pr_url"}
+            if not r_k.issubset(item.keys()) or not set(item.keys()).issubset(a_k):
+                errors.append(f"verified_improvements[{idx}] has invalid keys")
+            if not _is_num(item.get("metric_value")):
+                errors.append(f"verified_improvements[{idx}].metric_value must be a number")
+            if not isinstance(item.get("date"), str) or not DATE_RE.match(item["date"]):
+                errors.append(f"verified_improvements[{idx}].date must be YYYY-MM-DD")
+            if item.get("doi") is not None and (not isinstance(item["doi"], str) or not DOI_RE.match(item["doi"])):
+                errors.append(f"verified_improvements[{idx}].doi invalid")
+            if item.get("pr_url") is not None and (not isinstance(item["pr_url"], str) or not URL_RE.match(item["pr_url"])):
+                errors.append(f"verified_improvements[{idx}].pr_url invalid")
+
+    return errors
+
+
+def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
+    pins_path = _safe_relpath(pins_rel, pdir)
+    if pins_path is None or not pins_path.is_file():
+        return [f"{pdir.name}: missing or unsafe pins file {pins_rel!r}"]
+    try:
+        payload = json.loads(pins_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{pdir.name}/{pins_rel}: invalid JSON ({exc})"]
+    if not isinstance(payload, dict) or not isinstance(payload.get("files"), dict) or not payload["files"]:
+        return [f"{pdir.name}/{pins_rel}: must contain non-empty 'files' mapping"]
+    errors: list[str] = []
+    for rel_file, exp_sha in payload["files"].items():
+        if not isinstance(rel_file, str) or not isinstance(exp_sha, str) or not SHA256_RE.match(exp_sha):
+            errors.append(f"{pdir.name}/{pins_rel}: invalid entry {rel_file!r}")
+            continue
+        target = _safe_relpath(rel_file, pdir)
+        if target is None or not target.is_file():
+            errors.append(f"{pdir.name}/{pins_rel}: missing or unsafe file {rel_file!r}")
+            continue
+        act_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+        if act_sha != exp_sha:
+            errors.append(f"{pdir.name}/{pins_rel}: SHA-256 mismatch for {rel_file}")
+    return errors
+
+
+def check_privacy_and_secrets(root: Path) -> list[str]:
+    errors: list[str] = []
+    skip_dirs = {".git", ".pytest_cache", "__pycache__", ".venv", "venv"}
+    for path in sorted(root.rglob("*")):
+        if any(part in skip_dirs for part in path.parts) or not path.is_file():
+            continue
+        if path.suffix.lower() not in TEXT_EXTENSIONS:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        rel = path.relative_to(root)
+        for label, pattern in FORBIDDEN_PRIVACY_PATTERNS:
+            m = pattern.search(text)
+            if m:
+                errors.append(f"{rel}: potential {label} leak ({m.group(0)!r})")
+    return errors
+
+
+def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[str]:
+    errors: list[str] = []
+    schema_file = root / "schemas" / "paper.schema.json"
+    if not schema_file.is_file():
+        errors.append("missing schemas/paper.schema.json")
+    else:
+        try:
+            json.loads(schema_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"schemas/paper.schema.json invalid JSON: {exc}")
+
+    papers_dir = root / "papers"
+    if not papers_dir.is_dir():
+        return errors + ["missing papers/ directory"]
+
+    paper_dirs = sorted(p for p in papers_dir.iterdir() if p.is_dir())
+    if not paper_dirs:
+        errors.append("no paper directories found under papers/")
+
+    seen_ids: set[str] = set()
+    for pdir in paper_dirs:
+        pjson = pdir / "paper.json"
+        readme = pdir / "README.md"
+        if not pjson.is_file():
+            errors.append(f"{pdir.relative_to(root)}: missing paper.json")
+            continue
+        if not readme.is_file():
+            errors.append(f"{pdir.relative_to(root)}: missing README.md")
+        try:
+            data = json.loads(pjson.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{pjson.relative_to(root)}: invalid JSON ({exc})")
+            continue
+
+        for err in validate_paper_data(data, pdir.name):
+            errors.append(f"{pjson.relative_to(root)}: {err}")
+
+        pid = data.get("id")
+        if isinstance(pid, str):
+            if pid in seen_ids:
+                errors.append(f"duplicate paper id: {pid}")
+            seen_ids.add(pid)
+
+        verif = data.get("verification") if isinstance(data.get("verification"), dict) else {}
+        vrel = verif.get("verifier")
+        if isinstance(vrel, str):
+            vpath = _safe_relpath(vrel, pdir)
+            if vpath is None or not vpath.is_file():
+                errors.append(f"{pdir.relative_to(root)}: missing verifier {vrel}")
+            elif run_verifiers:
+                proc = subprocess.run(
+                    [sys.executable, "-O", str(vpath), "--self-test"],
+                    cwd=pdir, capture_output=True, text=True, timeout=30, check=False,
+                )
+                if proc.returncode != 0:
+                    errors.append(f"{vpath.relative_to(root)} --self-test failed: {(proc.stdout + proc.stderr).strip()}")
+
+        pins_rel = verif.get("pins")
+        if isinstance(pins_rel, str):
+            errors.extend(check_pins_file(pdir, pins_rel))
+
+        for item in data.get("verified_improvements", []):
+            art = item.get("artifact")
+            if isinstance(art, str):
+                apath = _safe_relpath(art, pdir)
+                if apath is None or not apath.is_file():
+                    errors.append(f"{pdir.relative_to(root)}: missing verified artifact {art}")
+
+    errors.extend(check_privacy_and_secrets(root))
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate BeatArXiv repository.")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT)
+    parser.add_argument("--verifiers", action="store_true", help="Run `verify.py --self-test` under python -O.")
+    args = parser.parse_args(argv)
+
+    errors = validate_repo(root=args.root, run_verifiers=args.verifiers)
+    if errors:
+        print(f"VALIDATION FAILED ({len(errors)} error(s)):", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    count = len([p for p in (args.root / "papers").iterdir() if p.is_dir()])
+    print(f"OK: validated {count} arXiv papers, SHA-256 pins, verifiers, and safety rules.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

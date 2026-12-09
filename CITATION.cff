@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use benchmarks, verifiers, or verified bound improvements from BeatArXiv, please cite it below."
+title: "BeatArXiv: Machine-Verifiable arXiv Bound Improvements for Humans and AI Agents"
+type: software
+version: "0.1.0"
+date-released: "2026-12-09"
+license: Apache-2.0
+repository-code: "https://github.com/queelius/beatarxiv"
+url: "https://queelius.github.io/beatarxiv/"
+authors:
+  - family-names: "Towell"
+    given-names: "Alexander Richard"
+    orcid: "https://orcid.org/0000-0001-6443-9897"
+    email: "lex@metafunctor.com"
+    alias: "queelius"
