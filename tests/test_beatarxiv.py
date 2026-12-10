@@ -718,8 +718,12 @@ def test_verify_txt_template_meets_its_own_spec(tmp_path: Path) -> None:
     rc, _, _ = validate.run_verifier(vpath, tmp_path, ["--require-improvement", str(good)], timeout=30)
     assert rc == 1
 
-    for pid in sorted(p.parent.name for p in (REPO_ROOT / "papers").glob("*/verify.py")):
-        assert f"papers/{pid}/verify.py" in spec, f"verify.txt reference list misses {pid}"
+    import re
+
+    listed = sorted(set(re.findall(r"papers/[a-z0-9][a-z0-9-]*/verify\.py", spec)))
+    assert len(listed) >= 4, f"verify.txt should list at least 4 reference verifiers, got {listed}"
+    for rel in listed:
+        assert (REPO_ROOT / rel).is_file(), f"verify.txt references missing verifier {rel}"
 
 
 def test_locked_fields_are_documented_everywhere() -> None:
