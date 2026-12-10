@@ -94,7 +94,9 @@ def test_workflows_obey_security_rules() -> None:
     assert "papers/*/verify.py" in ci_text
     assert "papers/*/data/**" in ci_text
     assert "needs: protected-paths-guard" in ci_text
+    assert r"docs/verify\.txt" in ci_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
+    assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
 
 
 def test_site_themes_leaderboards_and_og_tags() -> None:
