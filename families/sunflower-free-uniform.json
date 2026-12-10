@@ -1,0 +1,21 @@
+{
+  "family": "sunflower-free-uniform",
+  "title": "Maximum sunflower-free uniform set family",
+  "definition": "Maximize the number of distinct w-element sets over an unrestricted finite ground set subject to having no k distinct members whose pairwise intersections are all the same. That common core may be empty.",
+  "params": [
+    {
+      "name": "w",
+      "description": "size of each set",
+      "minimum": 2
+    },
+    {
+      "name": "k",
+      "description": "number of forbidden petals",
+      "minimum": 3
+    }
+  ],
+  "msc": [
+    "05D05",
+    "05D10"
+  ]
+}

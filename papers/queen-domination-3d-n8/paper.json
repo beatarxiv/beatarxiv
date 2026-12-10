@@ -1,0 +1,74 @@
+{
+  "id": "queen-domination-3d-n8",
+  "problem": {
+    "family": "queen-domination-3d",
+    "params": {
+      "n": 8
+    }
+  },
+  "arxiv_id": "2604.03793",
+  "arxiv_url": "https://arxiv.org/abs/2604.03793",
+  "title": "Cover an 8×8×8 chessboard with as few queens as possible",
+  "authors": [
+    "Mahesh Ramani"
+  ],
+  "published_date": "2026-04-04",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Cover all 512 cells using at most 15 queens.",
+  "bound": {
+    "metric_name": "number of queens",
+    "direction": "minimize",
+    "paper_baseline": 16,
+    "best_verified": 16,
+    "next_target": 15,
+    "baseline_label": "Ramani’s released companion code: explicit 16-queen placement for n=8.",
+    "target_description": "Cover all 512 cells using at most 15 queens.",
+    "opposite_bound": 6,
+    "opposite_bound_label": "Ramani, elementary counting bound: ceil(512/92)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "{\"queens\":[[x,y,z], ...]} using distinct zero-based coordinates in the fixed cube. Cover every cell along straight lines in the 13 unoriented queen directions, counting occupied cells.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "chessboard-graphs"
+  ],
+  "source_attribution": {
+    "origin": "Ramani’s released companion code: explicit 16-queen placement for n=8.",
+    "license": "CC BY 4.0 (Ramani companion coordinates)",
+    "url": "https://doi.org/10.5281/zenodo.19412672"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Ramani, On the Structure of 3D Queen Domination",
+      "url": "https://arxiv.org/abs/2604.03793v1",
+      "arxiv_id": "2604.03793v1"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Ramani's CC BY 4.0 companion placement data",
+      "url": "https://doi.org/10.5281/zenodo.19412672",
+      "doi": "10.5281/zenodo.19412672"
+    }
+  ],
+  "verified_improvements": []
+}

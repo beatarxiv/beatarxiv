@@ -1,0 +1,69 @@
+{
+  "id": "kissing-number-d17",
+  "problem": {
+    "family": "kissing-number",
+    "params": {
+      "d": 17
+    }
+  },
+  "arxiv_id": "2411.04916",
+  "arxiv_url": "https://arxiv.org/abs/2411.04916",
+  "title": "Kissing number in 17 dimensions",
+  "authors": [
+    "Henry Cohn",
+    "Anqi Li"
+  ],
+  "published_date": "2026-09-01",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Exhibit at least 5,731 unit directions with pairwise inner product at most 1/2.",
+  "bound": {
+    "metric_name": "number of kissing directions",
+    "direction": "maximize",
+    "paper_baseline": 5730,
+    "best_verified": 5730,
+    "next_target": 5731,
+    "baseline_label": "Cohn–Li Theorem 1.1, Section 3: 5,346 points and two 192-point extensions.",
+    "target_description": "Exhibit at least 5,731 unit directions with pairwise inner product at most 1/2.",
+    "opposite_bound": 10978,
+    "opposite_bound_label": "Leijenhorst–de Laat SDP value, reported by Cohn–Li Table 1.1"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "Use integer direction arrays under \"vectors\" (optional positive per-axis integer \"weights\"), or arrays of [a,b] coefficient pairs for a+b√2 under \"coordinates\". Directions are normalized implicitly. Do not combine formats.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "discrete-geometry"
+  ],
+  "source_attribution": {
+    "origin": "Cohn–Li Theorem 1.1, Section 3: 5,346 points and two 192-point extensions.",
+    "license": "Independently generated witness from published formulas",
+    "url": "https://arxiv.org/abs/2411.04916v3"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Cohn and Li, Theorem 1.1 and Section 3",
+      "url": "https://arxiv.org/abs/2411.04916v3",
+      "arxiv_id": "2411.04916v3"
+    }
+  ],
+  "verified_improvements": []
+}
