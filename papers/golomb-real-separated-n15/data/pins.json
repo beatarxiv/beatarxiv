@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 of the normalized, independently replayed public witness.",
+  "files": {
+    "data/baseline.json": "11904d665994840634607e2249f1fffd6d7eba344f488faa124ae726960ae602"
+  }
+}
