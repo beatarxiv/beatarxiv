@@ -1,0 +1,18 @@
+{
+  "problem": "cage number n(4, 10): smallest 4-regular graph of girth 10",
+  "value": 320,
+  "previous_upper_bound_quoted_by_paper": 384,
+  "lower_bound_quoted_by_paper": 243,
+  "witness_sha256": "8f06a031d5ac073199426fd4a73544278eda86618ce1e188943e6f92a4f0ccdf",
+  "witness_sha256_definition": "SHA-256 of the ASCII text made of the line 'n k g' followed by one line 'u v' per edge with u < v, the lines sorted as integer pairs, joined by newlines, vertices numbered as in the upstream graph6 file (verify.py canonical_sha256)",
+  "upstream": {
+    "repository": "https://github.com/AGT-Kulak/smallRegGirthGraphs",
+    "commit": "8031c913c757ff2504e307c14faa063c79716785",
+    "path": "genLifts/data/graphs/cage/n320_k4_g10.g6",
+    "file_sha256": "2e0186417514270a2d9488c83baaeb0f6fe797d3829da05f98f4dada6fe8147d",
+    "license": "GPL-3.0"
+  },
+  "source": "Exoo, Goedgebeur, Jooken, Stubbe, Van den Eede, arXiv:2511.07247v3, Table 2, row (4, 10)",
+  "pinned_as": "hash only: the upstream graph is GPL-3.0, which this repository's Apache-2.0 data cannot absorb, so the graph is not copied here",
+  "replayed": "2026-12-10: the upstream file was downloaded at the commit above, converted with the snippet in README.md, matched witness_sha256 and verified as a 4-regular graph of girth 10 on 320 vertices"
+}

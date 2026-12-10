@@ -1,0 +1,94 @@
+{
+  "id": "cage-k4-g10",
+  "problem": {
+    "family": "cage",
+    "params": {
+      "k": 4,
+      "g": 10
+    }
+  },
+  "arxiv_id": "2511.07247",
+  "arxiv_url": "https://arxiv.org/abs/2511.07247",
+  "title": "New small regular graphs of given girth: the cage problem and beyond",
+  "authors": [
+    "Geoffrey Exoo",
+    "Jan Goedgebeur",
+    "Jorik Jooken",
+    "Louis Stubbe",
+    "Tibo Van den Eede"
+  ],
+  "published_date": "2025-11-11",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find a 4-regular graph of girth 10 with fewer than 320 vertices. Table 2 of arXiv:2511.07247 gives 320 as the new upper bound on the cage number n(4, 10) (previous record 384, lower bound 243). A witness is an edge list; the verifier checks regularity and girth exactly.",
+  "bound": {
+    "metric_name": "order of a 4-regular graph of girth 10 (upper bound on n(4, 10))",
+    "direction": "minimize",
+    "paper_baseline": 320,
+    "best_verified": 320,
+    "next_target": 319,
+    "baseline_label": "arXiv:2511.07247v3 Table 2, row (4, 10): new upper bound 320 (previous 384)",
+    "target_description": "Exhibit a simple 4-regular graph of girth exactly 10 on at most 319 vertices accepted by verify.py.",
+    "opposite_bound": 243,
+    "opposite_bound_label": "arXiv:2511.07247v3 Table 2, row (4, 10): lower bound 243"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"k\": 4, \"g\": 10, \"n\": <int>, \"edges\": [[u, v], ...]} listing each edge once with 0 <= u, v < n (n at most 5000). The graph must be simple, 4-regular and of girth exactly 10. metric_value is n, the number of vertices.",
+    "witness_example": "data/example_n3420.json"
+  },
+  "non_claims": [
+    "The published 320-vertex graph is GPL-3.0 licensed and is not copied into this repository; only a SHA-256 of its edge list is pinned, and data/example_n3420.json is a much larger graph made for this folder.",
+    "The girth must be exactly 10. This loses nothing: n(k, g) is strictly increasing in g, so a graph of larger girth is never smaller than a cage of girth 10.",
+    "The lower bound 243 is quoted from the paper's table and was not re-derived. A verified graph certifies an upper bound only and is not peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "cage-problem",
+    "regular-graphs",
+    "girth",
+    "extremal-graph-theory",
+    "voltage-graphs"
+  ],
+  "source_attribution": {
+    "origin": "Exoo, Goedgebeur, Jooken, Stubbe, Van den Eede, arXiv:2511.07247v3, Table 2, row (4, 10); graph file in the authors' repository",
+    "license": "GPL-3.0 upstream graph (hash-only pin); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2511.07247"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Exoo et al., New small regular graphs of given girth: the cage problem and beyond (arXiv:2511.07247), Table 2",
+      "url": "https://arxiv.org/abs/2511.07247",
+      "arxiv_id": "2511.07247"
+    },
+    {
+      "kind": "other",
+      "label": "Authors' repository AGT-Kulak/smallRegGirthGraphs (GPL-3.0), genLifts/data/graphs/cage/n320_k4_g10.g6",
+      "url": "https://github.com/AGT-Kulak/smallRegGirthGraphs"
+    },
+    {
+      "kind": "journal",
+      "label": "Journal version: Electronic Journal of Combinatorics 33(3) (2026), P3.48",
+      "url": "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i3p48"
+    },
+    {
+      "kind": "journal",
+      "label": "Exoo and Jajcay, Dynamic cage survey, Electronic Journal of Combinatorics DS16 (2013 edition): previous upper bound 384 for (4, 10)",
+      "url": "https://www.combinatorics.org/files/Surveys/ds16/ds16v3-2013.pdf"
+    }
+  ],
+  "verified_improvements": []
+}
