@@ -1,0 +1,90 @@
+{
+  "id": "weak-schur-k5",
+  "problem": {
+    "family": "weak-schur",
+    "params": {
+      "k": 5
+    }
+  },
+  "arxiv_id": "2611.22032",
+  "arxiv_url": "https://arxiv.org/abs/2611.22032",
+  "title": "FunSearch and Structured SAT Search for Weak Schur Partitions",
+  "authors": [
+    "Rebecca Vicenzi",
+    "Pablo Christofferson",
+    "Caleb Hartman",
+    "Jingxuan Feng",
+    "Suleman Khan",
+    "Omar M. Elshinawy",
+    "Eric Ramos"
+  ],
+  "published_date": "2026-11-18",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Beat WS(5) >= 207 (arXiv:2611.22032, Proposition 1; the previous published bound was 196) by exhibiting a partition of {1, ..., n} into five weakly sum-free sets, with no x < y and x + y = z inside one set, for some n >= 208.",
+  "bound": {
+    "metric_name": "WS(5) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 207,
+    "best_verified": 207,
+    "next_target": 208,
+    "baseline_label": "arXiv:2611.22032, Proposition 1: WS(5) >= 207 (previous published bound 196)",
+    "target_description": "Exhibit a partition of {1, ..., n} into 5 weakly sum-free sets with n >= 208 accepted by verify.py.",
+    "opposite_bound": 1630,
+    "opposite_bound_label": "WS(n) <= floor(n! n e), Bornsztein (2002), as given in the OEIS A072842 formula section"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"k\": 5, \"n\": <int>, \"colors\": [[...], ... five lists]}. The five lists of integers must partition {1, ..., n}; no list may contain x, y, z with x < y and x + y = z. metric_value is n.",
+    "witness_example": "data/rowley_2025_ws5_207.json"
+  },
+  "non_claims": [
+    "The value 207 was first made public by F. Rowley in an OEIS comment of 2025-08-29, before the arXiv paper; the paper reports its own SAT certificate (class sizes 39, 41, 31, 46, 50), which is not the partition pinned here.",
+    "The Leaps in Bounds registry also lists a Lean-checked upper bound WS(5) <= 650 (L. Masbatin, Zenodo preprint, Nov 2026). It was not read or re-checked for this entry, so the older bound 1630 is recorded instead.",
+    "No number can be added to any class of the pinned partition, so an improvement needs a different colouring. A verified witness certifies a lower bound only and does not replace peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "schur-numbers",
+    "weak-schur",
+    "sum-free",
+    "ramsey-theory",
+    "sat"
+  ],
+  "source_attribution": {
+    "origin": "arXiv:2611.22032 (Nov 2026), Proposition 1; pinned partition by F. Rowley (OEIS A072842, Aug 2025)",
+    "license": "MIT (registry copy of the partition); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2611.22032"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Vicenzi et al., FunSearch and Structured SAT Search for Weak Schur Partitions (arXiv:2611.22032)",
+      "url": "https://arxiv.org/abs/2611.22032",
+      "arxiv_id": "2611.22032"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A072842, comment by F. Rowley (2025-08-29) with a partition of [1, 207]",
+      "url": "https://oeis.org/A072842"
+    },
+    {
+      "kind": "other",
+      "label": "Leaps in Bounds registry (MIT), certificate weak-schur-5-lower-207",
+      "url": "https://github.com/daniel-munro/leaps-in-bounds"
+    }
+  ],
+  "verified_improvements": []
+}

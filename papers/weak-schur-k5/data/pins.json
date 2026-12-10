@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned partition of {1..207} into 5 weakly sum-free sets (F. Rowley, OEIS A072842, 2025-08-29; MIT-licensed registry copy), the value of arXiv:2611.22032 Proposition 1.",
+  "files": {
+    "data/rowley_2025_ws5_207.json": "05176205bc92b655423cc5bda01ccf6b67a43c2acbff97606176d6e5731a0554"
+  }
+}
