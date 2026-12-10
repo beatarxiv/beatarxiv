@@ -1,0 +1,87 @@
+{
+  "id": "linear-covering-code-length-q2-codim10-r2",
+  "problem": {
+    "family": "linear-covering-code-length",
+    "params": {
+      "q": 2,
+      "codim": 10,
+      "r": 2
+    }
+  },
+  "arxiv_id": "2608.27494",
+  "arxiv_url": "https://arxiv.org/abs/2608.27494",
+  "title": "Covering 1024 syndromes with 50 columns",
+  "authors": [
+    "Stephen Wu"
+  ],
+  "published_date": "2026-08-26",
+  "category": "cs.IT",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find fewer than 50 vectors of F_2^10 whose single vectors and pairwise sums cover all of F_2^10, that is, a binary linear code of codimension 10 and covering radius 2 with length below 50. arXiv:2608.27494 gives 50 (previous 51); the sphere-covering bound is 45.",
+  "bound": {
+    "metric_name": "length of a binary linear code of codimension 10, covering radius 2",
+    "direction": "minimize",
+    "paper_baseline": 50,
+    "best_verified": 50,
+    "next_target": 49,
+    "baseline_label": "arXiv:2608.27494 Theorem 1: l_2(10, 2) <= 50 (previous bound 51, Kaikkonen and Rosendahl 2003)",
+    "target_description": "Exhibit at most 49 distinct nonzero vectors of F_2^10 such that every vector of F_2^10 is zero, one of them, or the sum of two of them.",
+    "opposite_bound": 45,
+    "opposite_bound_label": "Sphere-covering bound: 1 + n + n(n-1)/2 >= 1024 forces n >= 45 (as stated in arXiv:2608.27494)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"q\": 2, \"codim\": 10, \"radius\": 2, \"columns\": [<int>, ...]} with distinct integers in 1..1023, each a column of a 10-row binary parity-check matrix (bit i is row i + 1). Every vector of F_2^10 must be 0, a column or the XOR of two columns. metric_value is the number of columns.",
+    "witness_example": "data/wu_2026_l2_10_2_n50.json"
+  },
+  "non_claims": [
+    "The paper cites its matrix at an earlier commit and path of the author's repository; the file pinned here is from a later commit, and its 50 columns equal the list printed in the paper's Table 1.",
+    "No column of the pinned matrix can be dropped, and no two columns can be replaced by one, so an improvement needs a different matrix. The previous bound 51 is quoted from the paper.",
+    "A verified matrix certifies an upper bound on l_2(10, 2) only and does not replace peer review of the paper."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "covering-codes",
+    "covering-radius",
+    "saturating-sets",
+    "coding-theory",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "S. Wu, arXiv:2608.27494v1 (Aug 2026), Theorem 1 and Table 1; matrix from the author's MIT-licensed repository",
+    "license": "MIT (matrix data); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2608.27494"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Wu, Covering 1024 syndromes with 50 columns (arXiv:2608.27494), Theorem 1 and Table 1",
+      "url": "https://arxiv.org/abs/2608.27494",
+      "arxiv_id": "2608.27494"
+    },
+    {
+      "kind": "other",
+      "label": "Author's repository wustep/maths (MIT), problems/covering/compute/H_r10_n50.txt",
+      "url": "https://github.com/wustep/maths"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Davydov, Marcugini, Pambianco, Wu (arXiv:2609.16078): Table 5.1 still lists l_2(10, 2) <= 50 as the best bound",
+      "url": "https://arxiv.org/abs/2609.16078",
+      "arxiv_id": "2609.16078"
+    }
+  ],
+  "verified_improvements": []
+}

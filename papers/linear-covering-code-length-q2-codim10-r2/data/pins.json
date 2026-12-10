@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 50-column parity-check matrix of a binary code with codimension 10 and covering radius 2 (S. Wu, arXiv:2608.27494, Table 1; MIT-licensed repository copy), proving l_2(10, 2) <= 50.",
+  "files": {
+    "data/wu_2026_l2_10_2_n50.json": "2329d656b30627dde0870d497672b749cecf8517eb1412961a511a09b83b8313"
+  }
+}
