@@ -17,6 +17,8 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = REPO_ROOT / "schemas" / "paper.schema.json"
+PROFILE_SCHEMA_PATH = REPO_ROOT / "schemas" / "profile.schema.json"
+
 
 def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
@@ -27,10 +29,22 @@ def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
         "verif_kinds": set(props["verification"]["properties"]["kind"]["enum"]),
     }
 
+
+def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pattern[str], dict[str, re.Pattern[str]]]:
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    handle_re = re.compile(schema["properties"]["handle"]["pattern"])
+    link_res = {
+        k: re.compile(v["pattern"])
+        for k, v in schema["properties"]["links"]["properties"].items()
+    }
+    return handle_re, link_res
+
+
 _ENUMS = _load_schema_enums()
 VALID_STATUSES = _ENUMS["statuses"]
 VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
+PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS = _load_profile_rules()
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 ARXIV_ID_RE = re.compile(r"^[0-9]{4}\.[0-9]{4,5}(v[0-9]+)?$")
@@ -247,6 +261,47 @@ def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
     return errors
 
 
+def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
+    if not isinstance(data, dict):
+        return ["profile root must be a JSON object"]
+    required = {"handle", "display_name", "links"}
+    allowed = required | {"affiliation"}
+    errors: list[str] = []
+    missing = sorted(required - set(data.keys()))
+    extra = sorted(set(data.keys()) - allowed)
+    if missing:
+        errors.append(f"missing required keys: {missing}")
+    if extra:
+        errors.append(f"unexpected extra keys: {extra}")
+
+    handle = data.get("handle")
+    if not isinstance(handle, str) or not PROFILE_HANDLE_RE.match(handle):
+        errors.append(f"invalid handle: {handle!r}")
+    elif handle != expected_handle:
+        errors.append(f"handle {handle!r} does not match filename {expected_handle!r}")
+
+    for field in ("display_name", "affiliation"):
+        val = data.get(field)
+        if val is None and field == "affiliation":
+            continue
+        if not isinstance(val, str) or not (2 <= len(val) <= 80) or "\n" in val or "\r" in val:
+            errors.append(f"{field} must be a single-line string (2..80 chars)")
+
+    links = data.get("links")
+    if not isinstance(links, dict):
+        errors.append("links must be an object")
+    else:
+        bad_keys = sorted(set(links.keys()) - set(PROFILE_LINK_PATTERNS.keys()))
+        if bad_keys:
+            errors.append(f"unsupported profile link keys: {bad_keys}")
+        for k, pat in PROFILE_LINK_PATTERNS.items():
+            if k in links:
+                val = links[k]
+                if not isinstance(val, str) or not pat.match(val):
+                    errors.append(f"links.{k} invalid: {val!r}")
+    return errors
+
+
 def check_privacy_and_secrets(root: Path) -> list[str]:
     errors: list[str] = []
     skip_dirs = {".git", ".pytest_cache", "__pycache__", ".venv", "venv"}
@@ -349,6 +404,17 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                         errors.append(
                             f"{vpath.relative_to(root)} failed on artifact {art}: {(aproc.stdout + aproc.stderr).strip()}"
                         )
+
+    profiles_dir = root / "profiles"
+    if profiles_dir.is_dir():
+        for prof_file in sorted(profiles_dir.glob("*.json")):
+            try:
+                pdata = json.loads(prof_file.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                errors.append(f"{prof_file.relative_to(root)}: invalid JSON ({exc})")
+                continue
+            for err in validate_profile_data(pdata, prof_file.stem):
+                errors.append(f"{prof_file.relative_to(root)}: {err}")
 
     errors.extend(check_privacy_and_secrets(root))
     return errors

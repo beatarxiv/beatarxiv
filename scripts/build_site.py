@@ -107,6 +107,39 @@ def load_papers(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
     return records
 
 
+def load_profiles(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
+    prof_dir = root / "profiles"
+    if not prof_dir.is_dir():
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for pfile in sorted(prof_dir.glob("*.json")):
+        data = json.loads(pfile.read_text(encoding="utf-8"))
+        out[data["handle"]] = data
+    return out
+
+
+def _render_profile_badges(handle: str, profiles: dict[str, dict[str, Any]]) -> str:
+    prof = profiles.get(handle)
+    if not prof:
+        return ""
+    links = prof.get("links", {})
+    labels = [
+        ("github", "GitHub", links.get("github")),
+        ("orcid", "ORCID", f"https://orcid.org/{links['orcid']}" if links.get("orcid") else None),
+        ("x", "X", links.get("x")),
+        ("bluesky", "Bluesky", links.get("bluesky")),
+        ("mastodon", "Mastodon", links.get("mastodon")),
+        ("scholar", "Scholar", links.get("scholar")),
+    ]
+    pills = [
+        f'<a class="prof-pill" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{lbl}</a>'
+        for _, lbl, url in labels
+        if url
+    ]
+    aff = f' <span class="muted">· {html.escape(prof["affiliation"])}</span>' if prof.get("affiliation") else ""
+    return aff + ((" " + "".join(pills)) if pills else "")
+
+
 def compute_beat_points(baseline: float, metric_val: float, is_first_blood: bool) -> int:
     """Normalized score: 100 base + 50 first-blood + up to 200 for relative log gain."""
     pts = 100 + (50 if is_first_blood else 0)
@@ -376,7 +409,8 @@ def _build_network_payload(papers: list[dict[str, Any]]) -> dict[str, Any]:
     return {"nodes": list(nodes.values()), "edges": edges}
 
 
-def render_site_html(papers: list[dict[str, Any]]) -> str:
+def render_site_html(papers: list[dict[str, Any]], profiles: dict[str, dict[str, Any]] | None = None) -> str:
+    profiles = profiles or {}
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
     open_count = sum(1 for p in papers if p["status"] in ("open", "beaten"))
@@ -410,7 +444,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
             board_rows.append(
                 "<tr>"
                 f"<td><a href=\"{html.escape(p['arxiv_url'])}\" target=\"_blank\" rel=\"noopener\"><code>{html.escape(p['arxiv_id'])}</code></a></td>"
-                f"<td>{html.escape(imp['contributor'])} (<code>@{html.escape(imp['handle'])}</code>){model_str}</td>"
+                f"<td>{html.escape(imp['contributor'])} (<code>@{html.escape(imp['handle'])}</code>){_render_profile_badges(imp['handle'], profiles)}{model_str}</td>"
                 f"<td><strong>{html.escape(str(imp['metric_value']))}</strong></td>"
                 f"<td>{html.escape(imp['summary'])}</td>"
                 f"<td><code>{html.escape(imp['date'])}</code></td>"
@@ -435,7 +469,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     max_s = max((r["points"] for r in lbs["scouts"]), default=1)
 
     breakers_rows = "".join(
-        f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>)</td>"
+        f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>){_render_profile_badges(r['handle'], profiles)}</td>"
         f"<td><strong>{r['points']}</strong>{_lb_bar(r['points'], max_b)}</td><td>{r['beats']}</td><td>{r['first_bloods']}</td></tr>"
         for i, r in enumerate(lbs["breakers"], 1)
     ) or '<tr><td colspan="5">No verified beats yet.</td></tr>'
@@ -445,7 +479,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         for i, r in enumerate(lbs["models"], 1)
     ) or '<tr><td colspan="5">No model-attributed beats yet.</td></tr>'
     scouts_rows = "".join(
-        f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>)</td>"
+        f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>){_render_profile_badges(r['handle'], profiles)}</td>"
         f"<td><strong>{r['points']}</strong>{_lb_bar(r['points'], max_s)}</td><td>{r['papers']}</td><td>{r['beaten']}</td></tr>"
         for i, r in enumerate(lbs["scouts"], 1)
     ) or '<tr><td colspan="5">No scout attributions yet.</td></tr>'
@@ -634,6 +668,8 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     .action-link:hover {{ opacity: 0.9; text-decoration: none; }}
     .action-link.primary {{ border-color: var(--accent); color: var(--accent); }}
     .doi-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.16rem 0.5rem; border-radius: 6px; background: color-mix(in srgb, var(--accent-2) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent); color: var(--accent-2); }}
+    .prof-pill {{ font-family: var(--mono); font-size: 0.68rem; padding: 0.1rem 0.38rem; border-radius: 5px; border: 1px solid var(--border); background: var(--panel-alt); color: var(--muted); margin-left: 0.25rem; display: inline-block; }}
+    .prof-pill:hover {{ color: var(--accent); border-color: var(--accent); text-decoration: none; }}
     section {{ margin-top: 3rem; }}
     section h2 {{ font-size: 1.4rem; margin-bottom: 0.75rem; }}
     .muted {{ color: var(--muted); }}
@@ -1304,6 +1340,7 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
 
 def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     papers = load_papers(root)
+    profiles = load_profiles(root)
     table_md = render_readme_table(papers)
 
     readme_path = root / "README.md"
@@ -1314,7 +1351,12 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     llms_text = render_llms_txt(papers)
 
     site_dir = root / "site"
-    index_new = render_site_html(papers)
+    index_new = render_site_html(papers, profiles=profiles)
+    profiles_json_new = json.dumps(
+        {"schema_version": 1, "count": len(profiles), "profiles": list(profiles.values())},
+        indent=2,
+        ensure_ascii=False,
+    ) + "\n"
     papers_json_new = json.dumps(
         {
             "schema_version": 1,
@@ -1334,6 +1376,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
         (site_dir / "llms.txt", llms_text),
         (site_dir / "VALIDATION.md", val_text),
         (site_dir / "papers.json", papers_json_new),
+        (site_dir / "profiles.json", profiles_json_new),
         (site_dir / ".nojekyll", ""),
     ]
     for p in papers:

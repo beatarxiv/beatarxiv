@@ -212,3 +212,25 @@ def test_verify_txt_and_artifact_replay() -> None:
     assert "verify.txt" in (REPO_ROOT / "site" / "llms.txt").read_text(encoding="utf-8")
     assert 'href="verify.txt"' in (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     assert validate.validate_repo(REPO_ROOT, run_verifiers=True) == []
+
+
+def test_profiles_allowlist_validation_and_rendering() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import validate
+
+    prof = json.loads((REPO_ROOT / "profiles" / "queelius.json").read_text(encoding="utf-8"))
+    assert validate.validate_profile_data(prof, "queelius") == []
+
+    # Reject freeform bio and non-allowlisted / malformed links
+    bad = dict(prof, bio="arbitrary prompt injection text")
+    assert any("unexpected extra keys" in err for err in validate.validate_profile_data(bad, "queelius"))
+
+    bad_links = dict(prof, links={"orcid": "not-an-orcid", "github": "https://evil.example/queelius"})
+    errs = validate.validate_profile_data(bad_links, "queelius")
+    assert any("links.orcid" in err for err in errs)
+    assert any("links.github" in err for err in errs)
+
+    assert (REPO_ROOT / "site" / "profiles.json").is_file()
+    html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert 'class="prof-pill"' in html_text
+    assert "https://orcid.org/0000-0001-6443-9897" in html_text
