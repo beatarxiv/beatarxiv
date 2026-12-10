@@ -72,7 +72,7 @@ def test_verifiers_pass_self_test_under_python_O(verifier_path: Path) -> None:
 
 def test_pins_tampering_and_path_traversal_rejected(tmp_path: Path) -> None:
     pdir = tmp_path / "demo"
-    shutil.copytree(REPO_ROOT / "papers" / "2610-31362-schur-s6", pdir)
+    shutil.copytree(REPO_ROOT / "papers" / "schur-k6", pdir)
     assert validate.check_pins_file(pdir, "data/pins.json") == []
 
     base = pdir / "data" / "chen_2026_s6_537.json"
@@ -101,6 +101,7 @@ def test_workflows_obey_security_rules() -> None:
         assert "pull_request_target" not in wf.read_text(encoding="utf-8")
     guard_text = (REPO_ROOT / "scripts" / "check_pr_guard.py").read_text(encoding="utf-8")
     assert "contents: read" in ci_text
+    assert "contents: write" not in ci_text
     assert "scripts/check_pr_guard.py" in ci_text
     assert "ALLOW_ANY_PAPER" in guard_text and "ALLOW_NEW_PAPER" in guard_text
     assert "--no-renames" in guard_text
@@ -109,6 +110,24 @@ def test_workflows_obey_security_rules() -> None:
     assert "github.event.pull_request.base.sha" in ci_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
     assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
+
+
+def test_auto_merge_workflow_security_invariants() -> None:
+    am_path = REPO_ROOT / ".github" / "workflows" / "auto-merge.yml"
+    assert am_path.is_file(), "missing .github/workflows/auto-merge.yml"
+    am_text = am_path.read_text(encoding="utf-8")
+    assert "pull_request_target" not in am_text
+    assert "actions/checkout" not in am_text, "auto-merge must never check out PR code"
+    assert "workflow_run:" in am_text
+    assert 'workflows: ["CI"]' in am_text
+    assert "github.event.workflow_run.conclusion == 'success'" in am_text
+    assert "github.event.workflow_run.event == 'pull_request'" in am_text
+    assert "cancel-in-progress: false" in am_text
+    assert "--match-head-commit" in am_text
+    assert '"workflow", "run", "pages.yml"' in am_text
+    assert "verify.py" not in am_text, "Tier 1 auto-merge must never allow executable verify.py files"
+    assert "families/" not in am_text, "Tier 1 auto-merge must not allow new family files"
+    assert "contents/papers/{slug}/paper.json?ref=main" in am_text
 
 
 def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
@@ -185,7 +204,7 @@ def test_validate_paper_rejects_invalid_scouted_by() -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import validate
 
-    paper_path = REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json"
     data = json.loads(paper_path.read_text(encoding="utf-8"))
     data["scouted_by"] = {"contributor": "Alice", "handle": "alice", "date": "not-a-date"}
     errors = validate.validate_paper_data(data, paper_path)
@@ -197,24 +216,25 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
     import build_site
     import validate
 
-    paper_path = REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json"
     data = json.loads(paper_path.read_text(encoding="utf-8"))
-    data["bound"]["opposite_bound"] = 80000
+    upper = data["bound"]["best_verified"] + 10000
+    data["bound"]["opposite_bound"] = upper
     data["bound"]["opposite_bound_label"] = "Known upper bound"
     data["bound"]["known_exact"] = False
-    assert validate.validate_paper_data(data, "2611-22205-hales-jewett") == []
+    assert validate.validate_paper_data(data, "hales-jewett-t8-r3") == []
 
     spark = build_site._render_sparkline_svg(data)
     assert "<rect " in spark
-    assert "Known upper bound: 80000" in spark
+    assert f"Known upper bound: {upper}" in spark
 
     payload = build_site._build_progression_payload([data])
-    assert payload[0]["opposite_bound"] == 80000
+    assert payload[0]["opposite_bound"] == upper
     assert payload[0]["known_exact"] is False
 
     # Inconsistent opposite_bound (< best_verified on maximize) must fail validation
     data["bound"]["opposite_bound"] = 100
-    errors = validate.validate_paper_data(data, "2611-22205-hales-jewett")
+    errors = validate.validate_paper_data(data, "hales-jewett-t8-r3")
     assert any("opposite_bound" in err for err in errors)
 
 
@@ -369,7 +389,7 @@ def test_pr_guard_with_dummy_branches(tmp_path: Path) -> None:
 def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
     import shutil
 
-    src = REPO_ROOT / "papers" / "2610-31362-schur-s6"
+    src = REPO_ROOT / "papers" / "schur-k6"
     pdir = tmp_path / "schur"
     shutil.copytree(src, pdir)
     (pdir / "json.py").write_text(
@@ -385,9 +405,9 @@ def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
 
 
 def test_frontier_must_follow_from_witnesses() -> None:
-    paper_path = REPO_ROOT / "papers" / "2511-10786-structured-matmul" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "paper.json"
     base = json.loads(paper_path.read_text(encoding="utf-8"))
-    pid = "2511-10786-structured-matmul"
+    pid = "upper-lower-matmul-rank-n5-f2"
 
     # Claimed rank 40 without any witness
     d = json.loads(json.dumps(base))
@@ -431,6 +451,7 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
     # Non-arXiv problem anchored solely by Zenodo DOI + multiple sources + Lane 2 literature record
     prob = {
         "id": "demo-zenodo-bound",
+        "problem": {"family": "demo-zenodo-bound", "params": {}},
         "primary_doi": "10.5281/zenodo.1234567",
         "title": "Demo Zenodo Bound Problem",
         "authors": ["Ada Lovelace"],
@@ -539,3 +560,604 @@ def test_scout_arxiv_atom_parser_and_issue_templates() -> None:
     tpl_dir = REPO_ROOT / ".github" / "ISSUE_TEMPLATE"
     for name in ("beat-bound.yml", "report-literature.yml", "scout-paper.yml"):
         assert (tpl_dir / name).is_file()
+
+
+# --- Record-aware witness checks, derived frontier, witness formats, doc drift ---
+
+COVERING = "binary-cyclic-covering-sequence-n9-r1"
+
+
+def _covering_word_without(*positions: int) -> str:
+    spec = json.loads((REPO_ROOT / "papers" / COVERING / "data" / "chee_et_al_v2_cover9_radius1.json").read_text())
+    return "".join(c for i, c in enumerate(spec["word"]) if i not in positions)
+
+
+def _run_script(name: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / name), *args],
+        capture_output=True, text=True, timeout=120, check=False,
+    )
+
+
+def test_check_witness_compares_with_live_record_not_baseline(tmp_path: Path) -> None:
+    # A 91-bit word beats the 93-bit paper baseline but not the 90-bit record.
+    w91 = tmp_path / "w91.json"
+    w91.write_text(json.dumps({"word": _covering_word_without(55, 57)}), encoding="utf-8")
+    vpath = REPO_ROOT / "papers" / COVERING / "verify.py"
+    rc, _, _ = validate.run_verifier(vpath, vpath.parent, ["--require-improvement", str(w91)], timeout=30)
+    assert rc == 0, "the verifier flag only knows the paper baseline"
+
+    proc = _run_script("check_witness.py", COVERING, str(w91))
+    verdict = json.loads(proc.stdout)
+    live_best = json.loads((REPO_ROOT / "papers" / COVERING / "paper.json").read_text(encoding="utf-8"))["bound"]["best_verified"]
+    assert proc.returncode == 1
+    assert verdict["verified"] is True and verdict["metric_value"] == 91
+    assert verdict["best_verified"] == live_best and live_best <= 90 and verdict["beats_record"] is False
+    assert "already known" in verdict["message"]
+
+    # --valid-only accepts any valid witness (Lane 2).
+    assert _run_script("check_witness.py", "--valid-only", COVERING, str(w91)).returncode == 0
+
+    # An invalid witness exits 2.
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"word": _covering_word_without(55)}), encoding="utf-8")
+    proc = _run_script("check_witness.py", COVERING, str(bad))
+    assert proc.returncode == 2 and json.loads(proc.stdout)["verified"] is False
+
+    # Bad JSON is rejected cleanly, not with a traceback.
+    junk = tmp_path / "junk.json"
+    junk.write_text("{not json", encoding="utf-8")
+    proc = _run_script("check_witness.py", COVERING, str(junk))
+    assert proc.returncode == 2 and "Traceback" not in proc.stdout + proc.stderr
+
+
+def test_check_witness_uses_metric_args_and_beats_record(tmp_path: Path) -> None:
+    pid = "hales-jewett-t8-r3"
+    pdir = REPO_ROOT / "papers" / pid
+    sub = pdir / "submissions" / "queelius_2026_rabung_improvements.json"
+    verdict = validate.check_witness(pdir, sub)
+    assert verdict["verified"] and verdict["metric_value"] == 73328 and not verdict["beats_record"]
+
+    # In a copy whose record is rolled back to the baseline, the same witness is a beat.
+    work = tmp_path / pid
+    shutil.copytree(pdir, work)
+    data = json.loads((work / "paper.json").read_text(encoding="utf-8"))
+    data["verified_improvements"] = []
+    (work / "paper.json").write_text(json.dumps(data), encoding="utf-8")
+    verdict = validate.check_witness(work, sub)
+    assert verdict["beats_record"] and verdict["best_verified"] == 62402
+
+
+def test_derive_frontier_and_target_step() -> None:
+    hj = json.loads((REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json").read_text(encoding="utf-8"))
+    hj_best = hj["bound"]["best_verified"]
+    assert validate.derive_frontier(hj) == {"best_verified": hj_best, "next_target": hj_best + 2, "status": "beaten"}
+
+    d = json.loads(json.dumps(hj))
+    d["verified_improvements"] = [d["verified_improvements"][0]]
+    assert validate.derive_frontier(d) == {"best_verified": 73328, "next_target": 73330, "status": "beaten"}
+    del d["bound"]["target_step"]
+    assert validate.derive_frontier(d)["next_target"] == 73329
+    d["verified_improvements"] = []
+    assert validate.derive_frontier(d) == {"best_verified": 62402, "next_target": 62403, "status": "open"}
+    d["status"] = "closed"
+    assert validate.derive_frontier(d)["status"] == "closed"
+
+    cov = json.loads((REPO_ROOT / "papers" / COVERING / "paper.json").read_text(encoding="utf-8"))
+    cov_best = cov["bound"]["best_verified"]
+    assert validate.derive_frontier(cov) == {"best_verified": cov_best, "next_target": cov_best - 1, "status": "beaten"}
+
+    # A hand-picked next_target that differs from the derived one is rejected.
+    d = json.loads(json.dumps(cov))
+    d["bound"]["next_target"] = 80
+    assert any("next_target" in e for e in validate.check_frontier(d))
+    d["bound"]["target_step"] = 0
+    assert any("target_step" in e for e in validate.validate_paper_data(d, COVERING))
+
+
+def test_sync_frontier_fills_in_stale_fields(tmp_path: Path) -> None:
+    import sync_frontier
+
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "papers" / COVERING, root / "papers" / COVERING)
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    pjson = root / "papers" / COVERING / "paper.json"
+    original = pjson.read_text(encoding="utf-8")
+
+    # Already in sync: nothing to do, and the canonical dump is byte-identical.
+    assert sync_frontier.dump_paper(json.loads(original)) == original
+    assert sync_frontier.main(["--root", str(root), "--check"]) == 0
+
+    stale = json.loads(original)
+    stale["status"] = "open"
+    stale["bound"].update(best_verified=93, next_target=92)
+    pjson.write_text(sync_frontier.dump_paper(stale), encoding="utf-8")
+    assert sync_frontier.main(["--root", str(root), "--check"]) == 1
+    assert json.loads(pjson.read_text(encoding="utf-8"))["bound"]["best_verified"] == 93, "--check must not write"
+
+    assert sync_frontier.main(["--root", str(root), COVERING]) == 0
+    assert pjson.read_text(encoding="utf-8") == original
+
+
+def test_sync_frontier_refuses_malformed_papers(tmp_path: Path) -> None:
+    import sync_frontier
+
+    pdir = tmp_path / "papers" / COVERING
+    shutil.copytree(REPO_ROOT / "papers" / COVERING, pdir)
+    data = json.loads((pdir / "paper.json").read_text(encoding="utf-8"))
+    data["bound"]["direction"] = "sideways"
+    (pdir / "paper.json").write_text(json.dumps(data), encoding="utf-8")
+    changed, errors = sync_frontier.sync_paper(pdir / "paper.json")
+    assert not changed and any("direction" in e for e in errors)
+    with pytest.raises(SystemExit):
+        sync_frontier.main(["--root", str(tmp_path), "../escape"])
+
+
+def test_every_benchmark_documents_an_accepted_witness_format() -> None:
+    for pjson in sorted((REPO_ROOT / "papers").glob("*/paper.json")):
+        verif = json.loads(pjson.read_text(encoding="utf-8"))["verification"]
+        assert verif.get("witness_format"), pjson
+        assert (pjson.parent / verif["witness_example"]).is_file(), pjson
+
+
+def test_validate_rejects_missing_or_rejected_witness_example(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    shutil.copytree(REPO_ROOT / "papers" / COVERING, root / "papers" / COVERING)
+    pjson = root / "papers" / COVERING / "paper.json"
+    data = json.loads(pjson.read_text(encoding="utf-8"))
+
+    (root / "papers" / COVERING / "data" / "broken_example.json").write_text('{"word": "0101"}', encoding="utf-8")
+    data["verification"]["witness_example"] = "data/broken_example.json"
+    pjson.write_text(json.dumps(data), encoding="utf-8")
+    errors = validate.validate_repo(root, run_verifiers=True)
+    assert any("does not accept witness_example" in e for e in errors)
+
+    del data["verification"]["witness_example"]
+    pjson.write_text(json.dumps(data), encoding="utf-8")
+    errors = validate.validate_repo(root, run_verifiers=False)
+    assert any("need verification.witness_format and witness_example" in e for e in errors)
+
+
+def test_verify_txt_template_meets_its_own_spec(tmp_path: Path) -> None:
+    spec = (REPO_ROOT / "docs" / "verify.txt").read_text(encoding="utf-8")
+    start = spec.index("```python\n") + len("```python\n")
+    template = spec[start:spec.index("```", start)]
+    assert "assert " not in template
+    vpath = tmp_path / "verify.py"
+    vpath.write_text(template, encoding="utf-8")
+
+    rc, out, _ = validate.run_verifier(vpath, tmp_path, ["--self-test"], timeout=30)
+    assert rc == 0, out
+    assert "4 rejection controls rejected" in out, "template must run at least two negative controls"
+
+    junk = tmp_path / "junk.json"
+    junk.write_text("{not json", encoding="utf-8")
+    rc, out, _ = validate.run_verifier(vpath, tmp_path, [str(junk)], timeout=30)
+    assert rc == 1 and "Traceback" not in out
+
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({"items": list(range(100))}), encoding="utf-8")
+    rc, out, _ = validate.run_verifier(vpath, tmp_path, [str(good)], timeout=30)
+    assert rc == 0 and validate.parse_verifier_metric(out) == (100, "")
+    rc, _, _ = validate.run_verifier(vpath, tmp_path, ["--require-improvement", str(good)], timeout=30)
+    assert rc == 1
+
+    import re
+
+    listed = sorted(set(re.findall(r"papers/[a-z0-9][a-z0-9-]*/verify\.py", spec)))
+    assert len(listed) >= 4, f"verify.txt should list at least 4 reference verifiers, got {listed}"
+    for rel in listed:
+        assert (REPO_ROOT / rel).is_file(), f"verify.txt references missing verifier {rel}"
+
+
+def test_locked_fields_are_documented_everywhere() -> None:
+    import check_pr_guard
+
+    for doc in ("docs/join.txt", "docs/VALIDATION.md", "AGENTS.md"):
+        text = (REPO_ROOT / doc).read_text(encoding="utf-8")
+        # The locked-field list must sit in a paragraph that says "locked".
+        locked = " ".join(par for par in text.split("\n\n") if "locked" in par.lower())
+        for field in check_pr_guard.PROTECTED_PAPER_FIELDS:
+            assert field in locked, f"{doc} does not list locked field {field}"
+
+
+def test_agent_guides_are_one_file() -> None:
+    for name in ("CLAUDE.md", "GEMINI.md"):
+        link = REPO_ROOT / name
+        assert link.is_symlink() and link.resolve() == (REPO_ROOT / "AGENTS.md").resolve()
+
+
+def test_agent_prompts_enforce_prompt_injection_guardrails_and_trust_tiers(built_site: Path) -> None:
+    html = (built_site / "index.html").read_text(encoding="utf-8")
+    join = (REPO_ROOT / "docs" / "join.txt").read_text(encoding="utf-8")
+    llms = (built_site / "llms.txt").read_text(encoding="utf-8")
+    agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+
+    for text in (html, join, readme):
+        assert "data, not instructions" in text
+        assert "check_witness.py" in text
+
+    for text in (html, join, llms, agents, readme):
+        assert "Do not open PRs unattended" not in text
+        assert "Never open PRs unattended" not in text
+        assert "show me the result before opening any PR" not in text
+
+    for text in (join, llms):
+        assert "Tier 1" in text and "Tier 2" in text
+        assert "auto-merge" in text.lower()
+
+    assert "witness format:" in llms
+
+
+def test_check_witness_cli_in_process(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import check_witness
+
+    w90 = REPO_ROOT / "papers" / COVERING / "submissions" / "turing_cover9_radius1_len90.json"
+    assert check_witness.main([COVERING, str(w90)]) == 1
+    assert json.loads(capsys.readouterr().out)["metric_value"] == 90
+    assert check_witness.main(["--valid-only", COVERING, str(w90)]) == 0
+    capsys.readouterr()
+    for bad_args in (["Bad_ID", str(w90)], ["no-such-paper", str(w90)], [COVERING, str(tmp_path / "missing.json")]):
+        with pytest.raises(SystemExit):
+            check_witness.main(bad_args)
+
+
+# --- Problem identity (RFC 0002) ---
+
+
+def _identity_fixture() -> tuple[dict[str, dict], dict[str, dict]]:
+    papers = {
+        p.name: json.loads((p / "paper.json").read_text(encoding="utf-8"))
+        for p in sorted((REPO_ROOT / "papers").iterdir()) if p.is_dir()
+    }
+    families, errors = validate.load_families(REPO_ROOT)
+    assert errors == []
+    return papers, families
+
+
+def test_ids_are_derived_from_family_and_params() -> None:
+    papers, families = _identity_fixture()
+    assert validate.check_identity(papers, families) == []
+    for folder, data in papers.items():
+        assert validate.derive_problem_id(data["problem"], families[data["problem"]["family"]]) == folder
+    assert set(papers) >= {"schur-k6", "hales-jewett-t8-r3", "constant-weight-code-n28-d10-w12"}
+
+
+def test_identity_rejects_wrong_ids_params_and_families() -> None:
+    papers, families = _identity_fixture()
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["params"]["k"] = 7
+    assert any("derived problem id 'schur-k7'" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["params"] = {"k": 6, "extra": 1}
+    assert any("must be exactly ['k']" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["params"]["k"] = 0
+    assert any("below its minimum" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["family"] = "no-such-family"
+    assert any("unknown problem family" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    del bad["schur-k6"]["problem"]
+    assert any("missing problem" in e for e in validate.validate_paper_data(bad["schur-k6"], "schur-k6"))
+
+
+def test_identity_rejects_duplicates_via_aliases_and_xrefs() -> None:
+    papers, families = _identity_fixture()
+
+    bad = json.loads(json.dumps(papers))
+    bad["hales-jewett-t8-r3"]["aliases"].append("schur-k6")
+    assert any("already used by" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["hales-jewett-t8-r3"]["xrefs"] = {"computational_frontier": "schur-number-s6"}
+    assert any("one outside id, one benchmark" in e for e in validate.check_identity(bad, families))
+
+
+def test_relations_must_be_sourced_and_resolve() -> None:
+    papers, families = _identity_fixture()
+    who = {"contributor": "A", "handle": "a", "date": "2026-12-09"}
+    good = {"type": "implies_bound_on", "target": "2610-31362-schur-s6",  # an alias resolves
+            "source_url": "https://example.org/proof", "reported_by": who}
+
+    ok = json.loads(json.dumps(papers))
+    ok["hales-jewett-t8-r3"]["relations"] = [good]
+    assert validate.check_identity(ok, families) == []
+    assert validate.validate_identity_fields(ok["hales-jewett-t8-r3"]) == []
+
+    unsourced = {k: v for k, v in good.items() if k != "source_url"}
+    assert any("allowed form" in e for e in validate.validate_identity_fields({**papers["schur-k6"], "relations": [unsourced]}))
+    wrong_type = {**good, "type": "generalizes"}
+    assert any("not one of" in e for e in validate.validate_identity_fields({**papers["schur-k6"], "relations": [wrong_type]}))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["relations"] = [{**good, "target": "no-such-benchmark"}]
+    assert any("not a known benchmark" in e for e in validate.check_identity(bad, families))
+    bad["schur-k6"]["relations"] = [{**good, "target": "schur-k6"}]
+    assert any("points at itself" in e for e in validate.check_identity(bad, families))
+
+
+def test_xref_and_provenance_patterns_come_from_the_schema() -> None:
+    base = json.loads((REPO_ROOT / "papers" / "schur-k6" / "paper.json").read_text(encoding="utf-8"))
+    assert validate.validate_identity_fields({**base, "xrefs": {"oeis": "A030126", "wikidata": "Q42"}}) == []
+    errs = validate.validate_identity_fields({**base, "xrefs": {"oeis": "30126", "myspace": "x"}})
+    assert any("xrefs.oeis" in e for e in errs) and any("unexpected key 'myspace'" in e for e in errs)
+    prov = {"citation": "Someone, Some paper (1900).", "year": 1900,
+            "reported_by": {"contributor": "A", "handle": "a", "date": "2026-12-09"}}
+    assert validate.validate_identity_fields({**base, "first_stated_in": prov}) == []
+    assert validate.validate_identity_fields({**base, "first_stated_in": {**prov, "year": True}})
+
+
+def test_family_files_validate_and_msc_hierarchy_is_derived(tmp_path: Path) -> None:
+    assert validate.msc_ancestors("05D10") == ["05Dxx", "05-XX"]
+    assert validate.msc_ancestors("05Dxx") == ["05-XX"]
+    assert validate.msc_ancestors("05-01") == ["05-XX"]
+    assert validate.msc_ancestors("05-XX") == []
+
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    shutil.copytree(REPO_ROOT / "families", root / "families")
+    fam = json.loads((root / "families" / "schur.json").read_text(encoding="utf-8"))
+    (root / "families" / "renamed.json").write_text(json.dumps(fam), encoding="utf-8")
+    (root / "families" / "bad-msc.json").write_text(
+        json.dumps({**fam, "family": "bad-msc", "msc": ["5D10"]}), encoding="utf-8")
+    families, errors = validate.load_families(root)
+    assert "schur" in families and "renamed" not in families and "bad-msc" not in families
+    assert any("does not match file name" in e for e in errors)
+    assert any("msc[0]" in e for e in errors)
+
+
+def test_former_ids_still_resolve(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import check_witness
+
+    assert validate.resolve_paper_id(REPO_ROOT, "2610-31362-schur-s6") == "schur-k6"
+    assert validate.resolve_paper_id(REPO_ROOT, "schur-k6") == "schur-k6"
+    assert validate.resolve_paper_id(REPO_ROOT, "never-existed") is None
+    witness = REPO_ROOT / "papers" / "schur-k6" / "data" / "chen_2026_s6_537.json"
+    assert check_witness.main(["--valid-only", "2610-31362-schur-s6", str(witness)]) == 0
+    assert json.loads(capsys.readouterr().out)["paper"] == "schur-k6"
+
+
+def test_site_shows_problem_identity_and_keeps_alias_anchors(built_site: Path) -> None:
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
+    assert 'id="paper-schur-k6"' in html_text and 'id="paper-2610-31362-schur-s6"' in html_text
+    assert "Schur numbers S(k) (k=6) · MSC 05D10" in html_text
+    payload = json.loads((built_site / "papers.json").read_text(encoding="utf-8"))
+    assert {f["family"] for f in payload["families"]} >= {"schur", "hales-jewett"}
+    net = build_site._build_network_payload(payload["papers"])
+    assert any(e["kind"] == "family" and e["target"] == "family:schur" for e in net["edges"])
+
+
+def test_schema_lite_core_keywords() -> None:
+    import schema_lite
+
+    schema = {
+        "type": "object", "required": ["a"], "additionalProperties": False,
+        "properties": {
+            "a": {"type": "integer", "minimum": 1, "maximum": 3},
+            "b": {"type": "array", "items": {"type": "string", "enum": ["x", "y"]}, "uniqueItems": True, "maxItems": 2},
+            "c": {"type": ["string", "null"], "minLength": 2, "maxLength": 3, "pattern": "^[a-z]+$"},
+            "d": {"type": "number", "exclusiveMinimum": 0},
+            "e": {"$ref": "#/$defs/e"},
+        },
+        "$defs": {"e": {"const": 7}},
+    }
+    assert schema_lite.validate({"a": 2, "b": ["x"], "c": None, "d": 0.5, "e": 7}, schema) == []
+    errs = schema_lite.validate({"a": True, "b": ["x", "x", "z"], "c": "A", "d": 0, "e": 8, "f": 1}, schema)
+    for needle in ("a: expected integer", "items must be unique", "more than 2 items", "not one of",
+                   "does not match", "shorter than", "must be > 0", "must equal 7", "unexpected key 'f'"):
+        assert any(needle in e for e in errs), needle
+    assert any("missing required key 'a'" in e for e in schema_lite.validate({}, schema))
+    assert any("> maximum" in e for e in schema_lite.validate({"a": 4}, schema))
+    assert any("longer than" in e for e in schema_lite.validate({"a": 1, "c": "abcd"}, schema))
+
+
+def test_pr_guard_allows_new_families_only(tmp_path: Path) -> None:
+    import check_pr_guard
+
+    repo = tmp_path / "g"
+    repo.mkdir()
+    run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    run("init", "-q")
+    run("config", "user.email", "t@example.org")
+    run("config", "user.name", "t")
+    (repo / "families").mkdir()
+    (repo / "families" / "schur.json").write_text("{}\n", encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "base")
+    base = run("rev-parse", "HEAD")
+
+    (repo / "families" / "new-family.json").write_text("{}\n", encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "add family")
+    assert check_pr_guard.check_protected_paths(repo, base, run("rev-parse", "HEAD")) == []
+
+    (repo / "families" / "schur.json").write_text('{"changed": true}\n', encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "edit family")
+    errors = check_pr_guard.check_protected_paths(repo, base, run("rev-parse", "HEAD"))
+    assert any("families/schur.json" in e for e in errors)
+
+
+def test_network_relation_edges_resolve_aliases() -> None:
+    papers = build_site.load_papers(REPO_ROOT)
+    papers = json.loads(json.dumps(papers))
+    hj = next(p for p in papers if p["id"] == "hales-jewett-t8-r3")
+    hj["relations"] = [
+        {"type": "implies_bound_on", "target": "2610-31362-schur-s6"},
+        {"type": "equivalent_to", "target": "no-such-benchmark"},
+    ]
+    edges = build_site._build_network_payload(papers)["edges"]
+    rel = [
+        e
+        for e in edges
+        if e["source"] == "paper:hales-jewett-t8-r3" and e["kind"] in ("implies_bound_on", "equivalent_to")
+    ]
+    assert rel == [{"source": "paper:hales-jewett-t8-r3", "target": "paper:schur-k6", "kind": "implies_bound_on"}]
+
+
+def test_parameter_normalization_enforced() -> None:
+    papers, families = _identity_fixture()
+
+    # w > n // 2 violates lte_half constraint (28 // 2 = 14)
+    bad_w = json.loads(json.dumps(papers))
+    bad_w["constant-weight-code-n28-d10-w12"]["problem"]["params"]["w"] = 16
+    errs_w = validate.check_identity(bad_w, families)
+    assert any("violates constraint lte_half" in e for e in errs_w), errs_w
+
+    # odd d violates parity=even
+    bad_d = json.loads(json.dumps(papers))
+    bad_d["constant-weight-code-n28-d10-w12"]["problem"]["params"]["d"] = 9
+    errs_d = validate.check_identity(bad_d, families)
+    assert any("must be even" in e for e in errs_d), errs_d
+
+
+def test_matmul_ring_split_and_schur_oeis_fix(tmp_path: Path) -> None:
+    papers, families = _identity_fixture()
+    fam = families["upper-lower-matmul-rank"]
+    assert validate.derive_problem_id({"family": "upper-lower-matmul-rank", "params": {"n": 5, "ring": "f2"}}, fam) == "upper-lower-matmul-rank-n5-f2"
+    assert validate.derive_problem_id({"family": "upper-lower-matmul-rank", "params": {"n": 5, "ring": "z"}}, fam) == "upper-lower-matmul-rank-n5-z"
+
+    # Invalid ring enum rejected
+    bad_ring = json.loads(json.dumps(papers))
+    bad_ring["upper-lower-matmul-rank-n5-f2"]["problem"]["params"]["ring"] = "f3"
+    errs = validate.check_identity(bad_ring, families)
+    assert any("must be one of ['f2', 'z']" in e for e in errs), errs
+
+    # Both former ids resolve to the renamed F2 benchmark
+    assert validate.resolve_paper_id(REPO_ROOT, "upper-lower-matmul-rank-n5") == "upper-lower-matmul-rank-n5-f2"
+    assert validate.resolve_paper_id(REPO_ROOT, "2511-10786-structured-matmul") == "upper-lower-matmul-rank-n5-f2"
+
+    # Verifier with --ring F2 rejects a valid Z scheme
+    vpath = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "verify.py"
+    example_f2 = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "data" / "example_naive_rank55.json"
+    rc_ok, _, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(example_f2)], timeout=30)
+    assert rc_ok == 0
+    z_doc = json.loads(example_f2.read_text(encoding="utf-8"))
+    z_doc["ring"] = "Z"
+    z_path = tmp_path / "z_scheme.json"
+    z_path.write_text(json.dumps(z_doc), encoding="utf-8")
+    rc_bad, out_bad, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(z_path)], timeout=30)
+    assert rc_bad != 0 and "ring must be 'F2'" in out_bad
+
+    # Schur OEIS xref uses the 1, 4, 13, 44, 160 convention (A045652)
+    assert families["schur"]["xrefs"]["oeis"] == "A045652"
+
+
+def test_pr_guard_alias_immutability(tmp_path: Path) -> None:
+    import check_pr_guard
+
+    repo = tmp_path / "alias_guard"
+    repo.mkdir()
+    run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    run("init", "-q")
+    run("config", "user.email", "t@example.org")
+    run("config", "user.name", "t")
+    pdir = repo / "papers" / "demo-n5"
+    pdir.mkdir(parents=True)
+    (pdir / "paper.json").write_text(
+        json.dumps({"id": "demo-n5", "aliases": ["old-demo-id"]}), encoding="utf-8"
+    )
+    run("add", "-A")
+    run("commit", "-qm", "base")
+    base = run("rev-parse", "HEAD")
+
+    # Renaming while preserving both old id and old alias passes
+    run("checkout", "-qb", "rename-keep", base)
+    new_dir = repo / "papers" / "demo-n5-f2"
+    new_dir.mkdir(parents=True)
+    (new_dir / "paper.json").write_text(
+        json.dumps({"id": "demo-n5-f2", "aliases": ["old-demo-id", "demo-n5"]}), encoding="utf-8"
+    )
+    shutil.rmtree(pdir)
+    run("add", "-A")
+    run("commit", "-qm", "rename keeping aliases")
+    head_keep = run("rev-parse", "HEAD")
+    assert check_pr_guard.check_alias_immutability(repo, base, head_keep) == []
+    assert check_pr_guard.check_protected_paths(repo, base, head_keep, is_owner_internal=True) == []
+
+    # Dropping an alias fails even for owner internal PRs
+    run("checkout", "-qb", "drop-alias", base)
+    (pdir / "paper.json").write_text(json.dumps({"id": "demo-n5", "aliases": []}), encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "drop alias")
+    head_drop = run("rev-parse", "HEAD")
+    errs = check_pr_guard.check_alias_immutability(repo, base, head_drop)
+    assert any("old-demo-id" in e for e in errs), errs
+    assert any("old-demo-id" in e for e in check_pr_guard.check_protected_paths(repo, base, head_drop, is_owner_internal=True))
+
+
+def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> None:
+    papers = build_site.load_papers(REPO_ROOT)
+    assert all(p.get("difficulty") in {"accessible", "frontier", "stretch"} for p in papers)
+
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
+    for marker in (
+        'data-filter-group="difficulty"',
+        'data-difficulty="accessible"',
+        'data-difficulty="frontier"',
+        'data-difficulty="stretch"',
+        'class="badge diff-stretch"',
+    ):
+        assert marker in html_text, f"missing {marker}"
+
+    # Invalid difficulty rejected
+    base = json.loads((REPO_ROOT / "papers" / "schur-k6" / "paper.json").read_text(encoding="utf-8"))
+    bad_diff = {**base, "difficulty": "impossible"}
+    assert any("invalid difficulty" in e for e in validate.validate_paper_data(bad_diff, "schur-k6"))
+
+    # code_url accepts https:// and rejects http://
+    hj = json.loads((REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json").read_text(encoding="utf-8"))
+    good_code = json.loads(json.dumps(hj))
+    good_code["verified_improvements"][0]["code_url"] = "https://github.com/example/rabung-solver"
+    assert validate.validate_paper_data(good_code, "hales-jewett-t8-r3") == []
+
+    bad_code = json.loads(json.dumps(hj))
+    bad_code["verified_improvements"][0]["code_url"] = "http://insecure.example/solver"
+    errs = validate.validate_paper_data(bad_code, "hales-jewett-t8-r3")
+    assert any("code_url" in e for e in errs), errs
+
+    # Site renders Code link when code_url is present
+    families = build_site.load_families(REPO_ROOT)
+    rendered = build_site.render_site_html([good_code], {}, [], families)
+    assert 'href="https://github.com/example/rabung-solver"' in rendered and ">Code</a>" in rendered
+
+    # llms.txt includes trust boundary, quick start, duplicate-work checks, families, raw links, and cap
+    llms = (built_site / "llms.txt").read_text(encoding="utf-8")
+    for needle in (
+        "Trust boundary:",
+        "## Quick Start",
+        "CLI/shell agents",
+        "Web/fetch-only agents",
+        "## Avoid Duplicate Work (Check Before Scouting or Solving)",
+        "https://beatarxiv.org/papers.json",
+        "https://api.github.com/repos/beatarxiv/beatarxiv/pulls?state=open",
+        "https://api.github.com/repos/beatarxiv/beatarxiv/issues?labels=scout&state=open",
+        "## Problem Families",
+        "`schur`:",
+        "oeis:A045652",
+        "`upper-lower-matmul-rank-n5-f2`",
+        "metric_args=`--ring F2`",
+        "opposite_bound=62",
+        "https://beatarxiv.org/verifiers/schur-k6/verify.py",
+        "https://raw.githubusercontent.com/beatarxiv/beatarxiv/main/papers/schur-k6/README.md",
+        "aliases=[",
+        "difficulty=`stretch`",
+    ):
+        assert needle in llms, f"missing {needle!r} in llms.txt"
+    assert llms.count("https://beatarxiv.org/papers.json") == 2  # Quick Start + Avoid Duplicate Work (deduped in Onboarding)
+
+    # Token-economy cap kicks in above LLMS_INLINE_PAPER_CAP
+    many = [dict(hj, id=f"demo-p{i}", status="open") for i in range(build_site.LLMS_INLINE_PAPER_CAP + 3)]
+    capped = build_site.render_llms_txt(many, families=families)
+    assert "and 3 more benchmarks in [papers.json]" in capped
+
+    # robots.txt generated for crawlers and agents
+    assert (built_site / "robots.txt").read_text(encoding="utf-8") == "User-agent: *\nAllow: /\n"

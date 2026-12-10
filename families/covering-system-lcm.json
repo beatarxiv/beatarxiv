@@ -1,0 +1,25 @@
+{
+  "family": "covering-system-lcm",
+  "title": "Minimum LCM of distinct covering systems with minimum modulus m",
+  "definition": "A distinct covering system with minimum modulus m is a finite collection of congruence classes a_i (mod n_i) with pairwise distinct integer moduli n_i >= m whose union is all of Z. Benchmarks in this family minimize the least common multiple L = lcm(n_1, ..., n_k) over all valid distinct covering systems with minimum modulus at least m.",
+  "params": [
+    {
+      "name": "m",
+      "description": "minimum allowed modulus in the covering system",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "11B25",
+    "11A07"
+  ],
+  "first_stated_in": {
+    "citation": "P. Erdos, On integers of the form 2^k + p and some related problems, Summa Brasiliensis Mathematicae 2 (1950), 113-123.",
+    "year": 1950,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}
