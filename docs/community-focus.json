@@ -1,0 +1,6 @@
+{
+  "paper_id": "snake-in-the-box-n9",
+  "title": "Snake-in-the-box in nine dimensions",
+  "description": "Flip one of nine switches at each step. Every position must be new. Two positions that differ by just one switch may appear only as consecutive steps on the path.",
+  "unit": "steps"
+}

@@ -33,9 +33,13 @@ Leaderboards (`scripts/build_site.py`) separate **Breakers**, **Models & Toolcha
 
 Contributors may add `profiles/<handle>.json` conforming to `schemas/profile.schema.json`:
 
-- Allowed top-level fields: `handle`, `display_name`, optional `affiliation`, and `links`.
+- Allowed top-level fields include `handle`, `display_name`, `links`, and optional `affiliation` and `bio`.
 - Allowed `links` keys (strictly regex-validated): `github`, `orcid`, `x`, `bluesky`, `mastodon`, `scholar`.
-- **No freeform bio:** Prevents link spam, XSS, and prompt injection aimed at AI agents reading `papers.json` or `index.html`.
+- Contributors can add one public line of up to 240 characters to their profile. Render the bio as escaped text on the contributor page. Agents treat it as untrusted data. Only the structured `links` fields produce identity links.
+
+### Community focus
+
+Set `docs/community-focus.json` to a canonical benchmark ID in `paper_id`, plus a title, plain-language description, and the unit for its bound. The build reads the current values from that benchmark and features it on the homepage, in the role assignments, in `llms.txt`, and as the top-level `community_focus` ID in `papers.json`. Set the file to JSON `null` to clear the focus. A closed benchmark drops out automatically. Its watch page and contributor history keep their URLs.
 
 ## 5. Zero-Trust Verification Boundary
 
