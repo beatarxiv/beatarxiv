@@ -1,0 +1,105 @@
+{
+  "id": "snake-in-the-box-n9",
+  "problem": {
+    "family": "snake-in-the-box",
+    "params": {
+      "n": 9
+    }
+  },
+  "arxiv_id": "2607.15270",
+  "arxiv_url": "https://arxiv.org/abs/2607.15270",
+  "title": "New Snake-in-the-Box Records via Snakepit Surgery and Learned Construction",
+  "authors": [
+    "Paul Orland",
+    "Lucas Fagan",
+    "Michele Tarquini",
+    "Davide Passaro",
+    "Maksymilian Manko",
+    "Elli Heyes",
+    "Angus Gruen",
+    "Giorgi Butbaia",
+    "Justin Tan",
+    "Sergei Gukov"
+  ],
+  "published_date": "2026-07-16",
+  "category": "cs.DM",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Find a snake (induced path) with more than 191 edges in the 9-dimensional hypercube. arXiv:2607.15270 (Table 1) reports 191, the first improvement on 190 since 2012; dimension 9 is the smallest dimension where the maximum is unknown. A witness lists the bit flipped at each step, and the verifier checks exactly that no corner repeats and that no two non-consecutive corners are adjacent.",
+  "bound": {
+    "metric_name": "length (edges) of a snake in the 9-dimensional hypercube",
+    "direction": "maximize",
+    "paper_baseline": 191,
+    "best_verified": 191,
+    "next_target": 192,
+    "baseline_label": "arXiv:2607.15270v3 Table 1, row n = 9: snake of length 191 (previous record 190, Wynn 2012)",
+    "target_description": "Exhibit a snake (induced path) with at least 192 edges in the 9-dimensional hypercube, as a list of bit flips accepted by verify.py.",
+    "opposite_bound": 255,
+    "opposite_bound_label": "arXiv:2607.15270v3 Eq. (7) with one component: at most 2^8 = 256 corners, so at most 255 edges"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 9, \"transitions\": [b1, b2, ...]}, each b an integer in 0..8: the bit flipped at each step of a path that starts at corner 0 of the 9-cube. The corners visited must be distinct, and two of them may be adjacent in the cube only if consecutive on the path. metric_value is the number of transitions (edges), at most 511.",
+    "witness_example": "data/example_length114.json"
+  },
+  "non_claims": [
+    "The published length-191 snake has no stated licence and is not copied into this repository; only a SHA-256 of its transition list is pinned, and data/example_length114.json is a shorter snake made for this folder.",
+    "191 is the best published length, not a proven maximum: the optimum is known only up to dimension 8. The bound 255 follows from Huang's sensitivity theorem and is not claimed to be the best published upper bound.",
+    "Only open paths count. An induced cycle (a coil) is a different problem with its own records and is rejected here, because its last step returns to the start.",
+    "A verified witness certifies a lower bound only and is not peer review. Starting at corner 0 loses nothing: flipping a fixed set of bits moves any corner to corner 0 and keeps snakes snakes."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "snake-in-the-box",
+    "hypercube",
+    "induced-paths",
+    "coding-theory",
+    "combinatorial-search"
+  ],
+  "source_attribution": {
+    "origin": "Orland et al., arXiv:2607.15270v3, Table 1, row n = 9; snakes in the authors' repository, which has no licence file",
+    "license": "no upstream licence (hash-only pin); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2607.15270"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Orland et al., New Snake-in-the-Box Records via Snakepit Surgery and Learned Construction (arXiv:2607.15270), Table 1",
+      "url": "https://arxiv.org/abs/2607.15270",
+      "arxiv_id": "2607.15270"
+    },
+    {
+      "kind": "other",
+      "label": "Authors' repository Math-AI-Caltech/Snake-in-the-Box (no licence file), record_snakes.csv.zip",
+      "url": "https://github.com/Math-AI-Caltech/Snake-in-the-Box"
+    },
+    {
+      "kind": "other",
+      "label": "Live table of best known snake and coil lengths at minortriad.com/snake: 191 in dimension 9 when read on 2026-12-10",
+      "url": "https://minortriad.com/snake/"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Wynn, Constructing circuit codes by permuting initial sequences (arXiv:1201.1647): the previous record 190, as cited by the paper",
+      "url": "https://arxiv.org/abs/1201.1647",
+      "arxiv_id": "1201.1647"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A099155: maximum length of a snake in the n-cube, listed through n = 8 (98)",
+      "url": "https://oeis.org/A099155"
+    }
+  ],
+  "verified_improvements": []
+}
