@@ -1,0 +1,31 @@
+{
+  "family": "snake-in-the-box",
+  "title": "Snake-in-the-box: longest induced paths in hypercubes",
+  "definition": "s(n) is the largest number of edges of a snake in the n-dimensional hypercube graph Q_n. A snake is an induced (chordless) path: its vertices are distinct, and two of them are adjacent in Q_n only if they are consecutive on the path. Length counts edges, as in OEIS A099155; a snake of length L has L + 1 vertices. Induced cycles (coils) are a separate problem. Explicit snakes give lower bounds; the exact value is known only for small n.",
+  "params": [
+    {
+      "name": "n",
+      "description": "dimension of the hypercube",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05C38",
+    "05C35",
+    "94B25"
+  ],
+  "xrefs": {
+    "oeis": "A099155"
+  },
+  "first_stated_in": {
+    "citation": "W. H. Kautz, Unit-distance error-checking codes, IRE Transactions on Electronic Computers EC-7 (1958), no. 2, 179-180.",
+    "year": 1958,
+    "doi": "10.1109/TEC.1958.5222529",
+    "note": "Citation as given in Wikipedia's Snake-in-the-box article; the original paper was not opened.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

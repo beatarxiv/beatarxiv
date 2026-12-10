@@ -1,0 +1,20 @@
+{
+  "problem": "snake-in-the-box in dimension 9: longest induced path in the 9-dimensional hypercube, length counted in edges",
+  "value": 191,
+  "previous_record_quoted_by_paper": 190,
+  "witness_sha256": "f95ba0e2840b1d815a2569ee496e21682f07b9dd51f7db504e3d0adf35d6666f",
+  "witness_sha256_definition": "SHA-256 of the ASCII text made of the transitions in decimal, joined by single spaces and followed by one newline (verify.py canonical_sha256). For the baseline this is the `actions` cell of the first data row of record_snakes.csv, plus a newline.",
+  "upstream": {
+    "repository": "https://github.com/Math-AI-Caltech/Snake-in-the-Box",
+    "commit": "46c765399353a588ea50444a5d6610f53102b1c2",
+    "path": "record_snakes.csv.zip",
+    "file_sha256": "7bd8ca971a52e6534670b6802d885f53bad0c31a6ba7117f2ba84ee458acb58e",
+    "member": "record_snakes.csv",
+    "member_sha256": "ea428fdd4be0ef16a067a395e421432c088680fd276b36b27c30cc38174a85c9",
+    "row": "first data row (n = 9, length 191)",
+    "license": "none stated: the repository has no licence file at this commit"
+  },
+  "source": "Orland, Fagan, Tarquini, Passaro, Manko, Heyes, Gruen, Butbaia, Tan, Gukov, arXiv:2607.15270v3, Table 1, row n = 9",
+  "pinned_as": "hash only: the authors' data has no stated licence, so the snake is not copied here",
+  "replayed": "2026-12-10: the upstream archive was downloaded at the commit above; all 131 rows with n = 9 and length 191 verified as snakes, and the first row, converted with the snippet in README.md, matched witness_sha256"
+}

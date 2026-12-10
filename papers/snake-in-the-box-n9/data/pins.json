@@ -1,0 +1,7 @@
+{
+  "description": "SHA-256 pins for the snake-in-the-box benchmark in dimension 9: the baseline record (value 191 and witness hash for a snake of arXiv:2607.15270, which has no stated licence and is not copied) and a format-example snake of length 114 built for this folder.",
+  "files": {
+    "data/baseline.json": "0610911d98a30d02e862e44064677bcd6fe16f1ea3d30affdf6cea6e0cb55f3e",
+    "data/example_length114.json": "e89ae14986aa9676c0fe5b3ffeb7977c6446311e17560b3ecb5d72e834a65013"
+  }
+}
