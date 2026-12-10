@@ -1,0 +1,80 @@
+{
+  "id": "2504-00987-labs-n106",
+  "arxiv_id": "2504.00987",
+  "arxiv_url": "https://arxiv.org/abs/2504.00987",
+  "title": "New Improvements in Solving Large LABS Instances Using Massively Parallelizable Memetic Tabu Search",
+  "authors": [
+    "Zhiwei Zhang",
+    "Jiayu Shen",
+    "Niraj Kumar",
+    "Marco Pistoia"
+  ],
+  "published_date": "2025-04-01",
+  "category": "cs.DC",
+  "status": "open",
+  "summary": "Find a +1/-1 sequence of length 106 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 645, the value in Table II of the paper (previous best 701). Lower energy means higher merit factor N^2/(2E).",
+  "bound": {
+    "metric_name": "LABS energy at length N=106",
+    "direction": "minimize",
+    "paper_baseline": 645,
+    "best_verified": 645,
+    "next_target": 641,
+    "baseline_label": "arXiv:2504.00987v2 Table II: N=106, energy 645 (merit factor 8.71), previous best 701",
+    "target_description": "Exhibit a +1/-1 sequence of length 106 with energy below 645. Energies at this length are always 1 mod 4, so the next possible value is 641.",
+    "opposite_bound": 53,
+    "opposite_bound_label": "Trivial parity bound N/2 = 53 (each odd autocorrelation contributes at least 1); optimal energies are proven only for N <= 66"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json"
+  },
+  "tags": [
+    "labs",
+    "binary-sequences",
+    "autocorrelation",
+    "merit-factor",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "Z. Zhang, J. Shen, N. Kumar and M. Pistoia, arXiv:2504.00987v2 (Aug 2025), Table II, row N=106",
+    "license": "Paper licence not readable on 2026-12-10, so the baseline witness is pinned by SHA-256 only; verifier Apache-2.0, other files CC BY 4.0",
+    "url": "https://arxiv.org/abs/2504.00987v2"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Zhang, Shen, Kumar, Pistoia: Table II gives energy 645 at N=106 (read 2026-12-10)",
+      "url": "https://arxiv.org/abs/2504.00987v2",
+      "arxiv_id": "2504.00987v2"
+    },
+    {
+      "kind": "other",
+      "label": "git_labs archive (Boskovic, Brglez, Brest), the paper's source for the previous best 701; results folder not readable 2026-12-10",
+      "url": "https://github.com/borkob/git_labs"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Packebusch and Mertens: all optimal sequences for N <= 66 (J. Phys. A 49, 2016)",
+      "url": "https://arxiv.org/abs/1512.02475",
+      "arxiv_id": "1512.02475"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "Energy 645 is the best published value found on 2026-12-10, not a proven optimum; optimal energies are proven only for N <= 66.",
+    "The baseline witness is pinned by SHA-256 only, because the paper's licence could not be read on 2026-12-10; the sequence itself is not copied into this folder.",
+    "The git_labs results archive, the paper's reference for earlier best values, could not be opened on 2026-12-10, so it was not re-read for later updates.",
+    "Only length 106 is scored here; the other lengths in the paper's Table II are separate problems."
+  ]
+}
