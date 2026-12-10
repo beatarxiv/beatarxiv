@@ -1,0 +1,6 @@
+{
+  "description": "Normalized 151-block witness by Jan de Heer from the versioned La Jolla Coverings Repository; see README for source digest and attribution.",
+  "files": {
+    "data/baseline.json": "00811addc222c66d5a2bf84a74bc9154b25c01f0d6ae85b3079a8667c7685cb1"
+  }
+}
