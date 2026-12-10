@@ -1143,16 +1143,31 @@ def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> N
         "## Problem Families",
         "`schur`:",
         "oeis:A045652",
-        "`upper-lower-matmul-rank-n5-f2`",
-        "metric_args=`--ring F2`",
-        "opposite_bound=62",
-        "https://beatarxiv.org/verifiers/schur-k6/verify.py",
-        "https://raw.githubusercontent.com/beatarxiv/beatarxiv/main/papers/schur-k6/README.md",
-        "aliases=[",
+        "opposite_bound=",
+        "verifiers/",
+        "raw.githubusercontent.com",
+        "more benchmarks in",
         "difficulty=`stretch`",
     ):
         assert needle in llms, f"missing {needle!r} in llms.txt"
-    assert llms.count("https://beatarxiv.org/papers.json") == 2  # Quick Start + Avoid Duplicate Work (deduped in Onboarding)
+    # Quick Start + Avoid Duplicate Work + capped rollover line (deduped in Onboarding)
+    assert llms.count("https://beatarxiv.org/papers.json") == 3
+
+    # Explicit small subset renders per-benchmark fields directly (below LLMS_INLINE_PAPER_CAP)
+    cov = json.loads((REPO_ROOT / "papers" / "binary-cyclic-covering-sequence-n9-r1" / "paper.json").read_text(encoding="utf-8"))
+    matmul_f2 = json.loads((REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "paper.json").read_text(encoding="utf-8"))
+    small_llms = build_site.render_llms_txt([cov, matmul_f2, base], families=families)
+    for needle in (
+        "`upper-lower-matmul-rank-n5-f2`",
+        "metric_args=`--ring F2`",
+        "opposite_bound=62",
+        "verifiers/upper-lower-matmul-rank-n5-f2/verify.py",
+        "https://beatarxiv.org/verifiers/schur-k6/verify.py",
+        "https://raw.githubusercontent.com/beatarxiv/beatarxiv/main/papers/schur-k6/README.md",
+        "aliases=[",
+    ):
+        assert needle in small_llms, f"missing {needle!r} in subset llms.txt"
+    assert small_llms.count("https://beatarxiv.org/papers.json") == 2  # Quick Start + Avoid Duplicate Work (deduped in Onboarding)
 
     # Token-economy cap kicks in above LLMS_INLINE_PAPER_CAP
     many = [dict(hj, id=f"demo-p{i}", status="open") for i in range(build_site.LLMS_INLINE_PAPER_CAP + 3)]
