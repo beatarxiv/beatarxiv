@@ -1,0 +1,77 @@
+{
+  "id": "covering-design-v14-k8-t6",
+  "problem": {
+    "family": "covering-design",
+    "params": {
+      "v": 14,
+      "k": 8,
+      "t": 6
+    }
+  },
+  "arxiv_id": "2607.23766v1",
+  "arxiv_url": "https://arxiv.org/abs/2607.23766v1",
+  "title": "The covering number C(12, 6, 4) is 41",
+  "authors": [
+    "Charlie Krug"
+  ],
+  "published_date": "2026-07-26",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find a one-fold covering on 14 points with at most 150 eight-element blocks, covering every six-element subset. Jan de Heer’s 151-block baseline is verified; the cited lower bound is 135.",
+  "bound": {
+    "metric_name": "Number of eight-element blocks",
+    "direction": "minimize",
+    "paper_baseline": 151,
+    "best_verified": 151,
+    "next_target": 150,
+    "baseline_label": "Krug arXiv:2607.23766v1 Table 1: upper bound 151; witness by Jan de Heer, archived by the La Jolla Coverings Repository.",
+    "opposite_bound": 135,
+    "opposite_bound_label": "Krug arXiv:2607.23766v1 §7.2 Corollary 17, lifting C(13,7,5) ≥ 77.",
+    "target_description": "Exhibit a covering with at most 150 blocks."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON array of blocks. Each block is an array of eight distinct integer labels from 1 through 14. Block order and label order do not matter. All 3,003 six-element subsets must occur in at least one block. metric_value is the number of blocks.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The 151-block fixture is Jan de Heer’s archived baseline, not a new construction.",
+    "The verifier checks explicit coverings, not the cited lower-bound proof."
+  ],
+  "tags": [
+    "covering-designs",
+    "combinatorial-designs"
+  ],
+  "scouted_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "source_attribution": {
+    "origin": "Jan de Heer, 1999-11-29; archived by Daniel M. Gordon in the La Jolla Coverings Repository v1.2.1.",
+    "license": "CC BY 4.0 (upstream witness data)",
+    "url": "https://doi.org/10.5281/zenodo.24119701"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Krug §7.2, Corollary 17 and Table 1: 135 ≤ C(14,8,6) ≤ 151.",
+      "url": "https://arxiv.org/abs/2607.23766v1",
+      "arxiv_id": "2607.23766v1"
+    },
+    {
+      "kind": "other",
+      "label": "La Jolla Coverings Repository v1.2.1: Jan de Heer’s 151-block witness, CC BY 4.0.",
+      "url": "https://doi.org/10.5281/zenodo.24119701"
+    }
+  ],
+  "verified_improvements": []
+}
