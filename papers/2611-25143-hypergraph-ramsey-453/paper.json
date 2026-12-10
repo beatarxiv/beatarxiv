@@ -1,0 +1,40 @@
+{
+  "id": "2611-25143-hypergraph-ramsey-453",
+  "arxiv_id": "2611.25143v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.25143v1",
+  "title": "Two-color 3-uniform Ramsey number R(4,5;3)",
+  "authors": [
+    "Christian Lysenstøen"
+  ],
+  "published_date": "2026-11-18",
+  "category": "math.CO",
+  "status": "open",
+  "summary": "Color all triples on at least 38 vertices while avoiding a color-0 4-set and a color-1 5-set.",
+  "bound": {
+    "metric_name": "Vertices in an avoiding coloring",
+    "direction": "maximize",
+    "paper_baseline": 37,
+    "best_verified": 37,
+    "next_target": 38,
+    "baseline_label": "arXiv:2611.25143v1: 37",
+    "target_description": "Color all triples on at least 38 vertices while avoiding a color-0 4-set and a color-1 5-set."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json"
+  },
+  "tags": [
+    "ramsey-theory",
+    "hypergraphs"
+  ],
+  "source_attribution": {
+    "origin": "Christian Lysenstøen",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2611.25143v1"
+  },
+  "verified_improvements": [],
+  "non_claims": [
+    "The pinned construction is a published baseline, not a BeatArXiv improvement or a claim of optimality."
+  ]
+}
