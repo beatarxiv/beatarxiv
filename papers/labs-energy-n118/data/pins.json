@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the LABS N=118 baseline sequence (energy 807) from arXiv:2504.00987v2 Table II (CC BY 4.0).",
+  "files": {
+    "data/zhang_2025_n118_e807.json": "d34fbe374a6d06a9a3023c6620f2d675266d123d2ff4a2ce7fff666ab1edda2c"
+  }
+}

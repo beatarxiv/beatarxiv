@@ -1,0 +1,29 @@
+{
+  "family": "affine-cap-set",
+  "title": "Affine cap sets in F_3^n",
+  "definition": "An affine cap (cap set) in F_3^n = AG(n, 3) is a subset of F_3^n containing no three distinct collinear points, equivalently no distinct x, y, z with x + y + z = 0 (mod 3). The benchmark maximizes the cardinality of such a set.",
+  "params": [
+    {
+      "name": "n",
+      "description": "dimension of the affine space F_3^n",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "51E22",
+    "05B25",
+    "11B25"
+  ],
+  "xrefs": {
+    "oeis": "A090245"
+  },
+  "first_stated_in": {
+    "citation": "R. C. Bose, Mathematical theory of the symmetrical factorial design, Sankhya 8 (1947), 107-166.",
+    "year": 1947,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sequence": "00001111100000001111001111000010000010101010101100011000010001000010100101011011011011101101011001100110",
+  "source": "Zhang, Shen, Kumar, Pistoia, arXiv:2504.00987v2 (CC BY 4.0), Table II, N=104, hex 0F80F3C20AAB1844295B6ED666",
+  "url": "https://arxiv.org/abs/2504.00987v2",
+  "notes": "Pinned paper baseline witness for LABS N=104; energy 600 (merit factor 9.01)."
+}

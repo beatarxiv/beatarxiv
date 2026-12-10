@@ -1,0 +1,47 @@
+{
+  "rows": [
+    [
+      22,
+      48,
+      55,
+      99,
+      105,
+      118
+    ],
+    [
+      10,
+      45,
+      75,
+      92,
+      103,
+      117
+    ],
+    [
+      12,
+      16,
+      43,
+      80,
+      114,
+      116
+    ],
+    [
+      5,
+      20,
+      66,
+      74,
+      106,
+      115
+    ],
+    [
+      1,
+      24,
+      53,
+      91,
+      109,
+      112
+    ]
+  ],
+  "source": "Shehadeh, Kingsford, Kschischang, arXiv:2502.19517v2, Table I & Appendix A, (5,6) DTS",
+  "url": "https://arxiv.org/abs/2502.19517v2",
+  "notes": "Pinned paper baseline witness for (5,6) DTS; scope 118 (105 distinct differences)."
+}
