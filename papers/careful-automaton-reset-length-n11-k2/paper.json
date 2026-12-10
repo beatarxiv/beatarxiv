@@ -1,0 +1,80 @@
+{
+  "id": "careful-automaton-reset-length-n11-k2",
+  "problem": {
+    "family": "careful-automaton-reset-length",
+    "params": {
+      "n": 11,
+      "k": 2
+    }
+  },
+  "arxiv_id": "2108.13927v3",
+  "arxiv_url": "https://arxiv.org/abs/2108.13927v3",
+  "title": "An 11-state two-button reset puzzle",
+  "authors": [
+    "Stijn Cambie",
+    "Michiel de Bondt",
+    "Henk Don"
+  ],
+  "published_date": "2023-04-15",
+  "category": "cs.FL",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Give an 11-state two-letter partial automaton whose shortest careful reset needs at least 120 letters.",
+  "bound": {
+    "metric_name": "shortest careful reset length",
+    "direction": "maximize",
+    "paper_baseline": 119,
+    "best_verified": 119,
+    "next_target": 120,
+    "baseline_label": "Cambie, de Bondt and Don, C²₁₁ in §2 and table in §9: 119",
+    "target_description": "Give an 11-state two-letter partial automaton whose shortest careful reset needs at least 120 letters.",
+    "opposite_bound": 2036,
+    "opposite_bound_label": "2036 by counting distinct nonempty, nonsingleton subsets on a shortest route",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with keys a and b, each a length-11 list. Entry i is the image of state i (0 through 10), or null if the letter is undefined there.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "automata",
+    "synchronization",
+    "finite-search"
+  ],
+  "source_attribution": {
+    "origin": "Cambie, de Bondt and Don, transition rows reconstructed from §2 and independently replayed",
+    "license": "CC BY 4.0 source and fixture; Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2108.13927v3"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2108.13927v3",
+      "label": "Cambie, de Bondt and Don, §2 and §9",
+      "url": "https://arxiv.org/abs/2108.13927v3"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1801.10436v3",
+      "label": "de Bondt, Don and Zantema, §4 (prior 116 witness)",
+      "url": "https://arxiv.org/abs/1801.10436v3"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+  ],
+  "verified_improvements": []
+}

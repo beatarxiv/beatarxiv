@@ -1,0 +1,98 @@
+{
+  "id": "queen-domination-n75",
+  "problem": {
+    "family": "queen-domination",
+    "params": {
+      "n": 75
+    }
+  },
+  "arxiv_id": "1606.02060v2",
+  "arxiv_url": "https://arxiv.org/abs/1606.02060v2",
+  "title": "Cover a 75×75 board with queens",
+  "authors": [
+    "Patric R. J. Östergård",
+    "William D. Weakley"
+  ],
+  "published_date": "2001-03-26",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Cover the 75×75 chessboard with at most 38 queens.",
+  "bound": {
+    "metric_name": "number of queens",
+    "direction": "minimize",
+    "paper_baseline": 39,
+    "best_verified": 39,
+    "next_target": 38,
+    "baseline_label": "Östergård and Weakley exhibit a 39-queen cover of the 75×75 board",
+    "target_description": "Cover the 75×75 chessboard with at most 38 queens.",
+    "opposite_bound": 38,
+    "opposite_bound_label": "38 from Finozhenok and Weakley's general square-board lower bound",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with queens, a list of distinct zero-based [column,row] pairs in 0 through 74. Queens need not be independent.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "chessboard",
+    "domination",
+    "grid"
+  ],
+  "source_attribution": {
+    "origin": "Östergård–Weakley Q75 bound; fixture extends Jason Davies's Apache-2.0 Q74 input by one corner",
+    "license": "Apache-2.0 fixture adaptation and verifier",
+    "url": "https://github.com/jasondavies/queen-domination/blob/e1aa5ad39fc283c7c79831f3abd8a9b41f1de22d/data/frame/q74_independent_38.json"
+  },
+  "sources": [
+    {
+      "kind": "doi",
+      "doi": "10.37236/1573",
+      "label": "Östergård and Weakley, §5, printed pp. 12–13 and p. 17",
+      "url": "https://doi.org/10.37236/1573"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1606.02060v2",
+      "label": "Bozóki et al., §2 (odd square range including 75)",
+      "url": "https://arxiv.org/abs/1606.02060v2"
+    },
+    {
+      "kind": "journal",
+      "label": "Finozhenok and Weakley, opposite bound",
+      "url": "https://ajc.maths.uq.edu.au/pdf/37/ajc_v37_p295.pdf"
+    },
+    {
+      "kind": "preprint",
+      "label": "Davies, certified queen domination numbers up to n=74, Corollary 1.2",
+      "url": "https://hexagonmath.org/2612.00146v2"
+    },
+    {
+      "kind": "other",
+      "label": "Davies, version-pinned Q74 source placement",
+      "url": "https://github.com/jasondavies/queen-domination/blob/e1aa5ad39fc283c7c79831f3abd8a9b41f1de22d/data/frame/q74_independent_38.json"
+    },
+    {
+      "kind": "other",
+      "label": "Davies, Apache License 2.0",
+      "url": "https://github.com/jasondavies/queen-domination/blob/e1aa5ad39fc283c7c79831f3abd8a9b41f1de22d/LICENSE"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+  ],
+  "verified_improvements": []
+}

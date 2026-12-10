@@ -1,0 +1,16 @@
+{
+  "family": "polyomino-deep-holes",
+  "title": "Deep holes in polyominoes",
+  "definition": "Among edge-connected unions of exactly n unit grid cells, maximize bounded components of the complement whose closures do not intersect any other complement component, including the exterior.",
+  "params": [
+    {
+      "name": "n",
+      "description": "Number of occupied unit cells",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05B50",
+    "52C20"
+  ]
+}

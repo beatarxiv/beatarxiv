@@ -1,0 +1,74 @@
+{
+  "id": "sudoku-max-min-clues-b4",
+  "problem": {
+    "family": "sudoku-max-min-clues",
+    "params": {
+      "b": 4
+    }
+  },
+  "arxiv_id": "2607.05728v1",
+  "arxiv_url": "https://arxiv.org/abs/2607.05728v1",
+  "title": "A 16×16 Sudoku requiring more than 80 clues",
+  "authors": [
+    "David Eppstein",
+    "Xinyu (Cindy) Zhang"
+  ],
+  "published_date": "2026-07-07",
+  "category": "cs.DM",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Certify a completed 16×16 Sudoku that needs at least 81 clues to identify it uniquely.",
+  "bound": {
+    "metric_name": "certified minimum required clues (lower bound)",
+    "direction": "maximize",
+    "paper_baseline": 80,
+    "best_verified": 80,
+    "next_target": 81,
+    "baseline_label": "Eppstein and Zhang, §4: a completed grid requiring at least 80 clues",
+    "target_description": "Certify a completed 16×16 Sudoku that needs at least 81 clues to identify it uniquely.",
+    "opposite_bound": 225,
+    "opposite_bound_label": "225 by revealing the upper-left 15 by 15 subgrid",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with grid (256 row-major integers in 0 through 15) and components. Each component has trades (lists of [zero-based cell index,new symbol] changes) and lower (certified hitting-set lower bound). The metric is the sum of certified lower values.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "sudoku",
+    "hitting-set",
+    "certificates"
+  ],
+  "source_attribution": {
+    "origin": "Eppstein and Zhang §4; independently generated completed grid and 320 alternative-completion certificates",
+    "license": "CC BY 4.0 source and fixture; Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2607.05728v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2607.05728v1",
+      "label": "Eppstein and Zhang, §4, explicit 16×16 lower-bound construction",
+      "url": "https://arxiv.org/abs/2607.05728v1"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof.",
+    "Not the minimum over all grids or the largest inclusion-minimal clue set.",
+    "A score is a certified lower bound for this grid, not necessarily its exact defining number."
+  ],
+  "verified_improvements": []
+}

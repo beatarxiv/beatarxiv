@@ -1,0 +1,16 @@
+{
+  "family": "sudoku-max-min-clues",
+  "title": "Worst-case minimum Sudoku clues",
+  "definition": "For solved Sudoku grids with b by b boxes and b squared symbols, maximize over grids the least number of entries that uniquely determine their full grid.",
+  "params": [
+    {
+      "name": "b",
+      "description": "Box side; full grid side is b squared",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05B15",
+    "05B30"
+  ]
+}
