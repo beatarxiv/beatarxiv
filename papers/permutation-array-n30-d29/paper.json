@@ -1,0 +1,76 @@
+{
+  "id": "permutation-array-n30-d29",
+  "problem": {
+    "family": "permutation-array",
+    "params": {
+      "n": 30,
+      "d": 29
+    }
+  },
+  "arxiv_id": "2612.06826",
+  "arxiv_url": "https://arxiv.org/abs/2612.06826",
+  "title": "Efficient Decoding of Permutation Arrays in the Hamming Metric",
+  "authors": [
+    "Sergey Bereg",
+    "Md Sanaullah Miah",
+    "Md Saiful Islam"
+  ],
+  "published_date": "2026-12-04",
+  "category": "cs.IT",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Improve the lower bound M(30, 29) >= 176 on the maximum size of a permutation array of length 30 with minimum Hamming distance 29, newly established in Table 1 of arXiv:2612.06826 via partition-and-extension on AGL(1, 29).",
+  "bound": {
+    "metric_name": "number of permutations in (30, 29)-PA",
+    "direction": "maximize",
+    "paper_baseline": 176,
+    "best_verified": 176,
+    "next_target": 177,
+    "baseline_label": "arXiv:2612.06826 Table 1: M(30, 29) >= 176",
+    "target_description": "Exhibit a set of at least 177 permutations of {0, ..., 29} with pairwise Hamming distance at least 29.",
+    "opposite_bound": 870,
+    "opposite_bound_label": "Elementary pigeonhole upper bound: M(n, n-1) <= n(n-1) = 870"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 30, \"d\": 29, \"permutations\": [[30 distinct ints in 0..29], ...]}. metric_value is the number of permutations.",
+    "witness_example": "data/baseline_size176.json"
+  },
+  "non_claims": [
+    "The baseline 176 comes from an affine partition-and-extension heuristic on AGL(1, 29) and is not claimed optimal; this is an accessible search target with substantial headroom below 870.",
+    "A verified witness certifies M(30, 29) >= k for the Hamming metric only and does not constitute journal peer review."
+  ],
+  "tags": [
+    "permutation-codes",
+    "coding-theory",
+    "hamming-distance",
+    "partition-and-extension",
+    "warm-up"
+  ],
+  "source_attribution": {
+    "origin": "S. Bereg, M. S. Miah & M. S. Islam (arXiv:2612.06826, Dec 2026)",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2612.06826"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "S. Bereg, M. S. Miah & M. S. Islam (2026), Efficient Decoding of Permutation Arrays in the Hamming Metric",
+      "url": "https://arxiv.org/abs/2612.06826",
+      "arxiv_id": "2612.06826"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  }
+}
