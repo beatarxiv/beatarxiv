@@ -135,7 +135,10 @@ It has read-only permissions and no secrets.
    - Only added or modified regular files (mode `100644`). No deletions or executables.
    - Locked `paper.json` fields: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
      `authors`, `published_date`, `verification`, `non_claims`,
-     `bound.paper_baseline`, `bound.direction`, `bound.metric_name`, `problem`, and `aliases`.
+     `bound.paper_baseline`, `bound.direction`, `bound.metric_name`, `problem`, `aliases`,
+     `bound.opposite_bound`, `bound.opposite_bound_label`, and `bound.known_exact`.
+     `status` may move between `open` and `beaten` with the records, but only a maintainer
+     may set or clear `closed`.
    - Everything else is blocked, including this file.
 2. **Validation** (`scripts/validate.py --verifiers`).
    - Checks every `paper.json` and profile against the schemas.

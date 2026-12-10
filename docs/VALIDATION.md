@@ -19,7 +19,9 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    Everything else is blocked, as are deletions, renames, and executable files. These fields of
    an existing `paper.json` are locked: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
    `authors`, `published_date`, `verification`, `non_claims`, `bound.paper_baseline`,
-   `bound.direction`, `bound.metric_name`, `problem`, and `aliases`.
+   `bound.direction`, `bound.metric_name`, `problem`, `aliases`, `bound.opposite_bound`,
+   `bound.opposite_bound_label`, and `bound.known_exact`. `status` may move between `open` and
+   `beaten` with the records, but only a maintainer may set or clear `closed`.
 5. **Two trust tiers & safe auto-merge:** Because running untrusted PR code carries risk, `ci.yml`
    runs strictly on `pull_request`/`push` with `contents: read` and zero secrets.
    - **Tier 1 (data-only PRs on existing benchmarks — beats, literature records, provenance):**
