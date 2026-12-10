@@ -1,0 +1,80 @@
+{
+  "id": "ramsey-s5-t5",
+  "problem": {
+    "family": "ramsey",
+    "params": {
+      "s": 5,
+      "t": 5
+    }
+  },
+  "arxiv_id": "2409.15709",
+  "arxiv_url": "https://arxiv.org/abs/2409.15709",
+  "title": "R(5,5) <= 46",
+  "authors": [
+    "Vigleik Angeltveit",
+    "Brendan D. McKay"
+  ],
+  "published_date": "2024-09-24",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Beat the classic 42-vertex R(5,5)-free graph (Exoo 1989; McKay-Radziszowski 1997), which certifies R(5, 5) >= 43 against the upper bound R(5, 5) <= 46 of Angeltveit and McKay (arXiv:2409.15709), by exhibiting a verified simple graph on n >= 43 vertices with no 5-clique and no independent set of size 5.",
+  "bound": {
+    "metric_name": "R(5, 5) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 43,
+    "best_verified": 43,
+    "next_target": 44,
+    "baseline_label": "Exoo (1989) / McKay-Radziszowski (1997): R(5, 5) >= 43 (42-vertex witness)",
+    "target_description": "Exhibit an explicit simple graph on n >= 43 vertices containing no K_5 and no independent set of size 5, certifying R(5, 5) >= n + 1 >= 44.",
+    "opposite_bound": 46,
+    "opposite_bound_label": "Angeltveit-McKay (arXiv:2409.15709): R(5, 5) <= 46"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"s\": 5, \"t\": 5, \"n\": <int>, \"edges\": [[u, v], ...]} describing a simple graph on vertices 0..n-1 with no 5-clique and no independent set of size 5. metric_value is n + 1 (the certified lower bound on R(5, 5)).",
+    "witness_example": "data/exoo_mckay_r55_n42.json"
+  },
+  "non_claims": [
+    "The pinned 42-vertex witness is one of the 656 known (5,5)-Ramsey graphs on 42 vertices (Exoo 1989; McKay-Radziszowski 1997); arXiv:2409.15709 establishes the upper bound R(5,5) <= 46.",
+    "verify.py checks constructive lower-bound witnesses only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "ramsey-numbers",
+    "ramsey-theory",
+    "extremal-graph-theory",
+    "cliques",
+    "sat"
+  ],
+  "source_attribution": {
+    "origin": "V. Angeltveit & B. D. McKay (arXiv:2409.15709, Sep 2024); 42-vertex witness from B. D. McKay r55_42some.g6 (Exoo 1989)",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2409.15709"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Angeltveit and McKay, R(5,5) <= 46 (arXiv:2409.15709)",
+      "url": "https://arxiv.org/abs/2409.15709",
+      "arxiv_id": "2409.15709"
+    },
+    {
+      "kind": "other",
+      "label": "B. D. McKay Ramsey graph repository (r55_42some.g6)",
+      "url": "https://users.cecs.anu.edu.au/~bdm/data/ramsey.html"
+    }
+  ],
+  "verified_improvements": []
+}

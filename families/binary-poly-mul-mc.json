@@ -1,0 +1,17 @@
+{
+  "family": "binary-poly-mul-mc",
+  "title": "Unrestricted Boolean multiplicative complexity of n-term binary polynomial multiplication",
+  "definition": "The minimum number of 2-input AND gates in an unrestricted Boolean circuit over the basis {XOR, AND, NOT} (allowing arbitrary nonlinear intermediate reuse) computing the 2n-1 output coefficients of the product of two n-term polynomials over F_2.",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of terms in each input polynomial over F_2",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "68Q17",
+    "68Q15",
+    "06E30"
+  ]
+}

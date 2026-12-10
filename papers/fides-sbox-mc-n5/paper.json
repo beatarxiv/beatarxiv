@@ -1,0 +1,75 @@
+{
+  "id": "fides-sbox-mc-n5",
+  "problem": {
+    "family": "fides-sbox-mc",
+    "params": {
+      "n": 5
+    }
+  },
+  "arxiv_id": "2405.20713",
+  "arxiv_url": "https://arxiv.org/abs/2405.20713",
+  "title": "Fast Evaluation of S-boxes with Garbled Circuits",
+  "authors": [
+    "Erik Pohle",
+    "Aysajan Abidin",
+    "Bart Preneel"
+  ],
+  "published_date": "2024-05-31",
+  "category": "cs.CR",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Improve the 10-AND Boolean circuit upper bound for the Fides-80 5-bit cryptographic S-box reported in Appendix B-C (Figure 8) of arXiv:2405.20713, an accessible circuit-minimization warm-up target over {XOR, AND, NOT}.",
+  "bound": {
+    "metric_name": "AND gates for Fides-80 5-bit S-box",
+    "direction": "minimize",
+    "paper_baseline": 10,
+    "best_verified": 10,
+    "next_target": 9,
+    "baseline_label": "arXiv:2405.20713 Appendix B-C Figure 8: 10 AND gates",
+    "target_description": "Exhibit an XOR-AND-NOT Boolean circuit computing the Fides-80 5-bit S-box using at most 9 two-input AND gates.",
+    "opposite_bound": 5,
+    "opposite_bound_label": "Linear algebra lower bound: 5 output bits are linearly independent modulo affine functions"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"inputs\": 5, \"gates\": [{\"op\": \"XOR\"|\"AND\"|\"NOT\", \"in\": [wire_indices]}, ...], \"outputs\": [5 wire_indices]} computing the Fides-80 5-bit S-box. metric_value is the count of AND gates.",
+    "witness_example": "data/baseline_and10.json"
+  },
+  "non_claims": [
+    "arXiv:2405.20713 reports a 10-AND implementation of the Fides-80 5-bit S-box without claiming optimality; beating 10 improves on that paper baseline and serves as an accessible warm-up target rather than a claim of a new cryptographic record.",
+    "The verifier checks functional equivalence and AND-gate count only, not multiplicative depth, XOR count, or side-channel masking properties."
+  ],
+  "tags": [
+    "s-box",
+    "multiplicative-complexity",
+    "boolean-circuits",
+    "cryptography",
+    "warm-up"
+  ],
+  "source_attribution": {
+    "origin": "E. Pohle, A. Abidin & B. Preneel (arXiv:2405.20713, May 2024)",
+    "license": "arXiv perpetual non-exclusive license / Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2405.20713"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "E. Pohle, A. Abidin & B. Preneel (2024), Fast Evaluation of S-boxes with Garbled Circuits",
+      "url": "https://arxiv.org/abs/2405.20713",
+      "arxiv_id": "2405.20713"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  }
+}
