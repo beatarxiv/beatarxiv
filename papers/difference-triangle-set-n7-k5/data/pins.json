@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the (7,5) difference triangle set baseline (scope 112) from arXiv:2502.19517v2 Appendix A.",
+  "files": {
+    "data/shehadeh_2025_n7_k5_s112.json": "7a227d5abc2d5bacb36d8531bbc10e415823da508e917acabefc6dbd655bf7aa"
+  }
+}

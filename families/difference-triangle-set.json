@@ -1,0 +1,31 @@
+{
+  "family": "difference-triangle-set",
+  "title": "Difference triangle sets: minimum scope m(n, k)",
+  "definition": "An (n, k) difference triangle set is a list of n rows, each a strictly increasing list of k + 1 integers starting at 0, such that the n * k * (k + 1) / 2 differences between two entries of the same row are all distinct across the whole array. Its scope is the largest entry. The quantity m(n, k) is the smallest possible scope. An explicit array certifies an upper bound on m(n, k).",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of rows",
+      "minimum": 1
+    },
+    {
+      "name": "k",
+      "description": "number of marks per row after the leading zero",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05B10",
+    "94B10"
+  ],
+  "first_stated_in": {
+    "citation": "J. P. Robinson and A. J. Bernstein, A class of binary recurrent codes with limited error propagation, IEEE Transactions on Information Theory 13(1) (1967), 106-113.",
+    "year": 1967,
+    "note": "Introduced difference triangles for convolutional self-orthogonal codes; T. Klove (IEEE Trans. Inf. Theory 35(4), 1989, 879-886) systematized the notation m(n, k) and bounds.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

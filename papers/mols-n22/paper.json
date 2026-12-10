@@ -1,0 +1,76 @@
+{
+  "id": "mols-n22",
+  "problem": {
+    "family": "mols",
+    "params": {
+      "n": 22
+    }
+  },
+  "arxiv_id": "2611.16299v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.16299v1",
+  "title": "Mutually orthogonal Latin squares of order 22",
+  "authors": [
+    "Christopher D. Rosin"
+  ],
+  "published_date": "2026-11-12",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Construct five or more mutually orthogonal Latin squares of order 22, improving on Christopher D. Rosin's pinned 4-MOLS construction from arXiv:2611.16299v1.",
+  "bound": {
+    "metric_name": "Number of mutually orthogonal Latin squares",
+    "direction": "maximize",
+    "paper_baseline": 4,
+    "best_verified": 4,
+    "next_target": 5,
+    "baseline_label": "arXiv:2611.16299v1: 4 MOLS of order 22",
+    "target_description": "Construct five mutually orthogonal Latin squares of order 22.",
+    "opposite_bound": 18,
+    "opposite_bound_label": "Rosin §1 cites the upper bound of 18 for order 22."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"squares\": [...]} with 1 to 21 Latin squares of order 22 (each a 22x22 array of ints 0..21) that are pairwise orthogonal. metric_value is len(squares).",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The pinned 4-MOLS construction is a published baseline from arXiv:2611.16299v1 (credited to GPT-6 Astra; independently tied by Shoal), not a BeatArXiv improvement or optimality claim.",
+    "verify.py checks constructive MOLS witnesses only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "latin-squares",
+    "combinatorial-designs",
+    "mols"
+  ],
+  "source_attribution": {
+    "origin": "Christopher D. Rosin",
+    "license": "MIT (upstream witness data)",
+    "url": "https://arxiv.org/abs/2611.16299v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Christopher D. Rosin, Mutually orthogonal Latin squares of order 22 (arXiv:2611.16299v1)",
+      "url": "https://arxiv.org/abs/2611.16299v1",
+      "arxiv_id": "2611.16299v1"
+    },
+    {
+      "kind": "other",
+      "label": "Constructive-Codes/MOLS author data (mols_022_04.txt.gz)",
+      "url": "https://github.com/Constructive-Codes/MOLS/blob/8fd0ea0f22c29b60b9c7c7a694bc9ae594e0af05/mols/mols_022_04.txt.gz"
+    }
+  ],
+  "verified_improvements": []
+}

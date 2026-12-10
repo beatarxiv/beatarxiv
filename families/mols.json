@@ -1,0 +1,28 @@
+{
+  "family": "mols",
+  "title": "Mutually orthogonal Latin squares N(n)",
+  "definition": "N(n) is the maximum number of mutually orthogonal Latin squares (MOLS) of order n: n x n arrays on n symbols where each symbol appears once in every row and column, and superimposing any two distinct squares yields all n^2 ordered pairs.",
+  "params": [
+    {
+      "name": "n",
+      "description": "order of the Latin squares",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05B15",
+    "05B25"
+  ],
+  "xrefs": {
+    "oeis": "A001438"
+  },
+  "first_stated_in": {
+    "citation": "L. Euler, Recherches sur une nouvelle espece de quarres magiques, Verhandelingen uitgegeven door het Zeeuwsch Genootschap der Wetenschappen te Vlissingen 9 (1782), 85-239.",
+    "year": 1782,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}
