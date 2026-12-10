@@ -314,3 +314,81 @@ def test_pr_guard_with_dummy_branches(tmp_path: Path) -> None:
     assert any("protected infrastructure" in e for e in errs)
     assert any("existing verifiers" in e for e in errs)
     assert any("protected fields" in e for e in errs)
+
+
+def test_problem_first_doi_sources_and_literature_lane() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import build_site
+    import validate
+
+    # Non-arXiv problem anchored solely by Zenodo DOI + multiple sources + Lane 2 literature record
+    prob = {
+        "id": "demo-zenodo-bound",
+        "primary_doi": "10.5281/zenodo.1234567",
+        "title": "Demo Zenodo Bound Problem",
+        "authors": ["Ada Lovelace"],
+        "published_date": "2026-12-01",
+        "category": "cs.DS",
+        "status": "open",
+        "summary": "A problem-first benchmark anchored by a Zenodo DOI without requiring an arXiv ID.",
+        "bound": {
+            "metric_name": "comparator count",
+            "direction": "minimize",
+            "paper_baseline": 93,
+            "best_verified": 71,
+            "next_target": 70,
+            "baseline_label": "Initial upper bound 93",
+            "target_description": "Find a valid construction of size <= 70.",
+            "opposite_bound": 62,
+            "opposite_bound_label": "Theoretical lower bound",
+            "known_exact": False,
+        },
+        "verification": {"kind": "executable-verifier", "verifier": "verify.py"},
+        "tags": ["algorithms", "zenodo"],
+        "source_attribution": {
+            "origin": "Zenodo record",
+            "license": "CC-BY-4.0",
+            "url": "https://doi.org/10.5281/zenodo.1234567",
+        },
+        "sources": [
+            {
+                "kind": "zenodo",
+                "label": "Zenodo 10.5281/zenodo.1234567",
+                "url": "https://doi.org/10.5281/zenodo.1234567",
+                "doi": "10.5281/zenodo.1234567",
+            }
+        ],
+        "literature_records": [
+            {
+                "author": "Christopher D. Rosin",
+                "date": "2019-01-01",
+                "metric_value": 71,
+                "summary": "Published upper bound 71 missed by later baseline.",
+                "reported_by": {"contributor": "Alice", "handle": "alice", "date": "2026-12-09"},
+            }
+        ],
+        "formalized_by": {"contributor": "Bob", "handle": "bob", "date": "2026-12-09"},
+        "audited_by": {"contributor": "Carol", "handle": "carol", "date": "2026-12-09"},
+        "verified_improvements": [],
+    }
+    assert validate.validate_paper_data(prob, "demo-zenodo-bound") == []
+
+    # Frontier comparison separates witness validity from best_verified
+    ok, msg = validate.check_frontier_submission(prob, 90)
+    assert not ok and "Valid witness (90), but 71 is already known." == msg
+    ok2, _ = validate.check_frontier_submission(prob, 70)
+    assert ok2
+
+    # Build helpers handle non-arXiv sources & literature catch-up Scout credit cleanly
+    label, short_id, url = build_site._source_ref(prob)
+    assert label == "DOI:10.5281/zenodo.1234567"
+    assert short_id == "10.5281/zenodo.1234567"
+    assert url == "https://doi.org/10.5281/zenodo.1234567"
+
+    lb = build_site.compute_leaderboards([prob])
+    scouts = {r["handle"]: r for r in lb["scouts"]}
+    assert scouts["alice"]["points"] == 75
+    assert "alice" not in {r["handle"] for r in lb["breakers"]}
+    html_out = build_site.render_site_html([prob])
+    assert "DOI:10.5281/zenodo.1234567" in html_out
+    assert "Christopher D. Rosin" in html_out

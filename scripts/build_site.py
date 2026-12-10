@@ -176,6 +176,21 @@ def _render_profile_badges(handle: str, profiles: dict[str, dict[str, Any]]) -> 
     return aff + ((" " + "".join(pills)) if pills else "")
 
 
+def _source_ref(p: dict[str, Any]) -> tuple[str, str, str]:
+    """Return (badge_label, short_id, canonical_url) regardless of source repository."""
+    if p.get("arxiv_id"):
+        aid = p["arxiv_id"]
+        return f"arXiv:{aid}", aid, p.get("arxiv_url") or f"https://arxiv.org/abs/{aid}"
+    if p.get("primary_doi"):
+        doi = p["primary_doi"]
+        return f"DOI:{doi}", doi, f"https://doi.org/{doi}"
+    srcs = p.get("sources") or []
+    if srcs:
+        s0 = srcs[0]
+        return s0["label"], p["id"], s0["url"]
+    return p["id"], p["id"], p["source_attribution"]["url"]
+
+
 def compute_beat_points(baseline: float, metric_val: float, is_first_blood: bool) -> int:
     """Normalized score: 100 base + 50 first-blood + up to 200 for relative log gain."""
     pts = 100 + (50 if is_first_blood else 0)
@@ -200,6 +215,15 @@ def compute_leaderboards(papers: list[dict[str, Any]]) -> dict[str, list[dict[st
             )
             row["papers"] += 1
             row["points"] += 50  # base curation score
+
+        for rec in p.get("literature_records", []):
+            rb = rec.get("reported_by")
+            if isinstance(rb, dict):
+                rrow = scouts.setdefault(
+                    rb["handle"],
+                    {"contributor": rb["contributor"], "handle": rb["handle"], "papers": 0, "beaten": 0, "points": 0},
+                )
+                rrow["points"] += 75  # literature catch-up credit (does not inflate Breaker score)
 
         base = p["bound"]["paper_baseline"]
         imps = p.get("verified_improvements", [])
@@ -246,15 +270,14 @@ def render_readme_table(papers: list[dict[str, Any]]) -> str:
     ]
     for p in papers:
         pid = p["id"]
-        aid = p["arxiv_id"]
-        aurl = p["arxiv_url"]
+        src_label, short_id, src_url = _source_ref(p)
         cat = f"`{p['category']}`"
         status = f"`{p['status']}`"
         b = p["bound"]
         link = f"[`{pid}`](papers/{pid}/README.md)"
-        arxiv_link = f"[`{aid}`]({aurl})"
+        src_link = f"[`{short_id}`]({src_url})"
         lines.append(
-            f"| {link} | {arxiv_link} | {cat} | {status} | {b['paper_baseline']} | **{b['best_verified']}** | {b['next_target']} |"
+            f"| {link} | {src_link} | {cat} | {status} | {b['paper_baseline']} | **{b['best_verified']}** | {b['next_target']} |"
         )
     return "\n".join(lines)
 
@@ -303,6 +326,14 @@ def _render_sparkline_svg(p: dict[str, Any]) -> str:
     pts: list[tuple[str, float, str]] = [
         (p["published_date"], float(b["paper_baseline"]), f"Paper baseline: {b['paper_baseline']} ({p['published_date']})")
     ]
+    for rec in p.get("literature_records", []):
+        pts.append(
+            (
+                rec["date"],
+                float(rec["metric_value"]),
+                f"Literature: {rec['metric_value']} by {rec['author']} ({rec['date']})",
+            )
+        )
     for imp in p.get("verified_improvements", []):
         pts.append(
             (
@@ -373,6 +404,16 @@ def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, A
                 "kind": "baseline",
             }
         ]
+        for rec in p.get("literature_records", []):
+            points.append(
+                {
+                    "date": rec["date"],
+                    "value": rec["metric_value"],
+                    "label": rec["author"],
+                    "actor": "Literature record",
+                    "kind": "literature",
+                }
+            )
         for imp in p.get("verified_improvements", []):
             points.append(
                 {
@@ -383,10 +424,11 @@ def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, A
                     "kind": "verified",
                 }
             )
+        _, short_id, _ = _source_ref(p)
         payload.append(
             {
                 "id": p["id"],
-                "arxiv_id": p["arxiv_id"],
+                "arxiv_id": short_id,
                 "title": p["title"],
                 "metric_name": b["metric_name"],
                 "direction": b["direction"],
@@ -413,9 +455,10 @@ def _build_network_payload(papers: list[dict[str, Any]]) -> dict[str, Any]:
     for p in papers:
         pid = p["id"]
         pnode = f"paper:{pid}"
+        src_label, _, _ = _source_ref(p)
         add_node(
             pnode,
-            f"arXiv:{p['arxiv_id']}",
+            src_label,
             "paper",
             status=p["status"],
             paper_id=pid,
@@ -469,7 +512,7 @@ def render_site_html(
     default_prog_id = next((p["id"] for p in papers if p.get("verified_improvements")), papers[0]["id"] if papers else "")
     prog_options = "\n".join(
         f'<option value="{html.escape(p["id"])}"{" selected" if p["id"] == default_prog_id else ""}>'
-        f'arXiv:{html.escape(p["arxiv_id"])} — {html.escape(p["title"][:68])}</option>'
+        f'{html.escape(_source_ref(p)[0])} — {html.escape(p["title"][:68])}</option>'
         for p in papers
     )
 
@@ -480,6 +523,7 @@ def render_site_html(
 
     board_rows: list[str] = []
     for p in papers:
+        _, short_id, src_url = _source_ref(p)
         for imp in p.get("verified_improvements", []):
             model_str = f" <span class=\"muted\">({html.escape(imp['model'])})</span>" if imp.get("model") else ""
             doi_link = (
@@ -489,7 +533,7 @@ def render_site_html(
             )
             board_rows.append(
                 "<tr>"
-                f"<td><a href=\"{html.escape(p['arxiv_url'])}\" target=\"_blank\" rel=\"noopener\"><code>{html.escape(p['arxiv_id'])}</code></a></td>"
+                f"<td><a href=\"{html.escape(src_url)}\" target=\"_blank\" rel=\"noopener\"><code>{html.escape(short_id)}</code></a></td>"
                 f"<td>{html.escape(imp['contributor'])} (<code>@{html.escape(imp['handle'])}</code>){_render_profile_badges(imp['handle'], profiles)}{model_str}</td>"
                 f"<td><strong>{html.escape(str(imp['metric_value']))}</strong></td>"
                 f"<td>{html.escape(imp['summary'])}</td>"
@@ -544,8 +588,10 @@ def render_site_html(
     repo_base = "https://github.com/queelius/beatarxiv/blob/main/papers"
     for p in papers:
         pid = html.escape(p["id"])
-        aid = html.escape(p["arxiv_id"])
-        aurl = html.escape(p["arxiv_url"])
+        src_label_raw, short_id_raw, src_url_raw = _source_ref(p)
+        src_label = html.escape(src_label_raw)
+        aid = html.escape(short_id_raw)
+        aurl = html.escape(src_url_raw)
         title = html.escape(p["title"])
         cat = html.escape(p["category"])
         status = html.escape(p["status"])
@@ -567,18 +613,22 @@ def render_site_html(
                 break
 
         search_blob = html.escape(
-            f"{p['id']} {p['arxiv_id']} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
+            f"{p['id']} {short_id_raw} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
         )
         opp_row = ""
         if b.get("opposite_bound") is not None:
             opp_title = "Exact Target" if b.get("known_exact") else ("Known Upper" if b["direction"] == "maximize" else "Known Lower")
             opp_lbl = f" ({html.escape(b['opposite_bound_label'])})" if b.get("opposite_bound_label") else ""
             opp_row = f"<dt>{opp_title}</dt><dd><strong>{html.escape(str(b['opposite_bound']))}</strong>{opp_lbl}</dd>"
+        lit_row = ""
+        if p.get("literature_records"):
+            lit_parts = [f"{html.escape(r['author'])}: <strong>{html.escape(str(r['metric_value']))}</strong> ({html.escape(r['date'])})" for r in p["literature_records"]]
+            lit_row = f"<dt>Literature</dt><dd>{' · '.join(lit_parts)}</dd>"
         cards.append(
             f"""<article class="card" id="paper-{pid}" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
   <div class="card-top">
     <div class="card-top-left">
-      <a class="arxiv-pill" href="{aurl}" target="_blank" rel="noopener">arXiv:{aid}</a>
+      <a class="arxiv-pill" href="{aurl}" target="_blank" rel="noopener">{src_label}</a>
       <span class="pub-meta">{authors_str} &middot; {pub_date}{scout_note}</span>
     </div>
     <div class="badges">
@@ -599,6 +649,7 @@ def render_site_html(
     <dt>Target</dt>
     <dd class="target-text">{html.escape(b['target_description'])}</dd>
     {opp_row}
+    {lit_row}
   </dl>
   {_render_sparkline_svg(p)}
   <div class="tags">{tags_html}</div>
@@ -1537,9 +1588,10 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
     ]
     for p in papers:
         pid = p["id"]
+        src_label, _, _ = _source_ref(p)
         b = p["bound"]
         lines.append(
-            f"- [`arXiv:{p['arxiv_id']}` — {p['title']}](https://github.com/queelius/beatarxiv/blob/main/papers/{pid}/README.md): "
+            f"- [`{src_label}` — {p['title']}](https://github.com/queelius/beatarxiv/blob/main/papers/{pid}/README.md): "
             f"status=`{p['status']}`, metric=`{b['metric_name']}` ({b['direction']}), "
             f"baseline={b['paper_baseline']}, best_verified={b['best_verified']}, next_target={b['next_target']}"
         )

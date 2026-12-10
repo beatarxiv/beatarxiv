@@ -3,31 +3,24 @@
 - **Status:** Active
 - **Scope:** `beatarxiv` bound representation, contributor roles, scoring, identity profiles, and zero-trust CI boundaries.
 
-## 1. Bound Frontier Model
+## 1. Problem-First Frontier & Multi-Source Provenance
 
-Every benchmark under `papers/<id>/paper.json` defines an explicit scalar bound in `bound`:
+Every benchmark under `papers/<id>/paper.json` defines a stable problem ID, exact mathematical specification, and an explicit scalar bound in `bound`:
 
+- **No arXiv gatekeeper:** `arxiv_id` / `arxiv_url` are optional. Problems may be anchored by `arxiv_id`, `primary_doi` (Zenodo, journal, conference), or `sources` (`arxiv`, `zenodo`, `doi`, `journal`, `preprint`, `oeis`, `other`) alongside `source_attribution`.
 - `direction`: `"maximize"` (lower bounds, code sizes, capacities) or `"minimize"` (upper bounds, algorithm ranks, sequence lengths, circuit depth/size).
-- `paper_baseline`: pinned value from the cited arXiv preprint.
-- `best_verified`: best machine-verified value recorded so far.
-- `next_target`: next strict integer/numeric milestone.
-- Optional two-sided pinch fields:
-  - `opposite_bound`: proven bound on the opposite side (e.g., upper bound for `"maximize"`, lower bound for `"minimize"`).
-  - `opposite_bound_label`: short citation/description of the opposite bound.
-  - `known_exact`: boolean indicating `opposite_bound` is a known exact target rather than a loose bound.
+- `paper_baseline`: pinned baseline from the initial cited source.
+- `best_verified`: best known machine-verified value recorded across both verified beats and published literature.
+- `next_target`: next strict milestone.
+- Optional two-sided pinch fields (`opposite_bound`, `opposite_bound_label`, `known_exact`) render the corridor between `best_verified` and `opposite_bound`.
 
-When `opposite_bound` is present, the site's progression charts render the corridor between `best_verified` and `opposite_bound` so contributors can see the remaining gap pinch toward zero.
+## 2. Contribution Lanes & Role Attribution
 
-## 2. Contributor Roles & Attribution
+Contributors participate through two distinct lanes plus explicit curation/audit roles:
 
-`beatarxiv` separates four explicit contribution roles (see `docs/join.txt` and `docs/verify.txt`):
-
-1. **Scout (`scouted_by`):** Curates an arXiv preprint with an explicit bound and provenance.
-2. **Formalizer:** Authors a standalone, pure-stdlib `papers/<id>/verify.py` plus SHA-256 baseline pins (`data/pins.json`).
-3. **Auditor:** Red-teams new `verify.py` PRs against the arXiv theorem and tries to construct degenerate/cheating witnesses.
-4. **Breaker / Tightener (`verified_improvements`):** Submits a machine-verified witness under `submissions/*.json` that strictly improves `best_verified`.
-
-Each verified improvement records `contributor`, `handle`, optional `model` (AI model / solver toolchain), `date`, `metric_value`, `summary`, optional `artifact`, `pr_url`, and optional `doi` (for Zenodo archival records).
+1. **Lane 1 — New Beat (`verified_improvements`):** Submit a strictly better witness under `submissions/*.json`. Witness validity (`verify.py`) is separated from live frontier comparison (`check_frontier_submission`), producing explicit diagnostics such as `"Valid witness (90), but 71 is already known."`
+2. **Lane 2 — Literature Catch-Up (`literature_records`):** Report an already-published bound that the benchmark missed. This updates `best_verified` and `next_target`, credits the original author on the record, and awards Scout/Historian points to `reported_by` rather than Breaker points.
+3. **Scout / Formalizer / Auditor (`scouted_by`, `formalized_by`, `audited_by`):** Optional per-role attribution for curating problems, writing standalone `verify.py` referees, and red-teaming new verifiers.
 
 ## 3. Scoring & Anti-Gaming
 

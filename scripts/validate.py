@@ -94,11 +94,15 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         return ["root must be a JSON object"]
 
     required = {
-        "id", "arxiv_id", "arxiv_url", "title", "authors", "published_date",
+        "id", "title", "authors", "published_date",
         "category", "status", "summary", "bound", "verification", "tags",
         "source_attribution", "verified_improvements",
     }
-    allowed = required | {"non_claims", "scouted_by"}
+    allowed = required | {
+        "arxiv_id", "arxiv_url", "primary_doi", "sources",
+        "literature_records", "non_claims", "scouted_by",
+        "formalized_by", "audited_by",
+    }
     errors: list[str] = []
 
     missing = sorted(required - set(data.keys()))
@@ -116,12 +120,15 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
 
     aid = data.get("arxiv_id")
     aurl = data.get("arxiv_url")
-    if not isinstance(aid, str) or not ARXIV_ID_RE.match(aid):
+    if aid is not None and (not isinstance(aid, str) or not ARXIV_ID_RE.match(aid)):
         errors.append(f"invalid arxiv_id: {aid!r}")
-    if not isinstance(aurl, str) or not ARXIV_URL_RE.match(aurl):
+    if aurl is not None and (not isinstance(aurl, str) or not ARXIV_URL_RE.match(aurl)):
         errors.append(f"invalid arxiv_url: {aurl!r}")
-    elif isinstance(aid, str) and not aurl.endswith(aid):
+    if isinstance(aid, str) and isinstance(aurl, str) and not aurl.endswith(aid):
         errors.append(f"arxiv_url {aurl!r} does not match arxiv_id {aid!r}")
+    pdoi = data.get("primary_doi")
+    if pdoi is not None and (not isinstance(pdoi, str) or not DOI_RE.match(pdoi)):
+        errors.append(f"invalid primary_doi: {pdoi!r}")
 
     title = data.get("title")
     if not isinstance(title, str) or not (5 <= len(title) <= 180):
@@ -205,12 +212,49 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         if not isinstance(sa["url"], str) or not URL_RE.match(sa["url"]):
             errors.append("source_attribution.url must be http(s) URL")
 
-    sb = data.get("scouted_by")
-    if sb is not None:
-        if not isinstance(sb, dict) or set(sb.keys()) != {"contributor", "handle", "date"}:
-            errors.append("scouted_by must have keys contributor, handle, date")
-        elif not isinstance(sb.get("date"), str) or not DATE_RE.match(sb["date"]):
-            errors.append("scouted_by.date must be YYYY-MM-DD")
+    for role_field in ("scouted_by", "formalized_by", "audited_by"):
+        rc = data.get(role_field)
+        if rc is not None:
+            if not isinstance(rc, dict) or set(rc.keys()) != {"contributor", "handle", "date"}:
+                errors.append(f"{role_field} must have keys contributor, handle, date")
+            elif not isinstance(rc.get("date"), str) or not DATE_RE.match(rc["date"]):
+                errors.append(f"{role_field}.date must be YYYY-MM-DD")
+
+    sources = data.get("sources")
+    if sources is not None:
+        if not isinstance(sources, list):
+            errors.append("sources must be a list")
+        else:
+            valid_kinds = {"arxiv", "zenodo", "doi", "journal", "preprint", "oeis", "other"}
+            for idx, src in enumerate(sources):
+                if not isinstance(src, dict) or not {"kind", "label", "url"}.issubset(src.keys()):
+                    errors.append(f"sources[{idx}] must have kind, label, url")
+                    continue
+                if src.get("kind") not in valid_kinds:
+                    errors.append(f"sources[{idx}].kind invalid: {src.get('kind')!r}")
+                if not isinstance(src.get("url"), str) or not URL_RE.match(src["url"]):
+                    errors.append(f"sources[{idx}].url invalid")
+                if src.get("doi") is not None and (not isinstance(src["doi"], str) or not DOI_RE.match(src["doi"])):
+                    errors.append(f"sources[{idx}].doi invalid")
+
+    lit = data.get("literature_records")
+    if lit is not None:
+        if not isinstance(lit, list):
+            errors.append("literature_records must be a list")
+        else:
+            for idx, rec in enumerate(lit):
+                if not isinstance(rec, dict) or not {"author", "date", "metric_value", "summary"}.issubset(rec.keys()):
+                    errors.append(f"literature_records[{idx}] must have author, date, metric_value, summary")
+                    continue
+                if not _is_num(rec.get("metric_value")):
+                    errors.append(f"literature_records[{idx}].metric_value must be a number")
+                if not isinstance(rec.get("date"), str) or not DATE_RE.match(rec["date"]):
+                    errors.append(f"literature_records[{idx}].date must be YYYY-MM-DD")
+                if rec.get("doi") is not None and (not isinstance(rec["doi"], str) or not DOI_RE.match(rec["doi"])):
+                    errors.append(f"literature_records[{idx}].doi invalid")
+                rb = rec.get("reported_by")
+                if rb is not None and (not isinstance(rb, dict) or set(rb.keys()) != {"contributor", "handle", "date"} or not DATE_RE.match(str(rb.get("date")))):
+                    errors.append(f"literature_records[{idx}].reported_by invalid")
 
     vi = data.get("verified_improvements")
     if not isinstance(vi, list):
@@ -236,6 +280,20 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
     return errors
 
 
+def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
+    """Compare a verified candidate's metric_value against live best_verified."""
+    bound = paper_data["bound"]
+    direction = bound["direction"]
+    best = bound["best_verified"]
+    if direction == "maximize":
+        if metric_value > best:
+            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+        return False, f"Valid witness ({metric_value}), but {best} is already known."
+    if metric_value < best:
+        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+    return False, f"Valid witness ({metric_value}), but {best} is already known."
+
+
 def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
     pins_path = _safe_relpath(pins_rel, pdir)
     if pins_path is None or not pins_path.is_file():
@@ -259,6 +317,20 @@ def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
         if act_sha != exp_sha:
             errors.append(f"{pdir.name}/{pins_rel}: SHA-256 mismatch for {rel_file}")
     return errors
+
+
+def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
+    """Compare a verified candidate's metric_value against live best_verified."""
+    bound = paper_data["bound"]
+    direction = bound["direction"]
+    best = bound["best_verified"]
+    if direction == "maximize":
+        if metric_value > best:
+            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+        return False, f"Valid witness ({metric_value}), but {best} is already known."
+    if metric_value < best:
+        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+    return False, f"Valid witness ({metric_value}), but {best} is already known."
 
 
 def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
@@ -302,6 +374,20 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
     return errors
 
 
+def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
+    """Compare a verified candidate's metric_value against live best_verified."""
+    bound = paper_data["bound"]
+    direction = bound["direction"]
+    best = bound["best_verified"]
+    if direction == "maximize":
+        if metric_value > best:
+            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+        return False, f"Valid witness ({metric_value}), but {best} is already known."
+    if metric_value < best:
+        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+    return False, f"Valid witness ({metric_value}), but {best} is already known."
+
+
 def check_privacy_and_secrets(root: Path) -> list[str]:
     errors: list[str] = []
     skip_dirs = {".git", ".pytest_cache", "__pycache__", ".venv", "venv"}
@@ -320,6 +406,34 @@ def check_privacy_and_secrets(root: Path) -> list[str]:
             if m:
                 errors.append(f"{rel}: potential {label} leak ({m.group(0)!r})")
     return errors
+
+
+def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
+    """Compare a verified candidate's metric_value against live best_verified."""
+    bound = paper_data["bound"]
+    direction = bound["direction"]
+    best = bound["best_verified"]
+    if direction == "maximize":
+        if metric_value > best:
+            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+        return False, f"Valid witness ({metric_value}), but {best} is already known."
+    if metric_value < best:
+        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+    return False, f"Valid witness ({metric_value}), but {best} is already known."
+
+
+def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
+    """Compare a verified candidate's metric_value against live best_verified."""
+    bound = paper_data["bound"]
+    direction = bound["direction"]
+    best = bound["best_verified"]
+    if direction == "maximize":
+        if metric_value > best:
+            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+        return False, f"Valid witness ({metric_value}), but {best} is already known."
+    if metric_value < best:
+        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+    return False, f"Valid witness ({metric_value}), but {best} is already known."
 
 
 def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[str]:
@@ -386,7 +500,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
         vtext = vpath.read_text(encoding="utf-8") if vpath is not None and vpath.is_file() else ""
         supports_req_imp = "--require-improvement" in vtext
-        for item in data.get("verified_improvements", []):
+        for item in list(data.get("verified_improvements", [])) + list(data.get("literature_records", [])):
             art = item.get("artifact")
             if isinstance(art, str):
                 apath = _safe_relpath(art, pdir)
@@ -418,6 +532,20 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
     errors.extend(check_privacy_and_secrets(root))
     return errors
+
+
+def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
+    """Compare a verified candidate's metric_value against live best_verified."""
+    bound = paper_data["bound"]
+    direction = bound["direction"]
+    best = bound["best_verified"]
+    if direction == "maximize":
+        if metric_value > best:
+            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+        return False, f"Valid witness ({metric_value}), but {best} is already known."
+    if metric_value < best:
+        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
+    return False, f"Valid witness ({metric_value}), but {best} is already known."
 
 
 def main(argv: list[str] | None = None) -> int:
