@@ -25,8 +25,8 @@
     "metric_name": "HJ(8, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 62402,
-    "best_verified": 118298,
-    "next_target": 118304,
+    "best_verified": 138494,
+    "next_target": 138500,
     "target_step": 6,
     "baseline_label": "arXiv:2611.22205 Table 1: HJ(8,3) >= 62402 (p=62401)",
     "target_description": "Exhibit a valid generalized Rabung certificate (p, g, S) for row (8, 3) with prime p >= 118303 (p == 1 mod 6) pushing HJ(8, 3) >= p + 1 >= 118304."
@@ -75,6 +75,17 @@
       "artifact": "submissions/queelius_2026_rabung_sym_improvements.json",
       "doi": null,
       "pr_url": "https://github.com/beatarxiv/beatarxiv/pull/14"
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ two-stage symmetric 4-coset search",
+      "date": "2026-12-10",
+      "metric_value": 138494,
+      "summary": "Constructed a symmetric 4-coset Rabung certificate (p=138493, g=2, S={+-1, +-30379, +-31379, +-53854}) verified across all 138,493 translates in F_p, raising HJ(8, 3) >= 138,494 (+20,196 over 118,298 and +76,092 over arXiv:2611.22205 baseline 62,402).",
+      "artifact": "submissions/queelius_2026_hj_8_3_138494.json",
+      "doi": null,
+      "pr_url": null
     }
   ],
   "scouted_by": {
