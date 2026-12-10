@@ -1,0 +1,77 @@
+{
+  "id": "labs-energy-n518",
+  "problem": {
+    "family": "labs-energy",
+    "params": {
+      "n": 518
+    }
+  },
+  "arxiv_id": "2607.09688",
+  "arxiv_url": "https://arxiv.org/abs/2607.09688",
+  "title": "Prioritizing Search Space Regions in the Low Autocorrelation Binary Sequences Problem",
+  "authors": [
+    "Blaž Pšeničnik",
+    "Borko Bošković",
+    "Jan Popić",
+    "Janez Brest"
+  ],
+  "published_date": "2026-06-17",
+  "category": "cs.LG",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find a length-518 binary sequence with lower aperiodic autocorrelation energy than 18,463, recomputed exactly from the published Table 3 sequence.",
+  "bound": {
+    "metric_name": "LABS energy at length N=518",
+    "direction": "minimize",
+    "paper_baseline": 18463,
+    "baseline_label": "arXiv:2607.09688v1 Table 3, L=518: exact energy 18,463, merit factor 3626/499",
+    "target_description": "Exhibit a length-518 ±1 sequence with energy at most 18,459, the next possible value in the energy congruence class.",
+    "opposite_bound": 259,
+    "opposite_bound_label": "Elementary parity lower bound: 259 autocorrelations sum an odd number of signs.",
+    "target_step": 4,
+    "best_verified": 18463,
+    "next_target": 18459
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with a sequence string of exactly 518 ASCII 0/1 digits; 0 maps to -1, 1 to +1. Optional source, url, notes strings. The exact score is the sum of squared off-peak aperiodic correlations.",
+    "witness_example": "data/psenicnik_2026_n518_e18463.json"
+  },
+  "tags": [
+    "labs",
+    "binary-sequences",
+    "autocorrelation",
+    "merit-factor"
+  ],
+  "source_attribution": {
+    "origin": "Blaž Pšeničnik, Borko Bošković, Jan Popić, Janez Brest, arXiv:2607.09688v1, Table 3, row L=518",
+    "license": "CC-BY-4.0 (published sequence, converted from hex to binary)",
+    "url": "https://arxiv.org/abs/2607.09688v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Table 3, exact hexadecimal witness at L=518",
+      "url": "https://arxiv.org/html/2607.09688v1",
+      "arxiv_id": "2607.09688v1"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "This is a published upper bound, not a new BeatArXiv result or a proven optimum.",
+    "The benchmark is unrestricted: it neither requires nor rules out skew symmetry.",
+    "The merit factor reported here is recomputed from exact aperiodic energy."
+  ]
+}
