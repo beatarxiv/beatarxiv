@@ -176,6 +176,27 @@ def test_homepage_links_community_focus_to_current_benchmark(built_site: Path) -
     assert all(pid in prompt for prompt in build_site.agent_prompts(focus).values())
 
 
+def test_registered_research_threads_follow_benchmarks(built_site: Path) -> None:
+    catalog = json.loads((built_site / "papers.json").read_text())
+    threads = build_site.load_threads(REPO_ROOT / "docs/research-threads.json")
+    assert catalog["research_threads"] == {pid: build_site.discussion_url(number) for pid, number in threads.items()}
+    homepage = (built_site / "index.html").read_text()
+    assert ('id="research-notes"' in homepage) == (catalog["community_focus"] in threads)
+    for paper in catalog["papers"]:
+        pid = paper["id"]
+        page = (built_site / "problems" / pid / "index.html").read_text()
+        assert ('id="research-notes"' in page) == (pid in threads)
+        if pid in threads:
+            url = catalog["research_threads"][pid]
+            assert f'href="{url}"' in page
+            assert f'data-feed="../../research-notes/{pid}.json"' in page
+            if pid == catalog["community_focus"]:
+                assert f'href="{url}"' in homepage
+                assert f'data-feed="research-notes/{pid}.json"' in homepage
+                assert url in (built_site / "llms.txt").read_text()
+    assert "research_threads" in (built_site / "join.txt").read_text()
+
+
 def test_community_focus_rotation_and_closed_benchmarks(tmp_path: Path) -> None:
     docs = tmp_path / "docs"
     docs.mkdir()

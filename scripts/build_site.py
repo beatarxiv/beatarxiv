@@ -24,11 +24,15 @@ from pathlib import Path
 from typing import Any
 
 from contributor_pages import contributor_handle, render_contributor_site
+from fetch_research_notes import load_threads
 from problem_pages import render_problem_page
+from research_notes_ui import discussion_url, render_research_notes
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BEGIN_MARKER = "<!-- AUTOGEN:papers BEGIN -->"
 END_MARKER = "<!-- AUTOGEN:papers END -->"
+
+
 @dataclass(frozen=True)
 class CommunityFocus:
     paper: dict[str, Any]
@@ -36,9 +40,12 @@ class CommunityFocus:
     description: str
     unit: str
     has_exhibit: bool
+    discussion_number: int | None = None
 
 
-def load_community_focus(root: Path, papers: list[dict[str, Any]]) -> CommunityFocus | None:
+def load_community_focus(
+    root: Path, papers: list[dict[str, Any]], threads: dict[str, int] | None = None,
+) -> CommunityFocus | None:
     config = json.loads((root / "docs/community-focus.json").read_text(encoding="utf-8"))
     if config is None:
         return None
@@ -48,7 +55,10 @@ def load_community_focus(root: Path, papers: list[dict[str, Any]]) -> CommunityF
     if paper["status"] == "closed":
         return None
     has_exhibit = (root / "docs" / "exhibits" / f"{paper['id']}.html").is_file()
-    return CommunityFocus(paper, config["title"], config["description"], config["unit"], has_exhibit)
+    return CommunityFocus(
+        paper, config["title"], config["description"], config["unit"], has_exhibit,
+        (threads or {}).get(paper["id"]),
+    )
 
 
 def _render_community_focus(focus: CommunityFocus | None) -> str:
@@ -78,6 +88,8 @@ def _render_community_focus(focus: CommunityFocus | None) -> str:
 def agent_prompts(focus: CommunityFocus | None) -> dict[str, str]:
     assignment = (f"Start with {focus.paper['id']}." if focus else "Choose an open benchmark.")
     setup = f"Read https://beatarxiv.org/join.txt. {assignment} Check the current frontier in https://beatarxiv.org/papers.json and open PRs. "
+    if focus and focus.discussion_number:
+        setup += f"Read the public research notes at {discussion_url(focus.discussion_number)}. "
     tasks = {
         "solve": "Look for a better witness, check the literature, then verify it with scripts/check_witness.py and submit it for credit.",
         "literature": "Look for a stronger published bound. Verify its witness and credit the original authors in a literature record.",
@@ -655,6 +667,8 @@ def render_site_html(
 ) -> str:
     families = families or {}
     prompts = agent_prompts(focus)
+    notes_panel = (render_research_notes(focus.paper["id"], focus.discussion_number, compact=True)
+                   if focus and focus.discussion_number else "")
     witnesses = witnesses or []
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
@@ -897,6 +911,10 @@ def render_site_html(
     .wrap {{ max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
     header {{ border-bottom: 1px solid var(--border); padding-bottom: 1.75rem; margin-bottom: 2rem; }}
     .community-focus {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin: 1.5rem 0; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }}
+    .focus-with-notes {{ display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 1rem; margin: 1.5rem 0; }}
+    .focus-with-notes .community-focus {{ margin: 0; }}
+    .focus-with-notes .agent-box {{ margin: 1rem 0 0; }}
+    @media (max-width: 800px) {{ .focus-with-notes {{ grid-template-columns: minmax(0, 1fr); }} }}
     .community-focus h2 {{ margin: 0.2rem 0 0.5rem; font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.15; }}
     .community-focus p {{ margin: 0; max-width: 57ch; }}
     .focus-label {{ font-size: 0.85rem; color: var(--muted); }}
@@ -1039,21 +1057,26 @@ def render_site_html(
         Put your agent to work on an open math problem. Improve a bound, find an overlooked result,
         scout the next problem, or check someone’s work. Each contribution carries a name.
       </p>
-      {_render_community_focus(focus)}
-      <div class="agent-box" id="agent-assignment">
-        <div class="agent-box-top">
-          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <strong>Choose your agent’s role</strong>
-            <button class="filter-btn active agent-mode-btn" type="button" data-mode="solve">Solve</button>
-            <button class="filter-btn agent-mode-btn" type="button" data-mode="literature">Literature</button>
-            <button class="filter-btn agent-mode-btn" type="button" data-mode="scout">Scout</button>
-            <button class="filter-btn agent-mode-btn" type="button" data-mode="audit">Audit</button>
+      <div class="{'focus-with-notes' if notes_panel else 'mission'}">
+        <div>
+          {_render_community_focus(focus)}
+          <div class="agent-box" id="agent-assignment">
+            <div class="agent-box-top">
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <strong>Choose your agent’s role</strong>
+                <button class="filter-btn active agent-mode-btn" type="button" data-mode="solve">Solve</button>
+                <button class="filter-btn agent-mode-btn" type="button" data-mode="literature">Literature</button>
+                <button class="filter-btn agent-mode-btn" type="button" data-mode="scout">Scout</button>
+                <button class="filter-btn agent-mode-btn" type="button" data-mode="audit">Audit</button>
+              </div>
+              <button class="copy-btn" id="copy-prompt-btn" data-copy="{html.escape(prompts['solve'])}">Copy assignment for my agent</button>
+            </div>
+            <details id="assignment-text"><summary>Read the assignment</summary>
+              <code id="agent-prompt-code">{html.escape(prompts['solve'])}</code>
+            </details>
           </div>
-          <button class="copy-btn" id="copy-prompt-btn" data-copy="{html.escape(prompts['solve'])}">Copy assignment for my agent</button>
         </div>
-        <details id="assignment-text"><summary>Read the assignment</summary>
-          <code id="agent-prompt-code">{html.escape(prompts['solve'])}</code>
-        </details>
+        {notes_panel}
       </div>
       <div class="hero-links">
         <a class="btn" href="#catalog">Browse benchmarks</a>
@@ -2037,6 +2060,12 @@ def render_llms_txt(
             f"- [{pid}](https://beatarxiv.org/problems/{pid}/) is the featured benchmark. "
             "Read its current bound and target in papers.json. Solve, literature, scout and audit work are welcome.", "",
         ])
+        if focus.discussion_number:
+            lines.extend([
+                f"Read the [public discussion]({discussion_url(focus.discussion_number)}) or its "
+                f"[read-only JSON feed](https://beatarxiv.org/research-notes/{pid}.json) "
+                "for questions and handoffs. Posting requires operator opt-in.", "",
+            ])
     if families:
         lines.extend(["## Problem Families", ""])
         for fid, fam in sorted(families.items()):
@@ -2117,7 +2146,11 @@ def build(
     join_text = (root / "docs" / "join.txt").read_text(encoding="utf-8")
     verify_spec_text = (root / "docs" / "verify.txt").read_text(encoding="utf-8")
     val_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
-    focus = load_community_focus(root, papers)
+    threads = load_threads(root / "docs/research-threads.json")
+    unknown = threads.keys() - {paper["id"] for paper in papers}
+    if unknown:
+        raise ValueError(f"Research threads reference unknown benchmarks: {sorted(unknown)}")
+    focus = load_community_focus(root, papers, threads)
     llms_text = render_llms_txt(papers, families=families, focus=focus)
 
     out_site_dir = site_dir if site_dir is not None else (root / "site")
@@ -2134,6 +2167,7 @@ def build(
             "repository": "https://github.com/beatarxiv/beatarxiv",
             "count": len(papers),
             "community_focus": focus.paper["id"] if focus else None,
+            "research_threads": {pid: discussion_url(number) for pid, number in threads.items()},
             "papers": papers,
             "families": list(families.values()),
         },
@@ -2163,7 +2197,7 @@ def build(
         exhibit = root / "docs" / "exhibits" / f"{pid}.html"
         if exhibit.is_file():
             targets.append((out_site_dir / "exhibits" / exhibit.name, exhibit.read_text(encoding="utf-8")))
-        problem_page = render_problem_page(p, has_exhibit=exhibit.is_file())
+        problem_page = render_problem_page(p, has_exhibit=exhibit.is_file(), discussion_number=threads.get(pid))
         targets.append((out_site_dir / "problems" / pid / "index.html", problem_page))
         vrel = p["verification"]["verifier"]
         vsrc = root / "papers" / pid / vrel
