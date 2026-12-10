@@ -104,45 +104,60 @@ def _file_mode(repo: Path, rev: str, path: str) -> str:
     return out[0] if out else ""
 
 
-def _collect_paper_names(repo: Path, rev: str) -> set[str]:
-    """Return every benchmark id and alias resolvable under papers/*/paper.json at rev."""
-    names: set[str] = set()
+def _collect_paper_owners(repo: Path, rev: str) -> dict[str, str]:
+    """Map every benchmark id and alias under papers/*/paper.json at rev to its benchmark id."""
+    owners: dict[str, str] = {}
     proc = subprocess.run(
         ["git", "ls-tree", "-r", "--name-only", rev, "--", "papers/"],
         cwd=repo, capture_output=True, text=True,
     )
     if proc.returncode != 0:
-        return names
+        return owners
     for rel_path in proc.stdout.splitlines():
         if not rel_path.endswith("/paper.json"):
             continue
         folder = rel_path.split("/")[1]
         show = subprocess.run(["git", "show", f"{rev}:{rel_path}"], cwd=repo, capture_output=True, text=True)
-        if show.returncode != 0:
-            names.add(folder)
+        doc = None
+        if show.returncode == 0:
+            try:
+                doc = json.loads(show.stdout)
+            except json.JSONDecodeError:
+                doc = None
+        if not isinstance(doc, dict):
+            owners.setdefault(folder, folder)
             continue
-        try:
-            doc = json.loads(show.stdout)
-        except json.JSONDecodeError:
-            names.add(folder)
-            continue
-        if isinstance(doc, dict):
-            pid = doc.get("id")
-            names.add(pid if isinstance(pid, str) else folder)
-            for alias in doc.get("aliases") or []:
-                if isinstance(alias, str):
-                    names.add(alias)
-        else:
-            names.add(folder)
-    return names
+        pid = doc.get("id") if isinstance(doc.get("id"), str) else folder
+        owners.setdefault(pid, pid)
+        for alias in doc.get("aliases") or []:
+            if isinstance(alias, str):
+                owners.setdefault(alias, pid)
+    return owners
 
 
 def check_alias_immutability(repo: Path, base_sha: str, head_sha: str) -> list[str]:
-    """Ensure every paper id and alias on base_sha still resolves on head_sha."""
-    dropped = sorted(_collect_paper_names(repo, base_sha) - _collect_paper_names(repo, head_sha))
+    """Every paper id and alias on base_sha must still name the same benchmark on head_sha.
+
+    A name may never stop resolving, and it may never be moved to a different benchmark.
+    "The same benchmark" follows renames and merges: a name is fine if it resolves to
+    whatever its former benchmark's id resolves to now.
+    """
+    base = _collect_paper_owners(repo, base_sha)
+    head = _collect_paper_owners(repo, head_sha)
+    errors: list[str] = []
+    dropped = sorted(set(base) - set(head))
     if dropped:
-        return [f"Existing paper ids or aliases must never stop resolving (dropped: {dropped})"]
-    return []
+        errors.append(f"Existing paper ids or aliases must never stop resolving (dropped: {dropped})")
+    moved = sorted(
+        f"{name}: {base[name]} -> {head[name]}"
+        for name in base
+        if name in head and base[name] in head and head[name] != head[base[name]]
+    )
+    if moved:
+        errors.append(
+            f"Existing paper ids or aliases must keep naming the same benchmark (retargeted: {moved})"
+        )
+    return errors
 
 
 def check_protected_paths(

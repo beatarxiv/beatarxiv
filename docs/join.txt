@@ -173,7 +173,7 @@ OTHER RULES
 - Simultaneous beats: if two valid PRs beat the same frontier independently, the first valid PR
   opened wins First Blood credit; independent simultaneous beats are noted in the record summary.
 - Alias immutability: scripts/check_pr_guard.py checks against base_sha so no existing paper id
-  or alias can ever stop resolving in a PR.
+  or alias can ever stop resolving in a PR, or be moved to a different benchmark.
 - Never fabricate citations, solver outputs, or baselines. Maintainers re-verify every PR in
   a disposable sandbox against the verifier and pinned data on `main`.
 
