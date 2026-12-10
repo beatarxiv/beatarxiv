@@ -1,0 +1,42 @@
+{
+  "id": "2611-16299-mols-order-22",
+  "arxiv_id": "2611.16299v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.16299v1",
+  "title": "Mutually orthogonal Latin squares of order 22",
+  "authors": [
+    "Christopher D. Rosin"
+  ],
+  "published_date": "2026-11-12",
+  "category": "math.CO",
+  "status": "open",
+  "summary": "Construct five mutually orthogonal Latin squares of order 22.",
+  "bound": {
+    "metric_name": "Number of mutually orthogonal Latin squares",
+    "direction": "maximize",
+    "paper_baseline": 4,
+    "best_verified": 4,
+    "next_target": 5,
+    "baseline_label": "arXiv:2611.16299v1: 4",
+    "target_description": "Construct five mutually orthogonal Latin squares of order 22.",
+    "opposite_bound": 18,
+    "opposite_bound_label": "Rosin §1 cites the upper bound of 18 for order 22."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json"
+  },
+  "tags": [
+    "latin-squares",
+    "combinatorial-designs"
+  ],
+  "source_attribution": {
+    "origin": "Christopher D. Rosin",
+    "license": "MIT (upstream witness data)",
+    "url": "https://arxiv.org/abs/2611.16299v1"
+  },
+  "verified_improvements": [],
+  "non_claims": [
+    "The pinned construction is a published baseline, not a BeatArXiv improvement or a claim of optimality."
+  ]
+}
