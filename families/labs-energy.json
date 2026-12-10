@@ -1,0 +1,29 @@
+{
+  "family": "labs-energy",
+  "title": "Low autocorrelation binary sequences: minimum energy at length n",
+  "definition": "For a sequence s_1, ..., s_n with every s_i in {+1, -1}, the aperiodic autocorrelation at shift k is C_k = sum_{i=1}^{n-k} s_i s_{i+k}, and the energy is E = sum_{k=1}^{n-1} C_k^2. The quantity is the smallest energy of any such sequence of length n, equivalently the largest merit factor n^2 / (2E). An explicit sequence certifies an upper bound on the minimum energy.",
+  "params": [
+    {
+      "name": "n",
+      "description": "sequence length",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "94A55",
+    "90C27"
+  ],
+  "xrefs": {
+    "oeis": "A102780"
+  },
+  "first_stated_in": {
+    "citation": "M. J. E. Golay, A class of finite binary sequences with alternate auto-correlation values equal to zero, IEEE Transactions on Information Theory 18(3) (1972), 449-450.",
+    "year": 1972,
+    "note": "Introduced the merit factor and energy minimization problem for finite binary sequences; J. Bernasconi (Journal de Physique 48(4), 1987, 559-567) later framed it as an Ising spin model.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}
