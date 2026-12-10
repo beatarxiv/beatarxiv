@@ -6,7 +6,8 @@ A set $C \subseteq \{1, \dots, n\}$ is **sum-free** if there are no $x, y \in C$
 
 - Known exact values: $S(1) = 1$, $S(2) = 4$, $S(3) = 13$, $S(4) = 44$, $S(5) = 160$ (Heule, 2018).
 - For $k = 6$, Fredricksen & Sweet (2000) established $S(6) \ge 536$, which stood for 26 years until **Chen, Zhu & Long (`arXiv:2610.31362`, 22 October 2026)** exhibited an explicit 6-color sum-free partition of $\{1, \dots, 537\}$ (along with 131 pairwise inequivalent 537-partitions).
-- **Open target:** Exhibit an explicit partition of $\{1, \dots, n\}$ with $n \ge 538$ into 6 sum-free sets passing `verify.py --require-improvement`.
+- **Published literature record (12 November 2026):** **Adam McKenna** improved this to $S(6) \ge 538$ (Zenodo DOI [`10.5281/zenodo.24178815`](https://doi.org/10.5281/zenodo.24178815), [`mysticflounder/schur-538`](https://github.com/mysticflounder/schur-538), CC-BY-4.0); verified witness pinned at [`submissions/mckenna_2026_s6_538.json`](submissions/mckenna_2026_s6_538.json).
+- **Open target:** Exhibit an explicit partition of $\{1, \dots, n\}$ with $n \ge 539$ into 6 sum-free sets passing `verify.py`.
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 
@@ -23,6 +24,7 @@ python3 problems/schur-number-s6/verify.py problems/schur-number-s6/data/chen_20
 
 ## References
 
+- A. McKenna (2026), *The sixth Schur number is at least 538*, Zenodo DOI [`10.5281/zenodo.24178815`](https://doi.org/10.5281/zenodo.24178815), [`github.com/mysticflounder/schur-538`](https://github.com/mysticflounder/schur-538) (CC-BY-4.0).
 - Z. Chen, L. Zhu, and F. Long (2026), *A new lower bound for the sixth Schur number: $S(6) \ge 537$*, [`arXiv:2610.31362`](https://arxiv.org/abs/2610.31362) (CC-BY-4.0).
 - H. Fredricksen and M. M. Sweet (2000), *Symmetric sum-free partitions and lower bounds for Schur numbers*, Electron. J. Combin. 7:R32.
 - M. J. H. Heule (2018), *Schur Number Five*, AAAI 2018.
