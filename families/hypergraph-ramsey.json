@@ -1,0 +1,50 @@
+{
+  "family": "hypergraph-ramsey",
+  "title": "Two-color r-uniform hypergraph Ramsey numbers R(s, t; r)",
+  "definition": "R(s, t; r) is the least positive integer N such that every 2-coloring of the r-element subsets of an N-element set contains either a color-0 s-subset or a color-1 t-subset. An avoiding 2-coloring on n vertices certifies R(s, t; r) >= n + 1.",
+  "params": [
+    {
+      "name": "s",
+      "description": "forbidden color-0 clique size (normalized to s <= t)",
+      "minimum": 3
+    },
+    {
+      "name": "t",
+      "description": "forbidden color-1 clique size",
+      "minimum": 3
+    },
+    {
+      "name": "r",
+      "description": "hyperedge uniformity",
+      "minimum": 3
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "s",
+      "of": "t",
+      "note": "R(s, t; r) = R(t, s; r) by color symmetry; normalize to s <= t"
+    },
+    {
+      "kind": "lte",
+      "param": "r",
+      "of": "s",
+      "note": "forbidden clique size s must be at least uniformity r"
+    }
+  ],
+  "msc": [
+    "05C55",
+    "05C65",
+    "05D10"
+  ],
+  "first_stated_in": {
+    "citation": "F. P. Ramsey, On a Problem of Formal Logic, Proceedings of the London Mathematical Society s2-30 (1930), 264-286.",
+    "year": 1930,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

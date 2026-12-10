@@ -1,0 +1,75 @@
+{
+  "id": "affine-cap-set-n9",
+  "problem": {
+    "family": "affine-cap-set",
+    "params": {
+      "n": 9
+    }
+  },
+  "arxiv_id": "2611.19543v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.19543v1",
+  "title": "Affine cap sets in F3^9",
+  "authors": [
+    "Matthew Holden"
+  ],
+  "published_date": "2026-11-14",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Construct an affine cap with at least 1,105 points in F_3^9 containing no three distinct collinear points, improving on Matthew Holden's pinned 1,104-point cap from arXiv:2611.19543v1.",
+  "bound": {
+    "metric_name": "Number of points in an affine cap",
+    "direction": "maximize",
+    "paper_baseline": 1104,
+    "best_verified": 1104,
+    "next_target": 1105,
+    "baseline_label": "arXiv:2611.19543v1: 1,104 points",
+    "target_description": "Construct an affine cap with at least 1,105 points in F3^9.",
+    "opposite_bound": 3024,
+    "opposite_bound_label": "Safe upper bound: partition into 27 parallel 6-flats, each of cap size at most 112; not claimed sharp."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"points\": [[t0, ..., t8], ...]} of 1 to 3024 distinct 9-element lists with entries in {0, 1, 2} and no three distinct points summing to 0 (mod 3). metric_value is len(points).",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The pinned 1,104-point cap is a published baseline from arXiv:2611.19543v1, not a BeatArXiv improvement or optimality claim.",
+    "verify.py checks constructive affine cap witnesses only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "cap-sets",
+    "finite-geometry"
+  ],
+  "source_attribution": {
+    "origin": "Matthew Holden",
+    "license": "MIT (upstream witness data)",
+    "url": "https://arxiv.org/abs/2611.19543v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Matthew Holden, Affine cap sets in F3^9 (arXiv:2611.19543v1)",
+      "url": "https://arxiv.org/abs/2611.19543v1",
+      "arxiv_id": "2611.19543v1"
+    },
+    {
+      "kind": "other",
+      "label": "holdenmatt/capset-constructions author CSV (cap1104.csv)",
+      "url": "https://github.com/holdenmatt/capset-constructions/blob/b641ba35b25eb2749ddcb5657d9b8b52f41804ba/data/cap1104.csv"
+    }
+  ],
+  "verified_improvements": []
+}

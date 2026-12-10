@@ -1,0 +1,70 @@
+{
+  "id": "hypergraph-ramsey-s4-t5-r3",
+  "problem": {
+    "family": "hypergraph-ramsey",
+    "params": {
+      "s": 4,
+      "t": 5,
+      "r": 3
+    }
+  },
+  "arxiv_id": "2611.25143v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.25143v1",
+  "title": "Two-color 3-uniform Ramsey number R(4,5;3)",
+  "authors": [
+    "Christian Lysenstøen"
+  ],
+  "published_date": "2026-11-18",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Color all triples on at least 38 vertices while avoiding a color-0 4-set and a color-1 5-set, improving on Christian Lysenstøen's pinned 37-vertex avoiding coloring from arXiv:2611.25143v1 (which proves R(4,5;3) >= 38).",
+  "bound": {
+    "metric_name": "Vertices in an avoiding coloring",
+    "direction": "maximize",
+    "paper_baseline": 37,
+    "best_verified": 37,
+    "next_target": 38,
+    "baseline_label": "arXiv:2611.25143v1: 37 vertices (proves R(4,5;3) >= 38)",
+    "target_description": "Color all triples on at least 38 vertices while avoiding a color-0 4-set and a color-1 5-set (proving R(4,5;3) >= 39)."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"vertices\": <int 1..48>, \"colors\": \"<0/1 string of length C(n,3)>\"} ordering triples as itertools.combinations(range(n), 3), with no color-0 4-set and no color-1 5-set. metric_value is vertices (proving R(4,5;3) >= vertices + 1).",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The pinned 37-vertex avoiding coloring (certifying R(4,5;3) >= 38) is a published baseline from arXiv:2611.25143v1, not a BeatArXiv improvement or optimality claim.",
+    "verify.py checks constructive avoiding colorings up to 48 vertices only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "ramsey-theory",
+    "hypergraphs"
+  ],
+  "source_attribution": {
+    "origin": "Christian Lysenstøen",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2611.25143v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Christian Lysenstøen, Two-color 3-uniform Ramsey number R(4,5;3) (arXiv:2611.25143v1)",
+      "url": "https://arxiv.org/abs/2611.25143v1",
+      "arxiv_id": "2611.25143v1"
+    }
+  ],
+  "verified_improvements": []
+}
