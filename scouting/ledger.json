@@ -150,6 +150,57 @@
       "checker": "Distinct 8-symbol words over {0,...,5}; mark radius-4 Hamming balls and require full coverage.",
       "state": "vetted_candidate",
       "checked_on": "2026-12-10"
+    },
+    {
+      "id": "biregular-cage-4-5-7",
+      "title": "Bi-regular girth-7 graph with degree set exactly {4,5}",
+      "dir": "minimize",
+      "baseline": 96,
+      "target": 95,
+      "opposite": 69,
+      "source": {
+        "url": "https://arxiv.org/html/2411.17351v2",
+        "authors": "Jan Goedgebeur, Jorik Jooken and Tibo Van den Eede",
+        "locator": "§2.5.2 and Appendix B, (4,5,7) row; §3.1 for the construction"
+      },
+      "witness": {
+        "url": "https://github.com/tiboat/biregGirthGraphs/blob/b371eba2e84dbe0b1f138cc5119176335786c97d/regToBireg/found_graphs/r4_m5_g7_n96.s6",
+        "sha256": "481f3b5a0dd4a7e1751cafc0df96aea5fda4a5b6efbdcf8baa5651cf0ca5f93c"
+      },
+      "frontier_checks": [
+        "Checked the current paper revision and searched for smaller same-degree-set girth-7 witnesses; none found."
+      ],
+      "evidence": "Independently decoded sparse6: 96 vertices, 193 edges, 94 degree-4 and 2 degree-5 vertices, connected; all-root BFS gave girth 7. The lower bound is from the paper and was not replayed.",
+      "checker": "Simple undirected connected graph, both degrees 4 and 5 occur and no others, shortest cycle length exactly 7, at most 95 vertices.",
+      "state": "vetted_candidate",
+      "checked_on": "2026-12-10"
+    },
+    {
+      "id": "regular-cage-5-9",
+      "title": "5-regular graph of girth 9",
+      "dir": "minimize",
+      "baseline": 1056,
+      "target": 1054,
+      "opposite": 430,
+      "source": {
+        "url": "https://arxiv.org/html/2511.07247v3",
+        "authors": "Geoffrey Exoo, Jan Goedgebeur, Jorik Jooken, Louis Stubbe and Tibo Van den Eede",
+        "locator": "§4 Table 2, (5,9) row; explicit lift (f). v3 supersedes 1116 in DOI 10.37236/14834."
+      },
+      "witness": {
+        "url": "https://github.com/AGT-Kulak/smallRegGirthGraphs/blob/8031c913c757ff2504e307c14faa063c79716785/genLifts/data/graphs/cage/n1056_k5_g9.g6",
+        "sha256": "de63ca745cf52af2a74f5548cab19d8ace4360d121565905bd506af63bfa9514"
+      },
+      "frontier_checks": [
+        "https://houseofgraphs.org/meta-directory/cages (degree 5, girth 9)",
+        "https://leapsinbounds.org/constants/cage-5-9/ (same construction and attribution)",
+        "https://doi.org/10.1016/j.dam.2014.07.022 (Frederik Garbe rules out Moore-bound excess 2, excluding 428; parity then gives 430)",
+        "Searched arXiv, Zenodo and GitHub for smaller same-parameter graphs; none found."
+      ],
+      "evidence": "Independently decoded graph6: 1056 vertices and 2640 edges, connected and degree 5 everywhere; all-root BFS gave girth 9. The lower bound is from the literature and was not formally replayed.",
+      "checker": "Simple undirected connected 5-regular graph with shortest cycle length exactly 9; order at most 1054 because odd order is impossible by the handshake lemma.",
+      "state": "vetted_candidate",
+      "checked_on": "2026-12-10"
     }
   ]
 }
