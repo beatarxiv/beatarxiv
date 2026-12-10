@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Exact verifier for 5x5 upper-triangular x lower-triangular matrix multiplication (ul).
+"""Exact verifier for 5x5 upper-triangular x lower-triangular matrix multiplication (ul) over F2.
 
-Verifies a bilinear tensor decomposition over F2 or Z for C = A * B where:
+Verifies a bilinear tensor decomposition over F2 (or Z when --ring Z is passed) for C = A * B where:
   - A is 5x5 upper-triangular (15 variables: A[i,j] for 0 <= i <= j < 5)
   - B is 5x5 lower-triangular (15 variables: B[i,j] for 0 <= j <= i < 5)
   - C = A * B is a general 5x5 matrix (25 outputs)
 
-Baseline from Khoruzhii, Gelss & Pokutta (arXiv:2511.10786, Table 3): rank 47 over F2 and Z
-(naive nonzeros = 55). Target: rank <= 46.
+Baseline from Khoruzhii, Gelss & Pokutta (arXiv:2511.10786, Table 3): rank 47 over F2
+(mod-2 reduction of khoruzhii/flip-cpd ul-555-rank47-rec-0-10-9-z.txt, SHA-256 pinned in data/pins.json;
+naive nonzeros = 55). Target: rank <= 46.
 
 Zero third-party dependencies (Python 3.10+ standard library only).
 Never relies on `assert` so rejection controls remain active under `python -O`.
@@ -16,11 +17,15 @@ Never relies on `assert` so rejection controls remain active under `python -O`.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
+PROBLEM_DIR = Path(__file__).resolve().parent
+BASELINE_PATH = PROBLEM_DIR / "data" / "khoruzhii_2025_ul5_rank47_f2.json"
+PINS_PATH = PROBLEM_DIR / "data" / "pins.json"
 BASELINE_RANK = 47
 MAX_BYTES = 5_000_000
 MAX_TERMS = 500
@@ -160,26 +165,40 @@ def _naive_ul_scheme(n: int = 5, ring: str = "Z") -> dict[str, Any]:
 
 
 def self_test() -> int:
+    # Verify SHA-256 pin and exact rank-47 F2 baseline from khoruzhii/flip-cpd (arXiv:2511.10786)
+    pins = json.loads(PINS_PATH.read_text(encoding="utf-8"))
+    expected_sha = pins["files"]["data/khoruzhii_2025_ul5_rank47_f2.json"]
+    actual_sha = hashlib.sha256(BASELINE_PATH.read_bytes()).hexdigest()
+    if actual_sha != expected_sha:
+        print("SELF-TEST FAIL: baseline SHA-256 mismatch", file=sys.stderr)
+        return 1
+
+    baseline_f2 = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    ok, errs, info = verify_scheme(baseline_f2, expected_n=5, expected_ring="F2")
+    if not ok or info["rank"] != BASELINE_RANK or info["ring"] != "F2" or info["beats_arxiv_2511_10786"]:
+        print(f"SELF-TEST FAIL: pinned rank-47 F2 baseline failed: {errs} {info}", file=sys.stderr)
+        return 1
+
     # Positive control: exact naive rank-55 ul scheme over Z and F2
     for ring in ("Z", "F2"):
         naive = _naive_ul_scheme(5, ring)
-        ok, errs, info = verify_scheme(naive, expected_n=5)
+        ok, errs, info = verify_scheme(naive, expected_n=5, expected_ring=ring)
         if not ok or info["rank"] != 55 or info["beats_arxiv_2511_10786"]:
             print(f"SELF-TEST FAIL: naive {ring} scheme failed: {errs} {info}", file=sys.stderr)
             return 1
 
-    # Negative control A: drop one term
-    bad = _naive_ul_scheme(5, "Z")
+    # Negative control A: drop one term from pinned rank-47 F2 baseline
+    bad = json.loads(json.dumps(baseline_f2))
     bad["terms"] = bad["terms"][:-1]
-    bad["rank"] = 54
-    if verify_scheme(bad, expected_n=5)[0]:
-        print("SELF-TEST FAIL: truncated rank-54 scheme wrongly accepted", file=sys.stderr)
+    bad["rank"] = 46
+    if verify_scheme(bad, expected_n=5, expected_ring="F2")[0]:
+        print("SELF-TEST FAIL: truncated rank-46 scheme wrongly accepted", file=sys.stderr)
         return 1
 
     # Negative control B: float entry rejected
-    bad_f = _naive_ul_scheme(5, "Z")
+    bad_f = _naive_ul_scheme(5, "F2")
     bad_f["terms"][0]["u"][0] = 1.0
-    if verify_scheme(bad_f, expected_n=5)[0]:
+    if verify_scheme(bad_f, expected_n=5, expected_ring="F2")[0]:
         print("SELF-TEST FAIL: float entry wrongly accepted", file=sys.stderr)
         return 1
 
@@ -188,7 +207,7 @@ def self_test() -> int:
         print("SELF-TEST FAIL: Z scheme wrongly accepted under expected_ring=F2", file=sys.stderr)
         return 1
 
-    print("OK: self-test passed (5x5 ul exact tensor verified over Z & F2, 3 rejection controls rejected).")
+    print("OK: self-test passed (pinned arXiv:2511.10786 rank-47 ul over F2 verified, 3 rejection controls rejected).")
     return 0
 
 

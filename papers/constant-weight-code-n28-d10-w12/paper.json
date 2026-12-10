@@ -31,14 +31,15 @@
     "paper_baseline": 390,
     "best_verified": 390,
     "next_target": 391,
-    "baseline_label": "Brouwer table / Dzoba context: A(28, 10, 12) >= 390",
+    "baseline_label": "Brouwer table (cwc/d10/i28.12): A(28, 10, 12) >= 390",
     "target_description": "Exhibit >= 391 distinct 28-bit weight-12 vectors with all-pairs Hamming distance >= 10 passing verify.py."
   },
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
+    "pins": "data/pins.json",
     "witness_format": "JSON object {\"n\": 28, \"d\": 10, \"w\": 12, \"size\": <optional int>, \"codewords\": [...]}. Each codeword is a 28-character 0/1 string or an integer in [0, 2^28). metric_value is the number of codewords.",
-    "witness_example": "data/example_greedy_code.json"
+    "witness_example": "data/brouwer_i28_12_390.json"
   },
   "tags": [
     "coding-theory",
@@ -58,7 +59,7 @@
     "date": "2026-12-08"
   },
   "non_claims": [
-    "The baseline 390 is attributed to A. E. Brouwer's A(n,d,w) table; arXiv:2610.24025 does not state A(28,10,12). The table cell still needs a maintainer check before any beat is scored.",
-    "No baseline witness is pinned for this benchmark yet."
+    "The baseline 390 is verified and SHA-256 pinned from A. E. Brouwer's cwc/d10/i28.12 orbit construction; arXiv:2610.24025 provides prescribed-automorphism search context and does not itself state A(28,10,12).",
+    "A verified finite constant-weight code is not journal peer review and does not by itself rule out larger unpublished codes."
   ]
 }

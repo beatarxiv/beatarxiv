@@ -39,12 +39,13 @@
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
+    "pins": "data/pins.json",
     "metric_args": [
       "--ring",
       "F2"
     ],
     "witness_format": "JSON object {\"format\": \"ul\", \"n\": 5, \"ring\": \"F2\", \"rank\": <optional int>, \"terms\": [{\"u\", \"v\", \"w\"}, ...]}. u, v, w are 0/1 lists of length 15, 15, 25 or integer bitmasks. metric_value is the number of terms.",
-    "witness_example": "data/example_naive_rank55.json"
+    "witness_example": "data/khoruzhii_2025_ul5_rank47_f2.json"
   },
   "tags": [
     "matrix-multiplication",

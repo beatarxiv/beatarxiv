@@ -6,9 +6,8 @@ Verifies that a candidate JSON file encodes a set of M distinct binary codewords
   1. Every codeword has exact Hamming weight w.
   2. Every pair of distinct codewords has exact Hamming distance >= d.
 
-BASELINE_SIZE = 390 is the listed table value for A(28, 10, 12). It is not yet confirmed
-(see non_claims in paper.json), so --require-improvement only reports a comparison
-with that listed value. Validity checks do not depend on it.
+BASELINE_SIZE = 390 is the pinned baseline for A(28, 10, 12), expanded from
+A. E. Brouwer's orbit construction cwc/d10/i28.12 and SHA-256 pinned in data/pins.json.
 
 Zero third-party dependencies (Python 3.10+ standard library only).
 Never relies on `assert` so rejection controls remain active under `python -O`.
@@ -17,11 +16,15 @@ Never relies on `assert` so rejection controls remain active under `python -O`.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
+PROBLEM_DIR = Path(__file__).resolve().parent
+BASELINE_PATH = PROBLEM_DIR / "data" / "brouwer_i28_12_390.json"
+PINS_PATH = PROBLEM_DIR / "data" / "pins.json"
 TARGET_N = 28
 TARGET_D = 10
 TARGET_W = 12
@@ -117,12 +120,26 @@ def verify_code(
         "w": expected_w,
         "size": m,
         "min_distance": min_dist if m >= 2 else expected_n,
-        "beats_unconfirmed_baseline_390": (expected_n, expected_d, expected_w) == (28, 10, 12) and m > BASELINE_SIZE,
+        "beats_baseline_390": (expected_n, expected_d, expected_w) == (28, 10, 12) and m > BASELINE_SIZE,
     }
     return True, [], summary
 
 
 def self_test() -> int:
+    # Verify SHA-256 pin and exact baseline A(28, 10, 12) >= 390 from Brouwer cwc/d10/i28.12
+    pins = json.loads(PINS_PATH.read_text(encoding="utf-8"))
+    expected_sha = pins["files"]["data/brouwer_i28_12_390.json"]
+    actual_sha = hashlib.sha256(BASELINE_PATH.read_bytes()).hexdigest()
+    if actual_sha != expected_sha:
+        print("SELF-TEST FAIL: baseline SHA-256 mismatch", file=sys.stderr)
+        return 1
+
+    baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    ok, errs, info = verify_code(baseline, expected_n=TARGET_N, expected_d=TARGET_D, expected_w=TARGET_W)
+    if not ok or info["size"] != BASELINE_SIZE or info["min_distance"] < TARGET_D or info["beats_baseline_390"]:
+        print(f"SELF-TEST FAIL: pinned baseline 390 check failed: {errs} {info}", file=sys.stderr)
+        return 1
+
     # Positive control: exact small constant-weight code A(7, 4, 3) = 7 (Fano plane blocks)
     fano = {
         "n": 7,
@@ -166,7 +183,7 @@ def self_test() -> int:
         print("SELF-TEST FAIL: duplicate codeword wrongly accepted", file=sys.stderr)
         return 1
 
-    print("OK: self-test passed (Fano A(7,4,3)=7 verified, 3 rejection controls rejected).")
+    print("OK: self-test passed (pinned Brouwer A(28,10,12)>=390 and Fano A(7,4,3)=7 verified, 3 rejection controls rejected).")
     return 0
 
 
@@ -174,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify a binary constant-weight code A(28, 10, 12).")
     parser.add_argument("code_json", nargs="?", type=Path, help="Path to candidate JSON code file.")
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive and negative controls.")
-    parser.add_argument("--require-improvement", action="store_true", help="Fail unless size >= 391 (390 is an unconfirmed listed value). Compares with the pinned paper baseline only; scripts/check_witness.py compares with the live record.")
+    parser.add_argument("--require-improvement", action="store_true", help="Fail unless size >= 391. Compares with the pinned paper baseline only; scripts/check_witness.py compares with the live record.")
     args = parser.parse_args(argv)
 
     if args.self_test:
@@ -201,8 +218,8 @@ def main(argv: list[str] | None = None) -> int:
 
     summary = {"verified": True, "metric_value": summary["size"], **summary}
     print(json.dumps(summary, indent=2))
-    if args.require_improvement and not summary["beats_unconfirmed_baseline_390"]:
-        print(f"NOTE: valid A(28,10,12) code of size {summary['size']}, does not beat the unconfirmed listed value 390.", file=sys.stderr)
+    if args.require_improvement and not summary["beats_baseline_390"]:
+        print(f"NOTE: valid A(28,10,12) code of size {summary['size']}, does not beat 390.", file=sys.stderr)
         return 1
     return 0
 
