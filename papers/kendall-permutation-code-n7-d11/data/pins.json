@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned code of 8 permutations of 7 symbols with pairwise Kendall tau distance at least 11, rebuilt for this benchmark by random greedy search; it shows the lower bound of arXiv:2406.06029 Theorem IV.6.",
+  "files": {
+    "data/kendall_n7_d11_m8.json": "3227d77f78d17452b818b4c0ee7e53480b7256c61bf1b701be2f42fc56d62d40"
+  }
+}

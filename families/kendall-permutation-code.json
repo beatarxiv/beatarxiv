@@ -1,0 +1,22 @@
+{
+  "family": "kendall-permutation-code",
+  "title": "Permutation codes under the Kendall tau metric, P(n, d)",
+  "definition": "P(n, d) is the largest number of permutations of {0, ..., n-1} such that any two distinct ones are at Kendall tau distance at least d. The Kendall tau distance of two permutations is the number of pairs of symbols that appear in opposite relative order in the two, equivalently the least number of adjacent transpositions that turn one into the other.",
+  "params": [
+    {
+      "name": "n",
+      "description": "permutation length (number of symbols)",
+      "minimum": 2
+    },
+    {
+      "name": "d",
+      "description": "minimum pairwise Kendall tau distance",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "94B25",
+    "94B65",
+    "05A05"
+  ]
+}
