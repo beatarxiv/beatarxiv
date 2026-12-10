@@ -43,13 +43,13 @@ A JSON object with one required key, `sequence`: a string of exactly 104 charact
 ## Commands
 
 ```bash
-python3 -I -O papers/2504-00987-labs-n104/verify.py --self-test
-python3 -I -O papers/2504-00987-labs-n104/verify.py papers/2504-00987-labs-n104/data/example_n104.json
-python3 -I -O papers/2504-00987-labs-n104/verify.py --require-improvement my_candidate.json
-python3 -I -O papers/2504-00987-labs-n104/verify.py --check-baseline transcribed_paper_witness.json
+python3 -I -O papers/labs-energy-n104/verify.py --self-test
+python3 -I -O papers/labs-energy-n104/verify.py papers/labs-energy-n104/data/example_n104.json
+python3 -I -O papers/labs-energy-n104/verify.py --check-baseline transcribed_paper_witness.json
+python3 scripts/check_witness.py labs-energy-n104 my_candidate.json
 ```
 
-The verifier uses integers only, prints `{"verified": true, "metric_value": E, ...}` on success and exits non-zero on any error. `--require-improvement` also requires $E < 600$.
+The verifier uses integers only, prints `{"verified": true, "metric_value": E, ...}` on success and exits non-zero on any error. Its `--require-improvement` flag also requires $E < 600$, the paper baseline; `scripts/check_witness.py` compares a candidate with the live record instead.
 
 ## Literature check (2026-12-10)
 
