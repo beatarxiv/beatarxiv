@@ -1,0 +1,86 @@
+{
+  "id": "kendall-permutation-code-n7-d11",
+  "problem": {
+    "family": "kendall-permutation-code",
+    "params": {
+      "n": 7,
+      "d": 11
+    }
+  },
+  "arxiv_id": "2406.06029",
+  "arxiv_url": "https://arxiv.org/abs/2406.06029",
+  "title": "Improved bounds on the size of permutation codes under Kendall tau-metric",
+  "authors": [
+    "Farzad Parvaresh",
+    "Reza Sobhani",
+    "Alireza Abdollahi",
+    "Javad Bagherian",
+    "Fatemeh Jafari",
+    "Maryam Khatami"
+  ],
+  "published_date": "2024-06-10",
+  "category": "cs.IT",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Find 9 or more permutations of 7 symbols that are pairwise at Kendall tau distance at least 11, or settle that 8 is best. Theorem IV.6 of arXiv:2406.06029 states 8 <= P(7, 11) <= 10; the lower bound 8 comes from a random greedy search in arXiv:2301.11423.",
+  "bound": {
+    "metric_name": "size of a permutation code of length 7 with Kendall tau distance 11",
+    "direction": "maximize",
+    "paper_baseline": 8,
+    "best_verified": 8,
+    "next_target": 9,
+    "baseline_label": "arXiv:2406.06029 Theorem IV.6: 8 <= P(7, 11) <= 10 (lower bound 8 from arXiv:2301.11423, Table 2)",
+    "target_description": "Exhibit at least 9 permutations of {0, ..., 6}, every two at Kendall tau distance at least 11.",
+    "opposite_bound": 10,
+    "opposite_bound_label": "arXiv:2406.06029 Theorem IV.6: P(7, 11) <= 10"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 7, \"d\": 11, \"permutations\": [[<permutation of 0..6>], ...]} with distinct permutations (at most 64), every two at Kendall tau distance at least 11 (number of symbol pairs in opposite order). metric_value is the number of permutations.",
+    "witness_example": "data/kendall_n7_d11_m8.json"
+  },
+  "non_claims": [
+    "Neither paper prints a code of size 8 for (7, 11). The pinned code was found again for this benchmark by a random greedy search, so it shows the published value but is not the authors' own array.",
+    "The paper's arXiv listing page could not be read on 2026-12-10; its date (2024-06-10) and subject class were taken from two secondary records of the arXiv entry.",
+    "No ninth permutation can be added to the pinned code, and 77,809 random greedy trials found nothing above 8. A verified code certifies a lower bound only and is not peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "permutation-codes",
+    "kendall-tau",
+    "rank-modulation",
+    "coding-theory",
+    "clique-search"
+  ],
+  "source_attribution": {
+    "origin": "Parvaresh et al., arXiv:2406.06029, Theorem IV.6 (bound 8 from Bereg et al., arXiv:2301.11423, Table 2); code rebuilt for this benchmark",
+    "license": "Apache-2.0 (rebuilt witness and verifier)",
+    "url": "https://arxiv.org/abs/2406.06029"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Parvaresh, Sobhani, Abdollahi, Bagherian, Jafari, Khatami (arXiv:2406.06029), Theorem IV.6: 8 <= P(7, 11) <= 10",
+      "url": "https://arxiv.org/abs/2406.06029",
+      "arxiv_id": "2406.06029"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Bereg et al., Bounds for permutation arrays under Kendall tau metric (arXiv:2301.11423), Table 2, row n = 7: 8 at d = 11 (random greedy)",
+      "url": "https://arxiv.org/abs/2301.11423",
+      "arxiv_id": "2301.11423"
+    }
+  ],
+  "verified_improvements": []
+}
