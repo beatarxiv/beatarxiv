@@ -27,28 +27,34 @@ the id.
 
 ### 2.1 Id derived from structure
 
-Every benchmark names a **family** and integer **parameters**:
+Every benchmark names a **family** and **parameters** (integers or small lowercase enums such as `ring` in `["f2", "z"]`):
 
 ```json
 "problem": { "family": "schur", "params": { "k": 6 } }
 ```
 
-The id is derived from that, in the family's declared parameter order:
+The id is derived from that, in the family's declared parameter order (integer parameters use `<name><value>`, enum string parameters use `<value>`):
 
 ```text
-<family>-<name><value>-<name><value>...
+<family>-<name><int>-<enum>...
 schur-k6
 hales-jewett-t8-r3
 constant-weight-code-n28-d10-w12
 binary-cyclic-covering-sequence-n9-r1
-upper-lower-matmul-rank-n5
+upper-lower-matmul-rank-n5-f2
 ```
 
 - Families live in `families/<family>.json` (`schemas/family.schema.json`). A family holds the
-  definition, the ordered parameter list with minimum values, MSC2020 codes, outside
-  identifiers, and the earliest known source.
-- `scripts/validate.py` recomputes every id (`derive_problem_id`) and rejects a mismatch. Two
-  people who add the same problem therefore arrive at the same id and collide in CI.
+  definition, the ordered parameter list (with minimum values, optional `parity`, or `enum`),
+  optional declarative normalization `constraints` (such as `w <= n // 2` and even `d` for
+  `constant-weight-code`, since $A(n, d, w) = A(n, d, n - w)$ and odd $d$ rounds up),
+  MSC2020 codes, outside identifiers, and the earliest known source.
+- Distinct rings or regimes that have different mathematical bounds (such as $\mathbb{F}_2$ vs
+  $\mathbb{Z}$ tensor rank) are separated by an enum parameter (`upper-lower-matmul-rank-n5-f2`
+  vs `upper-lower-matmul-rank-n5-z`), never conflated in one benchmark.
+- `scripts/validate.py` checks parameter types, parity, and constraints, recomputes every id
+  (`derive_problem_id`), and rejects a mismatch. Two people who add the same problem therefore
+  arrive at the same id and collide in CI.
 - A one-off problem is a family with no parameters, so its id is just the family name.
 - We chose readable ids over opaque numbers (like OEIS A-numbers). The parameters are
   informative to people and to agents, and the id is recomputed, not looked up. Opaque numbers
@@ -59,7 +65,9 @@ upper-lower-matmul-rank-n5
 A renamed or merged benchmark keeps its former ids in `aliases`. All five original arXiv-based
 ids are aliases now. `scripts/check_witness.py` and `scripts/sync_frontier.py` accept former ids,
 and the site keeps an anchor for each alias, so old `#paper-<old-id>` links still land.
-CI requires ids and aliases to be unique across the board.
+CI requires ids and aliases to be unique across the board, and `scripts/check_pr_guard.py`
+checks alias immutability against `base_sha` so no existing paper id or alias can ever stop
+resolving in a PR.
 
 ### 2.3 Cross-references to outside registries
 
@@ -70,7 +78,7 @@ the validator reads them from there.
 
 - At benchmark level, one outside id may name only one benchmark. If two benchmarks share
   an outside id, they are duplicates, and CI says so.
-- At family level, xrefs name the family (Schur numbers are OEIS `A030126`).
+- At family level, xrefs name the family (Schur numbers are OEIS `A045652`).
 - This is how outside parties can correlate BeatArXiv with other datasets without trusting our
   names.
 

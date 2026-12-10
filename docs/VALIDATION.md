@@ -34,7 +34,17 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    does and compares the result with the live record.
 9. **Documented witness formats:** `verification.witness_format` describes the JSON a verifier
    expects, and CI replays `verification.witness_example` to prove the example is accepted.
-10. **Derived problem ids:** each benchmark names a family and integer parameters (`problem`),
-    and CI recomputes its id from them (RFC 0002). Ids and aliases are unique, each outside
-    identifier in `xrefs` names at most one benchmark, and every `relations` edge is sourced and
-    points at an existing benchmark.
+10. **Derived problem ids & normalization:** each benchmark names a family and normalized
+    integer or enum parameters (`problem`), and CI recomputes its id from them (RFC 0002).
+    Family parameter parity and cross-parameter constraints (e.g., `w <= n // 2` and even `d`
+    for constant-weight codes) are enforced by `scripts/validate.py`. Ids and aliases are unique,
+    `scripts/check_pr_guard.py` enforces alias immutability against `base_sha` so no existing id
+    or alias can ever stop resolving, each outside identifier in `xrefs` names at most one
+    benchmark, and every `relations` edge is sourced and points at an existing benchmark.
+11. **Pinned baseline witnesses for new benchmarks:** every new benchmark must include a pinned,
+    replayed baseline witness in `data/` (checksummed in `data/pins.json` and referenced by
+    `verification.witness_example`).
+12. **Witness size cap (~1 MB soft cap):** keep committed witness JSON files under ~1 MB by using
+    compact exact encodings (e.g., integer bitmasks, index lists, or algebraic generators).
+13. **Simultaneous beat tie-break:** when two valid PRs independently beat the same frontier,
+    the first valid PR opened wins First Blood credit; independent simultaneous beats are noted.

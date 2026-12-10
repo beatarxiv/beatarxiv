@@ -23,6 +23,7 @@
   "published_date": "2026-10-22",
   "category": "math.CO",
   "status": "open",
+  "difficulty": "stretch",
   "summary": "Beat the explicit 6-color sum-free partition of {1, ..., 537} (which broke Fredricksen and Sweet's 26-year record of 536) by constructing a verified sum-free 6-coloring of {1, ..., n} for n >= 538.",
   "bound": {
     "metric_name": "S(6) lower bound",

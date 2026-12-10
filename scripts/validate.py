@@ -27,6 +27,7 @@ def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
     props = schema["properties"]
     return {
         "statuses": set(props["status"]["enum"]),
+        "difficulties": set(props["difficulty"]["enum"]),
         "directions": set(props["bound"]["properties"]["direction"]["enum"]),
         "verif_kinds": set(props["verification"]["properties"]["kind"]["enum"]),
     }
@@ -44,6 +45,7 @@ def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pat
 
 _ENUMS = _load_schema_enums()
 VALID_STATUSES = _ENUMS["statuses"]
+VALID_DIFFICULTIES = _ENUMS["difficulties"]
 VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
 PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS = _load_profile_rules()
@@ -54,6 +56,7 @@ ARXIV_URL_RE = re.compile(r"^https://arxiv\.org/abs/[0-9]{4}\.[0-9]{4,5}(v[0-9]+
 CAT_RE = re.compile(r"^[a-z-]+(\.[A-Za-z-]+)?$")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 URL_RE = re.compile(r"^https?://\S+$")
+HTTPS_URL_RE = re.compile(r"^https://\S+$")
 DOI_RE = re.compile(r"^10\.[0-9]{4,9}/\S+$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -103,7 +106,7 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
         "source_attribution", "verified_improvements",
     }
     allowed = required | {
-        "arxiv_id", "arxiv_url", "primary_doi", "sources",
+        "arxiv_id", "arxiv_url", "primary_doi", "difficulty", "sources",
         "literature_records", "non_claims", "scouted_by",
         "formalized_by", "audited_by", *IDENTITY_FIELDS,
     }
@@ -152,6 +155,10 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
 
     if data.get("status") not in VALID_STATUSES:
         errors.append(f"invalid status: {data.get('status')!r}")
+
+    diff = data.get("difficulty")
+    if diff is not None and (not isinstance(diff, str) or diff not in VALID_DIFFICULTIES):
+        errors.append(f"invalid difficulty: {diff!r} (expected one of {sorted(VALID_DIFFICULTIES)})")
 
     summary = data.get("summary")
     if not isinstance(summary, str) or not (20 <= len(summary) <= 500):
@@ -288,7 +295,7 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
                 errors.append(f"verified_improvements[{idx}] must be an object")
                 continue
             r_k = {"contributor", "handle", "date", "metric_value", "summary"}
-            a_k = r_k | {"model", "artifact", "doi", "pr_url"}
+            a_k = r_k | {"model", "artifact", "doi", "pr_url", "code_url"}
             if not r_k.issubset(item.keys()) or not set(item.keys()).issubset(a_k):
                 errors.append(f"verified_improvements[{idx}] has invalid keys")
             if not _is_num(item.get("metric_value")):
@@ -299,6 +306,8 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
                 errors.append(f"verified_improvements[{idx}].doi invalid")
             if item.get("pr_url") is not None and (not isinstance(item["pr_url"], str) or not URL_RE.match(item["pr_url"])):
                 errors.append(f"verified_improvements[{idx}].pr_url invalid")
+            if item.get("code_url") is not None and (not isinstance(item["code_url"], str) or not HTTPS_URL_RE.match(item["code_url"])):
+                errors.append(f"verified_improvements[{idx}].code_url must be an https:// URL")
             if not isinstance(item.get("artifact"), str):
                 errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
 
@@ -327,9 +336,16 @@ def validate_identity_fields(data: dict[str, Any], schema_dir: Path = SCHEMA_PAT
     return errors
 
 
+def _is_string_param(p: dict[str, Any]) -> bool:
+    return p.get("type") == "string" or "enum" in p
+
+
 def derive_problem_id(problem: dict[str, Any], family: dict[str, Any]) -> str:
-    """<family>-<name><value>-... in the family's declared parameter order."""
-    parts = [family["family"], *(f"{p['name']}{problem['params'][p['name']]}" for p in family["params"])]
+    """<family>-<name><int>-<enum>... in the family's declared parameter order."""
+    parts = [family["family"]]
+    for p in family["params"]:
+        val = problem["params"][p["name"]]
+        parts.append(str(val) if _is_string_param(p) else f"{p['name']}{val}")
     return "-".join(parts)
 
 
@@ -359,6 +375,11 @@ def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], li
         errs = schema_lite.validate(fam, schema, "", schema, schema_dir)
         if not errs and fam["family"] != path.stem:
             errs.append(f"family {fam['family']!r} does not match file name")
+        if not errs:
+            int_params = {p["name"] for p in fam["params"] if not _is_string_param(p)}
+            for idx, c in enumerate(fam.get("constraints") or []):
+                if c["param"] not in int_params or c["of"] not in int_params:
+                    errs.append(f"constraints[{idx}] must reference integer params in {sorted(int_params)}")
         errors.extend(f"{rel}: {e}" for e in errs)
         if not errs:
             families[fam["family"]] = fam
@@ -387,9 +408,35 @@ def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[s
         if sorted(params) != sorted(want):
             errors.append(f"{folder}: params {sorted(params)} must be exactly {want} for family {fam['family']!r}")
             continue
+        param_type_err = False
         for p in fam["params"]:
-            if params[p["name"]] < p["minimum"]:
-                errors.append(f"{folder}: param {p['name']}={params[p['name']]} is below its minimum {p['minimum']}")
+            val = params[p["name"]]
+            if _is_string_param(p):
+                if not isinstance(val, str) or ("enum" in p and val not in p["enum"]):
+                    errors.append(f"{folder}: param {p['name']}={val!r} must be one of {p.get('enum')}")
+                    param_type_err = True
+            else:
+                if not (isinstance(val, int) and not isinstance(val, bool)):
+                    errors.append(f"{folder}: param {p['name']}={val!r} must be an integer")
+                    param_type_err = True
+                    continue
+                if "minimum" in p and val < p["minimum"]:
+                    errors.append(f"{folder}: param {p['name']}={val} is below its minimum {p['minimum']}")
+                parity = p.get("parity")
+                if parity == "even" and val % 2 != 0:
+                    errors.append(f"{folder}: param {p['name']}={val} must be even (normalized)")
+                elif parity == "odd" and val % 2 == 0:
+                    errors.append(f"{folder}: param {p['name']}={val} must be odd (normalized)")
+        if not param_type_err:
+            for c in fam.get("constraints") or []:
+                lhs, rhs = params[c["param"]], params[c["of"]]
+                kind = c["kind"]
+                ok = (lhs <= rhs) if kind == "lte" else (lhs < rhs) if kind == "lt" else (2 * lhs <= rhs)
+                if not ok:
+                    note = f" ({c['note']})" if c.get("note") else ""
+                    errors.append(
+                        f"{folder}: param {c['param']}={lhs} violates constraint {kind} {c['of']}={rhs}{note}"
+                    )
         derived = derive_problem_id(prob, fam)
         if data.get("id") != derived:
             errors.append(f"{folder}: id {data.get('id')!r} must be the derived problem id {derived!r}")

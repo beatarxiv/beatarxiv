@@ -25,7 +25,7 @@
 | [`binary-cyclic-covering-sequence-n9-r1`](papers/binary-cyclic-covering-sequence-n9-r1/README.md) | [`2502.08424v2`](https://arxiv.org/abs/2502.08424v2) | `math.CO` | `beaten` | 93 | **90** | 89 |
 | [`constant-weight-code-n28-d10-w12`](papers/constant-weight-code-n28-d10-w12/README.md) | [`2610.24025`](https://arxiv.org/abs/2610.24025) | `math.CO` | `open` | 390 | **390** | 391 |
 | [`schur-k6`](papers/schur-k6/README.md) | [`2610.31362`](https://arxiv.org/abs/2610.31362) | `math.CO` | `open` | 537 | **537** | 538 |
-| [`upper-lower-matmul-rank-n5`](papers/upper-lower-matmul-rank-n5/README.md) | [`2511.10786`](https://arxiv.org/abs/2511.10786) | `cs.SC` | `open` | 47 | **47** | 46 |
+| [`upper-lower-matmul-rank-n5-f2`](papers/upper-lower-matmul-rank-n5-f2/README.md) | [`2511.10786`](https://arxiv.org/abs/2511.10786) | `cs.SC` | `open` | 47 | **47** | 46 |
 
 <!-- AUTOGEN:papers END -->
 

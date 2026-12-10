@@ -22,6 +22,7 @@
   "published_date": "2025-02-12",
   "category": "math.CO",
   "status": "beaten",
+  "difficulty": "accessible",
   "summary": "Shorten a cyclic bit string whose nine-bit windows cover all 512 patterns within one flipped bit. The pinned paper gives 93 bits and a reproducible deletion witness gives 90.",
   "bound": {
     "metric_name": "Binary cyclic (9,1) covering-sequence length",

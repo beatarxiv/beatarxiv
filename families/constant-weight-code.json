@@ -10,13 +10,28 @@
     },
     {
       "name": "d",
-      "description": "minimum Hamming distance",
-      "minimum": 1
+      "description": "minimum Hamming distance (even; odd d rounds up to d + 1 for constant-weight codes)",
+      "minimum": 2,
+      "parity": "even"
     },
     {
       "name": "w",
-      "description": "Hamming weight of every word",
+      "description": "Hamming weight of every word (normalized to w <= n // 2 by complement symmetry)",
       "minimum": 0
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "lte_half",
+      "param": "w",
+      "of": "n",
+      "note": "A(n, d, w) = A(n, d, n - w); normalize to w <= n // 2"
+    },
+    {
+      "kind": "lte",
+      "param": "d",
+      "of": "n",
+      "note": "minimum Hamming distance cannot exceed word length n"
     }
   ],
   "msc": [

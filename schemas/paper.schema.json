@@ -59,6 +59,11 @@
       "type": "string",
       "enum": ["open", "beaten", "closed"]
     },
+    "difficulty": {
+      "type": "string",
+      "enum": ["accessible", "frontier", "stretch"],
+      "description": "Approximate difficulty gradient for contributors and agents."
+    },
     "summary": {
       "type": "string",
       "minLength": 20,
@@ -222,12 +227,13 @@
           "summary": { "type": "string", "minLength": 5, "maxLength": 260 },
           "artifact": { "type": ["string", "null"], "maxLength": 160 },
           "doi": { "type": ["string", "null"], "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
-          "pr_url": { "type": ["string", "null"], "pattern": "^https?://\\S+$" }
+          "pr_url": { "type": ["string", "null"], "pattern": "^https?://\\S+$" },
+          "code_url": { "type": ["string", "null"], "pattern": "^https://\\S+$" }
         }
       }
     },
     "problem": {
-      "description": "What is being bounded, as a family plus integer parameters. The benchmark id is derived from it: <family>-<name><value>... in the family's parameter order.",
+      "description": "What is being bounded, as a family plus integer or enum parameters. The benchmark id is derived from it in the family's parameter order.",
       "type": "object",
       "additionalProperties": false,
       "required": ["family", "params"],
@@ -235,7 +241,7 @@
         "family": { "$ref": "family.schema.json#/properties/family" },
         "params": {
           "type": "object",
-          "additionalProperties": { "type": "integer" }
+          "additionalProperties": { "type": ["integer", "string"] }
         }
       }
     },

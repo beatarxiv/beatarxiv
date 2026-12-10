@@ -385,9 +385,9 @@ def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
 
 
 def test_frontier_must_follow_from_witnesses() -> None:
-    paper_path = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "paper.json"
     base = json.loads(paper_path.read_text(encoding="utf-8"))
-    pid = "upper-lower-matmul-rank-n5"
+    pid = "upper-lower-matmul-rank-n5-f2"
 
     # Claimed rank 40 without any witness
     d = json.loads(json.dumps(base))
@@ -957,3 +957,146 @@ def test_network_relation_edges_resolve_aliases() -> None:
     edges = build_site._build_network_payload(papers)["edges"]
     rel = [e for e in edges if e["kind"] in ("implies_bound_on", "equivalent_to")]
     assert rel == [{"source": "paper:hales-jewett-t8-r3", "target": "paper:schur-k6", "kind": "implies_bound_on"}]
+
+
+def test_parameter_normalization_enforced() -> None:
+    papers, families = _identity_fixture()
+
+    # w > n // 2 violates lte_half constraint (28 // 2 = 14)
+    bad_w = json.loads(json.dumps(papers))
+    bad_w["constant-weight-code-n28-d10-w12"]["problem"]["params"]["w"] = 16
+    errs_w = validate.check_identity(bad_w, families)
+    assert any("violates constraint lte_half" in e for e in errs_w), errs_w
+
+    # odd d violates parity=even
+    bad_d = json.loads(json.dumps(papers))
+    bad_d["constant-weight-code-n28-d10-w12"]["problem"]["params"]["d"] = 9
+    errs_d = validate.check_identity(bad_d, families)
+    assert any("must be even" in e for e in errs_d), errs_d
+
+
+def test_matmul_ring_split_and_schur_oeis_fix(tmp_path: Path) -> None:
+    papers, families = _identity_fixture()
+    fam = families["upper-lower-matmul-rank"]
+    assert validate.derive_problem_id({"family": "upper-lower-matmul-rank", "params": {"n": 5, "ring": "f2"}}, fam) == "upper-lower-matmul-rank-n5-f2"
+    assert validate.derive_problem_id({"family": "upper-lower-matmul-rank", "params": {"n": 5, "ring": "z"}}, fam) == "upper-lower-matmul-rank-n5-z"
+
+    # Invalid ring enum rejected
+    bad_ring = json.loads(json.dumps(papers))
+    bad_ring["upper-lower-matmul-rank-n5-f2"]["problem"]["params"]["ring"] = "f3"
+    errs = validate.check_identity(bad_ring, families)
+    assert any("must be one of ['f2', 'z']" in e for e in errs), errs
+
+    # Both former ids resolve to the renamed F2 benchmark
+    assert validate.resolve_paper_id(REPO_ROOT, "upper-lower-matmul-rank-n5") == "upper-lower-matmul-rank-n5-f2"
+    assert validate.resolve_paper_id(REPO_ROOT, "2511-10786-structured-matmul") == "upper-lower-matmul-rank-n5-f2"
+
+    # Verifier with --ring F2 rejects a valid Z scheme
+    vpath = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "verify.py"
+    example_f2 = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "data" / "example_naive_rank55.json"
+    rc_ok, _, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(example_f2)], timeout=30)
+    assert rc_ok == 0
+    z_doc = json.loads(example_f2.read_text(encoding="utf-8"))
+    z_doc["ring"] = "Z"
+    z_path = tmp_path / "z_scheme.json"
+    z_path.write_text(json.dumps(z_doc), encoding="utf-8")
+    rc_bad, out_bad, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(z_path)], timeout=30)
+    assert rc_bad != 0 and "ring must be 'F2'" in out_bad
+
+    # Schur OEIS xref uses the 1, 4, 13, 44, 160 convention (A045652)
+    assert families["schur"]["xrefs"]["oeis"] == "A045652"
+
+
+def test_pr_guard_alias_immutability(tmp_path: Path) -> None:
+    import check_pr_guard
+
+    repo = tmp_path / "alias_guard"
+    repo.mkdir()
+    run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    run("init", "-q")
+    run("config", "user.email", "t@example.org")
+    run("config", "user.name", "t")
+    pdir = repo / "papers" / "demo-n5"
+    pdir.mkdir(parents=True)
+    (pdir / "paper.json").write_text(
+        json.dumps({"id": "demo-n5", "aliases": ["old-demo-id"]}), encoding="utf-8"
+    )
+    run("add", "-A")
+    run("commit", "-qm", "base")
+    base = run("rev-parse", "HEAD")
+
+    # Renaming while preserving both old id and old alias passes
+    run("checkout", "-qb", "rename-keep", base)
+    new_dir = repo / "papers" / "demo-n5-f2"
+    new_dir.mkdir(parents=True)
+    (new_dir / "paper.json").write_text(
+        json.dumps({"id": "demo-n5-f2", "aliases": ["old-demo-id", "demo-n5"]}), encoding="utf-8"
+    )
+    shutil.rmtree(pdir)
+    run("add", "-A")
+    run("commit", "-qm", "rename keeping aliases")
+    head_keep = run("rev-parse", "HEAD")
+    assert check_pr_guard.check_alias_immutability(repo, base, head_keep) == []
+    assert check_pr_guard.check_protected_paths(repo, base, head_keep, is_owner_internal=True) == []
+
+    # Dropping an alias fails even for owner internal PRs
+    run("checkout", "-qb", "drop-alias", base)
+    (pdir / "paper.json").write_text(json.dumps({"id": "demo-n5", "aliases": []}), encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "drop alias")
+    head_drop = run("rev-parse", "HEAD")
+    errs = check_pr_guard.check_alias_immutability(repo, base, head_drop)
+    assert any("old-demo-id" in e for e in errs), errs
+    assert any("old-demo-id" in e for e in check_pr_guard.check_protected_paths(repo, base, head_drop, is_owner_internal=True))
+
+
+def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> None:
+    papers = build_site.load_papers(REPO_ROOT)
+    assert all(p.get("difficulty") in {"accessible", "frontier", "stretch"} for p in papers)
+
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
+    for marker in (
+        'data-filter-group="difficulty"',
+        'data-difficulty="accessible"',
+        'data-difficulty="frontier"',
+        'data-difficulty="stretch"',
+        'class="badge diff-stretch"',
+    ):
+        assert marker in html_text, f"missing {marker}"
+
+    # Invalid difficulty rejected
+    base = json.loads((REPO_ROOT / "papers" / "schur-k6" / "paper.json").read_text(encoding="utf-8"))
+    bad_diff = {**base, "difficulty": "impossible"}
+    assert any("invalid difficulty" in e for e in validate.validate_paper_data(bad_diff, "schur-k6"))
+
+    # code_url accepts https:// and rejects http://
+    hj = json.loads((REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json").read_text(encoding="utf-8"))
+    good_code = json.loads(json.dumps(hj))
+    good_code["verified_improvements"][0]["code_url"] = "https://github.com/example/rabung-solver"
+    assert validate.validate_paper_data(good_code, "hales-jewett-t8-r3") == []
+
+    bad_code = json.loads(json.dumps(hj))
+    bad_code["verified_improvements"][0]["code_url"] = "http://insecure.example/solver"
+    errs = validate.validate_paper_data(bad_code, "hales-jewett-t8-r3")
+    assert any("code_url" in e for e in errs), errs
+
+    # Site renders Code link when code_url is present
+    families = build_site.load_families(REPO_ROOT)
+    rendered = build_site.render_site_html([good_code], {}, [], families)
+    assert 'href="https://github.com/example/rabung-solver"' in rendered and ">Code</a>" in rendered
+
+    # llms.txt includes duplicate-work checks, problem families, ids, aliases, and difficulty
+    llms = (built_site / "llms.txt").read_text(encoding="utf-8")
+    for needle in (
+        "## Avoid Duplicate Work (Check Before Scouting or Solving)",
+        "https://beatarxiv.org/papers.json",
+        "https://api.github.com/repos/beatarxiv/beatarxiv/pulls?state=open",
+        "https://api.github.com/repos/beatarxiv/beatarxiv/issues?labels=scout&state=open",
+        "## Problem Families",
+        "`schur`:",
+        "oeis:A045652",
+        "`upper-lower-matmul-rank-n5-f2`",
+        "aliases=[",
+        "difficulty=`stretch`",
+    ):
+        assert needle in llms, f"missing {needle!r} in llms.txt"

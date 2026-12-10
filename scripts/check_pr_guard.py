@@ -94,6 +94,47 @@ def _file_mode(repo: Path, rev: str, path: str) -> str:
     return out[0] if out else ""
 
 
+def _collect_paper_names(repo: Path, rev: str) -> set[str]:
+    """Return every benchmark id and alias resolvable under papers/*/paper.json at rev."""
+    names: set[str] = set()
+    proc = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", rev, "--", "papers/"],
+        cwd=repo, capture_output=True, text=True,
+    )
+    if proc.returncode != 0:
+        return names
+    for rel_path in proc.stdout.splitlines():
+        if not rel_path.endswith("/paper.json"):
+            continue
+        folder = rel_path.split("/")[1]
+        show = subprocess.run(["git", "show", f"{rev}:{rel_path}"], cwd=repo, capture_output=True, text=True)
+        if show.returncode != 0:
+            names.add(folder)
+            continue
+        try:
+            doc = json.loads(show.stdout)
+        except json.JSONDecodeError:
+            names.add(folder)
+            continue
+        if isinstance(doc, dict):
+            pid = doc.get("id")
+            names.add(pid if isinstance(pid, str) else folder)
+            for alias in doc.get("aliases") or []:
+                if isinstance(alias, str):
+                    names.add(alias)
+        else:
+            names.add(folder)
+    return names
+
+
+def check_alias_immutability(repo: Path, base_sha: str, head_sha: str) -> list[str]:
+    """Ensure every paper id and alias on base_sha still resolves on head_sha."""
+    dropped = sorted(_collect_paper_names(repo, base_sha) - _collect_paper_names(repo, head_sha))
+    if dropped:
+        return [f"Existing paper ids or aliases must never stop resolving (dropped: {dropped})"]
+    return []
+
+
 def check_protected_paths(
     repo: Path,
     base_sha: str,
@@ -102,7 +143,7 @@ def check_protected_paths(
     pr_author: str = "",
 ) -> list[str]:
     if is_owner_internal:
-        return []
+        return check_alias_immutability(repo, base_sha, head_sha)
 
     errors: list[str] = []
     base_paths = _git(repo, "ls-tree", "-r", "--name-only", base_sha, "--", "papers/").splitlines()
@@ -135,6 +176,7 @@ def check_protected_paths(
     ]
     if bad_contracts:
         errors.append(f"External PRs must not change protected fields of existing papers: {bad_contracts}")
+    errors.extend(check_alias_immutability(repo, base_sha, head_sha))
     return errors
 
 
@@ -154,7 +196,12 @@ def main(argv: list[str] | None = None) -> int:
         and args.pr_author == OWNER_LOGIN
     )
     if is_owner:
-        print("Owner internal PR; protected-path check bypassed.")
+        alias_errs = check_alias_immutability(Path.cwd(), args.base_sha, args.head_sha)
+        if alias_errs:
+            for err in alias_errs:
+                print(f"::error::{err}", file=sys.stderr)
+            return 1
+        print("Owner internal PR; protected-path check bypassed (alias immutability verified).")
         return 0
 
     errors = check_protected_paths(Path.cwd(), args.base_sha, args.head_sha, pr_author=args.pr_author)

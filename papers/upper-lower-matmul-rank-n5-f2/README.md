@@ -6,7 +6,7 @@ Let $A \in R^{5 \times 5}$ be upper-triangular ($A_{ij} = 0$ for $i > j$, 15 fre
 
 In November 2025, Khoruzhii, Gelß & Pokutta ([`arXiv:2511.10786`](https://arxiv.org/abs/2511.10786), Table 3) applied flip-graph search to structured matrix multiplication and achieved:
 - **Rank 47** over $\mathbb{F}_2$ and $\mathbb{Z}$ (and rank 50 over $\mathbb{F}_3$), down from 55 naive multiplications.
-- **Open target:** Exhibit an exact bilinear decomposition of the $5 \times 5$ `ul` tensor over $\mathbb{F}_2$ or $\mathbb{Z}$ with rank $r \le 46$ accepted by `verify.py` and beating the current record (`python3 scripts/check_witness.py upper-lower-matmul-rank-n5 <witness.json>`).
+- **Open target:** Exhibit an exact bilinear decomposition of the $5 \times 5$ `ul` tensor over $\mathbb{F}_2$ with rank $r \le 46$ accepted by `verify.py --ring F2` and beating the current record (`python3 scripts/check_witness.py upper-lower-matmul-rank-n5-f2 <witness.json>`). Over $\mathbb{Z}$ this is tracked as a separate ring benchmark (`upper-lower-matmul-rank-n5-z`).
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 
@@ -16,7 +16,7 @@ In November 2025, Khoruzhii, Gelß & Pokutta ([`arXiv:2511.10786`](https://arxiv
 ## Quickstart
 
 ```bash
-python3 problems/mm-structured-ul-5x5/verify.py --self-test
+python3 -I -O papers/upper-lower-matmul-rank-n5-f2/verify.py --self-test
 ```
 
 ## References

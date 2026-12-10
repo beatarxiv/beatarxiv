@@ -72,7 +72,9 @@ def _decode_vec(raw: Any, dim: int, ring: str) -> list[int] | None:
     return None
 
 
-def verify_scheme(doc: Any, expected_n: int = 5) -> tuple[bool, list[str], dict[str, Any]]:
+def verify_scheme(
+    doc: Any, expected_n: int = 5, expected_ring: str | None = None
+) -> tuple[bool, list[str], dict[str, Any]]:
     if not isinstance(doc, dict):
         return False, ["root must be a JSON object"], {}
 
@@ -85,6 +87,8 @@ def verify_scheme(doc: Any, expected_n: int = 5) -> tuple[bool, list[str], dict[
     ring = doc.get("ring")
     if ring not in ("F2", "Z"):
         errors.append(f"ring must be 'F2' or 'Z', got {ring!r}")
+    elif expected_ring is not None and ring != expected_ring:
+        errors.append(f"ring must be {expected_ring!r}, got {ring!r}")
     terms = doc.get("terms")
     if not isinstance(terms, list) or not terms:
         return False, errors + ["terms must be a non-empty list"], {}
@@ -179,13 +183,19 @@ def self_test() -> int:
         print("SELF-TEST FAIL: float entry wrongly accepted", file=sys.stderr)
         return 1
 
-    print("OK: self-test passed (5x5 ul exact tensor verified over Z & F2, 2 rejection controls rejected).")
+    # Negative control C: wrong ring rejected when expected_ring is pinned
+    if verify_scheme(_naive_ul_scheme(5, "Z"), expected_n=5, expected_ring="F2")[0]:
+        print("SELF-TEST FAIL: Z scheme wrongly accepted under expected_ring=F2", file=sys.stderr)
+        return 1
+
+    print("OK: self-test passed (5x5 ul exact tensor verified over Z & F2, 3 rejection controls rejected).")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify a 5x5 upper*lower matrix multiplication scheme.")
     parser.add_argument("scheme_json", nargs="?", type=Path, help="Path to candidate JSON decomposition.")
+    parser.add_argument("--ring", choices=("F2", "Z"), default=None, help="Require witnesses over this specific ring.")
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive and negative controls.")
     parser.add_argument("--require-improvement", action="store_true", help="Fail unless rank <= 46. Compares with the pinned paper baseline only; scripts/check_witness.py compares with the live record.")
     args = parser.parse_args(argv)
@@ -208,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(doc, dict) and isinstance(doc.get("terms"), list) and len(doc["terms"]) > MAX_TERMS:
         print(f"VERIFICATION FAILED: at most {MAX_TERMS} terms (resource cap)", file=sys.stderr)
         return 1
-    ok, errs, summary = verify_scheme(doc, expected_n=5)
+    ok, errs, summary = verify_scheme(doc, expected_n=5, expected_ring=args.ring)
     if not ok:
         print("VERIFICATION FAILED:", file=sys.stderr)
         for e in errs:

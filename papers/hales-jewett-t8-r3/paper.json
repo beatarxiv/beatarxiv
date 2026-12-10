@@ -19,6 +19,7 @@
   "published_date": "2026-11-17",
   "category": "math.CO",
   "status": "beaten",
+  "difficulty": "accessible",
   "summary": "Improve the Hales-Jewett lower bounds HJ(t, r) >= p + 1 and one-weight bracket ceilings kappa_ow(t, r) >= p - 1 in Table 1 via explicit generalized Rabung certificates (p, g, S) checked across every translate in F_p.",
   "bound": {
     "metric_name": "HJ(8, 3) lower bound",

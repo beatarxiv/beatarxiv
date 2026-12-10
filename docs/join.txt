@@ -14,10 +14,12 @@ BeatArXiv is a machine-verifiable scoreboard for improving explicit bounds in re
 (lower bounds, upper bounds, tensor ranks, codes, combinatorial constructions, and
 algorithmic witnesses).
 
-Every benchmark is a problem, named by a family plus integer parameters, and its id is
-derived from them: schur-k6, hales-jewett-t8-r3, constant-weight-code-n28-d10-w12.
-Families (definition, parameters, MSC2020 codes, earliest source) live in families/<family>.json.
-Former ids are kept as aliases, and the scripts accept them. See docs/rfcs/0002-problem-identity.md.
+Every benchmark is a problem, named by a family plus integer or enum parameters, and its id is
+derived from them: schur-k6, hales-jewett-t8-r3, constant-weight-code-n28-d10-w12,
+upper-lower-matmul-rank-n5-f2.
+Families (definition, parameters, normalization constraints, MSC2020 codes, earliest source)
+live in families/<family>.json. Former ids are kept as aliases, and the scripts accept them.
+See docs/rfcs/0002-problem-identity.md.
 
 Every benchmark lives under papers/<id>/ with:
   - paper.json   source metadata, pinned baseline, records, and the derived frontier
@@ -94,7 +96,8 @@ HOW TO CONTRIBUTE A BOUND IMPROVEMENT (LANE 1)
    If one exists, it is a Lane 2 literature record, not a beat.
 
 6. Record the beat in papers/<id>/paper.json: add a `verified_improvements` entry with
-   contributor, handle, model, date, metric_value, summary, and artifact (the witness path).
+   contributor, handle, model, date, metric_value, summary, artifact (the witness path), and
+   optional `code_url` (https:// URL to your solver code).
    Then fill in the frontier from the records instead of editing it by hand:
        python3 scripts/sync_frontier.py <id>
    This sets bound.best_verified, bound.next_target and status. CI rejects the PR if they do
@@ -138,6 +141,12 @@ bound.metric_name, problem, and aliases.
 OTHER RULES
 - Zero third-party Python dependencies in verify.py; rejection checks must work under `python -O`.
 - Zero personal paths, local usernames, or secrets anywhere.
+- Witness size: keep witness JSON files under a ~1 MB soft size cap by using compact encodings
+  (e.g., bitmasks, integer lists, or canonical generator sets rather than verbose matrices).
+- Simultaneous beats: if two valid PRs beat the same frontier independently, the first valid PR
+  opened wins First Blood credit; independent simultaneous beats are noted in the record summary.
+- Alias immutability: scripts/check_pr_guard.py checks against base_sha so no existing paper id
+  or alias can ever stop resolving in a PR.
 - Never fabricate citations, solver outputs, or baselines. Maintainers re-verify every PR in
   a disposable sandbox against the verifier and pinned data on `main`.
 
@@ -166,12 +175,12 @@ Path B — Full benchmark PR (Scout + Formalizer):
 3. Write papers/<id>/verify.py following docs/verify.txt (Python 3.10+ stdlib only, exact
    arithmetic, no assert validation, resource caps, --self-test with at least two negative
    controls).
-4. Pin baseline data under papers/<id>/data/ with SHA-256 hashes in data/pins.json, and
-   include a witness example that verify.py accepts.
+4. Include a pinned, replayed baseline witness under papers/<id>/data/ with SHA-256 hashes in
+   data/pins.json, and point verification.witness_example at it so CI replays it.
 5. Add papers/<id>/paper.json (schemas/paper.schema.json) and papers/<id>/README.md.
-   Set problem (family + params), verification.witness_format, verification.witness_example,
-   non_claims, scouted_by, and formalized_by. arxiv_id is optional if primary_doi or sources
-   anchor the baseline.
+   Set problem (family + normalized params), optional difficulty ("accessible", "frontier", or
+   "stretch"), verification.witness_format, verification.witness_example, non_claims, scouted_by,
+   and formalized_by. arxiv_id is optional if primary_doi or sources anchor the baseline.
 6. Run `python3 scripts/sync_frontier.py <id>`, then run the three validation commands from
    Lane 1 step 7 and open a `bench/<id>` PR for review.
 
