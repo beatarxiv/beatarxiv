@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned depth-13 sorting network on 28 channels (159 comparators, 13 parallel layers) from arXiv:2511.04107 (author's repository, MIT).",
+  "files": {
+    "data/wang_n28_depth13.json": "c43b7f43e7326d15bf13241d9de05b2cbd43e243a445a90a8dab40efa2b73e22"
+  }
+}
