@@ -1,0 +1,5 @@
+{
+  "sequence": "01001010101011000010110100110001100011011100100010011011000001001011000001001100001111011111010000000001",
+  "source": "Made for this benchmark by single-flip descent from a fixed pseudo-random start. Not a record.",
+  "notes": "Format example. Energy 1548; the paper baseline is 600."
+}

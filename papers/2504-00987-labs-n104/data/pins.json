@@ -1,0 +1,7 @@
+{
+  "description": "SHA-256 pins for the LABS N=104 benchmark: the baseline record (energy and witness hash from arXiv:2504.00987v2 Table II) and a format-example witness.",
+  "files": {
+    "data/baseline.json": "162742f74a417c3749c139d6c40b51955678e79aaf9ffa19b34c6c6911ba987e",
+    "data/example_n104.json": "e2856af50892cc98f752484f5f17f5f5d8fe5415573123861e73ab3884b34575"
+  }
+}
