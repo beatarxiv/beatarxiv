@@ -152,6 +152,11 @@
     th, td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }
     th { background: var(--panel-alt); color: var(--muted); font-weight: 600; }
     .lb-panel.hidden { display: none; }
+    .spark-wrap { margin: 0.1rem 0 0.15rem; padding: 0.25rem 0.4rem; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }
+    .prog-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }
+    .prog-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+    .prog-meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; }
+    .prog-svg { width: 100%; height: auto; display: block; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }
     .pr-feed { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
     .pr-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }
     .pr-item:last-child { border-bottom: none; }
@@ -243,6 +248,7 @@
     <dt>Target</dt>
     <dd class="target-text">Exhibit a valid (p, g, S) pushing any (t, r) row above its current best prime p (e.g., HJ(8,3) &gt; 73328 or HJ(11,2) &gt; 40232).</dd>
   </dl>
+  <div class="spark-wrap" title="Bound progression from baseline to next target"><svg viewBox="0 0 420 42" width="100%" height="42" role="img" aria-label="Bound progression"><line x1="14.0" y1="7.0" x2="406.0" y2="7.0" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/><line x1="210.0" y1="7.0" x2="406.0" y2="7.0" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/><polyline fill="none" stroke="var(--accent-2)" stroke-width="2" points="14.0,35.0 210.0,7.0"/><circle cx="14.0" cy="35.0" r="3.4" fill="var(--accent)"><title>Paper baseline: 62402 (2026-11-17)</title></circle><circle cx="210.0" cy="7.0" r="3.4" fill="var(--accent-2)"><title>Verified: 73328 by @queelius (2026-12-08)</title></circle><circle cx="406.0" cy="7.0" r="3.4" fill="none" stroke="var(--warn)" stroke-width="1.6"><title>Next target: 73330</title></circle></svg></div>
   <div class="tags"><span class="tag">#hales-jewett</span><span class="tag">#ramsey-theory</span><span class="tag">#power-residues</span><span class="tag">#certificates</span></div>
   <div class="card-footer">
     <span class="source-note">Y. Mouhib (arXiv:2611.22205v1, Nov 2026) &amp; verified extensions (Apache-2.0 / CC-BY-4.0)</span>
@@ -278,6 +284,7 @@
     <dt>Target</dt>
     <dd class="target-text">Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over F2 or Z of rank &lt;= 46.</dd>
   </dl>
+  <div class="spark-wrap" title="Bound progression from baseline to next target"><svg viewBox="0 0 420 42" width="100%" height="42" role="img" aria-label="Bound progression"><line x1="14.0" y1="35.0" x2="406.0" y2="35.0" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/><line x1="14.0" y1="7.0" x2="406.0" y2="35.0" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/><polyline fill="none" stroke="var(--accent-2)" stroke-width="2" points="14.0,7.0"/><circle cx="14.0" cy="7.0" r="3.4" fill="var(--accent)"><title>Paper baseline: 47 (2025-11-13)</title></circle><circle cx="406.0" cy="35.0" r="3.4" fill="none" stroke="var(--warn)" stroke-width="1.6"><title>Next target: 46</title></circle></svg></div>
   <div class="tags"><span class="tag">#matrix-multiplication</span><span class="tag">#tensor-rank</span><span class="tag">#flip-graph</span><span class="tag">#algorithms</span></div>
   <div class="card-footer">
     <span class="source-note">K. Khoruzhii, P. Gelss &amp; S. Pokutta (arXiv:2511.10786, Nov 2025) (Apache-2.0 / CC-BY-4.0)</span>
@@ -313,6 +320,7 @@
     <dt>Target</dt>
     <dd class="target-text">Exhibit &gt;= 391 distinct 28-bit weight-12 vectors with all-pairs Hamming distance &gt;= 10 passing verify.py.</dd>
   </dl>
+  <div class="spark-wrap" title="Bound progression from baseline to next target"><svg viewBox="0 0 420 42" width="100%" height="42" role="img" aria-label="Bound progression"><line x1="14.0" y1="7.0" x2="406.0" y2="7.0" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/><line x1="14.0" y1="35.0" x2="406.0" y2="7.0" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/><polyline fill="none" stroke="var(--accent-2)" stroke-width="2" points="14.0,35.0"/><circle cx="14.0" cy="35.0" r="3.4" fill="var(--accent)"><title>Paper baseline: 390 (2026-10-30)</title></circle><circle cx="406.0" cy="7.0" r="3.4" fill="none" stroke="var(--warn)" stroke-width="1.6"><title>Next target: 391</title></circle></svg></div>
   <div class="tags"><span class="tag">#coding-theory</span><span class="tag">#constant-weight-codes</span><span class="tag">#mwis</span><span class="tag">#automorphism-groups</span></div>
   <div class="card-footer">
     <span class="source-note">C. Dzoba (arXiv:2610.24025, Oct 2026) &amp; A. E. Brouwer A(n,d,w) Table (CC-BY-4.0 / Apache-2.0)</span>
@@ -348,6 +356,7 @@
     <dt>Target</dt>
     <dd class="target-text">Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n &gt;= 538 passing verify.py --require-improvement.</dd>
   </dl>
+  <div class="spark-wrap" title="Bound progression from baseline to next target"><svg viewBox="0 0 420 42" width="100%" height="42" role="img" aria-label="Bound progression"><line x1="14.0" y1="7.0" x2="406.0" y2="7.0" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/><line x1="14.0" y1="35.0" x2="406.0" y2="7.0" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/><polyline fill="none" stroke="var(--accent-2)" stroke-width="2" points="14.0,35.0"/><circle cx="14.0" cy="35.0" r="3.4" fill="var(--accent)"><title>Paper baseline: 537 (2026-10-22)</title></circle><circle cx="406.0" cy="7.0" r="3.4" fill="none" stroke="var(--warn)" stroke-width="1.6"><title>Next target: 538</title></circle></svg></div>
   <div class="tags"><span class="tag">#schur-numbers</span><span class="tag">#sum-free</span><span class="tag">#ramsey-theory</span><span class="tag">#sat</span></div>
   <div class="card-footer">
     <span class="source-note">Z. Chen, L. Zhu &amp; F. Long (arXiv:2610.31362, Oct 2026) (CC-BY-4.0)</span>
@@ -360,6 +369,22 @@
     </div>
   </div>
 </article></div>
+
+      <section id="progression">
+        <div class="prog-head">
+          <h2 style="margin:0;">Bound Progression Over Time</h2>
+          <select id="progression-select" class="theme-select" aria-label="Select benchmark for bound progression">
+            <option value="2611-22205-hales-jewett" selected>arXiv:2611.22205 — More lower bounds for Hales-Jewett and van der Waerden numbers</option>
+<option value="2511-10786-structured-matmul">arXiv:2511.10786 — Faster Algorithms for Structured Matrix Multiplication via Flip Grap</option>
+<option value="2610-24025-constant-weight-codes">arXiv:2610.24025 — New lower bounds for binary constant-weight codes from prescribed-au</option>
+<option value="2610-31362-schur-s6">arXiv:2610.31362 — A new lower bound for the sixth Schur number: S(6) &gt;= 537</option>
+          </select>
+        </div>
+        <div class="prog-card">
+          <svg id="progression-svg" class="prog-svg" viewBox="0 0 760 240" role="img" aria-label="Bound progression chart"></svg>
+          <div class="prog-meta" id="progression-meta"></div>
+        </div>
+      </section>
 
       <section id="leaderboards">
         <h2>Leaderboards</h2>
@@ -441,6 +466,88 @@
           document.getElementById('lb-' + btn.dataset.tab).classList.remove('hidden');
         });
       });
+
+      // Bound Progression Over Time SVG chart
+      const PROG_DATA = [{"id": "2611-22205-hales-jewett", "arxiv_id": "2611.22205", "title": "More lower bounds for Hales-Jewett and van der Waerden numbers", "metric_name": "HJ(8, 3) lower bound", "direction": "maximize", "paper_baseline": 62402, "best_verified": 73328, "next_target": 73330, "points": [{"date": "2026-11-17", "value": 62402, "label": "Paper Baseline", "actor": "Younes Mouhib", "kind": "baseline"}, {"date": "2026-12-08", "value": 73328, "label": "@queelius", "actor": "Antigravity + 60-core C++20 bitset-prefix search", "kind": "verified"}]}, {"id": "2511-10786-structured-matmul", "arxiv_id": "2511.10786", "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search", "metric_name": "5x5 ul bilinear rank", "direction": "minimize", "paper_baseline": 47, "best_verified": 47, "next_target": 46, "points": [{"date": "2025-11-13", "value": 47, "label": "Paper Baseline", "actor": "Kirill Khoruzhii", "kind": "baseline"}]}, {"id": "2610-24025-constant-weight-codes", "arxiv_id": "2610.24025", "title": "New lower bounds for binary constant-weight codes from prescribed-automorphism search", "metric_name": "A(28, 10, 12) code size", "direction": "maximize", "paper_baseline": 390, "best_verified": 390, "next_target": 391, "points": [{"date": "2026-10-30", "value": 390, "label": "Paper Baseline", "actor": "Christopher Dzoba", "kind": "baseline"}]}, {"id": "2610-31362-schur-s6", "arxiv_id": "2610.31362", "title": "A new lower bound for the sixth Schur number: S(6) >= 537", "metric_name": "S(6) lower bound", "direction": "maximize", "paper_baseline": 537, "best_verified": 537, "next_target": 538, "points": [{"date": "2026-10-22", "value": 537, "label": "Paper Baseline", "actor": "Zhiyang Chen", "kind": "baseline"}]}];
+      const progSel = document.getElementById('progression-select');
+      const progSvg = document.getElementById('progression-svg');
+      const progMeta = document.getElementById('progression-meta');
+
+      function renderProgression(paperId) {
+        const item = PROG_DATA.find(x => x.id === paperId) || PROG_DATA[0];
+        if (!item) return;
+        const W = 760, H = 240, padL = 74, padR = 40, padT = 26, padB = 40;
+        const uw = W - padL - padR, uh = H - padT - padB;
+        const vals = item.points.map(pt => Number(pt.value)).concat([Number(item.next_target)]);
+        let vmin = Math.min(...vals), vmax = Math.max(...vals);
+        if (vmin === vmax) { vmin -= 1; vmax += 1; }
+        const margin = (vmax - vmin) * 0.12;
+        vmin -= margin; vmax += margin;
+        const yOf = v => padT + uh * (1 - (v - vmin) / (vmax - vmin));
+        const nSlots = Math.max(2, item.points.length + 1);
+        const xOf = idx => padL + uw * (idx / (nSlots - 1));
+        const ns = 'http://www.w3.org/2000/svg';
+        progSvg.innerHTML = '';
+
+        function el(tag, attrs, text) {
+          const node = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
+
+        // Horizontal reference gridlines (3 ticks)
+        [0, 0.5, 1].forEach(frac => {
+          const v = vmin + (vmax - vmin) * frac;
+          const y = yOf(v);
+          progSvg.appendChild(el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 4' }));
+          progSvg.appendChild(el('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }, Math.round(v * 100) / 100));
+        });
+
+        // Baseline and Target dashed reference lines
+        const baseY = yOf(Number(item.paper_baseline));
+        const targY = yOf(Number(item.next_target));
+        progSvg.appendChild(el('line', { x1: padL, y1: baseY, x2: W - padR, y2: baseY, stroke: 'var(--accent)', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', opacity: 0.7 }));
+        progSvg.appendChild(el('line', { x1: padL, y1: targY, x2: W - padR, y2: targY, stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-dasharray': '6 4', opacity: 0.85 }));
+
+        // Connected trajectory line + dashed projection to next target
+        const coords = item.points.map((pt, i) => ({ x: xOf(i), y: yOf(Number(pt.value)), pt }));
+        const tx = xOf(nSlots - 1), ty = targY;
+        const last = coords[coords.length - 1];
+        progSvg.appendChild(el('line', { x1: last.x, y1: last.y, x2: tx, y2: ty, stroke: 'var(--warn)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+        if (coords.length > 1) {
+          progSvg.appendChild(el('polyline', { fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ') }));
+        }
+
+        // Points + labels
+        coords.forEach((c, idx) => {
+          const color = idx === 0 ? 'var(--accent)' : 'var(--accent-2)';
+          const dot = el('circle', { cx: c.x, cy: c.y, r: 5.5, fill: color, stroke: 'var(--panel)', 'stroke-width': 2 });
+          dot.appendChild(el('title', {}, `${c.pt.label}: ${c.pt.value} (${c.pt.date} · ${c.pt.actor})`));
+          progSvg.appendChild(dot);
+          progSvg.appendChild(el('text', { x: c.x, y: c.y - 10, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }, String(c.pt.value)));
+          progSvg.appendChild(el('text', { x: c.x, y: H - 14, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--mono)' }, c.pt.date));
+        });
+
+        const tDot = el('circle', { cx: tx, cy: ty, r: 5.5, fill: 'var(--panel)', stroke: 'var(--warn)', 'stroke-width': 2.5 });
+        tDot.appendChild(el('title', {}, `Next Target: ${item.next_target}`));
+        progSvg.appendChild(tDot);
+        progSvg.appendChild(el('text', { x: tx, y: ty - 10, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }, String(item.next_target)));
+        progSvg.appendChild(el('text', { x: tx, y: H - 14, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10, 'font-family': 'var(--mono)' }, 'next target'));
+
+        const arrow = item.direction === 'maximize' ? '↑ higher is better' : '↓ lower is better';
+        progMeta.innerHTML =
+          `<span><strong>${item.metric_name}</strong> (${arrow})</span>` +
+          `<span>Baseline: <strong>${item.paper_baseline}</strong></span>` +
+          `<span>Best Verified: <strong>${item.best_verified}</strong></span>` +
+          `<span>Next Target: <strong>${item.next_target}</strong></span>` +
+          `<span>Verified Beats: <strong>${item.points.length - 1}</strong></span>`;
+      }
+
+      if (progSel) {
+        progSel.addEventListener('change', () => renderProgression(progSel.value));
+        renderProgression(progSel.value);
+      }
 
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');

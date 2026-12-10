@@ -107,6 +107,10 @@ def test_site_themes_leaderboards_and_og_tags() -> None:
         'id="lb-breakers"',
         'id="lb-models"',
         'id="lb-scouts"',
+        'id="progression-svg"',
+        'id="progression-select"',
+        'class="spark-wrap"',
+        'const PROG_DATA',
         'property="og:title"',
         'name="twitter:card"',
     ):

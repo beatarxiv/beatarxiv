@@ -229,6 +229,94 @@ def _render_theme_css() -> str:
     return "\n".join(blocks)
 
 
+def _render_sparkline_svg(p: dict[str, Any]) -> str:
+    b = p["bound"]
+    pts: list[tuple[str, float, str]] = [
+        (p["published_date"], float(b["paper_baseline"]), f"Paper baseline: {b['paper_baseline']} ({p['published_date']})")
+    ]
+    for imp in p.get("verified_improvements", []):
+        pts.append(
+            (
+                imp["date"],
+                float(imp["metric_value"]),
+                f"Verified: {imp['metric_value']} by @{imp['handle']} ({imp['date']})",
+            )
+        )
+    target_val = float(b["next_target"])
+    all_vals = [v for _, v, _ in pts] + [target_val]
+    vmin, vmax = min(all_vals), max(all_vals)
+    span = (vmax - vmin) or 1.0
+    w, h, px, py = 420.0, 42.0, 14.0, 7.0
+    usable_w = w - 2 * px
+    usable_h = h - 2 * py
+
+    def y_of(v: float) -> float:
+        return py + usable_h * (1.0 - (v - vmin) / span)
+
+    n = len(pts) + 1  # include next_target slot at right edge
+    coords = [(px + usable_w * (i / max(1, n - 1)), y_of(v), label) for i, (_, v, label) in enumerate(pts)]
+    tx = px + usable_w
+    ty = y_of(target_val)
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in coords)
+    last_x, last_y, _ = coords[-1]
+    circles = []
+    for idx, (x, y, label) in enumerate(coords):
+        fill = "var(--accent)" if idx == 0 else "var(--accent-2)"
+        circles.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{fill}"><title>{html.escape(label)}</title></circle>'
+        )
+    return (
+        f'<div class="spark-wrap" title="Bound progression from baseline to next target">'
+        f'<svg viewBox="0 0 {int(w)} {int(h)}" width="100%" height="{int(h)}" role="img" aria-label="Bound progression">'
+        f'<line x1="{px:.1f}" y1="{ty:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>'
+        f'<line x1="{last_x:.1f}" y1="{last_y:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
+        f'<polyline fill="none" stroke="var(--accent-2)" stroke-width="2" points="{poly}"/>'
+        f'{"".join(circles)}'
+        f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="3.4" fill="none" stroke="var(--warn)" stroke-width="1.6">'
+        f'<title>{html.escape("Next target: " + str(b["next_target"]))}</title></circle>'
+        f"</svg></div>"
+    )
+
+
+def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    payload: list[dict[str, Any]] = []
+    for p in papers:
+        b = p["bound"]
+        points = [
+            {
+                "date": p["published_date"],
+                "value": b["paper_baseline"],
+                "label": "Paper Baseline",
+                "actor": p["authors"][0] if p["authors"] else "arXiv",
+                "kind": "baseline",
+            }
+        ]
+        for imp in p.get("verified_improvements", []):
+            points.append(
+                {
+                    "date": imp["date"],
+                    "value": imp["metric_value"],
+                    "label": f"@{imp['handle']}",
+                    "actor": imp.get("model") or imp["contributor"],
+                    "kind": "verified",
+                }
+            )
+        payload.append(
+            {
+                "id": p["id"],
+                "arxiv_id": p["arxiv_id"],
+                "title": p["title"],
+                "metric_name": b["metric_name"],
+                "direction": b["direction"],
+                "paper_baseline": b["paper_baseline"],
+                "best_verified": b["best_verified"],
+                "next_target": b["next_target"],
+                "points": points,
+            }
+        )
+    return payload
+
+
 def render_site_html(papers: list[dict[str, Any]]) -> str:
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
@@ -236,6 +324,14 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     total_wins = sum(len(p["verified_improvements"]) for p in papers)
     cats = sorted({p["category"] for p in papers})
     lbs = compute_leaderboards(papers)
+    prog_payload = _build_progression_payload(papers)
+    prog_json = json.dumps(prog_payload, ensure_ascii=False).replace("</", "<\\/")
+    default_prog_id = next((p["id"] for p in papers if p.get("verified_improvements")), papers[0]["id"] if papers else "")
+    prog_options = "\n".join(
+        f'<option value="{html.escape(p["id"])}"{" selected" if p["id"] == default_prog_id else ""}>'
+        f'arXiv:{html.escape(p["arxiv_id"])} — {html.escape(p["title"][:68])}</option>'
+        for p in papers
+    )
 
     theme_options = "\n".join(
         f'<option value="{html.escape(t["id"])}">{html.escape(t["label"])}</option>'
@@ -350,6 +446,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     <dt>Target</dt>
     <dd class="target-text">{html.escape(b['target_description'])}</dd>
   </dl>
+  {_render_sparkline_svg(p)}
   <div class="tags">{tags_html}</div>
   <div class="card-footer">
     <span class="source-note">{origin} ({lic})</span>
@@ -471,6 +568,11 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     th, td {{ padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }}
     th {{ background: var(--panel-alt); color: var(--muted); font-weight: 600; }}
     .lb-panel.hidden {{ display: none; }}
+    .spark-wrap {{ margin: 0.1rem 0 0.15rem; padding: 0.25rem 0.4rem; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }}
+    .prog-card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }}
+    .prog-head {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }}
+    .prog-meta {{ font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; }}
+    .prog-svg {{ width: 100%; height: auto; display: block; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }}
     .pr-feed {{ background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }}
     .pr-item {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }}
     .pr-item:last-child {{ border-bottom: none; }}
@@ -532,6 +634,19 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         </div>
       </div>
       <div class="grid">{"".join(cards)}</div>
+
+      <section id="progression">
+        <div class="prog-head">
+          <h2 style="margin:0;">Bound Progression Over Time</h2>
+          <select id="progression-select" class="theme-select" aria-label="Select benchmark for bound progression">
+            {prog_options}
+          </select>
+        </div>
+        <div class="prog-card">
+          <svg id="progression-svg" class="prog-svg" viewBox="0 0 760 240" role="img" aria-label="Bound progression chart"></svg>
+          <div class="prog-meta" id="progression-meta"></div>
+        </div>
+      </section>
 
       <section id="leaderboards">
         <h2>Leaderboards</h2>
@@ -613,6 +728,88 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
           document.getElementById('lb-' + btn.dataset.tab).classList.remove('hidden');
         }});
       }});
+
+      // Bound Progression Over Time SVG chart
+      const PROG_DATA = {prog_json};
+      const progSel = document.getElementById('progression-select');
+      const progSvg = document.getElementById('progression-svg');
+      const progMeta = document.getElementById('progression-meta');
+
+      function renderProgression(paperId) {{
+        const item = PROG_DATA.find(x => x.id === paperId) || PROG_DATA[0];
+        if (!item) return;
+        const W = 760, H = 240, padL = 74, padR = 40, padT = 26, padB = 40;
+        const uw = W - padL - padR, uh = H - padT - padB;
+        const vals = item.points.map(pt => Number(pt.value)).concat([Number(item.next_target)]);
+        let vmin = Math.min(...vals), vmax = Math.max(...vals);
+        if (vmin === vmax) {{ vmin -= 1; vmax += 1; }}
+        const margin = (vmax - vmin) * 0.12;
+        vmin -= margin; vmax += margin;
+        const yOf = v => padT + uh * (1 - (v - vmin) / (vmax - vmin));
+        const nSlots = Math.max(2, item.points.length + 1);
+        const xOf = idx => padL + uw * (idx / (nSlots - 1));
+        const ns = 'http://www.w3.org/2000/svg';
+        progSvg.innerHTML = '';
+
+        function el(tag, attrs, text) {{
+          const node = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {{}})) node.setAttribute(k, String(v));
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }}
+
+        // Horizontal reference gridlines (3 ticks)
+        [0, 0.5, 1].forEach(frac => {{
+          const v = vmin + (vmax - vmin) * frac;
+          const y = yOf(v);
+          progSvg.appendChild(el('line', {{ x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 4' }}));
+          progSvg.appendChild(el('text', {{ x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, Math.round(v * 100) / 100));
+        }});
+
+        // Baseline and Target dashed reference lines
+        const baseY = yOf(Number(item.paper_baseline));
+        const targY = yOf(Number(item.next_target));
+        progSvg.appendChild(el('line', {{ x1: padL, y1: baseY, x2: W - padR, y2: baseY, stroke: 'var(--accent)', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', opacity: 0.7 }}));
+        progSvg.appendChild(el('line', {{ x1: padL, y1: targY, x2: W - padR, y2: targY, stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-dasharray': '6 4', opacity: 0.85 }}));
+
+        // Connected trajectory line + dashed projection to next target
+        const coords = item.points.map((pt, i) => ({{ x: xOf(i), y: yOf(Number(pt.value)), pt }}));
+        const tx = xOf(nSlots - 1), ty = targY;
+        const last = coords[coords.length - 1];
+        progSvg.appendChild(el('line', {{ x1: last.x, y1: last.y, x2: tx, y2: ty, stroke: 'var(--warn)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }}));
+        if (coords.length > 1) {{
+          progSvg.appendChild(el('polyline', {{ fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${{c.x.toFixed(1)}},${{c.y.toFixed(1)}}`).join(' ') }}));
+        }}
+
+        // Points + labels
+        coords.forEach((c, idx) => {{
+          const color = idx === 0 ? 'var(--accent)' : 'var(--accent-2)';
+          const dot = el('circle', {{ cx: c.x, cy: c.y, r: 5.5, fill: color, stroke: 'var(--panel)', 'stroke-width': 2 }});
+          dot.appendChild(el('title', {{}}, `${{c.pt.label}}: ${{c.pt.value}} (${{c.pt.date}} · ${{c.pt.actor}})`));
+          progSvg.appendChild(dot);
+          progSvg.appendChild(el('text', {{ x: c.x, y: c.y - 10, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }}, String(c.pt.value)));
+          progSvg.appendChild(el('text', {{ x: c.x, y: H - 14, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--mono)' }}, c.pt.date));
+        }});
+
+        const tDot = el('circle', {{ cx: tx, cy: ty, r: 5.5, fill: 'var(--panel)', stroke: 'var(--warn)', 'stroke-width': 2.5 }});
+        tDot.appendChild(el('title', {{}}, `Next Target: ${{item.next_target}}`));
+        progSvg.appendChild(tDot);
+        progSvg.appendChild(el('text', {{ x: tx, y: ty - 10, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }}, String(item.next_target)));
+        progSvg.appendChild(el('text', {{ x: tx, y: H - 14, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10, 'font-family': 'var(--mono)' }}, 'next target'));
+
+        const arrow = item.direction === 'maximize' ? '↑ higher is better' : '↓ lower is better';
+        progMeta.innerHTML =
+          `<span><strong>${{item.metric_name}}</strong> (${{arrow}})</span>` +
+          `<span>Baseline: <strong>${{item.paper_baseline}}</strong></span>` +
+          `<span>Best Verified: <strong>${{item.best_verified}}</strong></span>` +
+          `<span>Next Target: <strong>${{item.next_target}}</strong></span>` +
+          `<span>Verified Beats: <strong>${{item.points.length - 1}}</strong></span>`;
+      }}
+
+      if (progSel) {{
+        progSel.addEventListener('change', () => renderProgression(progSel.value));
+        renderProgression(progSel.value);
+      }}
 
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');
