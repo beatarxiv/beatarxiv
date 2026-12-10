@@ -6,8 +6,8 @@
   "authors": [
     "Christopher Dzoba"
   ],
-  "published_date": "2026-10-30",
-  "category": "cs.IT",
+  "published_date": "2026-10-16",
+  "category": "math.CO",
   "status": "open",
   "summary": "Raise the lower bound A(28, 10, 12) >= 390 in Brouwer's binary constant-weight code table (upper bound 1977; neighboring A(28, 10, 13) >= 756) using prescribed-automorphism MWIS or combinatorial search.",
   "bound": {
@@ -39,5 +39,9 @@
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
     "date": "2026-12-08"
-  }
+  },
+  "non_claims": [
+    "The baseline 390 is attributed to A. E. Brouwer's A(n,d,w) table; arXiv:2610.24025 does not state A(28,10,12). The table cell still needs a maintainer check before any beat is scored.",
+    "No baseline witness is pinned for this benchmark yet."
+  ]
 }

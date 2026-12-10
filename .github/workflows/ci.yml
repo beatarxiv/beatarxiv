@@ -16,6 +16,7 @@ jobs:
     name: Guard Protected Infrastructure & Paper Contracts
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout trusted base commit
         uses: actions/checkout@v4
@@ -48,6 +49,7 @@ jobs:
     needs: protected-paths-guard
     if: always() && (github.event_name == 'push' || needs.protected-paths-guard.result == 'success')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

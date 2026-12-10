@@ -22,6 +22,8 @@ TARGET_N = 28
 TARGET_D = 10
 TARGET_W = 12
 BASELINE_SIZE = 390
+MAX_BYTES = 5_000_000
+MAX_CODEWORDS = 5_000
 
 
 def _is_strict_int(x: Any) -> bool:
@@ -57,6 +59,8 @@ def verify_code(
     raw_words = doc.get("codewords_uint32")
     if raw_words is None:
         raw_words = doc.get("codewords")
+    if isinstance(raw_words, list) and len(raw_words) > MAX_CODEWORDS:
+        return False, errors + [f"at most {MAX_CODEWORDS} codewords (resource cap)"], {}
     if not isinstance(raw_words, list) or not raw_words:
         return False, errors + ["codewords (or codewords_uint32) must be a non-empty list"], {}
 
@@ -176,6 +180,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
+        if args.code_json.stat().st_size > MAX_BYTES:
+            print(f"ERROR: {args.code_json} exceeds {MAX_BYTES} bytes", file=sys.stderr)
+            return 1
         doc = json.loads(args.code_json.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: failed to read {args.code_json}: {exc}", file=sys.stderr)
@@ -188,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
+    summary = {"verified": True, "metric_value": summary["size"], **summary}
     print(json.dumps(summary, indent=2))
     if args.require_improvement and not summary["beats_baseline_390"]:
         print(f"NOTE: valid A(28,10,12) code of size {summary['size']}, does not beat 390.", file=sys.stderr)

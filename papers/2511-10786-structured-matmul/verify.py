@@ -22,6 +22,9 @@ from pathlib import Path
 from typing import Any
 
 BASELINE_RANK = 47
+MAX_BYTES = 5_000_000
+MAX_TERMS = 500
+MAX_COEFF = 1_000_000
 
 
 def _is_strict_int(x: Any) -> bool:
@@ -62,7 +65,7 @@ def _decode_vec(raw: Any, dim: int, ring: str) -> list[int] | None:
         if 0 <= raw < (1 << dim):
             return [(raw >> i) & 1 for i in range(dim)]
         return None
-    if isinstance(raw, list) and len(raw) == dim and all(_is_strict_int(x) for x in raw):
+    if isinstance(raw, list) and len(raw) == dim and all(_is_strict_int(x) and abs(x) <= MAX_COEFF for x in raw):
         if ring == "F2":
             return [x & 1 for x in raw]
         return list(raw)
@@ -194,11 +197,17 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
+        if args.scheme_json.stat().st_size > MAX_BYTES:
+            print(f"ERROR: {args.scheme_json} exceeds {MAX_BYTES} bytes", file=sys.stderr)
+            return 1
         doc = json.loads(args.scheme_json.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: failed to read {args.scheme_json}: {exc}", file=sys.stderr)
         return 1
 
+    if isinstance(doc, dict) and isinstance(doc.get("terms"), list) and len(doc["terms"]) > MAX_TERMS:
+        print(f"VERIFICATION FAILED: at most {MAX_TERMS} terms (resource cap)", file=sys.stderr)
+        return 1
     ok, errs, summary = verify_scheme(doc, expected_n=5)
     if not ok:
         print("VERIFICATION FAILED:", file=sys.stderr)
@@ -206,6 +215,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
+    summary = {"verified": True, "metric_value": summary["rank"], **summary}
     print(json.dumps(summary, indent=2))
     if args.require_improvement and not summary["beats_arxiv_2511_10786"]:
         print(f"NOTE: valid rank {summary['rank']} scheme, does not beat 47.", file=sys.stderr)

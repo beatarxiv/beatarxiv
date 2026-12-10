@@ -15,6 +15,8 @@ def verify_candidate(doc, require_improvement=False):
     if not isinstance(doc, dict) or set(doc) != {"word"}:
         return False, ['expected a JSON object with just the "word" key'], 0
     word = doc["word"]
+    if isinstance(word, str) and len(word) > 1_000_000:
+        return False, ["word must be at most 1,000,000 bits (resource cap)"], 0
     if not isinstance(word, str) or len(word) < 9 or set(word) - {"0", "1"}:
         return False, ["word must contain at least nine binary digits"], 0
 

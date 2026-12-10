@@ -18,6 +18,8 @@ PROBLEM_DIR = Path(__file__).resolve().parent
 BASELINE_PATH = PROBLEM_DIR / "data" / "chen_2026_s6_537.json"
 PINS_PATH = PROBLEM_DIR / "data" / "pins.json"
 BASELINE_N = 537
+MAX_BYTES = 5_000_000
+MAX_N = 10_000
 
 
 def _is_strict_int(x: Any) -> bool:
@@ -32,6 +34,11 @@ def verify_partition(doc: Any, expected_k: int = 6) -> tuple[bool, list[str], di
     k = doc.get("k")
     n = doc.get("n")
     colors = doc.get("colors")
+    n_raw = doc.get("n")
+    if (isinstance(n_raw, int) and n_raw > MAX_N) or (
+        isinstance(colors, list) and sum(len(c) for c in colors if isinstance(c, list)) > MAX_N
+    ):
+        return False, [f"n and total partition size must be <= {MAX_N} (resource cap)"], {}
     errors: list[str] = []
 
     if not _is_strict_int(k) or k != expected_k:
@@ -138,6 +145,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
+        if args.partition_json.stat().st_size > MAX_BYTES:
+            print(f"ERROR: {args.partition_json} exceeds {MAX_BYTES} bytes", file=sys.stderr)
+            return 1
         doc = json.loads(args.partition_json.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: failed to read {args.partition_json}: {exc}", file=sys.stderr)
@@ -150,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
+    summary = {"verified": True, "metric_value": summary["n"], **summary}
     print(json.dumps(summary, indent=2))
     if args.require_improvement and not summary["beats_baseline_537"]:
         print(f"NOTE: valid S(6) >= {summary['n']}, does not beat 537.", file=sys.stderr)

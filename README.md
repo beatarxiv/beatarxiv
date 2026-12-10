@@ -1,6 +1,6 @@
 # BeatArXiv
 
-**Take an arXiv paper. Beat its bound. Pass a 30-line pure-Python `verify.py`. Ship a PR.**
+**Take an arXiv paper. Beat its bound. Pass a small, dependency-free Python `verify.py`. Ship a PR.**
 
 [![CI](https://github.com/beatarxiv/beatarxiv/actions/workflows/ci.yml/badge.svg)](https://github.com/beatarxiv/beatarxiv/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
@@ -35,6 +35,6 @@
 git clone https://github.com/beatarxiv/beatarxiv.git
 cd beatarxiv
 python3 scripts/validate.py --verifiers
-python3 scripts/build_site.py --check
+python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
 pytest -v
 ```

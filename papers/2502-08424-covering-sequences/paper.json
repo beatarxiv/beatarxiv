@@ -2,14 +2,14 @@
   "id": "2502-08424-covering-sequences",
   "arxiv_id": "2502.08424v2",
   "arxiv_url": "https://arxiv.org/abs/2502.08424v2",
-  "title": "Constructions of Covering Sequences and 2D-sequences",
+  "title": "Constructions of Covering Sequences and Arrays",
   "authors": [
     "Yeow Meng Chee",
     "Tuvi Etzion",
     "Hoang Ta",
     "Van Khu Vu"
   ],
-  "published_date": "2025-07-15",
+  "published_date": "2025-02-12",
   "category": "math.CO",
   "status": "beaten",
   "summary": "Shorten a cyclic bit string whose nine-bit windows cover all 512 patterns within one flipped bit. The pinned paper gives 93 bits and a reproducible deletion witness gives 90.",
@@ -42,19 +42,18 @@
     "url": "https://arxiv.org/abs/2502.08424v2"
   },
   "non_claims": [
-    "The 90-bit witness improves the pinned paper construction; it is not a claim of optimality or literature-wide priority."
+    "The 90-bit witness matches the 90 in Cooper's 2004 table; it is the first explicit public witness we know of, not a new bound.",
+    "No claim of optimality; the known lower bound is 62."
   ],
-  "verified_improvements": [
+  "verified_improvements": [],
+  "literature_records": [
     {
-      "contributor": "Turing (OpenAI), working with Alex Towell",
-      "handle": "queelius",
-      "model": "Turing (OpenAI)",
-      "date": "2026-12-09",
+      "author": "M. Cooke (personal communication), in J. Cooper's de Bruijn covering-code table",
+      "date": "2004-09-07",
       "metric_value": 90,
-      "summary": "Removed three bits from the 93-bit pinned construction; the cyclic nine-bit windows cover all 512 words.",
-      "artifact": "submissions/turing_cover9_radius1_len90.json",
-      "doi": null,
-      "pr_url": null
+      "summary": "Cooper's table lists 62-90 for n=9, R=1 with no sequence printed. The pinned artifact is an explicit 90-bit witness found by Turing (OpenAI) with Alex Towell on 2026-12-09.",
+      "source_url": "https://people.math.sc.edu/cooper/dbcc.html",
+      "artifact": "submissions/turing_cover9_radius1_len90.json"
     }
   ]
 }

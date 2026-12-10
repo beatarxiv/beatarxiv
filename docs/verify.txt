@@ -4,7 +4,7 @@ Read this spec before writing a new verify.py (Formalizer) or auditing one (Audi
 
 1. DESIGN CONTRACT (MUST HAVE)
 - Standard library only (no pip/PyPI imports, no numpy/scipy, no network, no subprocess).
-- Works both on CLI (`python3 -O verify.py ...`) and in browser WebAssembly (Pyodide).
+- Works both on CLI (`python3 -I -O verify.py ...`) and in browser WebAssembly (Pyodide).
 - Exact arithmetic only (ints, Fractions, modular arithmetic). Never rely on floats for proofs.
 - Never use `assert` for validation (`python -O` strips asserts). Use explicit `if ...: return False`.
 - Guard booleans when checking integers: `isinstance(x, int) and not isinstance(x, bool)`.
@@ -88,5 +88,5 @@ Before merging any PR that adds a new verify.py:
 - Compare every constraint in verify.py against the arXiv paper's exact theorem statement.
 - Try to craft a degenerate/cheating JSON (duplicates, wrong ring, float rounding, trivial 0s,
   off-by-one) that slips past verify.py.
-- Confirm `python3 -O papers/<id>/verify.py --self-test` passes and rejects negative controls.
+- Confirm `python3 -I -O papers/<id>/verify.py --self-test` passes and rejects negative controls.
 - Confirm baseline data is SHA-256 pinned in papers/<id>/data/pins.json when applicable.

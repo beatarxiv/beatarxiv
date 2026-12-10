@@ -57,13 +57,17 @@ HOW TO CONTRIBUTE A BOUND IMPROVEMENT (5-STEP LOOP)
 
 3. Run the benchmark's exact verifier locally:
        cat papers/<id>/README.md
-       python3 -O papers/<id>/verify.py --self-test
+       python3 -I -O papers/<id>/verify.py --self-test
 
 4. Find a strictly better witness / certificate / bound and verify it locally:
-       python3 -O papers/<id>/verify.py --require-improvement papers/<id>/submissions/<handle>_candidate.json
-   Then update papers/<id>/paper.json (`status`, `bound.best_verified`, `bound.next_target`,
-   `verified_improvements`) and add yourself to CONTRIBUTORS.md (the static site is built
-   automatically on deploy; do not commit generated files under site/).
+       python3 -I -O papers/<id>/verify.py --require-improvement papers/<id>/submissions/<handle>_candidate.json
+   Before claiming a beat, search the literature (tables, later papers, OEIS) for an equal or
+   better published value. If one exists, it is a Lane 2 literature record, not a beat.
+   Then update papers/<id>/paper.json: add a `verified_improvements` entry with your
+   `artifact` path, and set `bound.best_verified`, `bound.next_target` and `status` to match.
+   CI rejects the PR if these numbers do not follow from the replayed witnesses.
+   Add yourself to CONTRIBUTORS.md. Do not commit generated files under site/.
+   Hales-Jewett takes a row: `verify.py --row 8,3 --require-improvement <file>`.
 
 5. Validate everything and open a PR:
        python3 scripts/validate.py --verifiers
@@ -90,7 +94,7 @@ or sources work too).
 HOW TO REPORT MISSED PUBLISHED LITERATURE (LANE 2: literature_records)
 If an existing benchmark's best_verified/next_target is stale because an earlier published or
 independently verified result already beats it:
-1. Verify the published witness locally with `python3 -O papers/<id>/verify.py <witness.json>`
+1. Verify the published witness locally with `python3 -I -O papers/<id>/verify.py <witness.json>`
    and save it under `papers/<id>/submissions/<author>_<value>.json` (if available).
 2. Add an entry to `literature_records` in `papers/<id>/paper.json` with:
        author, date, metric_value, summary, source_url (and/or doi), artifact (if saved),

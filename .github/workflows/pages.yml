@@ -20,6 +20,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,7 +32,7 @@ jobs:
 
       - name: Validate and build static site
         run: |
-          python3 scripts/validate.py
+          python3 scripts/validate.py --verifiers
           python3 scripts/build_site.py --no-readme
 
       - name: Configure Pages

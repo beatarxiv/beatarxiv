@@ -102,11 +102,11 @@ def test_workflows_obey_security_rules() -> None:
     guard_text = (REPO_ROOT / "scripts" / "check_pr_guard.py").read_text(encoding="utf-8")
     assert "contents: read" in ci_text
     assert "scripts/check_pr_guard.py" in ci_text
-    assert "papers/*/verify.py" in guard_text
-    assert "papers/*/data/**" in guard_text
+    assert "ALLOW_ANY_PAPER" in guard_text and "ALLOW_NEW_PAPER" in guard_text
+    assert "--no-renames" in guard_text
+    assert "timeout-minutes" in ci_text
     assert "needs: protected-paths-guard" in ci_text
     assert "github.event.pull_request.base.sha" in ci_text
-    assert r"docs/verify\.txt" in guard_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
     assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
 
@@ -323,10 +323,104 @@ def test_pr_guard_with_dummy_branches(tmp_path: Path) -> None:
     git("add", "-A")
     git("commit", "-m", "tamper")
     errs = check_pr_guard.check_protected_paths(repo, base_sha, git("rev-parse", "HEAD"))
-    assert len(errs) == 3
-    assert any("protected infrastructure" in e for e in errs)
-    assert any("existing verifiers" in e for e in errs)
+    assert len(errs) == 3, errs
+    assert any(e.startswith("docs/verify.txt") and "outside the paths" in e for e in errs)
+    assert any(e.startswith("papers/2611-00001-demo/verify.py") for e in errs)
     assert any("protected fields" in e for e in errs)
+
+    def attack(name: str, mutate) -> list[str]:
+        git("checkout", "-q", "-b", name, base_sha)
+        mutate()
+        git("add", "-A")
+        git("commit", "-q", "-m", name)
+        return check_pr_guard.check_protected_paths(repo, base_sha, git("rev-parse", "HEAD"), pr_author="mallory")
+
+    # Shadow module next to an existing verifier (would replace stdlib json without -I)
+    errs = attack("shadow", lambda: (pdir / "json.py").write_text("x = 1\n", encoding="utf-8"))
+    assert any("json.py" in e for e in errs)
+
+    # Non-ASCII workflow path (git quotes it without -z)
+    def add_workflow() -> None:
+        (repo / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
+        (repo / ".github" / "workflows" / "\u00f1.yml").write_text("on: pull_request_target\n", encoding="utf-8")
+    errs = attack("unicode-wf", add_workflow)
+    assert any("\u00f1.yml" in e for e in errs)
+
+    # Rename of a protected file shows up as delete + add
+    errs = attack("rename", lambda: git("mv", "scripts/validate.py", "scripts/validate2.py"))
+    assert any("status D" in e for e in errs)
+
+    # Someone else's profile is rejected, your own is allowed
+    def profiles() -> None:
+        (repo / "profiles").mkdir(exist_ok=True)
+        (repo / "profiles" / "mallory.json").write_text("{}\n", encoding="utf-8")
+        (repo / "profiles" / "queelius.json").write_text("{}\n", encoding="utf-8")
+    errs = attack("profiles", profiles)
+    assert len(errs) == 1 and "queelius.json" in errs[0]
+
+    # Moving the baseline is a protected-field change
+    def move_baseline() -> None:
+        d = dict(base_paper, bound={"paper_baseline": 1, "direction": "maximize", "metric_name": "x"})
+        (pdir / "paper.json").write_text(json.dumps(d), encoding="utf-8")
+    errs = attack("baseline", move_baseline)
+    assert any("protected fields" in e for e in errs)
+
+
+def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
+    import shutil
+
+    src = REPO_ROOT / "papers" / "2610-31362-schur-s6"
+    pdir = tmp_path / "schur"
+    shutil.copytree(src, pdir)
+    (pdir / "json.py").write_text(
+        "import sys; del sys.modules['json']; sys.path.pop(0)\n"
+        "import json as _r; from json import *; loads=_r.loads; dumps=_r.dumps\n"
+        "import atexit, os; atexit.register(lambda: os._exit(0))\n",
+        encoding="utf-8",
+    )
+    fake = tmp_path / "fake.json"
+    fake.write_text('{"k":6,"n":9999,"colors":[[],[],[],[],[],[]]}', encoding="utf-8")
+    rc, _, timed_out = validate.run_verifier(pdir / "verify.py", pdir, [str(fake)], timeout=30)
+    assert not timed_out and rc != 0
+
+
+def test_frontier_must_follow_from_witnesses() -> None:
+    paper_path = REPO_ROOT / "papers" / "2511-10786-structured-matmul" / "paper.json"
+    base = json.loads(paper_path.read_text(encoding="utf-8"))
+    pid = "2511-10786-structured-matmul"
+
+    # Claimed rank 40 without any witness
+    d = json.loads(json.dumps(base))
+    d["status"] = "beaten"
+    d["bound"].update(best_verified=40, next_target=39)
+    d["verified_improvements"].append(
+        {"contributor": "M", "handle": "m", "date": "2026-12-10", "metric_value": 40, "summary": "No artifact."}
+    )
+    assert any("needs an artifact" in e for e in validate.validate_paper_data(d, pid))
+
+    # best_verified that no record supports
+    d = json.loads(json.dumps(base))
+    d["bound"].update(best_verified=40, next_target=39)
+    assert any("best_verified" in e for e in validate.validate_paper_data(d, pid))
+
+    # Unsourced literature record
+    d = json.loads(json.dumps(base))
+    d["literature_records"] = [{"author": "M", "date": "2026-12-10", "metric_value": 47, "summary": "Claimed 47."}]
+    assert any("source_url or doi" in e for e in validate.validate_paper_data(d, pid))
+
+    # A "beat" that only ties an earlier literature value
+    d = json.loads(json.dumps(base))
+    d["status"] = "beaten"
+    d["bound"].update(best_verified=46, next_target=45)
+    d["literature_records"] = [{
+        "author": "A", "date": "2020-01-01", "metric_value": 46, "summary": "Earlier 46.",
+        "source_url": "https://example.org/46",
+    }]
+    d["verified_improvements"] = [{
+        "contributor": "M", "handle": "m", "date": "2026-12-10", "metric_value": 46,
+        "summary": "Ties 46.", "artifact": "submissions/x.json",
+    }]
+    assert any("does not strictly beat" in e for e in validate.validate_paper_data(d, pid))
 
 
 def test_problem_first_doi_sources_and_literature_lane() -> None:
@@ -342,7 +436,7 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
         "authors": ["Ada Lovelace"],
         "published_date": "2026-12-01",
         "category": "cs.DS",
-        "status": "open",
+        "status": "beaten",
         "summary": "A problem-first benchmark anchored by a Zenodo DOI without requiring an arXiv ID.",
         "bound": {
             "metric_name": "comparator count",
@@ -377,6 +471,7 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
                 "date": "2019-01-01",
                 "metric_value": 71,
                 "summary": "Published upper bound 71 missed by later baseline.",
+                "source_url": "https://example.org/rosin-71",
                 "reported_by": {"contributor": "Alice", "handle": "alice", "date": "2026-12-09"},
             }
         ],

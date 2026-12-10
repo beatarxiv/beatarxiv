@@ -22,7 +22,11 @@
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
-    "pins": "data/pins.json"
+    "pins": "data/pins.json",
+    "metric_args": [
+      "--row",
+      "8,3"
+    ]
   },
   "tags": [
     "hales-jewett",
@@ -52,5 +56,9 @@
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
     "date": "2026-12-08"
-  }
+  },
+  "non_claims": [
+    "Only the HJ(8,3) row is scored here; the other verified rows in the submission bundle are not yet tracked as separate frontiers.",
+    "Verified finite certificates; not journal peer review."
+  ]
 }

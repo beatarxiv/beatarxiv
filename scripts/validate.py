@@ -57,6 +57,7 @@ DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 PY_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
 JSON_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.json$")
+METRIC_ARG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_,.=-]{0,63}$|^--[a-z][a-z0-9-]{0,31}$")
 
 FORBIDDEN_PRIVACY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("personal Linux home path", re.compile(r"/" + "home" + r"/[a-z0-9_.-]+", re.IGNORECASE)),
@@ -191,9 +192,14 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         errors.append("verification must be an object")
     else:
         v_req = {"kind", "verifier"}
-        v_all = v_req | {"pins"}
+        v_all = v_req | {"pins", "metric_args"}
         if not v_req.issubset(verif.keys()) or not set(verif.keys()).issubset(v_all):
             errors.append("verification has invalid keys")
+        margs = verif.get("metric_args")
+        if margs is not None and (
+            not isinstance(margs, list) or any(not isinstance(a, str) or not METRIC_ARG_RE.match(a) for a in margs)
+        ):
+            errors.append("verification.metric_args must be a list of simple CLI tokens")
         if verif.get("kind") not in VALID_VERIF_KINDS:
             errors.append(f"verification.kind invalid: {verif.get('kind')!r}")
         if not isinstance(verif.get("verifier"), str) or not PY_PATH_RE.match(verif["verifier"]):
@@ -255,6 +261,8 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
                 rb = rec.get("reported_by")
                 if rb is not None and (not isinstance(rb, dict) or set(rb.keys()) != {"contributor", "handle", "date"} or not DATE_RE.match(str(rb.get("date")))):
                     errors.append(f"literature_records[{idx}].reported_by invalid")
+                if not rec.get("source_url") and not rec.get("doi"):
+                    errors.append(f"literature_records[{idx}] needs a source_url or doi")
 
     vi = data.get("verified_improvements")
     if not isinstance(vi, list):
@@ -276,8 +284,85 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
                 errors.append(f"verified_improvements[{idx}].doi invalid")
             if item.get("pr_url") is not None and (not isinstance(item["pr_url"], str) or not URL_RE.match(item["pr_url"])):
                 errors.append(f"verified_improvements[{idx}].pr_url invalid")
+            if not isinstance(item.get("artifact"), str):
+                errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
 
+    if not errors:
+        errors.extend(check_frontier(data))
     return errors
+
+
+def _better(direction: str, a: float, b: float) -> bool:
+    """True when value a strictly beats value b in the given direction."""
+    return a > b if direction == "maximize" else a < b
+
+
+def check_frontier(data: dict[str, Any]) -> list[str]:
+    """Check that the published frontier follows from the recorded results.
+
+    best_verified must equal the best of paper_baseline, literature_records and
+    verified_improvements; status and next_target must agree with it; and each
+    verified improvement must strictly beat every result recorded before its date.
+    """
+    b = data["bound"]
+    direction = b["direction"]
+    base = b["paper_baseline"]
+    lit = data.get("literature_records") or []
+    imps = data.get("verified_improvements") or []
+    errs: list[str] = []
+
+    best = base
+    for rec in [*lit, *imps]:
+        if _better(direction, rec["metric_value"], best):
+            best = rec["metric_value"]
+    if b["best_verified"] != best:
+        errs.append(f"bound.best_verified {b['best_verified']} != best recorded value {best}")
+    if not _better(direction, b["next_target"], best):
+        errs.append(f"bound.next_target {b['next_target']} must strictly beat best_verified {best}")
+    beaten = best != base
+    if data["status"] != "closed" and (data["status"] == "beaten") != beaten:
+        errs.append(f"status {data['status']!r} disagrees with frontier (baseline {base}, best {best})")
+
+    for idx, imp in enumerate(imps):
+        prior = base
+        for rec in [*lit, *imps]:
+            if rec is not imp and rec["date"] <= imp["date"] and _better(direction, rec["metric_value"], prior):
+                prior = rec["metric_value"]
+        if not _better(direction, imp["metric_value"], prior):
+            errs.append(
+                f"verified_improvements[{idx}] value {imp['metric_value']} does not strictly beat "
+                f"the best value already recorded on or before {imp['date']} ({prior}); "
+                "record it under literature_records instead"
+            )
+    return errs
+
+
+def run_verifier(vpath: Path, cwd: Path, args: list[str], timeout: int) -> tuple[int, str, bool]:
+    """Run a verifier in isolated mode (-I drops the script directory from sys.path)."""
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", "-O", str(vpath), *args],
+            cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return -1, "", True
+    return proc.returncode, (proc.stdout + proc.stderr).strip(), False
+
+
+def parse_verifier_metric(output: str) -> tuple[Any, str]:
+    """Read the verifier output contract: a JSON object with verified=true and metric_value."""
+    start = output.find("{")
+    if start < 0:
+        return None, "verifier printed no JSON summary"
+    try:
+        doc, _ = json.JSONDecoder().raw_decode(output[start:])
+    except json.JSONDecodeError:
+        return None, "verifier output is not valid JSON"
+    if not isinstance(doc, dict) or doc.get("verified") is not True:
+        return None, "verifier summary lacks verified=true"
+    if not _is_num(doc.get("metric_value")):
+        return None, "verifier summary lacks a numeric metric_value"
+    return doc["metric_value"], ""
 
 
 def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
@@ -317,20 +402,6 @@ def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
         if act_sha != exp_sha:
             errors.append(f"{pdir.name}/{pins_rel}: SHA-256 mismatch for {rel_file}")
     return errors
-
-
-def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
-    """Compare a verified candidate's metric_value against live best_verified."""
-    bound = paper_data["bound"]
-    direction = bound["direction"]
-    best = bound["best_verified"]
-    if direction == "maximize":
-        if metric_value > best:
-            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-        return False, f"Valid witness ({metric_value}), but {best} is already known."
-    if metric_value < best:
-        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-    return False, f"Valid witness ({metric_value}), but {best} is already known."
 
 
 def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
@@ -374,20 +445,6 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
     return errors
 
 
-def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
-    """Compare a verified candidate's metric_value against live best_verified."""
-    bound = paper_data["bound"]
-    direction = bound["direction"]
-    best = bound["best_verified"]
-    if direction == "maximize":
-        if metric_value > best:
-            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-        return False, f"Valid witness ({metric_value}), but {best} is already known."
-    if metric_value < best:
-        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-    return False, f"Valid witness ({metric_value}), but {best} is already known."
-
-
 def check_privacy_and_secrets(root: Path) -> list[str]:
     errors: list[str] = []
     skip_dirs = {".git", ".pytest_cache", "__pycache__", ".venv", "venv"}
@@ -406,34 +463,6 @@ def check_privacy_and_secrets(root: Path) -> list[str]:
             if m:
                 errors.append(f"{rel}: potential {label} leak ({m.group(0)!r})")
     return errors
-
-
-def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
-    """Compare a verified candidate's metric_value against live best_verified."""
-    bound = paper_data["bound"]
-    direction = bound["direction"]
-    best = bound["best_verified"]
-    if direction == "maximize":
-        if metric_value > best:
-            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-        return False, f"Valid witness ({metric_value}), but {best} is already known."
-    if metric_value < best:
-        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-    return False, f"Valid witness ({metric_value}), but {best} is already known."
-
-
-def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
-    """Compare a verified candidate's metric_value against live best_verified."""
-    bound = paper_data["bound"]
-    direction = bound["direction"]
-    best = bound["best_verified"]
-    if direction == "maximize":
-        if metric_value > best:
-            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-        return False, f"Valid witness ({metric_value}), but {best} is already known."
-    if metric_value < best:
-        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-    return False, f"Valid witness ({metric_value}), but {best} is already known."
 
 
 def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[str]:
@@ -487,53 +516,41 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             if vpath is None or not vpath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing verifier {vrel}")
             elif run_verifiers:
-                proc = subprocess.run(
-                    [sys.executable, "-O", str(vpath), "--self-test"],
-                    cwd=pdir, capture_output=True, text=True, timeout=30, check=False,
-                )
-                if proc.returncode != 0:
-                    errors.append(f"{vpath.relative_to(root)} --self-test failed: {(proc.stdout + proc.stderr).strip()}")
+                rc, out, timed_out = run_verifier(vpath, pdir, ["--self-test"], timeout=30)
+                if timed_out:
+                    errors.append(f"{vpath.relative_to(root)} --self-test timed out")
+                elif rc != 0:
+                    errors.append(f"{vpath.relative_to(root)} --self-test failed: {out}")
 
         pins_rel = verif.get("pins")
         if isinstance(pins_rel, str):
             errors.extend(check_pins_file(pdir, pins_rel))
 
-        vtext = vpath.read_text(encoding="utf-8") if vpath is not None and vpath.is_file() else ""
-        supports_req_imp = "--require-improvement" in vtext
+        metric_args = verif.get("metric_args") if isinstance(verif.get("metric_args"), list) else []
         for item in list(data.get("verified_improvements", [])) + list(data.get("literature_records", [])):
             art = item.get("artifact")
-            if isinstance(art, str):
-                apath = _safe_relpath(art, pdir)
-                if apath is None or not apath.is_file():
-                    errors.append(f"{pdir.relative_to(root)}: missing verified artifact {art}")
-                elif run_verifiers and vpath is not None and vpath.is_file():
-                    cmd = [sys.executable, "-O", str(vpath)]
-                    if supports_req_imp:
-                        cmd.append("--require-improvement")
-                    cmd.append(str(apath))
-                    aproc = subprocess.run(
-                        cmd, cwd=pdir, capture_output=True, text=True, timeout=60, check=False,
-                    )
-                    if aproc.returncode != 0:
-                        errors.append(
-                            f"{vpath.relative_to(root)} failed on artifact {art}: {(aproc.stdout + aproc.stderr).strip()}"
-                        )
-                    else:
-                        try:
-                            vout = json.loads(aproc.stdout)
-                        except json.JSONDecodeError:
-                            vout = None
-                        if isinstance(vout, dict):
-                            if "metric_value" in vout and vout["metric_value"] != item.get("metric_value"):
-                                errors.append(
-                                    f"{pdir.relative_to(root)}: artifact {art} verified {vout['metric_value']} != claimed {item.get('metric_value')}"
-                                )
-                            elif isinstance(vout.get("results"), list) and vout["results"]:
-                                hj_vals = [r["hj_lower_bound"] for r in vout["results"] if isinstance(r, dict) and "hj_lower_bound" in r]
-                                if hj_vals and max(hj_vals) != item.get("metric_value"):
-                                    errors.append(
-                                        f"{pdir.relative_to(root)}: artifact {art} max hj_lower_bound {max(hj_vals)} != claimed {item.get('metric_value')}"
-                                    )
+            if not isinstance(art, str):
+                continue
+            apath = _safe_relpath(art, pdir)
+            if apath is None or not apath.is_file():
+                errors.append(f"{pdir.relative_to(root)}: missing verified artifact {art}")
+                continue
+            if not (run_verifiers and vpath is not None and vpath.is_file()):
+                continue
+            rc, out, timed_out = run_verifier(vpath, pdir, [*metric_args, str(apath)], timeout=60)
+            if timed_out:
+                errors.append(f"{vpath.relative_to(root)} timed out on artifact {art}")
+                continue
+            if rc != 0:
+                errors.append(f"{vpath.relative_to(root)} failed on artifact {art}: {out}")
+                continue
+            verified_value, reason = parse_verifier_metric(out)
+            if reason:
+                errors.append(f"{pdir.relative_to(root)}: artifact {art}: {reason}")
+            elif verified_value != item.get("metric_value"):
+                errors.append(
+                    f"{pdir.relative_to(root)}: artifact {art} verified {verified_value} != claimed {item.get('metric_value')}"
+                )
 
     profiles_dir = root / "profiles"
     if profiles_dir.is_dir():
@@ -548,20 +565,6 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
     errors.extend(check_privacy_and_secrets(root))
     return errors
-
-
-def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
-    """Compare a verified candidate's metric_value against live best_verified."""
-    bound = paper_data["bound"]
-    direction = bound["direction"]
-    best = bound["best_verified"]
-    if direction == "maximize":
-        if metric_value > best:
-            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-        return False, f"Valid witness ({metric_value}), but {best} is already known."
-    if metric_value < best:
-        return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-    return False, f"Valid witness ({metric_value}), but {best} is already known."
 
 
 def main(argv: list[str] | None = None) -> int:

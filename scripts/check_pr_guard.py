@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Zero-trust PR path and paper-contract guard for BeatArXiv.
+"""Zero-trust PR guard for BeatArXiv.
 
-Used by `.github/workflows/ci.yml` and unit-tested against temporary git branches.
+CI runs this file from the protected base commit, never from the PR checkout.
+It uses an allow-list: an outside PR may only touch the paths listed below,
+and may not change the contract fields of existing papers.
 """
 
 from __future__ import annotations
@@ -13,71 +15,118 @@ import subprocess
 import sys
 from pathlib import Path
 
-PROTECTED_INFRA_RE = re.compile(
-    r"^(\.github/|AGENTS\.md$|docs/join\.txt$|docs/verify\.txt$|docs/VALIDATION\.md$|scripts/|schemas/|LICENSE$|LICENSING\.md$|NOTICE$)"
+OWNER_LOGIN = "queelius"
+SLUG = r"[a-z0-9][a-z0-9-]{2,63}"
+FILE = r"[A-Za-z0-9_.-]+"
+
+# Paths an outside PR may add or modify in any paper folder.
+ALLOW_ANY_PAPER = [
+    re.compile(rf"^papers/{SLUG}/paper\.json$"),
+    re.compile(rf"^papers/{SLUG}/README\.md$"),
+    re.compile(rf"^papers/{SLUG}/submissions/{FILE}\.json$"),
+    re.compile(r"^CONTRIBUTORS\.md$"),
+]
+# Paths allowed only inside a papers/<id>/ folder that does not exist on the base commit.
+ALLOW_NEW_PAPER = [
+    re.compile(rf"^papers/{SLUG}/verify\.py$"),
+    re.compile(rf"^papers/{SLUG}/data/{FILE}\.json$"),
+]
+
+# Fields of an existing paper.json that outside PRs must not change (dotted paths).
+PROTECTED_PAPER_FIELDS = (
+    "arxiv_id",
+    "arxiv_url",
+    "primary_doi",
+    "title",
+    "authors",
+    "published_date",
+    "verification",
+    "non_claims",
+    "bound.paper_baseline",
+    "bound.direction",
+    "bound.metric_name",
 )
-PROTECTED_PAPER_FIELDS = ("arxiv_id", "arxiv_url", "verification", "non_claims")
+REGULAR_FILE_MODE = "100644"
 
 
 def _git(repo: Path, *args: str) -> str:
-    proc = subprocess.run(
-        ["git", *args], cwd=repo, capture_output=True, text=True, check=True
-    )
+    proc = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True)
     return proc.stdout
 
 
+def _dotted(doc: dict, path: str):
+    cur = doc
+    for part in path.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(part)
+    return cur
+
+
 def _read_protected_fields(repo: Path, rev: str, rel_path: str) -> dict | None:
-    proc = subprocess.run(
-        ["git", "show", f"{rev}:{rel_path}"], cwd=repo, capture_output=True, text=True
-    )
+    proc = subprocess.run(["git", "show", f"{rev}:{rel_path}"], cwd=repo, capture_output=True, text=True)
     if proc.returncode != 0:
         return None
-    doc = json.loads(proc.stdout)
-    return {k: doc.get(k) for k in PROTECTED_PAPER_FIELDS}
+    try:
+        doc = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {"__invalid_json__": True}
+    return {k: _dotted(doc, k) for k in PROTECTED_PAPER_FIELDS}
+
+
+def changed_files(repo: Path, base_sha: str, head_sha: str) -> list[tuple[str, str]]:
+    """(status, path) pairs from the merge base, with renames split and paths unquoted."""
+    out = _git(repo, "diff", "--name-status", "--no-renames", "-z", f"{base_sha}...{head_sha}")
+    fields = out.split("\0")
+    if fields and fields[-1] == "":
+        fields.pop()
+    return list(zip(fields[0::2], fields[1::2]))
+
+
+def _file_mode(repo: Path, rev: str, path: str) -> str:
+    out = _git(repo, "ls-tree", rev, "--", path).split()
+    return out[0] if out else ""
 
 
 def check_protected_paths(
-    repo: Path, base_sha: str, head_sha: str, is_owner_internal: bool = False
+    repo: Path,
+    base_sha: str,
+    head_sha: str,
+    is_owner_internal: bool = False,
+    pr_author: str = "",
 ) -> list[str]:
     if is_owner_internal:
         return []
 
     errors: list[str] = []
-    changed = _git(repo, "diff", "--name-only", base_sha, head_sha).splitlines()
-    forbidden_infra = [p for p in changed if PROTECTED_INFRA_RE.match(p)]
-    if forbidden_infra:
-        errors.append(f"External PRs must not modify protected infrastructure files: {forbidden_infra}")
+    base_paths = _git(repo, "ls-tree", "-r", "--name-only", base_sha, "--", "papers/").splitlines()
+    base_papers = {p.split("/")[1] for p in base_paths if p.count("/") >= 2}
+    own_profile = f"profiles/{pr_author.lower()}.json" if pr_author else None
 
-    changed_locked = _git(
-        repo,
-        "diff",
-        "--name-only",
-        "--diff-filter=MDR",
-        base_sha,
-        head_sha,
-        "--",
-        "papers/*/verify.py",
-        "papers/*/data/**",
-    ).splitlines()
-    if changed_locked:
-        errors.append(
-            f"External PRs must not modify existing verifiers or pinned baseline data: {changed_locked}"
-        )
+    for status, path in changed_files(repo, base_sha, head_sha):
+        if status not in ("A", "M"):
+            errors.append(f"{path}: only additions and modifications are allowed (got status {status})")
+            continue
+        mode = _file_mode(repo, head_sha, path)
+        if mode != REGULAR_FILE_MODE:
+            errors.append(f"{path}: only regular non-executable files are allowed (mode {mode or 'missing'})")
+            continue
+        if any(r.match(path) for r in ALLOW_ANY_PAPER):
+            continue
+        if own_profile and path == own_profile:
+            continue
+        if any(r.match(path) for r in ALLOW_NEW_PAPER) and path.split("/")[1] not in base_papers:
+            continue
+        errors.append(f"{path}: outside the paths an outside PR may touch")
 
-    base_papers = [
-        p
-        for p in _git(repo, "ls-tree", "-r", "--name-only", base_sha, "--", "papers/").splitlines()
-        if p.endswith("/paper.json")
-    ]
     bad_contracts = [
         p
-        for p in base_papers
-        if _read_protected_fields(repo, base_sha, p) != _read_protected_fields(repo, head_sha, p)
+        for p in base_paths
+        if p.endswith("/paper.json")
+        and _read_protected_fields(repo, base_sha, p) != _read_protected_fields(repo, head_sha, p)
     ]
     if bad_contracts:
-        errors.append(
-            f"External PRs must not change protected fields of existing papers: {bad_contracts}"
-        )
+        errors.append(f"External PRs must not change protected fields of existing papers: {bad_contracts}")
     return errors
 
 
@@ -94,18 +143,18 @@ def main(argv: list[str] | None = None) -> int:
         args.head_repo
         and args.base_repo
         and args.head_repo == args.base_repo
-        and args.pr_author == "queelius"
+        and args.pr_author == OWNER_LOGIN
     )
     if is_owner:
         print("Owner internal PR; protected-path check bypassed.")
         return 0
 
-    errors = check_protected_paths(Path.cwd(), args.base_sha, args.head_sha, is_owner_internal=False)
+    errors = check_protected_paths(Path.cwd(), args.base_sha, args.head_sha, pr_author=args.pr_author)
     if errors:
         for err in errors:
             print(f"::error::{err}", file=sys.stderr)
         return 1
-    print("OK: no protected infrastructure files, verifiers, pinned data, or paper contracts modified.")
+    print("OK: PR only touches allowed paths and keeps existing paper contracts.")
     return 0
 
 

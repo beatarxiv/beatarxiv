@@ -633,7 +633,7 @@ def render_site_html(
         origin = html.escape(p["source_attribution"]["origin"])
         lic = html.escape(p["source_attribution"]["license"])
         tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in p["tags"])
-        verify_cmd = html.escape(f"python3 -O papers/{p['id']}/{p['verification']['verifier']} --self-test")
+        verify_cmd = html.escape(f"python3 -I -O papers/{p['id']}/{p['verification']['verifier']} --self-test")
         doi_btn = ""
         for imp in p.get("verified_improvements", []):
             if imp.get("doi"):
@@ -1628,7 +1628,7 @@ def render_site_html(
         btn.addEventListener('click', () => {{
           activePaper = btn.dataset.paperId;
           const vrel = btn.dataset.verifier || 'verify.py';
-          activeCmd = `python3 -O papers/${{activePaper}}/${{vrel}} --self-test && python3 -O papers/${{activePaper}}/${{vrel}} candidate.json`;
+          activeCmd = `python3 -I -O papers/${{activePaper}}/${{vrel}} --self-test && python3 -I -O papers/${{activePaper}}/${{vrel}} candidate.json`;
           vmTitle.textContent = `Verify Locally — ${{btn.dataset.arxiv}} (${{activePaper}})`;
           vmOut.textContent = activeCmd;
           vmStatus.textContent = 'Ready';
