@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned K_{3,3}-free 13x19 binary matrix with 118 ones from arXiv:2608.26603v1.",
+  "files": {
+    "data/saurabh_2026_z_13_19_118.json": "15a3eaa4c2f4fce91ada7b9d0f3df58fa662a0fe1e201bd0a78b11e0e253c8ed"
+  }
+}

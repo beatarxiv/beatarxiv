@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 8-coloring of {1..522} avoiding monochromatic 3-term arithmetic progressions from arXiv:2611.22205v1.",
+  "files": {
+    "data/mouhib_2026_w8_3_522.json": "182c45cd68086f988841b18f35a07101b6bc8d2f72180826f3a55d5322c42e46"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "family": "matmul-rank-z",
+  "title": "Noncommutative bilinear rank of matrix multiplication over Z",
+  "definition": "The exact noncommutative bilinear tensor rank R_Z(<m, n, p>) of multiplying an m x n matrix by an n x p matrix using integer coefficients: the smallest number of bilinear products m_t = (sum U_t[i,j] A_{i,j})(sum V_t[k,l] B_{k,l}) such that (AB)_{i,l} = sum W_t[i,l] m_t identically over Z.",
+  "params": [
+    {
+      "name": "m",
+      "description": "number of rows of the left matrix",
+      "minimum": 1
+    },
+    {
+      "name": "n",
+      "description": "shared inner matrix dimension",
+      "minimum": 1
+    },
+    {
+      "name": "p",
+      "description": "number of columns of the right matrix",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "15A69",
+    "68Q25"
+  ]
+}

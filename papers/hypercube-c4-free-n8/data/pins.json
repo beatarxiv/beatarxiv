@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 682-edge C_4-free subgraph of Q_8 from arXiv:2603.29127v5 (minamominamoto/c4free-hypercube).",
+  "files": {
+    "data/minamoto_2026_q8_682.json": "8e6cb7a0ebda8f078ea8460ff1eb9a725791cc74edf0fc836bd9e7e7f9d3445c"
+  }
+}
