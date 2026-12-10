@@ -169,3 +169,29 @@ def test_validate_paper_rejects_invalid_scouted_by() -> None:
     data["scouted_by"] = {"contributor": "Alice", "handle": "alice", "date": "not-a-date"}
     errors = validate.validate_paper_data(data, paper_path)
     assert any("scouted_by.date" in err for err in errors)
+
+
+def test_opposite_bound_validation_and_pinch_rendering() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import build_site
+    import validate
+
+    paper_path = REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json"
+    data = json.loads(paper_path.read_text(encoding="utf-8"))
+    data["bound"]["opposite_bound"] = 80000
+    data["bound"]["opposite_bound_label"] = "Known upper bound"
+    data["bound"]["known_exact"] = False
+    assert validate.validate_paper_data(data, "2611-22205-hales-jewett") == []
+
+    spark = build_site._render_sparkline_svg(data)
+    assert "<rect " in spark
+    assert "Known upper bound: 80000" in spark
+
+    payload = build_site._build_progression_payload([data])
+    assert payload[0]["opposite_bound"] == 80000
+    assert payload[0]["known_exact"] is False
+
+    # Inconsistent opposite_bound (< best_verified on maximize) must fail validation
+    data["bound"]["opposite_bound"] = 100
+    errors = validate.validate_paper_data(data, "2611-22205-hales-jewett")
+    assert any("opposite_bound" in err for err in errors)

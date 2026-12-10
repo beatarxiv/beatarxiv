@@ -137,8 +137,9 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         errors.append("bound must be an object")
     else:
         b_req = {"metric_name", "direction", "paper_baseline", "best_verified", "next_target", "baseline_label", "target_description"}
-        if set(bound.keys()) != b_req:
-            errors.append(f"bound keys must be {sorted(b_req)}")
+        b_all = b_req | {"opposite_bound", "opposite_bound_label", "known_exact"}
+        if not b_req.issubset(bound.keys()) or not set(bound.keys()).issubset(b_all):
+            errors.append(f"bound keys must include {sorted(b_req)} (optional: opposite_bound, opposite_bound_label, known_exact)")
         else:
             if bound["direction"] not in VALID_DIRECTIONS:
                 errors.append(f"bound.direction invalid: {bound['direction']!r}")
@@ -149,6 +150,20 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
                 errors.append("bound.baseline_label invalid")
             if not isinstance(bound["target_description"], str) or not (5 <= len(bound["target_description"]) <= 240):
                 errors.append("bound.target_description invalid")
+            opp = bound.get("opposite_bound")
+            if opp is not None:
+                if not _is_num(opp):
+                    errors.append("bound.opposite_bound must be a number")
+                elif _is_num(bound.get("best_verified")):
+                    if bound.get("direction") == "maximize" and opp < bound["best_verified"]:
+                        errors.append("bound.opposite_bound must be >= best_verified for maximize")
+                    elif bound.get("direction") == "minimize" and opp > bound["best_verified"]:
+                        errors.append("bound.opposite_bound must be <= best_verified for minimize")
+            opp_lbl = bound.get("opposite_bound_label")
+            if opp_lbl is not None and (not isinstance(opp_lbl, str) or not (2 <= len(opp_lbl) <= 160)):
+                errors.append("bound.opposite_bound_label invalid")
+            if bound.get("known_exact") is not None and not isinstance(bound["known_exact"], bool):
+                errors.append("bound.known_exact must be a boolean")
 
     verif = data.get("verification")
     if not isinstance(verif, dict):

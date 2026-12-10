@@ -243,7 +243,8 @@ def _render_sparkline_svg(p: dict[str, Any]) -> str:
             )
         )
     target_val = float(b["next_target"])
-    all_vals = [v for _, v, _ in pts] + [target_val]
+    opp_val = float(b["opposite_bound"]) if b.get("opposite_bound") is not None else None
+    all_vals = [v for _, v, _ in pts] + [target_val] + ([opp_val] if opp_val is not None else [])
     vmin, vmax = min(all_vals), max(all_vals)
     span = (vmax - vmin) or 1.0
     w, h, px, py = 420.0, 42.0, 14.0, 7.0
@@ -259,6 +260,17 @@ def _render_sparkline_svg(p: dict[str, Any]) -> str:
     ty = y_of(target_val)
     poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in coords)
     last_x, last_y, _ = coords[-1]
+    pinch_svg = ""
+    if opp_val is not None:
+        oy = y_of(opp_val)
+        by = min(last_y, oy)
+        bh = abs(last_y - oy)
+        opp_kind = "Exact target" if b.get("known_exact") else ("Known upper bound" if b["direction"] == "maximize" else "Known lower bound")
+        pinch_svg = (
+            f'<rect x="{px:.1f}" y="{by:.1f}" width="{usable_w:.1f}" height="{bh:.1f}" fill="var(--accent)" opacity="0.10"/>'
+            f'<line x1="{px:.1f}" y1="{oy:.1f}" x2="{tx:.1f}" y2="{oy:.1f}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.8">'
+            f'<title>{html.escape(opp_kind + ": " + str(b["opposite_bound"]))}</title></line>'
+        )
     circles = []
     for idx, (x, y, label) in enumerate(coords):
         fill = "var(--accent)" if idx == 0 else "var(--accent-2)"
@@ -268,6 +280,7 @@ def _render_sparkline_svg(p: dict[str, Any]) -> str:
     return (
         f'<div class="spark-wrap" title="Bound progression from baseline to next target">'
         f'<svg viewBox="0 0 {int(w)} {int(h)}" width="100%" height="{int(h)}" role="img" aria-label="Bound progression">'
+        f'{pinch_svg}'
         f'<line x1="{px:.1f}" y1="{ty:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>'
         f'<line x1="{last_x:.1f}" y1="{last_y:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>'
         f'<polyline fill="none" stroke="var(--accent-2)" stroke-width="2" points="{poly}"/>'
@@ -311,6 +324,9 @@ def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, A
                 "paper_baseline": b["paper_baseline"],
                 "best_verified": b["best_verified"],
                 "next_target": b["next_target"],
+                "opposite_bound": b.get("opposite_bound"),
+                "opposite_bound_label": b.get("opposite_bound_label"),
+                "known_exact": bool(b.get("known_exact", False)),
                 "points": points,
             }
         )
@@ -421,6 +437,11 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         search_blob = html.escape(
             f"{p['id']} {p['arxiv_id']} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
         )
+        opp_row = ""
+        if b.get("opposite_bound") is not None:
+            opp_title = "Exact Target" if b.get("known_exact") else ("Known Upper" if b["direction"] == "maximize" else "Known Lower")
+            opp_lbl = f" ({html.escape(b['opposite_bound_label'])})" if b.get("opposite_bound_label") else ""
+            opp_row = f"<dt>{opp_title}</dt><dd><strong>{html.escape(str(b['opposite_bound']))}</strong>{opp_lbl}</dd>"
         cards.append(
             f"""<article class="card" id="paper-{pid}" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
   <div class="card-top">
@@ -445,6 +466,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     <dd><strong>{html.escape(str(b['best_verified']))}</strong> &rarr; Next target: <span class="target-text">{html.escape(str(b['next_target']))}</span></dd>
     <dt>Target</dt>
     <dd class="target-text">{html.escape(b['target_description'])}</dd>
+    {opp_row}
   </dl>
   {_render_sparkline_svg(p)}
   <div class="tags">{tags_html}</div>
@@ -741,6 +763,9 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         const W = 760, H = 240, padL = 74, padR = 40, padT = 26, padB = 40;
         const uw = W - padL - padR, uh = H - padT - padB;
         const vals = item.points.map(pt => Number(pt.value)).concat([Number(item.next_target)]);
+        if (item.opposite_bound !== null && item.opposite_bound !== undefined) {{
+          vals.push(Number(item.opposite_bound));
+        }}
         let vmin = Math.min(...vals), vmax = Math.max(...vals);
         if (vmin === vmax) {{ vmin -= 1; vmax += 1; }}
         const margin = (vmax - vmin) * 0.12;
@@ -756,6 +781,19 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
           for (const [k, v] of Object.entries(attrs || {{}})) node.setAttribute(k, String(v));
           if (text !== undefined) node.textContent = text;
           return node;
+        }}
+
+        // Optional pinch/squeeze corridor when opposite_bound or known_exact is provided
+        if (item.opposite_bound !== null && item.opposite_bound !== undefined) {{
+          const oppV = Number(item.opposite_bound);
+          const oppY = yOf(oppV);
+          const bestY = yOf(Number(item.best_verified));
+          const topY = Math.min(oppY, bestY);
+          const bandH = Math.abs(oppY - bestY);
+          progSvg.appendChild(el('rect', {{ x: padL, y: topY, width: uw, height: bandH, fill: 'var(--accent)', opacity: 0.10 }}));
+          progSvg.appendChild(el('line', {{ x1: padL, y1: oppY, x2: W - padR, y2: oppY, stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '3 3', opacity: 0.9 }}));
+          const oppTag = item.known_exact ? `Exact Target: ${{oppV}}` : (item.direction === 'maximize' ? `Known Upper: ${{oppV}}` : `Known Lower: ${{oppV}}`);
+          progSvg.appendChild(el('text', {{ x: W - padR, y: oppY - 6, 'text-anchor': 'end', fill: 'var(--accent)', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--mono)' }}, oppTag));
         }}
 
         // Horizontal reference gridlines (3 ticks)
@@ -798,11 +836,15 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         progSvg.appendChild(el('text', {{ x: tx, y: H - 14, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10, 'font-family': 'var(--mono)' }}, 'next target'));
 
         const arrow = item.direction === 'maximize' ? '↑ higher is better' : '↓ lower is better';
+        const oppMeta = (item.opposite_bound !== null && item.opposite_bound !== undefined)
+          ? `<span>${{item.known_exact ? 'Exact Target' : (item.direction === 'maximize' ? 'Known Upper' : 'Known Lower')}}: <strong>${{item.opposite_bound}}</strong> (gap ${{Math.abs(Number(item.opposite_bound) - Number(item.best_verified))}})</span>`
+          : '';
         progMeta.innerHTML =
           `<span><strong>${{item.metric_name}}</strong> (${{arrow}})</span>` +
           `<span>Baseline: <strong>${{item.paper_baseline}}</strong></span>` +
           `<span>Best Verified: <strong>${{item.best_verified}}</strong></span>` +
           `<span>Next Target: <strong>${{item.next_target}}</strong></span>` +
+          oppMeta +
           `<span>Verified Beats: <strong>${{item.points.length - 1}}</strong></span>`;
       }}
 

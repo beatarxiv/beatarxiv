@@ -73,7 +73,10 @@
         "best_verified": { "type": "number" },
         "next_target": { "type": "number" },
         "baseline_label": { "type": "string", "minLength": 3, "maxLength": 160 },
-        "target_description": { "type": "string", "minLength": 5, "maxLength": 240 }
+        "target_description": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "opposite_bound": { "type": "number" },
+        "opposite_bound_label": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "known_exact": { "type": "boolean" }
       }
     },
     "verification": {
