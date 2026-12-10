@@ -80,6 +80,10 @@ the validator reads them from there.
 - At benchmark level, one outside id may name only one benchmark. If two benchmarks share
   an outside id, they are duplicates, and CI says so.
 - At family level, xrefs name the family (Schur numbers are OEIS `A045652`).
+- An outside entry that covers every instance (a sequence indexed by the parameter, or an open
+  question about all $n$ such as Erdős problem 86 for `hypercube-c4-free`) goes on the family
+  only. CI rejects a benchmark that repeats its family's xref, because the next instance of the
+  family could not carry it too.
 - This is how outside parties can correlate BeatArXiv with other datasets without trusting our
   names.
 
