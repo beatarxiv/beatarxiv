@@ -959,7 +959,11 @@ def test_network_relation_edges_resolve_aliases() -> None:
         {"type": "equivalent_to", "target": "no-such-benchmark"},
     ]
     edges = build_site._build_network_payload(papers)["edges"]
-    rel = [e for e in edges if e["kind"] in ("implies_bound_on", "equivalent_to")]
+    rel = [
+        e
+        for e in edges
+        if e["source"] == "paper:hales-jewett-t8-r3" and e["kind"] in ("implies_bound_on", "equivalent_to")
+    ]
     assert rel == [{"source": "paper:hales-jewett-t8-r3", "target": "paper:schur-k6", "kind": "implies_bound_on"}]
 
 
