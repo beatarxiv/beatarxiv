@@ -16,15 +16,15 @@
   ],
   "published_date": "2024-05-31",
   "category": "cs.CR",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Improve the 10-AND Boolean circuit upper bound for the Fides-80 5-bit cryptographic S-box reported in Appendix B-C (Figure 8) of arXiv:2405.20713, an accessible circuit-minimization warm-up target over {XOR, AND, NOT}.",
   "bound": {
     "metric_name": "AND gates for Fides-80 5-bit S-box",
     "direction": "minimize",
     "paper_baseline": 10,
-    "best_verified": 10,
-    "next_target": 9,
+    "best_verified": 7,
+    "next_target": 6,
     "baseline_label": "arXiv:2405.20713 Appendix B-C Figure 8: 10 AND gates",
     "target_description": "Exhibit an XOR-AND-NOT Boolean circuit computing the Fides-80 5-bit S-box using at most 9 two-input AND gates.",
     "opposite_bound": 5,
@@ -61,7 +61,19 @@
       "arxiv_id": "2405.20713"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + GF(2) quadratic-form quotient search",
+      "date": "2026-12-10",
+      "metric_value": 7,
+      "summary": "Constructed an explicit depth-1 {XOR, AND, NOT} circuit computing the Fides-80 5-bit S-box using 7 two-input AND gates (down from 10 in arXiv:2405.20713 Fig. 8), found by lifting a 2-dimensional quotient of Lambda^2(F_2^5) modulo the 5-dimensional output quadratic-form subspace to 7 linearly independent rank-1 quadratic forms.",
+      "artifact": "submissions/queelius_2026_fides_and7.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
