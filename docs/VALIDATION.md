@@ -11,11 +11,48 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    rely on `assert` statements for validation.
 3. **SHA-256 pinned baselines (`data/pins.json`):** Reference tables and prior-record witnesses
    are checksum-pinned and verified by `scripts/validate.py`.
-4. **Protected contracts in external PRs:** CI rejects external PRs modifying `.github/**`,
-   `AGENTS.md`, `docs/**`, `scripts/**`, `schemas/**`, `LICENSE`, `LICENSING.md`, `NOTICE`,
-   existing `papers/*/verify.py`, existing `papers/*/data/**`, or existing `arxiv_id`, `arxiv_url`,
-   `verification`, and `non_claims` fields.
-5. **Advisory external CI:** Because running PR code is untrusted, maintainers re-run `verify.py`
-   against the verifier and pinned data on `main` inside a credential-free sandbox before merging.
+4. **Allow-listed PR scope:** `scripts/check_pr_guard.py` runs from the trusted base commit.
+   An outside PR may only add or modify `papers/<id>/paper.json`, `papers/<id>/README.md`,
+   `papers/<id>/submissions/*.json`, `CONTRIBUTORS.md`, and the author's own
+   `profiles/<login>.json`; a new paper folder may also add `verify.py` and `data/*.json`, and a
+   PR may add (never modify) a `families/<family>.json`.
+   Everything else is blocked, as are deletions, renames, and executable files. These fields of
+   an existing `paper.json` are locked: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
+   `authors`, `published_date`, `verification`, `non_claims`, `bound.paper_baseline`,
+   `bound.direction`, `bound.metric_name`, `problem`, and `aliases`.
+5. **Two trust tiers & safe auto-merge:** Because running untrusted PR code carries risk, `ci.yml`
+   runs strictly on `pull_request`/`push` with `contents: read` and zero secrets.
+   - **Tier 1 (data-only PRs on existing benchmarks — beats, literature records, provenance):**
+     Once `CI` passes (verifying the witness against the locked `verify.py` and SHA-256 pinned data),
+     `.github/workflows/auto-merge.yml` runs strictly from trusted `main` via `workflow_run` (zero
+     PR checkout), verifies every changed file is Tier 1 data-only and non-stale against `main`,
+     squash-merges pinned to the verified head SHA, and triggers `pages.yml`.
+   - **Tier 2 (new benchmarks adding `verify.py`, `data/*.json`, or `families/*.json`):**
+     PRs may be opened autonomously, but merge is gated on Audit/maintainer review in a
+     credential-free sandbox.
 6. **Epistemic honesty:** Improvements are scoped strictly against the pinned arXiv baseline and
    published table; verified finite certificates do not claim journal peer review.
+7. **Derived frontier:** `bound.best_verified`, `bound.next_target`, and `status` must equal the
+   values derived from the paper baseline, `literature_records`, `verified_improvements`, and
+   the optional `bound.target_step` (`scripts/sync_frontier.py` writes them). Every record's
+   witness is replayed, and a verified improvement must strictly beat everything recorded on or
+   before its date.
+8. **Record-aware checks:** a verifier's `--require-improvement` flag compares with the pinned
+   paper baseline only. `scripts/check_witness.py <id> <witness.json>` runs the verifier as CI
+   does and compares the result with the live record.
+9. **Documented witness formats:** `verification.witness_format` describes the JSON a verifier
+   expects, and CI replays `verification.witness_example` to prove the example is accepted.
+10. **Derived problem ids & normalization:** each benchmark names a family and normalized
+    integer or enum parameters (`problem`), and CI recomputes its id from them (RFC 0002).
+    Family parameter parity and cross-parameter constraints (e.g., `w <= n // 2` and even `d`
+    for constant-weight codes) are enforced by `scripts/validate.py`. Ids and aliases are unique,
+    `scripts/check_pr_guard.py` enforces alias immutability against `base_sha` so no existing id
+    or alias can ever stop resolving, each outside identifier in `xrefs` names at most one
+    benchmark, and every `relations` edge is sourced and points at an existing benchmark.
+11. **Pinned baseline witnesses for new benchmarks:** every new benchmark must include a pinned,
+    replayed baseline witness in `data/` (checksummed in `data/pins.json` and referenced by
+    `verification.witness_example`).
+12. **Witness size cap (~1 MB soft cap):** keep committed witness JSON files under ~1 MB by using
+    compact exact encodings (e.g., integer bitmasks, index lists, or algebraic generators).
+13. **Simultaneous beat tie-break:** when two valid PRs independently beat the same frontier,
+    the first valid PR opened wins First Blood credit; independent simultaneous beats are noted.

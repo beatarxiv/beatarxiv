@@ -8,67 +8,109 @@ Read this spec before writing a new verify.py (Formalizer) or auditing one (Audi
 - Exact arithmetic only (ints, Fractions, modular arithmetic). Never rely on floats for proofs.
 - Never use `assert` for validation (`python -O` strips asserts). Use explicit `if ...: return False`.
 - Guard booleans when checking integers: `isinstance(x, int) and not isinstance(x, bool)`.
+- Resource caps: reject oversized files and inputs (bytes, list lengths, magnitudes) before
+  doing heavy work, so a hostile witness cannot hang CI.
+- Bad input fails cleanly: unreadable files and invalid JSON print an error and exit non-zero,
+  never a traceback.
 - Support two CLI modes:
     1) `verify.py --self-test`
-       Must verify the pinned paper baseline AND at least 2-3 intentionally broken/cheating
-       negative controls (off-by-one, duplicate entry, wrong dimension, non-improvement),
-       returning exit code 0 only if all positive checks pass and all negative controls fail.
+       Must verify the pinned paper baseline AND at least two intentionally broken/cheating
+       negative controls (off-by-one, duplicate entry, wrong dimension, bool-as-int,
+       non-improvement), returning exit code 0 only if all positive checks pass and all
+       negative controls fail.
     2) `verify.py <candidate.json>` (and optional `--require-improvement`)
        Returns exit code 0 on a valid witness, non-zero on any error.
+       On success, stdout is one JSON object: {"verified": true, "metric_value": <number>, ...}.
+- `--require-improvement` compares with the PINNED PAPER BASELINE only. The verifier does not
+  know the live record. Contributors use `scripts/check_witness.py <id> <witness.json>`, which
+  runs the verifier and compares metric_value with the record derived from paper.json.
+- Document the witness shape in paper.json: `verification.witness_format` (plain words) and
+  `verification.witness_example` (a file in the paper folder the verifier accepts; CI replays it).
+  Extra CLI arguments the metric needs go in `verification.metric_args`.
 
 2. MINIMAL TEMPLATE
 ```python
 #!/usr/bin/env python3
+"""Exact verifier for <problem> (baseline <value> from <source>)."""
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from typing import Any
 
-BASELINE = 100
+BASELINE = 100          # pinned paper baseline (maximize in this template)
+MAX_BYTES = 5_000_000   # resource caps
+MAX_ITEMS = 100_000
 
 def _is_strict_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
-def verify_candidate(doc: Any, require_improvement: bool = False) -> tuple[bool, list[str], int]:
+def verify_candidate(doc: Any) -> tuple[bool, list[str], int]:
+    """Check validity only. Returns (ok, errors, metric_value)."""
     if not isinstance(doc, dict):
         return False, ["root must be a JSON object"], 0
-    errors: list[str] = []
-    val = doc.get("value")
-    if not _is_strict_int(val):
-        errors.append("value must be an integer")
-        return False, errors, 0
+    items = doc.get("items")
+    if not isinstance(items, list) or not items:
+        return False, ["items must be a non-empty list"], 0
+    if len(items) > MAX_ITEMS:
+        return False, [f"at most {MAX_ITEMS} items (resource cap)"], 0
+    if any(not _is_strict_int(x) for x in items):
+        return False, ["items must be exact integers"], 0
+    if len(set(items)) != len(items):
+        return False, ["items must be distinct"], 0
     # ... exact mathematical/algorithmic checks (no `assert`) ...
-    if require_improvement and val <= BASELINE:
-        errors.append(f"value {val} does not strictly beat baseline {BASELINE}")
-    return not errors, errors, val
+    return True, [], len(items)
+
+def beats_baseline(value: int) -> bool:
+    return value > BASELINE
 
 def self_test() -> int:
-    ok, errs, _ = verify_candidate({"value": BASELINE}, require_improvement=False)
-    if not ok:
-        print(f"SELFTEST FAILED (baseline): {errs}", file=sys.stderr)
+    baseline_doc = {"items": list(range(BASELINE))}   # in practice: load pinned data/ file
+    ok, errs, val = verify_candidate(baseline_doc)
+    if not ok or val != BASELINE:
+        print(f"SELF-TEST FAILED (baseline): {errs}", file=sys.stderr)
         return 1
-    bad_ok, _, _ = verify_candidate({"value": BASELINE}, require_improvement=True)
-    if bad_ok:
-        print("SELFTEST FAILED: non-improvement was not rejected", file=sys.stderr)
+    negatives = {
+        "duplicate entry": {"items": [0, 0, *range(1, BASELINE)]},
+        "bool as int": {"items": [True, *range(1, BASELINE)]},
+        "wrong root type": [list(range(BASELINE))],
+    }
+    for name, doc in negatives.items():
+        if verify_candidate(doc)[0]:
+            print(f"SELF-TEST FAILED: negative control '{name}' was accepted", file=sys.stderr)
+            return 1
+    if beats_baseline(val):
+        print("SELF-TEST FAILED: the baseline counted as an improvement", file=sys.stderr)
         return 1
-    print("OK: self-test passed.")
+    print(f"OK: baseline verified, {len(negatives) + 1} rejection controls rejected.")
     return 0
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("candidate", nargs="?", type=Path)
     p.add_argument("--self-test", action="store_true")
-    p.add_argument("--require-improvement", action="store_true")
+    p.add_argument("--require-improvement", action="store_true",
+                   help="Fail unless the witness beats the pinned paper baseline "
+                        "(not the live record; scripts/check_witness.py checks that).")
     args = p.parse_args(argv)
     if args.self_test:
         return self_test()
     if args.candidate is None:
-        return 2
-    doc = json.loads(args.candidate.read_text(encoding="utf-8"))
-    ok, errs, val = verify_candidate(doc, require_improvement=args.require_improvement)
+        p.error("provide a candidate JSON or use --self-test")
+    try:
+        if args.candidate.stat().st_size > MAX_BYTES:
+            print(f"ERROR: {args.candidate} exceeds {MAX_BYTES} bytes", file=sys.stderr)
+            return 1
+        doc = json.loads(args.candidate.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:   # ValueError covers JSONDecodeError and bad UTF-8
+        print(f"ERROR: cannot read {args.candidate}: {exc}", file=sys.stderr)
+        return 1
+    ok, errs, val = verify_candidate(doc)
     if not ok:
         for e in errs:
             print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+    if args.require_improvement and not beats_baseline(val):
+        print(f"ERROR: valid witness ({val}) does not beat the paper baseline {BASELINE}", file=sys.stderr)
         return 1
     print(json.dumps({"verified": True, "metric_value": val}))
     return 0
@@ -78,15 +120,19 @@ if __name__ == "__main__":
 ```
 
 3. REFERENCE VERIFIERS IN THIS REPO
-- Combinatorics / number theory: papers/2611-22205-hales-jewett/verify.py
-- Bilinear / algorithmic rank:  papers/2511-10786-structured-matmul/verify.py
-- Constant-weight codes:        papers/2610-24025-constant-weight-codes/verify.py
-- Sum-free partitions:          papers/2610-31362-schur-s6/verify.py
+- Covering sequences (cyclic words):  papers/binary-cyclic-covering-sequence-n9-r1/verify.py
+- Combinatorics / number theory:      papers/hales-jewett-t8-r3/verify.py
+- Bilinear / algorithmic rank:        papers/upper-lower-matmul-rank-n5-f2/verify.py
+- Constant-weight codes:              papers/constant-weight-code-n28-d10-w12/verify.py
+- Sum-free partitions:                papers/schur-k6/verify.py
 
 4. AUDITOR CHECKLIST (RED-TEAMING A NEW verify.py)
 Before merging any PR that adds a new verify.py:
-- Compare every constraint in verify.py against the arXiv paper's exact theorem statement.
+- Compare every constraint in verify.py against the paper's exact theorem statement.
 - Try to craft a degenerate/cheating JSON (duplicates, wrong ring, float rounding, trivial 0s,
-  off-by-one) that slips past verify.py.
-- Confirm `python3 -I -O papers/<id>/verify.py --self-test` passes and rejects negative controls.
+  bool-as-int, off-by-one, oversized input) that slips past verify.py or hangs it.
+- Feed it invalid JSON and a missing file; it must exit non-zero without a traceback.
+- Confirm `python3 -I -O papers/<id>/verify.py --self-test` passes and rejects at least two
+  negative controls.
 - Confirm baseline data is SHA-256 pinned in papers/<id>/data/pins.json when applicable.
+- Confirm verification.witness_example is accepted and matches verification.witness_format.
