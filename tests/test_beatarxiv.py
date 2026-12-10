@@ -1154,7 +1154,6 @@ def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> N
         "verifiers/",
         "raw.githubusercontent.com",
         "more benchmarks in",
-        "difficulty=`stretch`",
     ):
         assert needle in llms, f"missing {needle!r} in llms.txt"
     # Quick Start + Avoid Duplicate Work + capped rollover line (deduped in Onboarding)
@@ -1172,6 +1171,9 @@ def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> N
         "https://beatarxiv.org/verifiers/schur-k6/verify.py",
         "https://raw.githubusercontent.com/beatarxiv/beatarxiv/main/papers/schur-k6/README.md",
         "aliases=[",
+        # schur-k6 is the stretch entry here; on the full board the first stretch
+        # benchmark can sort past the inline cap, so this is checked on the subset.
+        "difficulty=`stretch`",
     ):
         assert needle in small_llms, f"missing {needle!r} in subset llms.txt"
     assert small_llms.count("https://beatarxiv.org/papers.json") == 2  # Quick Start + Avoid Duplicate Work (deduped in Onboarding)
