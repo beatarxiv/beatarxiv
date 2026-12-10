@@ -1,0 +1,16 @@
+{
+  "family": "triangle-free-ternary-rank",
+  "title": "Ternary adjacency-plus-identity rank of triangle-free graphs",
+  "definition": "Minimize the rank over the field GF(3) of the fixed matrix A(G)+I among simple triangle-free undirected graphs G on exactly n vertices. There is no optimization over shifts, entries or alternative coefficient fields.",
+  "params": [
+    {
+      "name": "n",
+      "minimum": 1,
+      "description": "exact graph order"
+    }
+  ],
+  "msc": [
+    "05C50",
+    "05C55"
+  ]
+}

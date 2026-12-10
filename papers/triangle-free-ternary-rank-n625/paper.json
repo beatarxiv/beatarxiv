@@ -1,0 +1,79 @@
+{
+  "id": "triangle-free-ternary-rank-n625",
+  "problem": {
+    "family": "triangle-free-ternary-rank",
+    "params": {
+      "n": 625
+    }
+  },
+  "arxiv_id": "2610.22902",
+  "arxiv_url": "https://arxiv.org/abs/2610.22902",
+  "title": "Triangle-free Rank–Ramsey graphs from ordered incidence lifts",
+  "authors": [
+    "Yong Lu",
+    "Qi Wu",
+    "Qiannan Zhou"
+  ],
+  "published_date": "2026-10-16",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Minimize the GF(3) rank of A(G)+I among all simple triangle-free 625-vertex undirected graphs. This is the fixed matrix, not minrank.",
+  "bound": {
+    "metric_name": "GF(3) rank of A+I",
+    "direction": "minimize",
+    "paper_baseline": 309,
+    "baseline_label": "arXiv:2610.22902v1 §3, finite G(5,5) example after Proposition 3.4",
+    "target_description": "Find a valid witness with score at most 308.",
+    "opposite_bound": 35,
+    "opposite_bound_label": "An independent-set principal submatrix is I. Goedgebeur–Radziszowski give R(3,16) ≤ 98; the standard recurrence gives R(3,35) ≤ 592 < 625.",
+    "target_step": 1,
+    "best_verified": 309,
+    "next_target": 308
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with integer n=625 and upper_triangle_hex, the 48,750 lowercase hex digits encoding the adjacency bits. Enumerate pairs i<j lexicographically and store bits least-significant first in each byte.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "graph-theory",
+    "finite-construction"
+  ],
+  "source_attribution": {
+    "origin": "Yong Lu et al., arXiv:2610.22902v1 §3, finite G(5,5) example after Proposition 3.4",
+    "license": "CC0-1.0",
+    "url": "https://arxiv.org/abs/2610.22902v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Published witness: §3, finite G(5,5) example after Proposition 3.4",
+      "url": "https://arxiv.org/abs/2610.22902v1",
+      "arxiv_id": "2610.22902v1"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Opposite bound: R(3,16) ≤ 98",
+      "url": "https://arxiv.org/abs/1210.5826v4",
+      "arxiv_id": "1210.5826v4"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The baseline is a known published construction, not a new bound or an optimum claim.",
+    "The latest opposite bound is literature context, not a result of the witness checker."
+  ]
+}

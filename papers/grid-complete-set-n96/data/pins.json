@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 of Figure 10(a)'s coordinate transcription in JSON.",
+  "files": {
+    "data/baseline.json": "ec821e85ac961f444a2f3104e3351d17ea6932e93a66e486ea012b835ad7419c"
+  }
+}
