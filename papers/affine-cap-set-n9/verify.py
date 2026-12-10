@@ -12,6 +12,19 @@ MAX_POINTS = 3024
 MAX_BYTES = 1_000_000
 
 
+def _no_dup_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _no_nonfinite(token):
+    raise ValueError(f"non-finite JSON constant {token!r} is not allowed")
+
+
 def score(doc):
     points = doc.get("points")
     if not isinstance(points, list) or not 1 <= len(points) <= MAX_POINTS:
@@ -77,15 +90,23 @@ def main():
         if args.self_test:
             self_test()
         elif args.candidate:
+            if not args.candidate.is_file():
+                raise OSError(f"{args.candidate} is not a regular file")
+            if args.candidate.stat().st_size > MAX_BYTES:
+                raise ValueError(f"candidate exceeds {MAX_BYTES} bytes")
             with args.candidate.open("rb") as stream:
                 data = stream.read(MAX_BYTES + 1)
             if len(data) > MAX_BYTES:
-                raise ValueError("candidate exceeds 1 MB")
-            value = check(json.loads(data), args.require_improvement)
+                raise ValueError(f"candidate exceeds {MAX_BYTES} bytes")
+            text = data.decode("utf-8", errors="strict")
+            value = check(
+                json.loads(text, object_pairs_hook=_no_dup_pairs, parse_constant=_no_nonfinite),
+                args.require_improvement,
+            )
             print(json.dumps({"verified": True, "metric_value": value}))
         else:
             parser.error("expected a candidate or --self-test")
-    except (OSError, ValueError, RecursionError) as exc:
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
         parser.exit(1, f"ERROR: {exc}\n")
     return 0
 

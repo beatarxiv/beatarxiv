@@ -28,12 +28,26 @@ SUBMISSION_PATH = PROBLEM_DIR / "submissions" / "queelius_2026_rabung_improvemen
 # Resource caps, checked before any heavy work.
 MAX_BYTES = 5_000_000
 MAX_P = 5_000_000
+MAX_BUNDLE_P = 5_000_000
 MAX_T = 64
 MAX_CERTS = 256
 
 
 def _is_strict_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _no_nonfinite(token: str) -> Any:
+    raise ValueError(f"non-finite JSON constant {token!r} is not allowed")
 
 
 def is_prime(n: int) -> bool:
@@ -66,7 +80,10 @@ def is_primitive_root(g: int, p: int) -> bool:
     return all(pow(g, phi // q, p) != 1 for q in factors)
 
 
-def verify_certificate(cert: Any) -> tuple[bool, list[str], dict[str, Any]]:
+def verify_certificate(
+    cert: Any,
+    chi_cache: dict[tuple[int, int, int], list[int]] | None = None,
+) -> tuple[bool, list[str], dict[str, Any]]:
     """Exhaustively check one Generalized Rabung certificate (t, r, p, g, S)."""
     if not isinstance(cert, dict):
         return False, ["certificate must be a JSON object"], {}
@@ -88,6 +105,8 @@ def verify_certificate(cert: Any) -> tuple[bool, list[str], dict[str, Any]]:
         errors.append(f"t must be >= 3, got {t}")
     if r < 2:
         errors.append(f"r must be >= 2, got {r}")
+    if errors:
+        return False, errors, {}
     if not is_prime(p):
         errors.append(f"p={p} is not prime")
     elif (p - 1) % r != 0:
@@ -106,12 +125,18 @@ def verify_certificate(cert: Any) -> tuple[bool, list[str], dict[str, Any]]:
     if errors:
         return False, errors, {}
 
-    # Build character table chi(x) = ind_g(x) mod r
-    chi = [-1] * p
-    cur = 1
-    for k in range(p - 1):
-        chi[cur] = k % r
-        cur = (cur * g) % p
+    # Build or reuse character table chi(x) = ind_g(x) mod r
+    cache_key = (p, g, r)
+    if chi_cache is not None and cache_key in chi_cache:
+        chi = chi_cache[cache_key]
+    else:
+        chi = [-1] * p
+        cur = 1
+        for k in range(p - 1):
+            chi[cur] = k % r
+            cur = (cur * g) % p
+        if chi_cache is not None:
+            chi_cache[cache_key] = chi
 
     S_mod = [x % p for x in S]
     for y in range(p):
@@ -159,9 +184,19 @@ def verify_bundle(doc: Any) -> tuple[bool, list[str], list[dict[str, Any]]]:
     else:
         certs = [doc]
 
+    total_p = 0
+    for cert in certs:
+        if isinstance(cert, dict):
+            p_val = cert.get("p")
+            if _is_strict_int(p_val) and p_val > 0:
+                total_p += p_val
+                if total_p > MAX_BUNDLE_P:
+                    return False, [f"total p across bundle exceeds {MAX_BUNDLE_P} (resource cap)"], []
+
     summaries: list[dict[str, Any]] = []
+    chi_cache: dict[tuple[int, int, int], list[int]] = {}
     for idx, cert in enumerate(certs):
-        ok, errs, info = verify_certificate(cert)
+        ok, errs, info = verify_certificate(cert, chi_cache=chi_cache)
         if not ok:
             return False, [f"certificates[{idx}]: {e}" for e in errs], summaries
         summaries.append(info)
@@ -216,10 +251,27 @@ def self_test() -> int:
         print("SELF-TEST FAIL: invalid S={0,1,2,3} mod 13 wrongly accepted", file=sys.stderr)
         return 1
 
+    # 8. Negative control E: r=0 with prime p=13 (must reject cleanly without ZeroDivisionError)
+    if verify_certificate({"t": 4, "r": 0, "p": 13, "g": 2, "S": [0, 1, 3, 11]})[0]:
+        print("SELF-TEST FAIL: r=0 wrongly accepted", file=sys.stderr)
+        return 1
+
+    # 9. Negative control F: combined bundle work cap exceeded (sum(p) > MAX_BUNDLE_P)
+    oversized_bundle = {
+        "certificates": [
+            {"t": 4, "r": 2, "p": 3_000_000, "g": 2, "S": [0, 1, 2, 3]},
+            {"t": 4, "r": 2, "p": 3_000_000, "g": 2, "S": [0, 1, 2, 3]},
+        ]
+    }
+    ok_over, errs_over, _ = verify_bundle(oversized_bundle)
+    if ok_over or not any("resource cap" in e for e in errs_over):
+        print("SELF-TEST FAIL: oversized bundle total p was not rejected by bundle cap", file=sys.stderr)
+        return 1
+
     tot_trans = sum(x["translates_checked"] for x in sum_b) + sum(x["translates_checked"] for x in sum_s)
     print(
         f"OK: self-test passed (19 baseline + 9 improved certificates verified across "
-        f"{tot_trans:,} translates, 4 rejection controls rejected)."
+        f"{tot_trans:,} translates, 6 rejection controls rejected)."
     )
     return 0
 
@@ -255,11 +307,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
+        if not args.cert_json.is_file():
+            print(f"ERROR: {args.cert_json} is not a regular file", file=sys.stderr)
+            return 1
         if args.cert_json.stat().st_size > MAX_BYTES:
             print(f"ERROR: {args.cert_json} exceeds {MAX_BYTES} bytes", file=sys.stderr)
             return 1
-        doc = json.loads(args.cert_json.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        doc = json.loads(
+            args.cert_json.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_dup_pairs,
+            parse_constant=_no_nonfinite,
+        )
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
         print(f"ERROR: failed to read {args.cert_json}: {exc}", file=sys.stderr)
         return 1
 

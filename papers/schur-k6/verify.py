@@ -26,6 +26,19 @@ def _is_strict_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
+def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _no_nonfinite(token: str) -> Any:
+    raise ValueError(f"non-finite JSON constant {token!r} is not allowed")
+
+
 def verify_partition(doc: Any, expected_k: int = 6) -> tuple[bool, list[str], dict[str, Any]]:
     """Check that `colors` is a disjoint k-partition of {1..n} with every color sum-free."""
     if not isinstance(doc, dict):
@@ -145,11 +158,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
+        if not args.partition_json.is_file():
+            print(f"ERROR: {args.partition_json} is not a regular file", file=sys.stderr)
+            return 1
         if args.partition_json.stat().st_size > MAX_BYTES:
             print(f"ERROR: {args.partition_json} exceeds {MAX_BYTES} bytes", file=sys.stderr)
             return 1
-        doc = json.loads(args.partition_json.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        doc = json.loads(
+            args.partition_json.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_dup_pairs,
+            parse_constant=_no_nonfinite,
+        )
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
         print(f"ERROR: failed to read {args.partition_json}: {exc}", file=sys.stderr)
         return 1
 

@@ -9,6 +9,20 @@ import sys
 
 BASELINE = "100001000010011010001001111001100111101011111110101010101100001010110111001011011101000001110"
 WITNESS = "100001000010011010001001111001100111101011111110101010110000101011011100101101101000001110"
+MAX_BYTES = 2_000_000
+
+
+def _no_dup_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _no_nonfinite(token):
+    raise ValueError(f"non-finite JSON constant {token!r} is not allowed")
 
 
 def verify_candidate(doc, require_improvement=False):
@@ -61,8 +75,18 @@ def main(argv=None):
     if args.candidate is None:
         parser.error("provide a candidate JSON or use --self-test")
     try:
-        doc = json.loads(args.candidate.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        if not args.candidate.is_file():
+            print(f"ERROR: {args.candidate} is not a regular file", file=sys.stderr)
+            return 1
+        if args.candidate.stat().st_size > MAX_BYTES:
+            print(f"ERROR: {args.candidate} exceeds {MAX_BYTES} bytes", file=sys.stderr)
+            return 1
+        doc = json.loads(
+            args.candidate.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_dup_pairs,
+            parse_constant=_no_nonfinite,
+        )
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     ok, errors, score = verify_candidate(doc, args.require_improvement)
