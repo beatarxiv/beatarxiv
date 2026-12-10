@@ -15,15 +15,15 @@
   ],
   "published_date": "2026-11-17",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Beat the explicit 11-coloring of {1, ..., 1193} avoiding monochromatic 3-term arithmetic progressions (certifying W(11, 3) >= 1194) from Table 2 of arXiv:2611.22205 by exhibiting a valid 11-coloring of {1, ..., n} for n >= 1194.",
   "bound": {
     "metric_name": "W(11, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 1194,
-    "best_verified": 1194,
-    "next_target": 1195,
+    "best_verified": 1210,
+    "next_target": 1211,
     "baseline_label": "arXiv:2611.22205 Table 2: W(11, 3) > 1193 (coloring of length 1193)",
     "target_description": "Exhibit an explicit 11-coloring of {1, ..., n} with n >= 1194 containing no monochromatic 3-term arithmetic progression, certifying W(11, 3) >= n + 1 >= 1195."
   },
@@ -73,5 +73,17 @@
       "url": "https://github.com/ysmouhib/hj-vdw-reproducibility"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ incremental tabu local search",
+      "date": "2026-12-10",
+      "metric_value": 1210,
+      "summary": "Constructed an explicit 3-AP-free 11-coloring of {1, ..., 1209}, certifying W(11, 3) >= 1210 (+16 over arXiv:2611.22205 Table 2 baseline 1194).",
+      "artifact": "submissions/queelius_2026_w11_3_1209.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
