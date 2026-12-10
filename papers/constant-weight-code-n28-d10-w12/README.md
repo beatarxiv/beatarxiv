@@ -6,8 +6,9 @@ Let $A(n, d, w)$ denote the maximum cardinality of a binary code of length $n$, 
 
 In October 2026, Christopher Dzoba ([`arXiv:2610.24025`](https://arxiv.org/abs/2610.24025)) raised eight cells of Brouwer's $A(n, 6, w)$ table via maximum-weight independent set search on prescribed-automorphism orbit conflict graphs. Meanwhile, several nearby $d = 10$ cells in Brouwer's table exhibit striking cliffs—most notably:
 
-- **$A(28, 10, 12)$:** currently bounded by $390 \le A(28, 10, 12) \le 1977$ (sitting next to $A(28, 10, 13) \ge 756$ and $A(28, 10, 14) \ge 828$).
-- **Open target:** Exhibit an explicit set of $M \ge 391$ distinct 28-bit vectors of exact Hamming weight 12 with pairwise Hamming distance at least 10 accepted by `verify.py` and beating the current record (`python3 scripts/check_witness.py constant-weight-code-n28-d10-w12 <witness.json>`).
+- **$A(28, 10, 12)$:** pinned baseline $390$ (from Brouwer's `cwc/d10/i28.12`; upper bound $1977$; neighboring $A(28, 10, 13) \ge 756$ and $A(28, 10, 14) \ge 828$).
+- **Verified improvement (2026-12-10):** [`submissions/queelius_2026_a28_10_12_392.json`](submissions/queelius_2026_a28_10_12_392.json) exhibits **392** distinct 28-bit weight-12 codewords with exact pairwise Hamming distance $\ge 10$ across all $\binom{392}{2} = 76{,}636$ pairs, constructed via prescribed-automorphism maximum-weight clique search under $(Z_7 \rtimes Z_3) \times Z_4$ (order 84) with short-orbit seeding.
+- **Open target:** Exhibit an explicit set of $M \ge 393$ distinct 28-bit vectors of exact Hamming weight 12 with pairwise Hamming distance at least 10 accepted by `verify.py` and beating the current record (`python3 scripts/check_witness.py constant-weight-code-n28-d10-w12 <witness.json>`).
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 

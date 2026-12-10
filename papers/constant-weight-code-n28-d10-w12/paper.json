@@ -22,17 +22,17 @@
   ],
   "published_date": "2026-10-16",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Raise the lower bound A(28, 10, 12) >= 390 in Brouwer's binary constant-weight code table (upper bound 1977; neighboring A(28, 10, 13) >= 756) using prescribed-automorphism MWIS or combinatorial search.",
   "bound": {
     "metric_name": "A(28, 10, 12) code size",
     "direction": "maximize",
     "paper_baseline": 390,
-    "best_verified": 390,
-    "next_target": 391,
+    "best_verified": 392,
+    "next_target": 393,
     "baseline_label": "Brouwer table (cwc/d10/i28.12): A(28, 10, 12) >= 390",
-    "target_description": "Exhibit >= 391 distinct 28-bit weight-12 vectors with all-pairs Hamming distance >= 10 passing verify.py."
+    "target_description": "Exhibit >= 393 distinct 28-bit weight-12 vectors with all-pairs Hamming distance >= 10 passing verify.py."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -52,7 +52,19 @@
     "license": "CC-BY-4.0 / Apache-2.0",
     "url": "https://arxiv.org/abs/2610.24025"
   },
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ prescribed-automorphism MWIS search",
+      "date": "2026-12-10",
+      "metric_value": 392,
+      "summary": "Constructed a verified 392-word binary constant-weight code for A(28, 10, 12) (exact pairwise Hamming distance >= 10 across all 76,636 pairs) via maximum-weight clique search over orbits of (Z_7 rtimes Z_3) x Z_4 (order 84) with short-orbit seeding, beating Brouwer's pinned 390-word construction (cwc/d10/i28.12).",
+      "artifact": "submissions/queelius_2026_a28_10_12_392.json",
+      "doi": null,
+      "pr_url": "https://github.com/beatarxiv/beatarxiv/pull/15"
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
