@@ -1,0 +1,21 @@
+{
+  "family": "difference-triangle-set",
+  "title": "Difference triangle sets: minimum scope m(n, k)",
+  "definition": "An (n, k) difference triangle set is a list of n rows, each a strictly increasing list of k + 1 integers starting at 0, such that the n * k * (k + 1) / 2 differences between two entries of the same row are all distinct across the whole array. Its scope is the largest entry. The quantity m(n, k) is the smallest possible scope. An explicit array certifies an upper bound on m(n, k).",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of rows",
+      "minimum": 1
+    },
+    {
+      "name": "k",
+      "description": "number of marks per row after the leading zero",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05B10",
+    "94B10"
+  ]
+}
