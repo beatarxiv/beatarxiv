@@ -1,0 +1,77 @@
+{
+  "id": "van-der-waerden-r11-k3",
+  "problem": {
+    "family": "van-der-waerden",
+    "params": {
+      "r": 11,
+      "k": 3
+    }
+  },
+  "arxiv_id": "2611.22205",
+  "arxiv_url": "https://arxiv.org/abs/2611.22205",
+  "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
+  "authors": [
+    "Younes Mouhib"
+  ],
+  "published_date": "2026-11-17",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Beat the explicit 11-coloring of {1, ..., 1193} avoiding monochromatic 3-term arithmetic progressions (certifying W(11, 3) >= 1194) from Table 2 of arXiv:2611.22205 by exhibiting a valid 11-coloring of {1, ..., n} for n >= 1194.",
+  "bound": {
+    "metric_name": "W(11, 3) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 1194,
+    "best_verified": 1194,
+    "next_target": 1195,
+    "baseline_label": "arXiv:2611.22205 Table 2: W(11, 3) > 1193 (coloring of length 1193)",
+    "target_description": "Exhibit an explicit 11-coloring of {1, ..., n} with n >= 1194 containing no monochromatic 3-term arithmetic progression, certifying W(11, 3) >= n + 1 >= 1195."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"r\": 11, \"k\": 3, \"n\": <int>, \"coloring\": [<int in 0..10>, ...]} of length n containing no monochromatic 3-term arithmetic progression. metric_value is n + 1 (the certified lower bound on W(11, 3)).",
+    "witness_example": "data/mouhib_2026_w11_3_1193.json"
+  },
+  "non_claims": [
+    "Only the W(11, 3) row of Table 2 is tracked here; the paper's own caption says its comparison column (> 1187, Komkov) is not a literature-wide record audit.",
+    "A verified coloring certifies a lower bound only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "van-der-waerden",
+    "ramsey-theory",
+    "arithmetic-progressions",
+    "sat",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "Y. Mouhib (arXiv:2611.22205v1, Nov 2026), Table 2; coloring from the author's certificate repository (commit e1b4876)",
+    "license": "MIT (certificate data); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2611.22205"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Mouhib, More lower bounds for Hales-Jewett and van der Waerden numbers (arXiv:2611.22205)",
+      "url": "https://arxiv.org/abs/2611.22205",
+      "arxiv_id": "2611.22205"
+    },
+    {
+      "kind": "other",
+      "label": "Author's certificate repository (MIT), certificates/vdw",
+      "url": "https://github.com/ysmouhib/hj-vdw-reproducibility"
+    }
+  ],
+  "verified_improvements": []
+}
