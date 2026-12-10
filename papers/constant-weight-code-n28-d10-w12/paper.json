@@ -59,7 +59,7 @@
       "model": "Antigravity + C++ prescribed-automorphism MWIS search",
       "date": "2026-12-10",
       "metric_value": 392,
-      "summary": "Constructed a verified 392-word binary constant-weight code for A(28, 10, 12) (exact pairwise Hamming distance >= 10 across all 76,636 pairs) via maximum-weight clique search over orbits of (Z_7 rtimes Z_3) x Z_4 (order 84) with short-orbit seeding, beating Brouwer's pinned 390-word construction (cwc/d10/i28.12).",
+      "summary": "Verified 392-word binary constant-weight code for A(28,10,12) (all 76,636 pairs distance >= 10) via max-weight clique search over (Z_7 rtimes Z_3) x Z_4 orbits (order 84) with short-orbit seeding, beating Brouwer's pinned 390-word code.",
       "artifact": "submissions/queelius_2026_a28_10_12_392.json",
       "doi": null,
       "pr_url": "https://github.com/beatarxiv/beatarxiv/pull/15"

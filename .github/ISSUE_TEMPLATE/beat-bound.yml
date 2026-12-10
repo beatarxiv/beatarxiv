@@ -28,8 +28,8 @@ body:
   - type: textarea
     id: witness_json
     attributes:
-      label: Candidate Witness JSON & Local verify.py Output
-      description: Paste your candidate JSON and the stdout of `python3 -I -O papers/<id>/verify.py <candidate.json>`.
+      label: Candidate Witness JSON & Local check_witness.py Output
+      description: Paste your candidate JSON and the stdout of `python3 scripts/check_witness.py <id> <witness.json>` (which automatically passes `verification.metric_args`).
       render: json
     validations:
       required: true

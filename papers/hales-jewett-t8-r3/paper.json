@@ -26,10 +26,10 @@
     "direction": "maximize",
     "paper_baseline": 62402,
     "best_verified": 118298,
-    "next_target": 118300,
-    "target_step": 2,
+    "next_target": 118304,
+    "target_step": 6,
     "baseline_label": "arXiv:2611.22205 Table 1: HJ(8,3) >= 62402 (p=62401)",
-    "target_description": "Exhibit a valid (p, g, S) pushing any (t, r) row above its current best prime p (e.g., HJ(8,3) > 118298 or HJ(11,2) > 63612)."
+    "target_description": "Exhibit a valid generalized Rabung certificate (p, g, S) for row (8, 3) with prime p >= 118303 (p == 1 mod 6) pushing HJ(8, 3) >= p + 1 >= 118304."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -60,7 +60,7 @@
       "model": "Antigravity + 60-core C++20 bitset-prefix search",
       "date": "2026-12-08",
       "metric_value": 73328,
-      "summary": "Improved 9 of 19 rows in Table 1 (verified over 207,627 translates): HJ(8,3)>=73328 (+10926), HJ(11,2)>=40232 (+8058), HJ(10,2)>=19584 (+3922), HJ(7,3)>=22370 (+2526), HJ(9,2)>=9222 (+1938), HJ(6,3)>=6692 (+492), HJ(6,4)>=31478 (+8), HJ(7,2)>=1368 (+6), HJ(8,2)>=3362 (+2).",
+      "summary": "Improved 9 Table 1 rows (207,627 translates): HJ(8,3)>=73328 (+10926), HJ(11,2)>=40232, HJ(10,2)>=19584, HJ(7,3)>=22370, HJ(9,2)>=9222, HJ(6,3)>=6692, HJ(6,4)>=31478, HJ(7,2)>=1368, HJ(8,2)>=3362.",
       "artifact": "submissions/queelius_2026_rabung_improvements.json",
       "doi": "10.5281/zenodo.24981035",
       "pr_url": null
@@ -71,7 +71,7 @@
       "model": "Antigravity + C++ 2-coset multiplicative subgroup search",
       "date": "2026-12-10",
       "metric_value": 118298,
-      "summary": "Improved 7 rows (verified over 335,621 translates) via 2-coset multiplicative subgroup search S = Z u H u bH: HJ(8,3)>=118298 (+44970 over 73328; +55896 over paper), HJ(11,2)>=63612 (+23380), HJ(5,6)>=44972 (+10938, first beat), HJ(10,2)>=29312 (+9728), HJ(7,3)>=31334 (+8964), HJ(6,4)>=36278 (+4800), HJ(9,2)>=11822 (+2600).",
+      "summary": "Improved 7 rows (335,621 translates) via 2-coset subgroup search S = Z u H u bH: HJ(8,3)>=118298 (+44970 over 73328), HJ(11,2)>=63612, HJ(5,6)>=44972 (first beat), HJ(10,2)>=29312, HJ(7,3)>=31334, HJ(6,4)>=36278, HJ(9,2)>=11822.",
       "artifact": "submissions/queelius_2026_rabung_sym_improvements.json",
       "doi": null,
       "pr_url": "https://github.com/beatarxiv/beatarxiv/pull/14"
