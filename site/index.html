@@ -428,6 +428,38 @@
         </div>
       </section>
 
+      <section id="witness-viz">
+        <div class="prog-head">
+          <h2 style="margin:0;">Witness Visualizer</h2>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <select id="witness-select" class="theme-select" aria-label="Select witness to visualize">
+              <option value="hj-11-2-40231">HJ(11,2) &gt;= 40232 · @queelius verified beat (p=40231)</option>
+<option value="hj-10-2-19583">HJ(10,2) &gt;= 19584 · @queelius verified beat (p=19583)</option>
+<option value="hj-9-2-9221">HJ(9,2) &gt;= 9222 · @queelius verified beat (p=9221)</option>
+<option value="hj-8-3-73327">HJ(8,3) &gt;= 73328 · @queelius verified beat (p=73327)</option>
+<option value="hj-8-2-3361">HJ(8,2) &gt;= 3362 · @queelius verified beat (p=3361)</option>
+<option value="hj-7-3-22369">HJ(7,3) &gt;= 22370 · @queelius verified beat (p=22369)</option>
+<option value="hj-7-2-1367">HJ(7,2) &gt;= 1368 · @queelius verified beat (p=1367)</option>
+<option value="hj-6-4-31477">HJ(6,4) &gt;= 31478 · @queelius verified beat (p=31477)</option>
+<option value="hj-6-3-6691">HJ(6,3) &gt;= 6692 · @queelius verified beat (p=6691)</option>
+<option value="schur-s6-537">S(6) &gt;= 537 · 6-color sum-free partition (arXiv:2610.31362 baseline)</option>
+            </select>
+            <button class="action-link" id="witness-custom-toggle" type="button">Paste Custom JSON</button>
+          </div>
+        </div>
+        <div class="prog-card">
+          <div id="witness-custom-box" style="display:none;margin-bottom:0.85rem;">
+            <textarea id="witness-custom-input" style="min-height:110px;" placeholder='Paste {"colors": [[1, ...], ...]} (Schur), {"t": 8, "r": 3, "p": 73327, "g": 3, "S": [...]} (Rabung), or {"codewords": ["1010...", ...]}'></textarea>
+            <div style="margin-top:0.45rem;display:flex;gap:0.5rem;align-items:center;">
+              <button class="btn btn-primary" id="witness-custom-render" type="button">Render Witness</button>
+              <span class="pub-meta" id="witness-custom-status"></span>
+            </div>
+          </div>
+          <svg id="witness-svg" class="prog-svg" viewBox="0 0 760 280" role="img" aria-label="Mathematical witness visualization"></svg>
+          <div class="prog-meta" id="witness-meta"></div>
+        </div>
+      </section>
+
       <section id="leaderboards">
         <h2>Leaderboards</h2>
         <div class="filters" style="margin-bottom:0.85rem;">
@@ -781,6 +813,146 @@
           requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
+      }
+
+      // Witness Visualizer (Schur mosaic, Rabung modular circle, constant-weight bit-matrix)
+      const WITNESS_DATA = [{"id": "hj-11-2-40231", "label": "HJ(11,2) >= 40232 · @queelius verified beat (p=40231)", "kind": "rabung", "t": 11, "r": 2, "p": 40231, "g": 3, "S": [0, 1, 21106, 21303, 21760, 23449, 25435, 26147, 29770, 32637, 38788], "cosets": [-1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0]}, {"id": "hj-10-2-19583", "label": "HJ(10,2) >= 19584 · @queelius verified beat (p=19583)", "kind": "rabung", "t": 10, "r": 2, "p": 19583, "g": 5, "S": [0, 1, 1131, 2730, 2805, 8156, 11713, 17084, 17770, 19409], "cosets": [-1, 0, 0, 1, 0, 1, 0, 1, 1, 0]}, {"id": "hj-9-2-9221", "label": "HJ(9,2) >= 9222 · @queelius verified beat (p=9221)", "kind": "rabung", "t": 9, "r": 2, "p": 9221, "g": 2, "S": [0, 1, 289, 4110, 4183, 5705, 5923, 8031, 9126], "cosets": [-1, 0, 0, 1, 1, 0, 0, 0, 0]}, {"id": "hj-8-3-73327", "label": "HJ(8,3) >= 73328 · @queelius verified beat (p=73327)", "kind": "rabung", "t": 8, "r": 3, "p": 73327, "g": 3, "S": [0, 1, 4940, 52371, 56606, 59278, 70093, 70716], "cosets": [-1, 0, 2, 0, 0, 0, 0, 0]}, {"id": "hj-8-2-3361", "label": "HJ(8,2) >= 3362 · @queelius verified beat (p=3361)", "kind": "rabung", "t": 8, "r": 2, "p": 3361, "g": 22, "S": [0, 1, 47, 1269, 1616, 1654, 2174, 3111], "cosets": [-1, 0, 0, 0, 1, 1, 0, 0]}, {"id": "hj-7-3-22369", "label": "HJ(7,3) >= 22370 · @queelius verified beat (p=22369)", "kind": "rabung", "t": 7, "r": 3, "p": 22369, "g": 11, "S": [0, 1, 6542, 17167, 18707, 20359, 21886], "cosets": [-1, 0, 2, 0, 2, 0, 0]}, {"id": "hj-7-2-1367", "label": "HJ(7,2) >= 1368 · @queelius verified beat (p=1367)", "kind": "rabung", "t": 7, "r": 2, "p": 1367, "g": 5, "S": [0, 1, 208, 668, 853, 1187, 1230], "cosets": [-1, 0, 1, 1, 0, 0, 0]}, {"id": "hj-6-4-31477", "label": "HJ(6,4) >= 31478 · @queelius verified beat (p=31477)", "kind": "rabung", "t": 6, "r": 4, "p": 31477, "g": 6, "S": [0, 1, 979, 6850, 17795, 25608], "cosets": [-1, 0, 2, 0, 3, 2]}, {"id": "hj-6-3-6691", "label": "HJ(6,3) >= 6692 · @queelius verified beat (p=6691)", "kind": "rabung", "t": 6, "r": 3, "p": 6691, "g": 2, "S": [0, 1, 909, 2435, 3343, 3344], "cosets": [-1, 0, 0, 1, 0, 0]}, {"id": "schur-s6-537", "label": "S(6) >= 537 · 6-color sum-free partition (arXiv:2610.31362 baseline)", "kind": "schur", "k": 6, "n": 537, "colors": [[1, 5, 12, 15, 19, 21, 23, 25, 29, 32, 39, 43, 45, 49, 95, 102, 106, 108, 112, 119, 122, 126, 128, 130, 132, 136, 139, 146, 150, 152, 156, 163, 166, 170, 172, 174, 176, 180, 358, 362, 364, 366, 368, 372, 375, 382, 386, 388, 392, 399, 402, 406, 408, 410, 412, 416, 419, 426, 430, 432, 436, 443, 489, 493, 495, 499, 506, 509, 513, 515, 517, 519, 523, 526, 533, 537], [2, 6, 7, 17, 18, 22, 27, 37, 41, 42, 46, 51, 66, 70, 81, 89, 90, 100, 101, 105, 109, 110, 113, 114, 124, 125, 129, 133, 134, 144, 145, 149, 153, 157, 158, 168, 169, 192, 346, 369, 370, 380, 381, 385, 389, 393, 394, 404, 405, 409, 413, 414, 424, 425, 428, 429, 433, 437, 438, 448, 449, 457, 468, 472, 487, 492, 496, 497, 501, 511, 516, 520, 521, 531, 532, 536], [3, 8, 9, 14, 20, 24, 26, 30, 31, 36, 47, 53, 59, 63, 65, 69, 76, 82, 86, 88, 92, 98, 104, 115, 120, 121, 127, 131, 137, 142, 143, 148, 154, 159, 160, 165, 171, 177, 181, 182, 187, 188, 193, 204, 334, 345, 350, 351, 356, 357, 361, 367, 373, 378, 379, 384, 390, 395, 396, 401, 407, 411, 417, 418, 423, 434, 440, 446, 450, 452, 456, 462, 469, 473, 475, 479, 485, 491, 502, 507, 508, 512, 514, 518, 524, 529, 530, 535], [4, 10, 11, 13, 16, 28, 33, 34, 35, 40, 55, 57, 79, 93, 94, 96, 99, 111, 116, 117, 118, 123, 135, 138, 140, 141, 147, 155, 161, 162, 164, 167, 179, 185, 203, 335, 353, 359, 371, 374, 376, 377, 383, 391, 397, 398, 400, 403, 415, 420, 421, 422, 427, 439, 442, 444, 445, 459, 481, 483, 498, 503, 504, 505, 510, 522, 525, 527, 528, 534], [38, 44, 48, 50, 52, 54, 56, 58, 60, 61, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 80, 83, 84, 85, 87, 91, 97, 103, 107, 173, 189, 196, 197, 201, 209, 212, 236, 302, 326, 329, 337, 341, 342, 349, 365, 431, 435, 441, 447, 451, 453, 454, 455, 458, 460, 461, 463, 464, 465, 466, 467, 470, 471, 474, 476, 477, 478, 480, 482, 484, 486, 488, 490, 494, 500], [151, 175, 178, 183, 184, 186, 190, 191, 194, 195, 198, 199, 200, 202, 205, 206, 207, 208, 210, 211, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 327, 328, 330, 331, 332, 333, 336, 338, 339, 340, 343, 344, 347, 348, 352, 354, 355, 360, 363, 387]]}];
+      const witSel = document.getElementById('witness-select');
+      const witSvg = document.getElementById('witness-svg');
+      const witMeta = document.getElementById('witness-meta');
+      const witCustomToggle = document.getElementById('witness-custom-toggle');
+      const witCustomBox = document.getElementById('witness-custom-box');
+      const witCustomInput = document.getElementById('witness-custom-input');
+      const witCustomBtn = document.getElementById('witness-custom-render');
+      const witCustomStatus = document.getElementById('witness-custom-status');
+
+      function renderWitness(item) {
+        if (!item || !witSvg) return;
+        const W = 760, H = 280, ns = 'http://www.w3.org/2000/svg';
+        witSvg.innerHTML = '';
+        function wel(tag, attrs, text) {
+          const node = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
+        const palette = ['var(--accent)', 'var(--accent-2)', 'var(--warn)', '#f472b6', '#a78bfa', '#fb7185', '#34d399', '#fbbf24'];
+
+        if (item.kind === 'schur' || Array.isArray(item.colors)) {
+          const colors = item.colors || [];
+          let n = Number(item.n || 0);
+          const colorOf = {};
+          colors.forEach((cls, ci) => cls.forEach(x => { colorOf[x] = ci; if (x > n) n = x; }));
+          const cols = Math.min(40, Math.max(16, Math.ceil(Math.sqrt(n * 1.9))));
+          const rows = Math.ceil(n / cols);
+          const pad = 16;
+          const cw = (W - 2 * pad) / cols;
+          const ch = Math.min(18, (H - 2 * pad) / Math.max(1, rows));
+          const startY = (H - rows * ch) / 2;
+          for (let x = 1; x <= n; x++) {
+            const ci = colorOf[x];
+            const cidx = (x - 1) % cols;
+            const ridx = Math.floor((x - 1) / cols);
+            const fill = ci === undefined ? 'var(--border)' : palette[ci % palette.length];
+            const rect = wel('rect', {
+              x: (pad + cidx * cw + 0.8).toFixed(1),
+              y: (startY + ridx * ch + 0.8).toFixed(1),
+              width: Math.max(2, cw - 1.6).toFixed(1),
+              height: Math.max(2, ch - 1.6).toFixed(1),
+              rx: 2,
+              fill,
+              opacity: ci === undefined ? 0.3 : 0.9,
+            });
+            rect.appendChild(wel('title', {}, `x = ${x} · ${ci === undefined ? 'unassigned' : 'Color ' + (ci + 1)}`));
+            witSvg.appendChild(rect);
+          }
+          witMeta.innerHTML =
+            `<span><strong>Schur Partition</strong> (k=${colors.length}, n=${n})</span>` +
+            colors.map((c, idx) => `<span><i class="net-dot" style="background:${palette[idx % palette.length]}"></i>C${idx + 1}: <strong>${c.length}</strong></span>`).join('');
+          return;
+        }
+
+        if (item.kind === 'rabung' || (item.p && Array.isArray(item.S))) {
+          const p = Number(item.p), t = Number(item.t || item.S.length), r = Number(item.r), g = Number(item.g || 0);
+          const S = item.S;
+          const cosets = item.cosets || [];
+          const cx = 190, cy = H / 2, rad = 104;
+          witSvg.appendChild(wel('circle', { cx, cy, r: rad, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }));
+          witSvg.appendChild(wel('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12, 'font-family': 'var(--mono)' }, `F_${p}`));
+          const pts = S.map((s, idx) => {
+            const ang = (2 * Math.PI * (s % p)) / p - Math.PI / 2;
+            return { s, x: cx + rad * Math.cos(ang), y: cy + rad * Math.sin(ang), c: cosets[idx] ?? -1 };
+          });
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              witSvg.appendChild(wel('line', { x1: pts[i].x, y1: pts[i].y, x2: pts[j].x, y2: pts[j].y, stroke: 'var(--accent)', opacity: 0.25, 'stroke-width': 1.2 }));
+            }
+          }
+          pts.forEach(pt => {
+            const fill = pt.c >= 0 ? palette[pt.c % palette.length] : 'var(--warn)';
+            const dot = wel('circle', { cx: pt.x, cy: pt.y, r: 6.5, fill, stroke: 'var(--panel)', 'stroke-width': 2 });
+            dot.appendChild(wel('title', {}, `s = ${pt.s} mod ${p}${pt.c >= 0 ? ' · coset ' + pt.c : ' · s=0'}`));
+            witSvg.appendChild(dot);
+            witSvg.appendChild(wel('text', { x: pt.x + (pt.x >= cx ? 10 : -10), y: pt.y + 4, 'text-anchor': pt.x >= cx ? 'start' : 'end', fill: 'var(--text)', 'font-size': 10, 'font-family': 'var(--mono)' }, String(pt.s)));
+          });
+
+          // Right panel: S values + parity + coset bars
+          witSvg.appendChild(wel('text', { x: 380, y: 42, fill: 'var(--text)', 'font-size': 13, 'font-weight': 700, 'font-family': 'var(--mono)' }, `Rabung Certificate (t=${t}, r=${r}, p=${p}, g=${g})`));
+          witSvg.appendChild(wel('text', { x: 380, y: 66, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }, `S = [${S.join(', ')}]`));
+          const evens = S.filter(x => x % 2 === 0).length, odds = S.length - evens;
+          witSvg.appendChild(wel('text', { x: 380, y: 88, fill: 'var(--accent-2)', 'font-size': 11, 'font-family': 'var(--mono)' }, `Parity: ${evens} even, ${odds} odd · HJ(${t},${r}) >= ${p + 1}`));
+          for (let c = 0; c < Math.min(r, 8); c++) {
+            const cnt = pts.filter(pt => pt.c === c).length;
+            const y = 114 + c * 28;
+            witSvg.appendChild(wel('text', { x: 380, y: y + 12, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }, `Coset ${c} (mod ${r})`));
+            witSvg.appendChild(wel('rect', { x: 495, y, width: 220, height: 14, rx: 4, fill: 'var(--panel)', stroke: 'var(--border)' }));
+            witSvg.appendChild(wel('rect', { x: 495, y, width: Math.round((220 * cnt) / Math.max(1, S.length)), height: 14, rx: 4, fill: palette[c % palette.length] }));
+            witSvg.appendChild(wel('text', { x: 724, y: y + 11, fill: 'var(--text)', 'font-size': 11, 'font-family': 'var(--mono)' }, String(cnt)));
+          }
+          witMeta.innerHTML =
+            `<span><strong>HJ(${t},${r}) &ge; ${p + 1}</strong></span>` +
+            `<span>p = <strong>${p}</strong>, g = <strong>${g}</strong></span>` +
+            `<span>|S| = <strong>${S.length}</strong></span>`;
+          return;
+        }
+
+        if (Array.isArray(item.codewords) && item.codewords.length) {
+          const words = item.codewords.slice(0, 48);
+          const nbits = words[0].length;
+          const pad = 20, cw = (W - 2 * pad) / nbits, ch = Math.min(8, (H - 2 * pad) / words.length);
+          words.forEach((w, r) => {
+            for (let c = 0; c < nbits; c++) {
+              if (w[c] === '1' || w[c] === 1) {
+                witSvg.appendChild(wel('rect', { x: pad + c * cw, y: pad + r * ch, width: Math.max(1.5, cw - 1), height: Math.max(1.5, ch - 1), fill: 'var(--accent-2)' }));
+              }
+            }
+          });
+          witMeta.innerHTML = `<span><strong>Constant-Weight Code</strong> (${item.codewords.length} codewords shown: ${words.length} × ${nbits} bits)</span>`;
+        }
+      }
+
+      if (witSel && WITNESS_DATA.length) {
+        witSel.addEventListener('change', () => {
+          const hit = WITNESS_DATA.find(w => w.id === witSel.value);
+          if (hit) renderWitness(hit);
+        });
+        renderWitness(WITNESS_DATA[0]);
+      }
+      if (witCustomToggle && witCustomBox) {
+        witCustomToggle.addEventListener('click', () => {
+          witCustomBox.style.display = witCustomBox.style.display === 'none' ? 'block' : 'none';
+        });
+      }
+      if (witCustomBtn) {
+        witCustomBtn.addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(witCustomInput.value);
+            renderWitness(parsed);
+            witCustomStatus.textContent = 'Rendered!';
+          } catch (e) {
+            witCustomStatus.textContent = 'Invalid JSON: ' + e.message;
+          }
+        });
       }
 
       const buttons = document.querySelectorAll('.filter-btn');

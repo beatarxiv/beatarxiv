@@ -234,3 +234,15 @@ def test_profiles_allowlist_validation_and_rendering() -> None:
     html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     assert 'class="prof-pill"' in html_text
     assert "https://orcid.org/0000-0001-6443-9897" in html_text
+
+
+def test_witness_visualizer_embedded() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import build_site
+
+    samples = build_site._load_witness_samples(REPO_ROOT)
+    kinds = {s["kind"] for s in samples}
+    assert {"rabung", "schur"}.issubset(kinds)
+    html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    for marker in ('id="witness-svg"', 'id="witness-select"', 'id="witness-custom-render"', 'const WITNESS_DATA'):
+        assert marker in html_text

@@ -118,6 +118,42 @@ def load_profiles(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _load_witness_samples(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
+    samples: list[dict[str, Any]] = []
+    hj_file = root / "papers" / "2611-22205-hales-jewett" / "submissions" / "queelius_2026_rabung_improvements.json"
+    if hj_file.is_file():
+        doc = json.loads(hj_file.read_text(encoding="utf-8"))
+        for cert in reversed(doc.get("certificates", [])):
+            t, r, p, g, s_set = cert["t"], cert["r"], cert["p"], cert["g"], cert["S"]
+            # Precompute ind_g(s) mod r for each nonzero s in S so the visualizer shows coset coverage
+            cosets: dict[int, int] = {}
+            target = {x % p for x in s_set if x % p != 0}
+            cur = 1
+            for k in range(p - 1):
+                if cur in target:
+                    cosets[cur] = k % r
+                cur = (cur * g) % p
+            samples.append({
+                "id": f"hj-{t}-{r}-{p}",
+                "label": f"HJ({t},{r}) >= {p + 1} · @queelius verified beat (p={p})",
+                "kind": "rabung",
+                "t": t, "r": r, "p": p, "g": g, "S": s_set,
+                "cosets": [cosets.get(x % p, -1) for x in s_set],
+            })
+    schur_file = root / "papers" / "2610-31362-schur-s6" / "data" / "chen_2026_s6_537.json"
+    if schur_file.is_file():
+        sdoc = json.loads(schur_file.read_text(encoding="utf-8"))
+        samples.append({
+            "id": "schur-s6-537",
+            "label": f"S(6) >= {sdoc['n']} · 6-color sum-free partition (arXiv:2610.31362 baseline)",
+            "kind": "schur",
+            "k": sdoc["k"],
+            "n": sdoc["n"],
+            "colors": sdoc["colors"],
+        })
+    return samples
+
+
 def _render_profile_badges(handle: str, profiles: dict[str, dict[str, Any]]) -> str:
     prof = profiles.get(handle)
     if not prof:
@@ -409,8 +445,13 @@ def _build_network_payload(papers: list[dict[str, Any]]) -> dict[str, Any]:
     return {"nodes": list(nodes.values()), "edges": edges}
 
 
-def render_site_html(papers: list[dict[str, Any]], profiles: dict[str, dict[str, Any]] | None = None) -> str:
+def render_site_html(
+    papers: list[dict[str, Any]],
+    profiles: dict[str, dict[str, Any]] | None = None,
+    witnesses: list[dict[str, Any]] | None = None,
+) -> str:
     profiles = profiles or {}
+    witnesses = witnesses or []
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
     open_count = sum(1 for p in papers if p["status"] in ("open", "beaten"))
@@ -420,6 +461,11 @@ def render_site_html(papers: list[dict[str, Any]], profiles: dict[str, dict[str,
     prog_payload = _build_progression_payload(papers)
     prog_json = json.dumps(prog_payload, ensure_ascii=False).replace("</", "<\\/")
     net_json = json.dumps(_build_network_payload(papers), ensure_ascii=False).replace("</", "<\\/")
+    witness_json = json.dumps(witnesses, ensure_ascii=False).replace("</", "<\\/")
+    witness_options = "\n".join(
+        f'<option value="{html.escape(w["id"])}">{html.escape(w["label"])}</option>'
+        for w in witnesses
+    )
     default_prog_id = next((p["id"] for p in papers if p.get("verified_improvements")), papers[0]["id"] if papers else "")
     prog_options = "\n".join(
         f'<option value="{html.escape(p["id"])}"{" selected" if p["id"] == default_prog_id else ""}>'
@@ -794,6 +840,29 @@ def render_site_html(papers: list[dict[str, Any]], profiles: dict[str, dict[str,
         </div>
       </section>
 
+      <section id="witness-viz">
+        <div class="prog-head">
+          <h2 style="margin:0;">Witness Visualizer</h2>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <select id="witness-select" class="theme-select" aria-label="Select witness to visualize">
+              {witness_options}
+            </select>
+            <button class="action-link" id="witness-custom-toggle" type="button">Paste Custom JSON</button>
+          </div>
+        </div>
+        <div class="prog-card">
+          <div id="witness-custom-box" style="display:none;margin-bottom:0.85rem;">
+            <textarea id="witness-custom-input" style="min-height:110px;" placeholder='Paste {{"colors": [[1, ...], ...]}} (Schur), {{"t": 8, "r": 3, "p": 73327, "g": 3, "S": [...]}} (Rabung), or {{"codewords": ["1010...", ...]}}'></textarea>
+            <div style="margin-top:0.45rem;display:flex;gap:0.5rem;align-items:center;">
+              <button class="btn btn-primary" id="witness-custom-render" type="button">Render Witness</button>
+              <span class="pub-meta" id="witness-custom-status"></span>
+            </div>
+          </div>
+          <svg id="witness-svg" class="prog-svg" viewBox="0 0 760 280" role="img" aria-label="Mathematical witness visualization"></svg>
+          <div class="prog-meta" id="witness-meta"></div>
+        </div>
+      </section>
+
       <section id="leaderboards">
         <h2>Leaderboards</h2>
         <div class="filters" style="margin-bottom:0.85rem;">
@@ -1149,6 +1218,146 @@ def render_site_html(papers: list[dict[str, Any]], profiles: dict[str, dict[str,
         requestAnimationFrame(tick);
       }}
 
+      // Witness Visualizer (Schur mosaic, Rabung modular circle, constant-weight bit-matrix)
+      const WITNESS_DATA = {witness_json};
+      const witSel = document.getElementById('witness-select');
+      const witSvg = document.getElementById('witness-svg');
+      const witMeta = document.getElementById('witness-meta');
+      const witCustomToggle = document.getElementById('witness-custom-toggle');
+      const witCustomBox = document.getElementById('witness-custom-box');
+      const witCustomInput = document.getElementById('witness-custom-input');
+      const witCustomBtn = document.getElementById('witness-custom-render');
+      const witCustomStatus = document.getElementById('witness-custom-status');
+
+      function renderWitness(item) {{
+        if (!item || !witSvg) return;
+        const W = 760, H = 280, ns = 'http://www.w3.org/2000/svg';
+        witSvg.innerHTML = '';
+        function wel(tag, attrs, text) {{
+          const node = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {{}})) node.setAttribute(k, String(v));
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }}
+        const palette = ['var(--accent)', 'var(--accent-2)', 'var(--warn)', '#f472b6', '#a78bfa', '#fb7185', '#34d399', '#fbbf24'];
+
+        if (item.kind === 'schur' || Array.isArray(item.colors)) {{
+          const colors = item.colors || [];
+          let n = Number(item.n || 0);
+          const colorOf = {{}};
+          colors.forEach((cls, ci) => cls.forEach(x => {{ colorOf[x] = ci; if (x > n) n = x; }}));
+          const cols = Math.min(40, Math.max(16, Math.ceil(Math.sqrt(n * 1.9))));
+          const rows = Math.ceil(n / cols);
+          const pad = 16;
+          const cw = (W - 2 * pad) / cols;
+          const ch = Math.min(18, (H - 2 * pad) / Math.max(1, rows));
+          const startY = (H - rows * ch) / 2;
+          for (let x = 1; x <= n; x++) {{
+            const ci = colorOf[x];
+            const cidx = (x - 1) % cols;
+            const ridx = Math.floor((x - 1) / cols);
+            const fill = ci === undefined ? 'var(--border)' : palette[ci % palette.length];
+            const rect = wel('rect', {{
+              x: (pad + cidx * cw + 0.8).toFixed(1),
+              y: (startY + ridx * ch + 0.8).toFixed(1),
+              width: Math.max(2, cw - 1.6).toFixed(1),
+              height: Math.max(2, ch - 1.6).toFixed(1),
+              rx: 2,
+              fill,
+              opacity: ci === undefined ? 0.3 : 0.9,
+            }});
+            rect.appendChild(wel('title', {{}}, `x = ${{x}} · ${{ci === undefined ? 'unassigned' : 'Color ' + (ci + 1)}}`));
+            witSvg.appendChild(rect);
+          }}
+          witMeta.innerHTML =
+            `<span><strong>Schur Partition</strong> (k=${{colors.length}}, n=${{n}})</span>` +
+            colors.map((c, idx) => `<span><i class="net-dot" style="background:${{palette[idx % palette.length]}}"></i>C${{idx + 1}}: <strong>${{c.length}}</strong></span>`).join('');
+          return;
+        }}
+
+        if (item.kind === 'rabung' || (item.p && Array.isArray(item.S))) {{
+          const p = Number(item.p), t = Number(item.t || item.S.length), r = Number(item.r), g = Number(item.g || 0);
+          const S = item.S;
+          const cosets = item.cosets || [];
+          const cx = 190, cy = H / 2, rad = 104;
+          witSvg.appendChild(wel('circle', {{ cx, cy, r: rad, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }}));
+          witSvg.appendChild(wel('text', {{ x: cx, y: cy + 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12, 'font-family': 'var(--mono)' }}, `F_${{p}}`));
+          const pts = S.map((s, idx) => {{
+            const ang = (2 * Math.PI * (s % p)) / p - Math.PI / 2;
+            return {{ s, x: cx + rad * Math.cos(ang), y: cy + rad * Math.sin(ang), c: cosets[idx] ?? -1 }};
+          }});
+          for (let i = 0; i < pts.length; i++) {{
+            for (let j = i + 1; j < pts.length; j++) {{
+              witSvg.appendChild(wel('line', {{ x1: pts[i].x, y1: pts[i].y, x2: pts[j].x, y2: pts[j].y, stroke: 'var(--accent)', opacity: 0.25, 'stroke-width': 1.2 }}));
+            }}
+          }}
+          pts.forEach(pt => {{
+            const fill = pt.c >= 0 ? palette[pt.c % palette.length] : 'var(--warn)';
+            const dot = wel('circle', {{ cx: pt.x, cy: pt.y, r: 6.5, fill, stroke: 'var(--panel)', 'stroke-width': 2 }});
+            dot.appendChild(wel('title', {{}}, `s = ${{pt.s}} mod ${{p}}${{pt.c >= 0 ? ' · coset ' + pt.c : ' · s=0'}}`));
+            witSvg.appendChild(dot);
+            witSvg.appendChild(wel('text', {{ x: pt.x + (pt.x >= cx ? 10 : -10), y: pt.y + 4, 'text-anchor': pt.x >= cx ? 'start' : 'end', fill: 'var(--text)', 'font-size': 10, 'font-family': 'var(--mono)' }}, String(pt.s)));
+          }});
+
+          // Right panel: S values + parity + coset bars
+          witSvg.appendChild(wel('text', {{ x: 380, y: 42, fill: 'var(--text)', 'font-size': 13, 'font-weight': 700, 'font-family': 'var(--mono)' }}, `Rabung Certificate (t=${{t}}, r=${{r}}, p=${{p}}, g=${{g}})`));
+          witSvg.appendChild(wel('text', {{ x: 380, y: 66, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `S = [${{S.join(', ')}}]`));
+          const evens = S.filter(x => x % 2 === 0).length, odds = S.length - evens;
+          witSvg.appendChild(wel('text', {{ x: 380, y: 88, fill: 'var(--accent-2)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `Parity: ${{evens}} even, ${{odds}} odd · HJ(${{t}},${{r}}) >= ${{p + 1}}`));
+          for (let c = 0; c < Math.min(r, 8); c++) {{
+            const cnt = pts.filter(pt => pt.c === c).length;
+            const y = 114 + c * 28;
+            witSvg.appendChild(wel('text', {{ x: 380, y: y + 12, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `Coset ${{c}} (mod ${{r}})`));
+            witSvg.appendChild(wel('rect', {{ x: 495, y, width: 220, height: 14, rx: 4, fill: 'var(--panel)', stroke: 'var(--border)' }}));
+            witSvg.appendChild(wel('rect', {{ x: 495, y, width: Math.round((220 * cnt) / Math.max(1, S.length)), height: 14, rx: 4, fill: palette[c % palette.length] }}));
+            witSvg.appendChild(wel('text', {{ x: 724, y: y + 11, fill: 'var(--text)', 'font-size': 11, 'font-family': 'var(--mono)' }}, String(cnt)));
+          }}
+          witMeta.innerHTML =
+            `<span><strong>HJ(${{t}},${{r}}) &ge; ${{p + 1}}</strong></span>` +
+            `<span>p = <strong>${{p}}</strong>, g = <strong>${{g}}</strong></span>` +
+            `<span>|S| = <strong>${{S.length}}</strong></span>`;
+          return;
+        }}
+
+        if (Array.isArray(item.codewords) && item.codewords.length) {{
+          const words = item.codewords.slice(0, 48);
+          const nbits = words[0].length;
+          const pad = 20, cw = (W - 2 * pad) / nbits, ch = Math.min(8, (H - 2 * pad) / words.length);
+          words.forEach((w, r) => {{
+            for (let c = 0; c < nbits; c++) {{
+              if (w[c] === '1' || w[c] === 1) {{
+                witSvg.appendChild(wel('rect', {{ x: pad + c * cw, y: pad + r * ch, width: Math.max(1.5, cw - 1), height: Math.max(1.5, ch - 1), fill: 'var(--accent-2)' }}));
+              }}
+            }}
+          }});
+          witMeta.innerHTML = `<span><strong>Constant-Weight Code</strong> (${{item.codewords.length}} codewords shown: ${{words.length}} × ${{nbits}} bits)</span>`;
+        }}
+      }}
+
+      if (witSel && WITNESS_DATA.length) {{
+        witSel.addEventListener('change', () => {{
+          const hit = WITNESS_DATA.find(w => w.id === witSel.value);
+          if (hit) renderWitness(hit);
+        }});
+        renderWitness(WITNESS_DATA[0]);
+      }}
+      if (witCustomToggle && witCustomBox) {{
+        witCustomToggle.addEventListener('click', () => {{
+          witCustomBox.style.display = witCustomBox.style.display === 'none' ? 'block' : 'none';
+        }});
+      }}
+      if (witCustomBtn) {{
+        witCustomBtn.addEventListener('click', () => {{
+          try {{
+            const parsed = JSON.parse(witCustomInput.value);
+            renderWitness(parsed);
+            witCustomStatus.textContent = 'Rendered!';
+          }} catch (e) {{
+            witCustomStatus.textContent = 'Invalid JSON: ' + e.message;
+          }}
+        }});
+      }}
+
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');
       const cards = document.querySelectorAll('.card');
@@ -1341,6 +1550,7 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
 def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     papers = load_papers(root)
     profiles = load_profiles(root)
+    witnesses = _load_witness_samples(root)
     table_md = render_readme_table(papers)
 
     readme_path = root / "README.md"
@@ -1351,7 +1561,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     llms_text = render_llms_txt(papers)
 
     site_dir = root / "site"
-    index_new = render_site_html(papers, profiles=profiles)
+    index_new = render_site_html(papers, profiles=profiles, witnesses=witnesses)
     profiles_json_new = json.dumps(
         {"schema_version": 1, "count": len(profiles), "profiles": list(profiles.values())},
         indent=2,
