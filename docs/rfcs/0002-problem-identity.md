@@ -67,7 +67,8 @@ ids are aliases now. `scripts/check_witness.py` and `scripts/sync_frontier.py` a
 and the site keeps an anchor for each alias, so old `#paper-<old-id>` links still land.
 CI requires ids and aliases to be unique across the board, and `scripts/check_pr_guard.py`
 checks alias immutability against `base_sha` so no existing paper id or alias can ever stop
-resolving in a PR.
+resolving in a PR, or be moved to a different benchmark. A rename or a merge is fine: the name
+still resolves to whatever its former benchmark's id resolves to.
 
 ### 2.3 Cross-references to outside registries
 
