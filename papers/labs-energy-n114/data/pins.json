@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the LABS N=114 baseline sequence (energy 777) from arXiv:2504.00987v2 Table II (CC BY 4.0).",
+  "files": {
+    "data/zhang_2025_n114_e777.json": "4199dd3d35ad282da880abfaa733114862ebba9746cf25a4da2703a08ff07156"
+  }
+}

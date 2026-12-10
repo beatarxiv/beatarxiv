@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the LABS N=116 baseline sequence (energy 802) from arXiv:2504.00987v2 Table II (CC BY 4.0).",
+  "files": {
+    "data/zhang_2025_n116_e802.json": "8bdf65dafcba2c9326c6931b559ca6dedd89d6138bbe813787efe7064e6af2ad"
+  }
+}
