@@ -19,12 +19,14 @@
     "best_verified": 537,
     "next_target": 538,
     "baseline_label": "arXiv:2610.31362: S(6) >= 537",
-    "target_description": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 538 passing verify.py --require-improvement."
+    "target_description": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 538 accepted by verify.py."
   },
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
-    "pins": "data/pins.json"
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"k\": 6, \"n\": <int>, \"colors\": [[...], ... six lists]}. The six lists of integers must partition {1, ..., n}, each sum-free. metric_value is n.",
+    "witness_example": "data/chen_2026_s6_537.json"
   },
   "tags": [
     "schur-numbers",

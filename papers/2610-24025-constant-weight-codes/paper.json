@@ -21,7 +21,9 @@
   },
   "verification": {
     "kind": "executable-verifier",
-    "verifier": "verify.py"
+    "verifier": "verify.py",
+    "witness_format": "JSON object {\"n\": 28, \"d\": 10, \"w\": 12, \"size\": <optional int>, \"codewords\": [...]}. Each codeword is a 28-character 0/1 string or an integer in [0, 2^28). metric_value is the number of codewords.",
+    "witness_example": "data/example_greedy_code.json"
   },
   "tags": [
     "coding-theory",

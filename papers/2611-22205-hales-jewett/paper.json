@@ -16,6 +16,7 @@
     "paper_baseline": 62402,
     "best_verified": 73328,
     "next_target": 73330,
+    "target_step": 2,
     "baseline_label": "arXiv:2611.22205 Table 1: HJ(8,3) >= 62402 (p=62401)",
     "target_description": "Exhibit a valid (p, g, S) pushing any (t, r) row above its current best prime p (e.g., HJ(8,3) > 73328 or HJ(11,2) > 40232)."
   },
@@ -26,7 +27,9 @@
     "metric_args": [
       "--row",
       "8,3"
-    ]
+    ],
+    "witness_format": "One certificate {\"t\", \"r\", \"p\", \"g\", \"S\"} or a bundle {\"certificates\": [...]}: p prime, g a primitive root mod p, S a list of integers. With --row T,R, metric_value is p + 1 for the best certificate in that row.",
+    "witness_example": "data/mouhib_2026_table1.json"
   },
   "tags": [
     "hales-jewett",

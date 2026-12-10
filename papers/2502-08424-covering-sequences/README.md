@@ -17,6 +17,7 @@ From the repository root:
 ```sh
 python3 -I -O papers/2502-08424-covering-sequences/verify.py --self-test
 python3 -I -O papers/2502-08424-covering-sequences/verify.py --require-improvement papers/2502-08424-covering-sequences/submissions/turing_cover9_radius1_len90.json
+python3 scripts/check_witness.py 2502-08424-covering-sequences <your-witness.json>
 ```
 
-Submit a JSON object with a single `"word"` key. The checker scores the actual string length instead of trusting submitted metadata. The improvement flag compares to the pinned paper's 93 bits; a new leaderboard entry must also beat the current 90-bit result.
+Submit a JSON object with a single `"word"` key. The checker scores the actual string length instead of trusting submitted metadata. The improvement flag compares to the pinned paper's 93 bits only. A new leaderboard entry must beat the current record, which `scripts/check_witness.py` checks.

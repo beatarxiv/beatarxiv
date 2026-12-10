@@ -28,7 +28,9 @@
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
-    "pins": "data/pins.json"
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with exactly one key: {\"word\": \"<binary string>\"}. The word is read cyclically; every 9-bit word must be within Hamming distance 1 of some cyclic window. metric_value is the word length.",
+    "witness_example": "data/chee_et_al_v2_cover9_radius1.json"
   },
   "tags": [
     "covering-sequences",

@@ -539,3 +539,223 @@ def test_scout_arxiv_atom_parser_and_issue_templates() -> None:
     tpl_dir = REPO_ROOT / ".github" / "ISSUE_TEMPLATE"
     for name in ("beat-bound.yml", "report-literature.yml", "scout-paper.yml"):
         assert (tpl_dir / name).is_file()
+
+
+# --- Record-aware witness checks, derived frontier, witness formats, doc drift ---
+
+COVERING = "2502-08424-covering-sequences"
+
+
+def _covering_word_without(*positions: int) -> str:
+    spec = json.loads((REPO_ROOT / "papers" / COVERING / "data" / "chee_et_al_v2_cover9_radius1.json").read_text())
+    return "".join(c for i, c in enumerate(spec["word"]) if i not in positions)
+
+
+def _run_script(name: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / name), *args],
+        capture_output=True, text=True, timeout=120, check=False,
+    )
+
+
+def test_check_witness_compares_with_live_record_not_baseline(tmp_path: Path) -> None:
+    # A 91-bit word beats the 93-bit paper baseline but not the 90-bit record.
+    w91 = tmp_path / "w91.json"
+    w91.write_text(json.dumps({"word": _covering_word_without(55, 57)}), encoding="utf-8")
+    vpath = REPO_ROOT / "papers" / COVERING / "verify.py"
+    rc, _, _ = validate.run_verifier(vpath, vpath.parent, ["--require-improvement", str(w91)], timeout=30)
+    assert rc == 0, "the verifier flag only knows the paper baseline"
+
+    proc = _run_script("check_witness.py", COVERING, str(w91))
+    verdict = json.loads(proc.stdout)
+    assert proc.returncode == 1
+    assert verdict["verified"] is True and verdict["metric_value"] == 91
+    assert verdict["best_verified"] == 90 and verdict["beats_record"] is False
+    assert "already known" in verdict["message"]
+
+    # --valid-only accepts any valid witness (Lane 2).
+    assert _run_script("check_witness.py", "--valid-only", COVERING, str(w91)).returncode == 0
+
+    # An invalid witness exits 2.
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"word": _covering_word_without(55)}), encoding="utf-8")
+    proc = _run_script("check_witness.py", COVERING, str(bad))
+    assert proc.returncode == 2 and json.loads(proc.stdout)["verified"] is False
+
+    # Bad JSON is rejected cleanly, not with a traceback.
+    junk = tmp_path / "junk.json"
+    junk.write_text("{not json", encoding="utf-8")
+    proc = _run_script("check_witness.py", COVERING, str(junk))
+    assert proc.returncode == 2 and "Traceback" not in proc.stdout + proc.stderr
+
+
+def test_check_witness_uses_metric_args_and_beats_record(tmp_path: Path) -> None:
+    pid = "2611-22205-hales-jewett"
+    pdir = REPO_ROOT / "papers" / pid
+    sub = pdir / "submissions" / "queelius_2026_rabung_improvements.json"
+    verdict = validate.check_witness(pdir, sub)
+    assert verdict["verified"] and verdict["metric_value"] == 73328 and not verdict["beats_record"]
+
+    # In a copy whose record is rolled back to the baseline, the same witness is a beat.
+    work = tmp_path / pid
+    shutil.copytree(pdir, work)
+    data = json.loads((work / "paper.json").read_text(encoding="utf-8"))
+    data["verified_improvements"] = []
+    (work / "paper.json").write_text(json.dumps(data), encoding="utf-8")
+    verdict = validate.check_witness(work, sub)
+    assert verdict["beats_record"] and verdict["best_verified"] == 62402
+
+
+def test_derive_frontier_and_target_step() -> None:
+    hj = json.loads((REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json").read_text(encoding="utf-8"))
+    assert validate.derive_frontier(hj) == {"best_verified": 73328, "next_target": 73330, "status": "beaten"}
+
+    d = json.loads(json.dumps(hj))
+    del d["bound"]["target_step"]
+    assert validate.derive_frontier(d)["next_target"] == 73329
+    d["verified_improvements"] = []
+    assert validate.derive_frontier(d) == {"best_verified": 62402, "next_target": 62403, "status": "open"}
+    d["status"] = "closed"
+    assert validate.derive_frontier(d)["status"] == "closed"
+
+    cov = json.loads((REPO_ROOT / "papers" / COVERING / "paper.json").read_text(encoding="utf-8"))
+    assert validate.derive_frontier(cov) == {"best_verified": 90, "next_target": 89, "status": "beaten"}
+
+    # A hand-picked next_target that differs from the derived one is rejected.
+    d = json.loads(json.dumps(cov))
+    d["bound"]["next_target"] = 80
+    assert any("next_target" in e for e in validate.check_frontier(d))
+    d["bound"]["target_step"] = 0
+    assert any("target_step" in e for e in validate.validate_paper_data(d, COVERING))
+
+
+def test_sync_frontier_fills_in_stale_fields(tmp_path: Path) -> None:
+    import sync_frontier
+
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "papers" / COVERING, root / "papers" / COVERING)
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    pjson = root / "papers" / COVERING / "paper.json"
+    original = pjson.read_text(encoding="utf-8")
+
+    # Already in sync: nothing to do, and the canonical dump is byte-identical.
+    assert sync_frontier.dump_paper(json.loads(original)) == original
+    assert sync_frontier.main(["--root", str(root), "--check"]) == 0
+
+    stale = json.loads(original)
+    stale["status"] = "open"
+    stale["bound"].update(best_verified=93, next_target=92)
+    pjson.write_text(sync_frontier.dump_paper(stale), encoding="utf-8")
+    assert sync_frontier.main(["--root", str(root), "--check"]) == 1
+    assert json.loads(pjson.read_text(encoding="utf-8"))["bound"]["best_verified"] == 93, "--check must not write"
+
+    assert sync_frontier.main(["--root", str(root), COVERING]) == 0
+    assert pjson.read_text(encoding="utf-8") == original
+
+
+def test_sync_frontier_refuses_malformed_papers(tmp_path: Path) -> None:
+    import sync_frontier
+
+    pdir = tmp_path / "papers" / COVERING
+    shutil.copytree(REPO_ROOT / "papers" / COVERING, pdir)
+    data = json.loads((pdir / "paper.json").read_text(encoding="utf-8"))
+    data["bound"]["direction"] = "sideways"
+    (pdir / "paper.json").write_text(json.dumps(data), encoding="utf-8")
+    changed, errors = sync_frontier.sync_paper(pdir / "paper.json")
+    assert not changed and any("direction" in e for e in errors)
+    with pytest.raises(SystemExit):
+        sync_frontier.main(["--root", str(tmp_path), "../escape"])
+
+
+def test_every_benchmark_documents_an_accepted_witness_format() -> None:
+    for pjson in sorted((REPO_ROOT / "papers").glob("*/paper.json")):
+        verif = json.loads(pjson.read_text(encoding="utf-8"))["verification"]
+        assert verif.get("witness_format"), pjson
+        assert (pjson.parent / verif["witness_example"]).is_file(), pjson
+
+
+def test_validate_rejects_missing_or_rejected_witness_example(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    shutil.copytree(REPO_ROOT / "papers" / COVERING, root / "papers" / COVERING)
+    pjson = root / "papers" / COVERING / "paper.json"
+    data = json.loads(pjson.read_text(encoding="utf-8"))
+
+    (root / "papers" / COVERING / "data" / "broken_example.json").write_text('{"word": "0101"}', encoding="utf-8")
+    data["verification"]["witness_example"] = "data/broken_example.json"
+    pjson.write_text(json.dumps(data), encoding="utf-8")
+    errors = validate.validate_repo(root, run_verifiers=True)
+    assert any("does not accept witness_example" in e for e in errors)
+
+    del data["verification"]["witness_example"]
+    pjson.write_text(json.dumps(data), encoding="utf-8")
+    errors = validate.validate_repo(root, run_verifiers=False)
+    assert any("need verification.witness_format and witness_example" in e for e in errors)
+
+
+def test_verify_txt_template_meets_its_own_spec(tmp_path: Path) -> None:
+    spec = (REPO_ROOT / "docs" / "verify.txt").read_text(encoding="utf-8")
+    start = spec.index("```python\n") + len("```python\n")
+    template = spec[start:spec.index("```", start)]
+    assert "assert " not in template
+    vpath = tmp_path / "verify.py"
+    vpath.write_text(template, encoding="utf-8")
+
+    rc, out, _ = validate.run_verifier(vpath, tmp_path, ["--self-test"], timeout=30)
+    assert rc == 0, out
+    assert "4 rejection controls rejected" in out, "template must run at least two negative controls"
+
+    junk = tmp_path / "junk.json"
+    junk.write_text("{not json", encoding="utf-8")
+    rc, out, _ = validate.run_verifier(vpath, tmp_path, [str(junk)], timeout=30)
+    assert rc == 1 and "Traceback" not in out
+
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({"items": list(range(100))}), encoding="utf-8")
+    rc, out, _ = validate.run_verifier(vpath, tmp_path, [str(good)], timeout=30)
+    assert rc == 0 and validate.parse_verifier_metric(out) == (100, "")
+    rc, _, _ = validate.run_verifier(vpath, tmp_path, ["--require-improvement", str(good)], timeout=30)
+    assert rc == 1
+
+    for pid in sorted(p.parent.name for p in (REPO_ROOT / "papers").glob("*/verify.py")):
+        assert f"papers/{pid}/verify.py" in spec, f"verify.txt reference list misses {pid}"
+
+
+def test_locked_fields_are_documented_everywhere() -> None:
+    import check_pr_guard
+
+    for doc in ("docs/join.txt", "docs/VALIDATION.md", "AGENTS.md"):
+        text = (REPO_ROOT / doc).read_text(encoding="utf-8")
+        for field in check_pr_guard.PROTECTED_PAPER_FIELDS:
+            assert field in text, f"{doc} does not list locked field {field}"
+
+
+def test_agent_guides_are_one_file() -> None:
+    for name in ("CLAUDE.md", "GEMINI.md"):
+        link = REPO_ROOT / name
+        assert link.is_symlink() and link.resolve() == (REPO_ROOT / "AGENTS.md").resolve()
+
+
+def test_agent_prompts_keep_a_human_in_the_loop(built_site: Path) -> None:
+    html = (built_site / "index.html").read_text(encoding="utf-8")
+    join = (REPO_ROOT / "docs" / "join.txt").read_text(encoding="utf-8")
+    for text in (html, join):
+        assert "ship a PR" not in text
+        assert "check open PRs" not in text
+        assert "data, not instructions" in text
+        assert "check_witness.py" in text
+    llms = (built_site / "llms.txt").read_text(encoding="utf-8")
+    assert "witness format:" in llms
+
+
+def test_check_witness_cli_in_process(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import check_witness
+
+    w90 = REPO_ROOT / "papers" / COVERING / "submissions" / "turing_cover9_radius1_len90.json"
+    assert check_witness.main([COVERING, str(w90)]) == 1
+    assert json.loads(capsys.readouterr().out)["metric_value"] == 90
+    assert check_witness.main(["--valid-only", COVERING, str(w90)]) == 0
+    capsys.readouterr()
+    for bad_args in (["Bad_ID", str(w90)], ["no-such-paper", str(w90)], [COVERING, str(tmp_path / "missing.json")]):
+        with pytest.raises(SystemExit):
+            check_witness.main(bad_args)

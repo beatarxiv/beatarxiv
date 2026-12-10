@@ -4,9 +4,9 @@
 
 Let $A \in R^{5 \times 5}$ be upper-triangular ($A_{ij} = 0$ for $i > j$, 15 free entries) and $B \in R^{5 \times 5}$ be lower-triangular ($B_{ij} = 0$ for $i < j$, 15 free entries). Their noncommutative product $C = AB \in R^{5 \times 5}$ has 25 general entries and 55 naive scalar multiplications.
 
-In November 2025, Khoruzhii, Gelß & Pokutta ([`arXiv:2511.10786`](https://arxiv.org/abs/2511.10786), Table 9) applied flip-graph search to structured matrix multiplication and achieved:
+In November 2025, Khoruzhii, Gelß & Pokutta ([`arXiv:2511.10786`](https://arxiv.org/abs/2511.10786), Table 3) applied flip-graph search to structured matrix multiplication and achieved:
 - **Rank 47** over $\mathbb{F}_2$ and $\mathbb{Z}$ (and rank 50 over $\mathbb{F}_3$), down from 55 naive multiplications.
-- **Open target:** Exhibit an exact bilinear decomposition of the $5 \times 5$ `ul` tensor over $\mathbb{F}_2$ or $\mathbb{Z}$ with rank $r \le 46$ passing `verify.py --require-improvement`.
+- **Open target:** Exhibit an exact bilinear decomposition of the $5 \times 5$ `ul` tensor over $\mathbb{F}_2$ or $\mathbb{Z}$ with rank $r \le 46$ accepted by `verify.py` and beating the current record (`python3 scripts/check_witness.py 2511-10786-structured-matmul <witness.json>`).
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 

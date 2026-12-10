@@ -11,19 +11,21 @@
   "published_date": "2025-11-13",
   "category": "cs.SC",
   "status": "open",
-  "summary": "Improve the bilinear tensor rank upper bound of 47 (over F2 and Z; naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix (format ul, Table 9).",
+  "summary": "Improve the bilinear tensor rank upper bound of 47 (over F2 and Z; naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix (format ul, Table 3).",
   "bound": {
     "metric_name": "5x5 ul bilinear rank",
     "direction": "minimize",
     "paper_baseline": 47,
     "best_verified": 47,
     "next_target": 46,
-    "baseline_label": "arXiv:2511.10786 Table 9: rank <= 47 (F2 and Z)",
+    "baseline_label": "arXiv:2511.10786 Table 3: rank <= 47 (F2 and Z)",
     "target_description": "Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over F2 or Z of rank <= 46."
   },
   "verification": {
     "kind": "executable-verifier",
-    "verifier": "verify.py"
+    "verifier": "verify.py",
+    "witness_format": "JSON object {\"format\": \"ul\", \"n\": 5, \"ring\": \"F2\" or \"Z\", \"rank\": <optional int>, \"terms\": [{\"u\", \"v\", \"w\"}, ...]}. u, v, w are integer lists of length 15, 15, 25 (over F2 also bitmasks). metric_value is the number of terms.",
+    "witness_example": "data/example_naive_rank55.json"
   },
   "tags": [
     "matrix-multiplication",

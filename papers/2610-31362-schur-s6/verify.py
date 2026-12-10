@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify a 6-color sum-free Schur partition of {1..n}.")
     parser.add_argument("partition_json", nargs="?", type=Path, help="Path to candidate JSON partition.")
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive and negative controls.")
-    parser.add_argument("--require-improvement", action="store_true", help="Fail unless n >= 538.")
+    parser.add_argument("--require-improvement", action="store_true", help="Fail unless n >= 538. Compares with the pinned paper baseline only; scripts/check_witness.py compares with the live record.")
     args = parser.parse_args(argv)
 
     if args.self_test:

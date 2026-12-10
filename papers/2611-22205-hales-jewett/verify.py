@@ -237,7 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive and negative controls.")
     parser.add_argument("--row", help="Report metric_value = p + 1 for the certificate with this t,r (e.g. 8,3).")
     parser.add_argument("--require-improvement", action="store_true",
-                        help="With --row, fail unless p beats the pinned arXiv:2611.22205 Table 1 value.")
+                        help="With --row, fail unless p beats the pinned arXiv:2611.22205 Table 1 value."
+                             " Not the live record: scripts/check_witness.py checks that.")
     args = parser.parse_args(argv)
 
     if args.self_test:
