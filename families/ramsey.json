@@ -1,0 +1,30 @@
+{
+  "family": "ramsey",
+  "title": "Classical graph Ramsey numbers R(s, t)",
+  "definition": "R(s, t) is the least positive integer N such that every simple graph on N vertices contains either a clique of size s or an independent set of size t. A simple graph on M vertices containing no K_s and no independent set of size t certifies the lower bound R(s, t) >= M + 1.",
+  "params": [
+    {
+      "name": "s",
+      "description": "forbidden clique size",
+      "minimum": 2
+    },
+    {
+      "name": "t",
+      "description": "forbidden independent-set size",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05C55",
+    "05D10"
+  ],
+  "first_stated_in": {
+    "citation": "F. P. Ramsey, On a Problem of Formal Logic, Proceedings of the London Mathematical Society s2-30 (1930), 264-286.",
+    "year": 1930,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}
