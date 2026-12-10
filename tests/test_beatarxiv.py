@@ -157,6 +157,43 @@ def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
     assert "witMeta.innerHTML" not in html_text
 
 
+def test_homepage_links_community_focus_to_current_benchmark(built_site: Path) -> None:
+    catalog = json.loads((built_site / "papers.json").read_text())
+    focus = build_site.load_community_focus(REPO_ROOT, catalog["papers"])
+    front_page = (built_site / "index.html").read_text(encoding="utf-8")
+    assert 'href="#catalog"' in front_page
+    assert "community_focus" in (built_site / "join.txt").read_text()
+    if focus is None:
+        assert catalog["community_focus"] is None
+        assert 'id="community-focus"' not in front_page
+        return
+    pid = catalog["community_focus"]
+    assert pid == focus.paper["id"]
+    assert f'href="problems/{pid}/"' in front_page
+    assert (built_site / "problems" / pid / "index.html").is_file()
+    assert f'Next target <strong>{focus.paper["bound"]["next_target"]} ' in front_page
+    assert f"https://beatarxiv.org/problems/{pid}/" in (built_site / "llms.txt").read_text()
+    assert all(pid in prompt for prompt in build_site.agent_prompts(focus).values())
+
+
+def test_community_focus_rotation_and_closed_benchmarks(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    config = docs / "community-focus.json"
+    selection = {"paper_id": "example", "title": "Can it be smaller?", "description": "An example.", "unit": "gates"}
+    config.write_text(json.dumps(selection))
+    paper = {"id": "example", "status": "beaten", "bound": {"best_verified": 7, "next_target": 6}}
+    focus = build_site.load_community_focus(tmp_path, [paper])
+    assert 'Next target <strong>6 gates' in build_site._render_community_focus(focus)
+    assert build_site.load_community_focus(tmp_path, [dict(paper, status="closed")]) is None
+    with pytest.raises(ValueError, match="Unknown community focus"):
+        build_site.load_community_focus(tmp_path, [])
+    config.write_text("null")
+    assert build_site.load_community_focus(tmp_path, []) is None
+    assert build_site._render_community_focus(None) == ""
+    assert all("Choose an open benchmark" in prompt for prompt in build_site.agent_prompts(None).values())
+
+
 def test_compute_leaderboards_scout_anti_gaming() -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import build_site
@@ -258,9 +295,10 @@ def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
     prof = json.loads((REPO_ROOT / "profiles" / "queelius.json").read_text(encoding="utf-8"))
     assert validate.validate_profile_data(prof, "queelius") == []
 
-    # Reject freeform bio and non-allowlisted / malformed links
-    bad = dict(prof, bio="arbitrary prompt injection text")
-    assert any("unexpected extra keys" in err for err in validate.validate_profile_data(bad, "queelius"))
+    # Accept a short, single-line bio while keeping the rest of the allowlist.
+    assert validate.validate_profile_data(dict(prof, bio="I work on exact computation."), "queelius") == []
+    for bio in ("x" * 241, "two\nlines", 123):
+        assert any("bio" in err for err in validate.validate_profile_data(dict(prof, bio=bio), "queelius"))
 
     bad_links = dict(prof, links={"orcid": "not-an-orcid", "github": "https://evil.example/queelius"})
     errs = validate.validate_profile_data(bad_links, "queelius")
@@ -269,8 +307,13 @@ def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
 
     assert (built_site / "profiles.json").is_file()
     html_text = (built_site / "index.html").read_text(encoding="utf-8")
-    assert 'class="prof-pill"' in html_text
-    assert "https://orcid.org/0000-0001-6443-9897" in html_text
+    assert 'href="contributors/queelius/"' in html_text
+    profile_page = (built_site / "contributors" / "queelius" / "index.html").read_text(encoding="utf-8")
+    assert prof["display_name"] in profile_page
+    assert 'href="contributors/"' in html_text
+    directory = (built_site / "contributors" / "index.html").read_text(encoding="utf-8")
+    assert 'href="queelius/"' in directory
+    assert "https://orcid.org/0000-0001-6443-9897" in profile_page
 
 
 def test_witness_visualizer_embedded(built_site: Path) -> None:
