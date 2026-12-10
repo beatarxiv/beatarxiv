@@ -78,7 +78,12 @@
         "target_description": { "type": "string", "minLength": 5, "maxLength": 240 },
         "opposite_bound": { "type": "number" },
         "opposite_bound_label": { "type": "string", "minLength": 2, "maxLength": 160 },
-        "known_exact": { "type": "boolean" }
+        "known_exact": { "type": "boolean" },
+        "target_step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Gap between best_verified and next_target (default 1). next_target is derived as best_verified moved by this step in the bound's direction."
+        }
       }
     },
     "verification": {
@@ -93,6 +98,17 @@
           "type": "array",
           "description": "Extra CLI tokens passed to verify.py before the artifact path so it reports this benchmark's metric (e.g. [\"--row\", \"8,3\"]).",
           "items": { "type": "string", "maxLength": 64 }
+        },
+        "witness_format": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Plain description of the JSON shape verify.py expects."
+        },
+        "witness_example": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./-]+\\.json$",
+          "description": "Path, relative to the paper folder, of a witness the verifier accepts. CI replays it."
         }
       }
     },

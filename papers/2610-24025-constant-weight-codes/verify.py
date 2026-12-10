@@ -6,6 +6,10 @@ Verifies that a candidate JSON file encodes a set of M distinct binary codewords
   1. Every codeword has exact Hamming weight w.
   2. Every pair of distinct codewords has exact Hamming distance >= d.
 
+BASELINE_SIZE = 390 is the listed table value for A(28, 10, 12). It is not yet confirmed
+(see non_claims in paper.json), so --require-improvement only reports a comparison
+with that listed value. Validity checks do not depend on it.
+
 Zero third-party dependencies (Python 3.10+ standard library only).
 Never relies on `assert` so rejection controls remain active under `python -O`.
 """
@@ -113,7 +117,7 @@ def verify_code(
         "w": expected_w,
         "size": m,
         "min_distance": min_dist if m >= 2 else expected_n,
-        "beats_baseline_390": (expected_n, expected_d, expected_w) == (28, 10, 12) and m > BASELINE_SIZE,
+        "beats_unconfirmed_baseline_390": (expected_n, expected_d, expected_w) == (28, 10, 12) and m > BASELINE_SIZE,
     }
     return True, [], summary
 
@@ -170,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify a binary constant-weight code A(28, 10, 12).")
     parser.add_argument("code_json", nargs="?", type=Path, help="Path to candidate JSON code file.")
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive and negative controls.")
-    parser.add_argument("--require-improvement", action="store_true", help="Fail unless size >= 391.")
+    parser.add_argument("--require-improvement", action="store_true", help="Fail unless size >= 391 (390 is an unconfirmed listed value). Compares with the pinned paper baseline only; scripts/check_witness.py compares with the live record.")
     args = parser.parse_args(argv)
 
     if args.self_test:
@@ -197,8 +201,8 @@ def main(argv: list[str] | None = None) -> int:
 
     summary = {"verified": True, "metric_value": summary["size"], **summary}
     print(json.dumps(summary, indent=2))
-    if args.require_improvement and not summary["beats_baseline_390"]:
-        print(f"NOTE: valid A(28,10,12) code of size {summary['size']}, does not beat 390.", file=sys.stderr)
+    if args.require_improvement and not summary["beats_unconfirmed_baseline_390"]:
+        print(f"NOTE: valid A(28,10,12) code of size {summary['size']}, does not beat the unconfirmed listed value 390.", file=sys.stderr)
         return 1
     return 0
 

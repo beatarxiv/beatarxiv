@@ -6,7 +6,7 @@ Verifies a bilinear tensor decomposition over F2 or Z for C = A * B where:
   - B is 5x5 lower-triangular (15 variables: B[i,j] for 0 <= j <= i < 5)
   - C = A * B is a general 5x5 matrix (25 outputs)
 
-Baseline from Khoruzhii, Gelss & Pokutta (arXiv:2511.10786, Table 9): rank 47 over F2 and Z
+Baseline from Khoruzhii, Gelss & Pokutta (arXiv:2511.10786, Table 3): rank 47 over F2 and Z
 (naive nonzeros = 55). Target: rank <= 46.
 
 Zero third-party dependencies (Python 3.10+ standard library only).
@@ -187,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify a 5x5 upper*lower matrix multiplication scheme.")
     parser.add_argument("scheme_json", nargs="?", type=Path, help="Path to candidate JSON decomposition.")
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive and negative controls.")
-    parser.add_argument("--require-improvement", action="store_true", help="Fail unless rank <= 46.")
+    parser.add_argument("--require-improvement", action="store_true", help="Fail unless rank <= 46. Compares with the pinned paper baseline only; scripts/check_witness.py compares with the live record.")
     args = parser.parse_args(argv)
 
     if args.self_test:

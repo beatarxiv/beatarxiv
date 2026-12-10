@@ -53,7 +53,8 @@ def main(argv=None):
     parser.add_argument("candidate", nargs="?", type=Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--require-improvement", action="store_true",
-                        help="Require a strict improvement over the pinned 93-bit paper baseline.")
+                        help="Require a strict improvement over the pinned 93-bit paper baseline."
+                             " Not the live record: scripts/check_witness.py checks that.")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
