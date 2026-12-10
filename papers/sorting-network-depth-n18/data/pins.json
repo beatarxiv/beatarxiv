@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned depth-11 sorting network on 18 channels (85 comparators, 11 parallel layers).",
+  "files": {
+    "data/baseline_depth11.json": "acd2172972b1a692c0c7885cdadbb6b4554e3c116903f77d7ee4e4f52caf92b6"
+  }
+}

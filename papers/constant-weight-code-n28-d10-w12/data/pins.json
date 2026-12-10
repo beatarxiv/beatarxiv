@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned exact A(28, 10, 12) >= 390 binary constant-weight code expanded from A. E. Brouwer's orbit construction cwc/d10/i28.12.",
+  "files": {
+    "data/brouwer_i28_12_390.json": "9cc83c4d3e6f2565d0b3b5838e87de02f84b1f69cfb96075982b1ee53a2723b2"
+  }
+}

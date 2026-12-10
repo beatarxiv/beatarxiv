@@ -1,0 +1,79 @@
+{
+  "id": "binary-poly-mul-mc-n5",
+  "problem": {
+    "family": "binary-poly-mul-mc",
+    "params": {
+      "n": 5
+    }
+  },
+  "arxiv_id": "2608.30238",
+  "arxiv_url": "https://arxiv.org/abs/2608.30238",
+  "title": "Unrestricted Boolean Multiplicative Complexity of Four-Term Binary Polynomial Multiplication: Rational Places, Hasse Jets, and the Failure of Nonlinear Feedback",
+  "authors": [
+    "Gregory Morse"
+  ],
+  "published_date": "2026-08-31",
+  "category": "cs.CC",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Improve the 13-AND upper bound on the unrestricted Boolean multiplicative complexity of 5-term binary polynomial multiplication Mul_5: F_2^10 -> F_2^9, left open in Section 10 of arXiv:2608.30238 after proving MC(Mul_4) = 9.",
+  "bound": {
+    "metric_name": "AND gates for 5-term binary polynomial multiplication",
+    "direction": "minimize",
+    "paper_baseline": 13,
+    "best_verified": 13,
+    "next_target": 12,
+    "baseline_label": "arXiv:2608.30238 Section 10 (Montgomery construction): MC(Mul_5) <= 13",
+    "target_description": "Exhibit an unrestricted XOR-AND-NOT Boolean circuit computing Mul_5: F_2^10 -> F_2^9 using at most 12 two-input AND gates.",
+    "opposite_bound": 9,
+    "opposite_bound_label": "arXiv:2608.30238 Theorem 9.1: MC(Mul_5) >= MC(Mul_4) = 9"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"inputs\": 10, \"gates\": [{\"op\": \"XOR\"|\"AND\"|\"NOT\", \"in\": [wire_indices]}, ...], \"outputs\": [9 wire_indices]} where inputs 0..4 are a_0..a_4 and 5..9 are b_0..b_4. metric_value is the count of AND gates.",
+    "witness_example": "data/baseline_and13.json"
+  },
+  "non_claims": [
+    "The verifier checks unrestricted Boolean circuits over {XOR, AND, NOT} modulo x_i^2 = x_i, where nonlinear intermediate reuse is permitted; a 12-AND witness would refute Conjecture 10.2 of arXiv:2608.30238 rather than violating the bilinear lower bound of 13.",
+    "A verified finite circuit establishes an upper bound on MC(Mul_5) and does not substitute for peer review."
+  ],
+  "tags": [
+    "boolean-circuits",
+    "multiplicative-complexity",
+    "polynomial-multiplication",
+    "circuit-complexity",
+    "frontier"
+  ],
+  "source_attribution": {
+    "origin": "G. Morse (arXiv:2608.30238, Aug 2026); P. L. Montgomery (2005)",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2608.30238"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "G. Morse (2026), Unrestricted Boolean Multiplicative Complexity of Four-Term Binary Polynomial Multiplication",
+      "url": "https://arxiv.org/abs/2608.30238",
+      "arxiv_id": "2608.30238"
+    },
+    {
+      "kind": "arxiv",
+      "label": "J. Boyar & M. G. Find (2018), Multiplicative complexity of vector valued Boolean functions",
+      "url": "https://arxiv.org/abs/1407.6169",
+      "arxiv_id": "1407.6169"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  }
+}
