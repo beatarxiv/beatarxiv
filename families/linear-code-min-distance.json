@@ -1,0 +1,34 @@
+{
+  "family": "linear-code-min-distance",
+  "title": "Largest minimum distance d_q(n, k) of a linear code",
+  "definition": "d_q(n, k) is the largest minimum Hamming distance of a linear code of length n and dimension k over the finite field GF(q): a k-dimensional subspace of GF(q)^n in which every nonzero vector has at least d nonzero coordinates. Explicit generator matrices give lower bounds; the tables at codetables.de track the best known lower and upper bounds.",
+  "params": [
+    {
+      "name": "q",
+      "description": "field size (a prime power)",
+      "minimum": 2
+    },
+    {
+      "name": "n",
+      "description": "code length",
+      "minimum": 1
+    },
+    {
+      "name": "k",
+      "description": "code dimension",
+      "minimum": 1
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "k",
+      "of": "n",
+      "note": "the dimension of a code cannot exceed its length"
+    }
+  ],
+  "msc": [
+    "94B05",
+    "94B65"
+  ]
+}
