@@ -3,10 +3,11 @@
 
 Outputs:
   - README.md (regenerates block between AUTOGEN:papers BEGIN / END)
-  - site/index.html
+  - site/index.html (live interactive scoreboard with GitHub PR feed & lazy Pyodide verifier)
   - site/join.txt (copied verbatim from docs/join.txt)
   - site/VALIDATION.md (copied verbatim from docs/VALIDATION.md)
   - site/papers.json
+  - site/verifiers/<id>/verify.py (same-origin verifiers for in-browser Pyodide playground)
   - site/.nojekyll
 """
 
@@ -64,6 +65,22 @@ def update_readme_content(readme_text: str, table_md: str) -> str:
     return f"{before}{BEGIN_MARKER}\n\n{table_md}\n\n{END_MARKER}{after}"
 
 
+def _format_delta_badge(bound: dict[str, Any]) -> str:
+    base = bound["paper_baseline"]
+    best = bound["best_verified"]
+    direction = bound["direction"]
+    if best == base:
+        return ""
+    diff = best - base
+    if direction == "maximize" and diff > 0:
+        pct = (diff / abs(base) * 100.0) if base else 0.0
+        return f'<span class="delta-pill">+{diff:,} ({pct:.1f}%)</span>'
+    if direction == "minimize" and diff < 0:
+        pct = (abs(diff) / abs(base) * 100.0) if base else 0.0
+        return f'<span class="delta-pill">{diff:,} (-{pct:.1f}%)</span>'
+    return ""
+
+
 def render_site_html(papers: list[dict[str, Any]]) -> str:
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
@@ -74,35 +91,40 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     board_rows: list[str] = []
     for p in papers:
         for imp in p.get("verified_improvements", []):
-            model_str = f" ({html.escape(imp['model'])})" if imp.get("model") else ""
+            model_str = f" <span class=\"muted\">({html.escape(imp['model'])})</span>" if imp.get("model") else ""
             doi_link = (
-                f'<a href="https://doi.org/{html.escape(imp["doi"])}" target="_blank" rel="noopener">DOI</a>'
+                f'<a class="doi-pill" href="https://doi.org/{html.escape(imp["doi"])}" target="_blank" rel="noopener">Zenodo DOI</a>'
                 if imp.get("doi")
                 else "—"
             )
             board_rows.append(
                 "<tr>"
-                f"<td><code>{html.escape(p['arxiv_id'])}</code></td>"
+                f"<td><a href=\"{html.escape(p['arxiv_url'])}\" target=\"_blank\" rel=\"noopener\"><code>{html.escape(p['arxiv_id'])}</code></a></td>"
                 f"<td>{html.escape(imp['contributor'])} (<code>@{html.escape(imp['handle'])}</code>){model_str}</td>"
                 f"<td><strong>{html.escape(str(imp['metric_value']))}</strong></td>"
                 f"<td>{html.escape(imp['summary'])}</td>"
-                f"<td>{html.escape(imp['date'])}</td>"
+                f"<td><code>{html.escape(imp['date'])}</code></td>"
                 f"<td>{doi_link}</td>"
                 "</tr>"
             )
 
-    if board_rows:
-        board_html = (
-            '<div class="table-wrap"><table><thead><tr>'
-            "<th>arXiv</th><th>Contributor</th><th>Verified Bound</th><th>Result</th><th>Date</th><th>Archive</th>"
-            "</tr></thead><tbody>" + "".join(board_rows) + "</tbody></table></div>"
-        )
-    else:
-        board_html = '<div class="empty-board">No verified improvements recorded yet. Pick any paper below and ship a PR!</div>'
+    board_html = (
+        '<div class="table-wrap"><table><thead><tr>'
+        "<th>arXiv</th><th>Contributor</th><th>Verified Bound</th><th>Result</th><th>Date</th><th>Archive</th>"
+        "</tr></thead><tbody>" + "".join(board_rows) + "</tbody></table></div>"
+        if board_rows
+        else '<div class="empty-board">No verified improvements recorded yet. Pick any paper below and ship a PR!</div>'
+    )
 
-    cat_buttons = ['<button class="filter-btn active" data-cat="all">All Categories</button>']
+    cat_buttons = ['<button class="filter-btn active" data-filter-group="cat" data-value="all">All Categories</button>']
     for c in cats:
-        cat_buttons.append(f'<button class="filter-btn" data-cat="{html.escape(c)}">{html.escape(c)}</button>')
+        cat_buttons.append(f'<button class="filter-btn" data-filter-group="cat" data-value="{html.escape(c)}">{html.escape(c)}</button>')
+
+    status_buttons = [
+        '<button class="filter-btn active" data-filter-group="status" data-value="all">All Status</button>',
+        '<button class="filter-btn" data-filter-group="status" data-value="beaten">Beaten</button>',
+        '<button class="filter-btn" data-filter-group="status" data-value="open">Open</button>',
+    ]
 
     cards: list[str] = []
     repo_base = "https://github.com/queelius/beatarxiv/blob/main/papers"
@@ -114,18 +136,32 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         cat = html.escape(p["category"])
         status = html.escape(p["status"])
         summary = html.escape(p["summary"])
+        authors_str = html.escape(", ".join(p["authors"][:3]) + (" et al." if len(p["authors"]) > 3 else ""))
+        pub_date = html.escape(p["published_date"])
         b = p["bound"]
+        delta_badge = _format_delta_badge(b)
         origin = html.escape(p["source_attribution"]["origin"])
         lic = html.escape(p["source_attribution"]["license"])
         tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in p["tags"])
+        verify_cmd = html.escape(f"python3 -O papers/{p['id']}/{p['verification']['verifier']} --self-test")
+        doi_btn = ""
+        for imp in p.get("verified_improvements", []):
+            if imp.get("doi"):
+                doi_btn = f'<a class="action-link" href="https://doi.org/{html.escape(imp["doi"])}" target="_blank" rel="noopener">DOI</a>'
+                break
+
         search_blob = html.escape(
-            f"{p['id']} {p['arxiv_id']} {p['title']} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
+            f"{p['id']} {p['arxiv_id']} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
         )
         cards.append(
-            f"""<article class="card" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
+            f"""<article class="card" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
   <div class="card-top">
-    <a class="arxiv-pill" href="{aurl}" target="_blank" rel="noopener">arXiv:{aid}</a>
+    <div class="card-top-left">
+      <a class="arxiv-pill" href="{aurl}" target="_blank" rel="noopener">arXiv:{aid}</a>
+      <span class="pub-meta">{authors_str} &middot; {pub_date}</span>
+    </div>
     <div class="badges">
+      <span class="badge pr-slot" data-pr-for="{pid}"></span>
       <span class="badge cat-badge">{cat}</span>
       <span class="badge status-{status}">{status}</span>
     </div>
@@ -134,7 +170,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
   <p class="card-summary">{summary}</p>
   <dl class="bound-box">
     <dt>Metric ({html.escape(b['direction'])})</dt>
-    <dd><code>{html.escape(b['metric_name'])}</code></dd>
+    <dd><code>{html.escape(b['metric_name'])}</code> {delta_badge}</dd>
     <dt>Paper Baseline</dt>
     <dd>{html.escape(b['baseline_label'])} (<strong>{html.escape(str(b['paper_baseline']))}</strong>)</dd>
     <dt>Best Verified</dt>
@@ -146,6 +182,9 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
   <div class="card-footer">
     <span class="source-note">{origin} ({lic})</span>
     <div class="actions">
+      <button class="action-link copy-cmd-btn" data-copy="{verify_cmd}" title="Copy self-test command">Copy Cmd</button>
+      <button class="action-link verify-browser-btn" data-paper-id="{pid}" data-paper-title="{title}" data-arxiv="{aid}">Verify in Browser</button>
+      {doi_btn}
       <a class="action-link" href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">README</a>
       <a class="action-link primary" href="{repo_base}/{pid}/{html.escape(p['verification']['verifier'])}" target="_blank" rel="noopener">verify.py</a>
     </div>
@@ -164,7 +203,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     :root {{
       --bg: #0b0f17; --panel: #121826; --panel-alt: #161f32; --border: #24304a;
       --text: #e6edf7; --muted: #98a6c2; --accent: #60a5fa; --accent-2: #34d399;
-      --warn: #fbbf24; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --warn: #fbbf24; --danger: #f87171; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }}
     * {{ box-sizing: border-box; }}
@@ -173,11 +212,13 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     a:hover {{ text-decoration: underline; }}
     .wrap {{ max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
     header {{ border-bottom: 1px solid var(--border); padding-bottom: 1.75rem; margin-bottom: 2rem; }}
-    .eyebrow {{ font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 0.5rem; }}
-    h1 {{ font-size: clamp(1.9rem, 3.8vw, 2.8rem); margin: 0 0 0.75rem; letter-spacing: -0.02em; }}
+    .eyebrow-row {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem; }}
+    .eyebrow {{ font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); }}
+    .live-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); color: var(--accent-2); }}
+    h1 {{ font-size: clamp(1.95rem, 3.8vw, 2.85rem); margin: 0 0 0.75rem; letter-spacing: -0.02em; }}
     .lead {{ color: var(--muted); max-width: 78ch; font-size: 1.05rem; margin: 0 0 1.25rem; }}
     .hero-links {{ display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }}
-    .btn {{ display: inline-flex; align-items: center; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 600; font-size: 0.92rem; }}
+    .btn {{ display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 600; font-size: 0.92rem; cursor: pointer; }}
     .btn:hover {{ background: var(--panel-alt); text-decoration: none; }}
     .btn-primary {{ background: #1d4ed8; border-color: #3b82f6; color: #fff; }}
     .btn-primary:hover {{ background: #2563eb; }}
@@ -186,24 +227,33 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     .stat-num {{ font-size: 1.6rem; font-weight: 700; font-family: var(--mono); }}
     .stat-label {{ font-size: 0.82rem; color: var(--muted); }}
     .agent-box {{ background: #0f1729; border: 1px solid #2b3f66; border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0 2rem; }}
-    .agent-box code {{ display: block; margin-top: 0.5rem; padding: 0.7rem 0.9rem; background: #070b12; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: 0.86rem; color: #a5f3fc; overflow-x: auto; }}
-    .controls {{ display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }}
+    .agent-box-top {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }}
+    .agent-box code {{ display: block; margin-top: 0.6rem; padding: 0.7rem 0.9rem; background: #070b12; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: 0.86rem; color: #a5f3fc; overflow-x: auto; }}
+    .copy-btn {{ font-family: var(--mono); font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid #3b82f6; background: #1e3a8a; color: #fff; cursor: pointer; }}
+    .copy-btn:hover {{ background: #2563eb; }}
+    .controls {{ display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.25rem; }}
+    .controls-row {{ display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }}
     .filters {{ display: flex; flex-wrap: wrap; gap: 0.45rem; }}
     .filter-btn {{ background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 0.84rem; cursor: pointer; }}
     .filter-btn:hover, .filter-btn.active {{ background: #1e3a8a; border-color: var(--accent); color: #fff; }}
-    #search {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.9rem; min-width: 240px; }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(490px, 1fr)); gap: 1.25rem; }}
+    #search {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.9rem; min-width: 260px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(510px, 1fr)); gap: 1.25rem; }}
     @media (max-width: 560px) {{ .grid {{ grid-template-columns: 1fr; }} }}
     .card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.7rem; }}
     .card.hidden {{ display: none; }}
     .card-top {{ display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }}
+    .card-top-left {{ display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }}
     .arxiv-pill {{ font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: #93c5fd; }}
-    .badges {{ display: flex; gap: 0.4rem; }}
-    .badge {{ font-family: var(--mono); font-size: 0.74rem; padding: 0.16rem 0.55rem; border-radius: 999px; border: 1px solid transparent; }}
+    .pub-meta {{ font-size: 0.78rem; color: var(--muted); }}
+    .badges {{ display: flex; gap: 0.4rem; flex-wrap: wrap; }}
+    .badge {{ font-family: var(--mono); font-size: 0.73rem; padding: 0.16rem 0.52rem; border-radius: 999px; border: 1px solid transparent; }}
+    .pr-slot:empty {{ display: none; }}
+    .pr-slot {{ background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }}
     .cat-badge {{ background: rgba(96, 165, 250, 0.12); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.3); }}
     .status-open {{ background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.35); }}
     .status-beaten {{ background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }}
     .status-closed {{ background: rgba(96, 165, 250, 0.16); color: var(--accent); }}
+    .delta-pill {{ font-family: var(--mono); font-size: 0.73rem; padding: 0.1rem 0.45rem; border-radius: 6px; background: rgba(52, 211, 153, 0.16); color: #6ee7b7; margin-left: 0.4rem; }}
     .card-title {{ margin: 0; font-size: 1.12rem; line-height: 1.3; }}
     .card-title a {{ color: var(--text); }}
     .card-summary {{ margin: 0; color: #cbd5e1; font-size: 0.94rem; }}
@@ -216,32 +266,46 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     .tag {{ font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }}
     .card-footer {{ margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }}
     .source-note {{ font-size: 0.76rem; color: var(--muted); }}
-    .actions {{ display: flex; gap: 0.45rem; }}
-    .action-link {{ font-family: var(--mono); font-size: 0.78rem; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border); background: #0d1320; color: var(--text); }}
+    .actions {{ display: flex; gap: 0.4rem; flex-wrap: wrap; }}
+    .action-link {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.28rem 0.56rem; border-radius: 6px; border: 1px solid var(--border); background: #0d1320; color: var(--text); cursor: pointer; }}
+    .action-link:hover {{ background: var(--panel-alt); text-decoration: none; }}
     .action-link.primary {{ border-color: #3b82f6; color: #bfdbfe; }}
+    .doi-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.16rem 0.5rem; border-radius: 6px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; }}
     section {{ margin-top: 3rem; }}
     section h2 {{ font-size: 1.4rem; margin-bottom: 0.75rem; }}
+    .muted {{ color: var(--muted); }}
     .table-wrap {{ overflow-x: auto; }}
     table {{ width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }}
     th, td {{ padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }}
     th {{ background: var(--panel-alt); color: var(--muted); font-weight: 600; }}
+    .pr-feed {{ background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }}
+    .pr-item {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }}
+    .pr-item:last-child {{ border-bottom: none; }}
+    dialog {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 760px; width: 92vw; padding: 1.25rem; }}
+    dialog::backdrop {{ background: rgba(3, 6, 12, 0.78); }}
+    textarea {{ width: 100%; min-height: 170px; background: #070b12; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-family: var(--mono); font-size: 0.82rem; }}
+    pre.verify-out {{ background: #070b12; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-family: var(--mono); font-size: 0.82rem; max-height: 220px; overflow: auto; white-space: pre-wrap; }}
     footer {{ margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.86rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="eyebrow">queelius / beatarxiv</div>
+      <div class="eyebrow-row">
+        <div class="eyebrow">queelius / beatarxiv</div>
+        <div class="live-pill" id="live-status-pill">Live GitHub Feed: connecting...</div>
+      </div>
       <h1>BeatArXiv</h1>
       <p class="lead">
         Take an arXiv preprint with a pinned lower bound, upper bound, or exact certificate.
-        Beat it. Pass the 30-line pure-Python <code>verify.py</code>. Ship a PR for credit and a Zenodo DOI.
+        Beat it. Pass the zero-dependency Python <code>verify.py</code>. Ship a PR for credit and a Zenodo DOI.
       </p>
       <div class="hero-links">
         <a class="btn btn-primary" href="join.txt">Read join.txt (AI &amp; Human Guide)</a>
         <a class="btn" href="VALIDATION.md">VALIDATION.md</a>
         <a class="btn" href="papers.json">papers.json (API)</a>
         <a class="btn" href="https://github.com/queelius/beatarxiv" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn" href="https://github.com/queelius/beatarxiv/pulls" target="_blank" rel="noopener">Open PRs</a>
       </div>
       <div class="stats">
         <div class="stat"><div class="stat-num">{total}</div><div class="stat-label">arXiv Benchmarks</div></div>
@@ -250,21 +314,34 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         <div class="stat"><div class="stat-num">{open_count}</div><div class="stat-label">Open for Next Beat</div></div>
       </div>
       <div class="agent-box">
-        <strong>Point an AI coding agent here:</strong>
-        <code>Read https://queelius.github.io/beatarxiv/join.txt, check open PRs, pick a benchmark in papers/, and beat its pinned bound.</code>
+        <div class="agent-box-top">
+          <strong>Point an AI coding agent here:</strong>
+          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://queelius.github.io/beatarxiv/join.txt, check open PRs on queelius/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Agent Prompt</button>
+        </div>
+        <code>Read https://queelius.github.io/beatarxiv/join.txt, check open PRs on queelius/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
       </div>
     </header>
 
     <main>
       <div class="controls">
-        <div class="filters">{"".join(cat_buttons)}</div>
-        <input id="search" type="search" placeholder="Filter arXiv IDs, titles, tags..." aria-label="Filter benchmarks">
+        <div class="controls-row">
+          <div class="filters">{"".join(cat_buttons)}</div>
+          <input id="search" type="search" placeholder="Filter arXiv IDs, authors, titles, tags..." aria-label="Filter benchmarks">
+        </div>
+        <div class="controls-row">
+          <div class="filters">{"".join(status_buttons)}</div>
+        </div>
       </div>
       <div class="grid">{"".join(cards)}</div>
 
       <section id="board">
         <h2>Verified Bound Improvements</h2>
         {board_html}
+      </section>
+
+      <section id="live-prs">
+        <h2>Live Pull Requests &amp; Claims in Flight</h2>
+        <div class="pr-feed" id="pr-feed">Loading recent PR activity from GitHub...</div>
       </section>
     </main>
 
@@ -273,27 +350,175 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
       <div>Code: Apache-2.0 &middot; Data &amp; Prose: CC-BY-4.0 &middot; <a href="https://github.com/queelius/beatarxiv/blob/main/NOTICE">NOTICE</a></div>
     </footer>
   </div>
+
+  <dialog id="verify-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+      <strong id="vm-title">Verify Candidate in Browser (Pyodide)</strong>
+      <button class="action-link" id="vm-close">Close</button>
+    </div>
+    <p class="pub-meta" style="margin-top:0;">Runs <code>verify.py</code> client-side in WebAssembly Python (lazy-loaded on first run). Paste your candidate JSON below:</p>
+    <textarea id="vm-json" placeholder='{{"t": 8, "r": 3, "p": 73327, "g": 3, "S": [...]}}'></textarea>
+    <div style="display:flex;gap:0.6rem;margin:0.75rem 0;align-items:center;">
+      <button class="btn btn-primary" id="vm-run">Run verify.py</button>
+      <button class="btn" id="vm-selftest">Run --self-test</button>
+      <span class="pub-meta" id="vm-status">Ready</span>
+    </div>
+    <pre class="verify-out" id="vm-output">Output will appear here...</pre>
+  </dialog>
+
   <script>
     (function () {{
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');
       const cards = document.querySelectorAll('.card');
-      let activeCat = 'all';
+      const state = {{ cat: 'all', status: 'all' }};
+
       function apply() {{
         const q = (search.value || '').trim().toLowerCase();
         cards.forEach(c => {{
-          const cOk = activeCat === 'all' || c.dataset.cat === activeCat;
+          const cOk = state.cat === 'all' || c.dataset.cat === state.cat;
+          const sOk = state.status === 'all' || c.dataset.status === state.status;
           const qOk = !q || c.dataset.search.includes(q);
-          c.classList.toggle('hidden', !(cOk && qOk));
+          c.classList.toggle('hidden', !(cOk && sOk && qOk));
         }});
       }}
       buttons.forEach(b => b.addEventListener('click', () => {{
-        buttons.forEach(x => x.classList.remove('active'));
+        const g = b.dataset.filterGroup;
+        document.querySelectorAll(`.filter-btn[data-filter-group="${{g}}"]`).forEach(x => x.classList.remove('active'));
         b.classList.add('active');
-        activeCat = b.dataset.cat;
+        state[g] = b.dataset.value;
         apply();
       }}));
       search.addEventListener('input', apply);
+
+      // Copy buttons
+      function wireCopy(btn) {{
+        btn.addEventListener('click', async () => {{
+          try {{
+            await navigator.clipboard.writeText(btn.dataset.copy);
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = orig, 1400);
+          }} catch (_) {{}}
+        }});
+      }}
+      document.querySelectorAll('.copy-btn, .copy-cmd-btn').forEach(wireCopy);
+
+      // Live GitHub PR feed (CORS-enabled public API)
+      fetch('https://api.github.com/repos/queelius/beatarxiv/pulls?state=all&per_page=10')
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(prs => {{
+          const openPrs = prs.filter(p => p.state === 'open');
+          document.getElementById('live-status-pill').textContent =
+            `Live GitHub: ${{openPrs.length}} open PR(s)`;
+          const feed = document.getElementById('pr-feed');
+          if (!prs.length) {{
+            feed.textContent = 'No pull requests yet — be the first to submit a bound improvement!';
+            return;
+          }}
+          feed.innerHTML = '';
+          prs.forEach(pr => {{
+            const div = document.createElement('div');
+            div.className = 'pr-item';
+            const left = document.createElement('div');
+            const a = document.createElement('a');
+            a.href = pr.html_url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = `#${{pr.number}} ${{pr.title}}`;
+            left.appendChild(a);
+            const right = document.createElement('div');
+            right.className = 'pub-meta';
+            right.textContent = `@${{pr.user.login}} · ${{pr.state}} · ${{pr.created_at.slice(0, 10)}}`;
+            div.appendChild(left);
+            div.appendChild(right);
+            feed.appendChild(div);
+          }});
+          // Annotate cards with matching open PRs
+          document.querySelectorAll('.pr-slot').forEach(slot => {{
+            const pid = slot.dataset.prFor;
+            const hits = openPrs.filter(p => (p.title + ' ' + (p.head?.ref || '')).toLowerCase().includes(pid));
+            if (hits.length) slot.textContent = `${{hits.length}} PR in flight`;
+          }});
+        }})
+        .catch(() => {{
+          document.getElementById('live-status-pill').textContent = 'Live GitHub Feed: offline/rate-limited';
+          document.getElementById('pr-feed').textContent = 'Open https://github.com/queelius/beatarxiv/pulls to inspect live PRs.';
+        }});
+
+      // Lazy Pyodide in-browser verify.py runner
+      const modal = document.getElementById('verify-modal');
+      const vmTitle = document.getElementById('vm-title');
+      const vmJson = document.getElementById('vm-json');
+      const vmOut = document.getElementById('vm-output');
+      const vmStatus = document.getElementById('vm-status');
+      let activePaper = null;
+      let pyodidePromise = null;
+
+      async function getPyodide() {{
+        if (!pyodidePromise) {{
+          vmStatus.textContent = 'Loading Pyodide (~10 MB, cached)...';
+          pyodidePromise = new Promise((resolve, reject) => {{
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+            s.onload = async () => {{
+              try {{ resolve(await window.loadPyodide()); }} catch (e) {{ reject(e); }}
+            }};
+            s.onerror = () => reject(new Error('Failed to load Pyodide CDN'));
+            document.head.appendChild(s);
+          }});
+        }}
+        return pyodidePromise;
+      }}
+
+      async function runVerifier(selfTest) {{
+        if (!activePaper) return;
+        vmOut.textContent = 'Running...';
+        try {{
+          const py = await getPyodide();
+          vmStatus.textContent = 'Fetching verifier...';
+          const vResp = await fetch(`verifiers/${{activePaper}}/verify.py`);
+          if (!vResp.ok) throw new Error(`HTTP ${{vResp.status}} fetching verifier`);
+          const vCode = await vResp.text();
+          py.FS.writeFile('/verify.py', vCode);
+          let cmdArgs = selfTest ? "['--self-test']" : "['/candidate.json']";
+          if (!selfTest) py.FS.writeFile('/candidate.json', vmJson.value);
+          vmStatus.textContent = 'Executing...';
+          const res = await py.runPythonAsync(`
+import io, contextlib, importlib.util, sys
+sys.path.insert(0, '/')
+spec = importlib.util.spec_from_file_location('verify', '/verify.py')
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+buf = io.StringIO()
+rc = 0
+with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+    try:
+        rc = mod.main(${{cmdArgs}})
+    except SystemExit as e:
+        rc = int(e.code) if e.code is not None else 0
+f"exit={{rc}}\\n" + buf.getvalue()
+          `);
+          vmOut.textContent = res;
+          vmStatus.textContent = 'Done';
+        }} catch (err) {{
+          vmOut.textContent = String(err);
+          vmStatus.textContent = 'Error';
+        }}
+      }}
+
+      document.querySelectorAll('.verify-browser-btn').forEach(btn => {{
+        btn.addEventListener('click', () => {{
+          activePaper = btn.dataset.paperId;
+          vmTitle.textContent = `Verify in Browser — arXiv:${{btn.dataset.arxiv}} (${{activePaper}})`;
+          vmOut.textContent = 'Click "Run verify.py" (or "--self-test" to test the verifier directly).';
+          vmStatus.textContent = 'Ready';
+          modal.showModal();
+        }});
+      }});
+      document.getElementById('vm-close').addEventListener('click', () => modal.close());
+      document.getElementById('vm-run').addEventListener('click', () => runVerifier(false));
+      document.getElementById('vm-selftest').addEventListener('click', () => runVerifier(true));
     }})();
   </script>
 </body>
@@ -331,6 +556,11 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
         (site_dir / "papers.json", papers_json_new),
         (site_dir / ".nojekyll", ""),
     ]
+    for p in papers:
+        pid = p["id"]
+        vrel = p["verification"]["verifier"]
+        vsrc = root / "papers" / pid / vrel
+        targets.append((site_dir / "verifiers" / pid / "verify.py", vsrc.read_text(encoding="utf-8")))
 
     if check:
         stale = [str(p.relative_to(root)) for p, exp in targets if not p.is_file() or p.read_text(encoding="utf-8") != exp]
@@ -342,6 +572,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
 
     site_dir.mkdir(parents=True, exist_ok=True)
     for p, content in targets:
+        p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
     print(f"BUILT: README.md and site/ ({len(papers)} papers).")
     return 0
