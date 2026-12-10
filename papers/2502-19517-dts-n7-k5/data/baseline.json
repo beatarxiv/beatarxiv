@@ -1,0 +1,13 @@
+{
+  "problem": "difference triangle sets, minimise scope m(n,k)",
+  "n": 7,
+  "k": 5,
+  "scope": 112,
+  "previous_best_scope_quoted_by_paper": 113,
+  "witness_sha256": "dc6e76b5b4e691ce8b0bc545442b192f693d0e2d58690e5cc2b5df273091d964",
+  "witness_encoding": "ASCII text: each row without its leading zero, entries joined by ',', rows sorted in increasing order and joined by ';'",
+  "source": "Shehadeh, Kingsford, Kschischang, arXiv:2502.19517v2, Table I entry (n=7, k=5) and the (7,5) array in Appendix A",
+  "url": "https://arxiv.org/abs/2502.19517v2",
+  "pinned_as": "hash only: the paper's licence could not be read on 2026-12-10, so the array is not copied here",
+  "replayed": "2026-12-10: the printed array was transcribed from the HTML and the PDF (identical), matched the hash above, and verify.py found 105 distinct differences and scope 112"
+}

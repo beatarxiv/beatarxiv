@@ -1,0 +1,55 @@
+{
+  "rows": [
+    [
+      1,
+      3,
+      7,
+      12,
+      20
+    ],
+    [
+      10,
+      24,
+      39,
+      55,
+      73
+    ],
+    [
+      21,
+      43,
+      68,
+      91,
+      118
+    ],
+    [
+      26,
+      54,
+      84,
+      116,
+      149
+    ],
+    [
+      35,
+      71,
+      109,
+      150,
+      190
+    ],
+    [
+      37,
+      83,
+      125,
+      169,
+      221
+    ],
+    [
+      51,
+      104,
+      161,
+      217,
+      278
+    ]
+  ],
+  "source": "Made for this benchmark by a greedy construction (smallest next mark that repeats no difference). Not a record.",
+  "notes": "Format example. Scope 278; the paper baseline is 112."
+}

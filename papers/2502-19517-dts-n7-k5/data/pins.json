@@ -1,0 +1,7 @@
+{
+  "description": "SHA-256 pins for the (7,5) difference triangle set benchmark: the baseline record (scope and witness hash from arXiv:2502.19517v2) and a format-example witness.",
+  "files": {
+    "data/baseline.json": "65b62621e4134ecf9112092ac1d3f037a6e4c1665a8a94d05b8007396f3ce8c4",
+    "data/example_n7_k5.json": "9227aaa79be768ac2655a8ff97d925e08ff32f3317137843745e76dafc0aa220"
+  }
+}
