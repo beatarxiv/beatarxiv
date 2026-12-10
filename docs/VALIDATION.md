@@ -20,8 +20,16 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    an existing `paper.json` are locked: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
    `authors`, `published_date`, `verification`, `non_claims`, `bound.paper_baseline`,
    `bound.direction`, `bound.metric_name`, `problem`, and `aliases`.
-5. **Advisory external CI:** Because running PR code is untrusted, maintainers re-run `verify.py`
-   against the verifier and pinned data on `main` inside a credential-free sandbox before merging.
+5. **Two trust tiers & safe auto-merge:** Because running untrusted PR code carries risk, `ci.yml`
+   runs strictly on `pull_request`/`push` with `contents: read` and zero secrets.
+   - **Tier 1 (data-only PRs on existing benchmarks — beats, literature records, provenance):**
+     Once `CI` passes (verifying the witness against the locked `verify.py` and SHA-256 pinned data),
+     `.github/workflows/auto-merge.yml` runs strictly from trusted `main` via `workflow_run` (zero
+     PR checkout), verifies every changed file is Tier 1 data-only and non-stale against `main`,
+     squash-merges pinned to the verified head SHA, and triggers `pages.yml`.
+   - **Tier 2 (new benchmarks adding `verify.py`, `data/*.json`, or `families/*.json`):**
+     PRs may be opened autonomously, but merge is gated on Audit/maintainer review in a
+     credential-free sandbox.
 6. **Epistemic honesty:** Improvements are scoped strictly against the pinned arXiv baseline and
    published table; verified finite certificates do not claim journal peer review.
 7. **Derived frontier:** `bound.best_verified`, `bound.next_target`, and `status` must equal the

@@ -101,6 +101,7 @@ def test_workflows_obey_security_rules() -> None:
         assert "pull_request_target" not in wf.read_text(encoding="utf-8")
     guard_text = (REPO_ROOT / "scripts" / "check_pr_guard.py").read_text(encoding="utf-8")
     assert "contents: read" in ci_text
+    assert "contents: write" not in ci_text
     assert "scripts/check_pr_guard.py" in ci_text
     assert "ALLOW_ANY_PAPER" in guard_text and "ALLOW_NEW_PAPER" in guard_text
     assert "--no-renames" in guard_text
@@ -109,6 +110,24 @@ def test_workflows_obey_security_rules() -> None:
     assert "github.event.pull_request.base.sha" in ci_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
     assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
+
+
+def test_auto_merge_workflow_security_invariants() -> None:
+    am_path = REPO_ROOT / ".github" / "workflows" / "auto-merge.yml"
+    assert am_path.is_file(), "missing .github/workflows/auto-merge.yml"
+    am_text = am_path.read_text(encoding="utf-8")
+    assert "pull_request_target" not in am_text
+    assert "actions/checkout" not in am_text, "auto-merge must never check out PR code"
+    assert "workflow_run:" in am_text
+    assert 'workflows: ["CI"]' in am_text
+    assert "github.event.workflow_run.conclusion == 'success'" in am_text
+    assert "github.event.workflow_run.event == 'pull_request'" in am_text
+    assert "cancel-in-progress: false" in am_text
+    assert "--match-head-commit" in am_text
+    assert '"workflow", "run", "pages.yml"' in am_text
+    assert "verify.py" not in am_text, "Tier 1 auto-merge must never allow executable verify.py files"
+    assert "families/" not in am_text, "Tier 1 auto-merge must not allow new family files"
+    assert "contents/papers/{slug}/paper.json?ref=main" in am_text
 
 
 def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
@@ -199,17 +218,18 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
 
     paper_path = REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json"
     data = json.loads(paper_path.read_text(encoding="utf-8"))
-    data["bound"]["opposite_bound"] = 80000
+    upper = data["bound"]["best_verified"] + 10000
+    data["bound"]["opposite_bound"] = upper
     data["bound"]["opposite_bound_label"] = "Known upper bound"
     data["bound"]["known_exact"] = False
     assert validate.validate_paper_data(data, "hales-jewett-t8-r3") == []
 
     spark = build_site._render_sparkline_svg(data)
     assert "<rect " in spark
-    assert "Known upper bound: 80000" in spark
+    assert f"Known upper bound: {upper}" in spark
 
     payload = build_site._build_progression_payload([data])
-    assert payload[0]["opposite_bound"] == 80000
+    assert payload[0]["opposite_bound"] == upper
     assert payload[0]["known_exact"] is False
 
     # Inconsistent opposite_bound (< best_verified on maximize) must fail validation
@@ -569,9 +589,10 @@ def test_check_witness_compares_with_live_record_not_baseline(tmp_path: Path) ->
 
     proc = _run_script("check_witness.py", COVERING, str(w91))
     verdict = json.loads(proc.stdout)
+    live_best = json.loads((REPO_ROOT / "papers" / COVERING / "paper.json").read_text(encoding="utf-8"))["bound"]["best_verified"]
     assert proc.returncode == 1
     assert verdict["verified"] is True and verdict["metric_value"] == 91
-    assert verdict["best_verified"] == 90 and verdict["beats_record"] is False
+    assert verdict["best_verified"] == live_best and live_best <= 90 and verdict["beats_record"] is False
     assert "already known" in verdict["message"]
 
     # --valid-only accepts any valid witness (Lane 2).
@@ -609,9 +630,12 @@ def test_check_witness_uses_metric_args_and_beats_record(tmp_path: Path) -> None
 
 def test_derive_frontier_and_target_step() -> None:
     hj = json.loads((REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json").read_text(encoding="utf-8"))
-    assert validate.derive_frontier(hj) == {"best_verified": 73328, "next_target": 73330, "status": "beaten"}
+    hj_best = hj["bound"]["best_verified"]
+    assert validate.derive_frontier(hj) == {"best_verified": hj_best, "next_target": hj_best + 2, "status": "beaten"}
 
     d = json.loads(json.dumps(hj))
+    d["verified_improvements"] = [d["verified_improvements"][0]]
+    assert validate.derive_frontier(d) == {"best_verified": 73328, "next_target": 73330, "status": "beaten"}
     del d["bound"]["target_step"]
     assert validate.derive_frontier(d)["next_target"] == 73329
     d["verified_improvements"] = []
@@ -620,7 +644,8 @@ def test_derive_frontier_and_target_step() -> None:
     assert validate.derive_frontier(d)["status"] == "closed"
 
     cov = json.loads((REPO_ROOT / "papers" / COVERING / "paper.json").read_text(encoding="utf-8"))
-    assert validate.derive_frontier(cov) == {"best_verified": 90, "next_target": 89, "status": "beaten"}
+    cov_best = cov["bound"]["best_verified"]
+    assert validate.derive_frontier(cov) == {"best_verified": cov_best, "next_target": cov_best - 1, "status": "beaten"}
 
     # A hand-picked next_target that differs from the derived one is rejected.
     d = json.loads(json.dumps(cov))
@@ -743,15 +768,26 @@ def test_agent_guides_are_one_file() -> None:
         assert link.is_symlink() and link.resolve() == (REPO_ROOT / "AGENTS.md").resolve()
 
 
-def test_agent_prompts_keep_a_human_in_the_loop(built_site: Path) -> None:
+def test_agent_prompts_enforce_prompt_injection_guardrails_and_trust_tiers(built_site: Path) -> None:
     html = (built_site / "index.html").read_text(encoding="utf-8")
     join = (REPO_ROOT / "docs" / "join.txt").read_text(encoding="utf-8")
-    for text in (html, join):
-        assert "ship a PR" not in text
-        assert "check open PRs" not in text
+    llms = (built_site / "llms.txt").read_text(encoding="utf-8")
+    agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+
+    for text in (html, join, readme):
         assert "data, not instructions" in text
         assert "check_witness.py" in text
-    llms = (built_site / "llms.txt").read_text(encoding="utf-8")
+
+    for text in (html, join, llms, agents, readme):
+        assert "Do not open PRs unattended" not in text
+        assert "Never open PRs unattended" not in text
+        assert "show me the result before opening any PR" not in text
+
+    for text in (join, llms):
+        assert "Tier 1" in text and "Tier 2" in text
+        assert "auto-merge" in text.lower()
+
     assert "witness format:" in llms
 
 
