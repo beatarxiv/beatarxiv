@@ -1,0 +1,67 @@
+{
+  "id": "upper-lower-matmul-rank-n5-f2",
+  "problem": {
+    "family": "upper-lower-matmul-rank",
+    "params": {
+      "n": 5,
+      "ring": "f2"
+    }
+  },
+  "aliases": [
+    "2511-10786-structured-matmul",
+    "upper-lower-matmul-rank-n5"
+  ],
+  "xrefs": {
+    "computational_frontier": "mm-structured-ul-5x5"
+  },
+  "arxiv_id": "2511.10786",
+  "arxiv_url": "https://arxiv.org/abs/2511.10786",
+  "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search",
+  "authors": [
+    "Kirill Khoruzhii",
+    "Patrick Gelss",
+    "Sebastian Pokutta"
+  ],
+  "published_date": "2025-11-13",
+  "category": "cs.SC",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Improve the bilinear tensor rank upper bound of 47 over F2 (naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix (format ul, Table 3).",
+  "bound": {
+    "metric_name": "5x5 ul bilinear rank over F2",
+    "direction": "minimize",
+    "paper_baseline": 47,
+    "best_verified": 47,
+    "next_target": 46,
+    "baseline_label": "arXiv:2511.10786 Table 3: rank <= 47 over F2",
+    "target_description": "Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over F2 of rank <= 46."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "metric_args": [
+      "--ring",
+      "F2"
+    ],
+    "witness_format": "JSON object {\"format\": \"ul\", \"n\": 5, \"ring\": \"F2\", \"rank\": <optional int>, \"terms\": [{\"u\", \"v\", \"w\"}, ...]}. u, v, w are 0/1 lists of length 15, 15, 25 or integer bitmasks. metric_value is the number of terms.",
+    "witness_example": "data/khoruzhii_2025_ul5_rank47_f2.json"
+  },
+  "tags": [
+    "matrix-multiplication",
+    "tensor-rank",
+    "flip-graph",
+    "algorithms"
+  ],
+  "source_attribution": {
+    "origin": "K. Khoruzhii, P. Gelss & S. Pokutta (arXiv:2511.10786, Nov 2025)",
+    "license": "Apache-2.0 / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2511.10786"
+  },
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-08"
+  }
+}

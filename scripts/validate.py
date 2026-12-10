@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import schema_lite
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = REPO_ROOT / "schemas" / "paper.schema.json"
 PROFILE_SCHEMA_PATH = REPO_ROOT / "schemas" / "profile.schema.json"
@@ -25,6 +27,7 @@ def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
     props = schema["properties"]
     return {
         "statuses": set(props["status"]["enum"]),
+        "difficulties": set(props["difficulty"]["enum"]),
         "directions": set(props["bound"]["properties"]["direction"]["enum"]),
         "verif_kinds": set(props["verification"]["properties"]["kind"]["enum"]),
     }
@@ -42,6 +45,7 @@ def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pat
 
 _ENUMS = _load_schema_enums()
 VALID_STATUSES = _ENUMS["statuses"]
+VALID_DIFFICULTIES = _ENUMS["difficulties"]
 VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
 PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS = _load_profile_rules()
@@ -52,6 +56,7 @@ ARXIV_URL_RE = re.compile(r"^https://arxiv\.org/abs/[0-9]{4}\.[0-9]{4,5}(v[0-9]+
 CAT_RE = re.compile(r"^[a-z-]+(\.[A-Za-z-]+)?$")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 URL_RE = re.compile(r"^https?://\S+$")
+HTTPS_URL_RE = re.compile(r"^https://\S+$")
 DOI_RE = re.compile(r"^10\.[0-9]{4,9}/\S+$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -90,7 +95,8 @@ def _safe_relpath(rel: str, pdir: Path) -> Path | None:
     return resolved
 
 
-def validate_paper_data(data: Any, expected_id: str) -> list[str]:
+def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool = True) -> list[str]:
+    """Validate a paper record. With check_frontier_fields=False, skip check_frontier."""
     if not isinstance(data, dict):
         return ["root must be a JSON object"]
 
@@ -100,9 +106,9 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         "source_attribution", "verified_improvements",
     }
     allowed = required | {
-        "arxiv_id", "arxiv_url", "primary_doi", "sources",
+        "arxiv_id", "arxiv_url", "primary_doi", "difficulty", "sources",
         "literature_records", "non_claims", "scouted_by",
-        "formalized_by", "audited_by",
+        "formalized_by", "audited_by", *IDENTITY_FIELDS,
     }
     errors: list[str] = []
 
@@ -150,6 +156,10 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
     if data.get("status") not in VALID_STATUSES:
         errors.append(f"invalid status: {data.get('status')!r}")
 
+    diff = data.get("difficulty")
+    if diff is not None and (not isinstance(diff, str) or diff not in VALID_DIFFICULTIES):
+        errors.append(f"invalid difficulty: {diff!r} (expected one of {sorted(VALID_DIFFICULTIES)})")
+
     summary = data.get("summary")
     if not isinstance(summary, str) or not (20 <= len(summary) <= 500):
         errors.append("summary must be 20..500 chars")
@@ -159,9 +169,12 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         errors.append("bound must be an object")
     else:
         b_req = {"metric_name", "direction", "paper_baseline", "best_verified", "next_target", "baseline_label", "target_description"}
-        b_all = b_req | {"opposite_bound", "opposite_bound_label", "known_exact"}
+        b_all = b_req | {"opposite_bound", "opposite_bound_label", "known_exact", "target_step"}
         if not b_req.issubset(bound.keys()) or not set(bound.keys()).issubset(b_all):
-            errors.append(f"bound keys must include {sorted(b_req)} (optional: opposite_bound, opposite_bound_label, known_exact)")
+            errors.append(
+                f"bound keys must include {sorted(b_req)} "
+                f"(optional: {sorted(b_all - b_req)})"
+            )
         else:
             if bound["direction"] not in VALID_DIRECTIONS:
                 errors.append(f"bound.direction invalid: {bound['direction']!r}")
@@ -186,13 +199,16 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
                 errors.append("bound.opposite_bound_label invalid")
             if bound.get("known_exact") is not None and not isinstance(bound["known_exact"], bool):
                 errors.append("bound.known_exact must be a boolean")
+            step = bound.get("target_step")
+            if step is not None and (not _is_num(step) or step <= 0):
+                errors.append("bound.target_step must be a positive number")
 
     verif = data.get("verification")
     if not isinstance(verif, dict):
         errors.append("verification must be an object")
     else:
         v_req = {"kind", "verifier"}
-        v_all = v_req | {"pins", "metric_args"}
+        v_all = v_req | {"pins", "metric_args", "witness_format", "witness_example"}
         if not v_req.issubset(verif.keys()) or not set(verif.keys()).issubset(v_all):
             errors.append("verification has invalid keys")
         margs = verif.get("metric_args")
@@ -206,6 +222,12 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
             errors.append(f"verification.verifier invalid: {verif.get('verifier')!r}")
         if verif.get("pins") is not None and (not isinstance(verif["pins"], str) or not JSON_PATH_RE.match(verif["pins"])):
             errors.append(f"verification.pins invalid: {verif.get('pins')!r}")
+        wfmt = verif.get("witness_format")
+        if wfmt is not None and (not isinstance(wfmt, str) or not (10 <= len(wfmt) <= 400)):
+            errors.append("verification.witness_format must be a 10..400 char string")
+        wex = verif.get("witness_example")
+        if wex is not None and (not isinstance(wex, str) or not JSON_PATH_RE.match(wex)):
+            errors.append(f"verification.witness_example invalid: {wex!r}")
 
     tags = data.get("tags")
     if not isinstance(tags, list) or not (1 <= len(tags) <= 10) or len(set(tags)) != len(tags) or any(not isinstance(t, str) or not TAG_RE.match(t) for t in tags):
@@ -273,7 +295,7 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
                 errors.append(f"verified_improvements[{idx}] must be an object")
                 continue
             r_k = {"contributor", "handle", "date", "metric_value", "summary"}
-            a_k = r_k | {"model", "artifact", "doi", "pr_url"}
+            a_k = r_k | {"model", "artifact", "doi", "pr_url", "code_url"}
             if not r_k.issubset(item.keys()) or not set(item.keys()).issubset(a_k):
                 errors.append(f"verified_improvements[{idx}] has invalid keys")
             if not _is_num(item.get("metric_value")):
@@ -284,12 +306,172 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
                 errors.append(f"verified_improvements[{idx}].doi invalid")
             if item.get("pr_url") is not None and (not isinstance(item["pr_url"], str) or not URL_RE.match(item["pr_url"])):
                 errors.append(f"verified_improvements[{idx}].pr_url invalid")
+            if item.get("code_url") is not None and (not isinstance(item["code_url"], str) or not HTTPS_URL_RE.match(item["code_url"])):
+                errors.append(f"verified_improvements[{idx}].code_url must be an https:// URL")
             if not isinstance(item.get("artifact"), str):
                 errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
 
-    if not errors:
+    errors.extend(validate_identity_fields(data))
+
+    if not errors and check_frontier_fields:
         errors.extend(check_frontier(data))
     return errors
+
+
+# --- Problem identity (RFC 0002) -------------------------------------------------
+
+# Fields checked against their paper.schema.json subschemas by schema_lite.
+IDENTITY_FIELDS = ("problem", "aliases", "xrefs", "first_stated_in", "relations")
+
+
+def validate_identity_fields(data: dict[str, Any], schema_dir: Path = SCHEMA_PATH.parent) -> list[str]:
+    """Validate the identity fields of one paper record against the paper schema."""
+    schema = schema_lite.load_schema("paper.schema.json", str(schema_dir))
+    errors: list[str] = []
+    if "problem" not in data:
+        errors.append("missing problem (family + params); see docs/rfcs/0002-problem-identity.md")
+    for field in IDENTITY_FIELDS:
+        if field in data:
+            errors.extend(schema_lite.validate(data[field], schema["properties"][field], field, schema, str(schema_dir)))
+    return errors
+
+
+def _is_string_param(p: dict[str, Any]) -> bool:
+    return p.get("type") == "string" or "enum" in p
+
+
+def derive_problem_id(problem: dict[str, Any], family: dict[str, Any]) -> str:
+    """<family>-<name><int>-<enum>... in the family's declared parameter order."""
+    parts = [family["family"]]
+    for p in family["params"]:
+        val = problem["params"][p["name"]]
+        parts.append(str(val) if _is_string_param(p) else f"{p['name']}{val}")
+    return "-".join(parts)
+
+
+def msc_ancestors(code: str) -> list[str]:
+    """MSC2020 hierarchy is positional: 05D10 -> 05Dxx -> 05-XX."""
+    if code.endswith("-XX"):
+        return []
+    top = f"{code[:2]}-XX"
+    if code[2] == "-" or code.endswith("xx"):
+        return [top]
+    return [f"{code[:3]}xx", top]
+
+
+def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Load and validate families/<family>.json files."""
+    schema_dir = str(root / "schemas")
+    schema = schema_lite.load_schema("family.schema.json", schema_dir)
+    families: dict[str, dict[str, Any]] = {}
+    errors: list[str] = []
+    for path in sorted((root / "families").glob("*.json")):
+        rel = path.relative_to(root)
+        try:
+            fam = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: invalid JSON ({exc})")
+            continue
+        errs = schema_lite.validate(fam, schema, "", schema, schema_dir)
+        if not errs and fam["family"] != path.stem:
+            errs.append(f"family {fam['family']!r} does not match file name")
+        if not errs:
+            int_params = {p["name"] for p in fam["params"] if not _is_string_param(p)}
+            for idx, c in enumerate(fam.get("constraints") or []):
+                if c["param"] not in int_params or c["of"] not in int_params:
+                    errs.append(f"constraints[{idx}] must reference integer params in {sorted(int_params)}")
+        errors.extend(f"{rel}: {e}" for e in errs)
+        if not errs:
+            families[fam["family"]] = fam
+    return families, errors
+
+
+def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[str, Any]]) -> list[str]:
+    """Cross-benchmark identity checks.
+
+    papers maps folder name to paper record. Checks that each id is derived from its
+    problem, that ids and aliases are globally unique, that each outside identifier names
+    at most one benchmark, and that relations point at existing benchmarks.
+    """
+    errors: list[str] = []
+    owner: dict[str, str] = {}  # id or alias -> folder
+    for folder, data in papers.items():
+        prob = data.get("problem")
+        if not isinstance(prob, dict):
+            continue
+        fam = families.get(prob.get("family"))
+        if fam is None:
+            errors.append(f"{folder}: unknown problem family {prob.get('family')!r} (add families/<family>.json)")
+            continue
+        want = [p["name"] for p in fam["params"]]
+        params = prob.get("params", {})
+        if sorted(params) != sorted(want):
+            errors.append(f"{folder}: params {sorted(params)} must be exactly {want} for family {fam['family']!r}")
+            continue
+        param_type_err = False
+        for p in fam["params"]:
+            val = params[p["name"]]
+            if _is_string_param(p):
+                if not isinstance(val, str) or ("enum" in p and val not in p["enum"]):
+                    errors.append(f"{folder}: param {p['name']}={val!r} must be one of {p.get('enum')}")
+                    param_type_err = True
+            else:
+                if not (isinstance(val, int) and not isinstance(val, bool)):
+                    errors.append(f"{folder}: param {p['name']}={val!r} must be an integer")
+                    param_type_err = True
+                    continue
+                if "minimum" in p and val < p["minimum"]:
+                    errors.append(f"{folder}: param {p['name']}={val} is below its minimum {p['minimum']}")
+                parity = p.get("parity")
+                if parity == "even" and val % 2 != 0:
+                    errors.append(f"{folder}: param {p['name']}={val} must be even (normalized)")
+                elif parity == "odd" and val % 2 == 0:
+                    errors.append(f"{folder}: param {p['name']}={val} must be odd (normalized)")
+        if not param_type_err:
+            for c in fam.get("constraints") or []:
+                lhs, rhs = params[c["param"]], params[c["of"]]
+                kind = c["kind"]
+                ok = (lhs <= rhs) if kind == "lte" else (lhs < rhs) if kind == "lt" else (2 * lhs <= rhs)
+                if not ok:
+                    note = f" ({c['note']})" if c.get("note") else ""
+                    errors.append(
+                        f"{folder}: param {c['param']}={lhs} violates constraint {kind} {c['of']}={rhs}{note}"
+                    )
+        derived = derive_problem_id(prob, fam)
+        if data.get("id") != derived:
+            errors.append(f"{folder}: id {data.get('id')!r} must be the derived problem id {derived!r}")
+        for name in [data.get("id"), *data.get("aliases", [])]:
+            if name in owner and owner[name] != folder:
+                errors.append(f"{folder}: id or alias {name!r} is already used by {owner[name]}")
+            owner.setdefault(name, folder)
+
+    seen_xref: dict[tuple[str, str], str] = {}
+    for folder, data in papers.items():
+        for key, value in (data.get("xrefs") or {}).items():
+            other = seen_xref.setdefault((key, value), folder)
+            if other != folder:
+                errors.append(f"{folder}: xrefs.{key}={value!r} already names {other}; one outside id, one benchmark")
+        for idx, rel in enumerate(data.get("relations") or []):
+            target = owner.get(rel.get("target"))
+            if target is None:
+                errors.append(f"{folder}: relations[{idx}].target {rel.get('target')!r} is not a known benchmark")
+            elif target == folder:
+                errors.append(f"{folder}: relations[{idx}] points at itself")
+    return errors
+
+
+def resolve_paper_id(root: Path, name: str) -> str | None:
+    """Map a benchmark id or a former id (alias) to the current folder name."""
+    if ID_RE.match(name) and (root / "papers" / name / "paper.json").is_file():
+        return name
+    for pjson in sorted((root / "papers").glob("*/paper.json")):
+        try:
+            data = json.loads(pjson.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if name in (data.get("aliases") or []):
+            return pjson.parent.name
+    return None
 
 
 def _better(direction: str, a: float, b: float) -> bool:
@@ -297,12 +479,49 @@ def _better(direction: str, a: float, b: float) -> bool:
     return a > b if direction == "maximize" else a < b
 
 
-def check_frontier(data: dict[str, Any]) -> list[str]:
-    """Check that the published frontier follows from the recorded results.
+def derive_frontier(data: dict[str, Any]) -> dict[str, Any]:
+    """Derive best_verified, next_target and status from the recorded results.
 
-    best_verified must equal the best of paper_baseline, literature_records and
-    verified_improvements; status and next_target must agree with it; and each
-    verified improvement must strictly beat every result recorded before its date.
+    best_verified is the best of paper_baseline, literature_records and
+    verified_improvements. next_target is best_verified moved by bound.target_step
+    (default 1) in the bound's direction. status is "beaten" once best_verified
+    differs from the baseline, "open" otherwise; a "closed" status is kept.
+    """
+    b = data["bound"]
+    direction = b["direction"]
+    base = b["paper_baseline"]
+    best = base
+    for rec in [*(data.get("literature_records") or []), *(data.get("verified_improvements") or [])]:
+        if _better(direction, rec["metric_value"], best):
+            best = rec["metric_value"]
+    step = b.get("target_step", 1)
+    next_target = best + step if direction == "maximize" else best - step
+    if data.get("status") == "closed":
+        status = "closed"
+    else:
+        status = "beaten" if best != base else "open"
+    return {"best_verified": best, "next_target": next_target, "status": status}
+
+
+def apply_frontier(data: dict[str, Any]) -> bool:
+    """Write the derived frontier into a paper record. Returns True if anything changed."""
+    want = derive_frontier(data)
+    b = data["bound"]
+    changed = (b["best_verified"], b["next_target"], data["status"]) != (
+        want["best_verified"], want["next_target"], want["status"]
+    )
+    b["best_verified"] = want["best_verified"]
+    b["next_target"] = want["next_target"]
+    data["status"] = want["status"]
+    return changed
+
+
+def check_frontier(data: dict[str, Any]) -> list[str]:
+    """Check that the published frontier equals the one derived from the records.
+
+    See derive_frontier. Also, each verified improvement must strictly beat every
+    result recorded on or before its date. `scripts/sync_frontier.py` fixes the
+    derived fields in place.
     """
     b = data["bound"]
     direction = b["direction"]
@@ -311,17 +530,17 @@ def check_frontier(data: dict[str, Any]) -> list[str]:
     imps = data.get("verified_improvements") or []
     errs: list[str] = []
 
-    best = base
-    for rec in [*lit, *imps]:
-        if _better(direction, rec["metric_value"], best):
-            best = rec["metric_value"]
-    if b["best_verified"] != best:
-        errs.append(f"bound.best_verified {b['best_verified']} != best recorded value {best}")
-    if not _better(direction, b["next_target"], best):
-        errs.append(f"bound.next_target {b['next_target']} must strictly beat best_verified {best}")
-    beaten = best != base
-    if data["status"] != "closed" and (data["status"] == "beaten") != beaten:
-        errs.append(f"status {data['status']!r} disagrees with frontier (baseline {base}, best {best})")
+    want = derive_frontier(data)
+    hint = " (run scripts/sync_frontier.py)"
+    if b["best_verified"] != want["best_verified"]:
+        errs.append(f"bound.best_verified {b['best_verified']} != best recorded value {want['best_verified']}{hint}")
+    if b["next_target"] != want["next_target"]:
+        errs.append(
+            f"bound.next_target {b['next_target']} != best_verified moved by target_step "
+            f"({want['next_target']}){hint}"
+        )
+    if data["status"] != want["status"]:
+        errs.append(f"status {data['status']!r} disagrees with frontier (baseline {base}, best {want['best_verified']}){hint}")
 
     for idx, imp in enumerate(imps):
         prior = base
@@ -366,17 +585,52 @@ def parse_verifier_metric(output: str) -> tuple[Any, str]:
 
 
 def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
-    """Compare a verified candidate's metric_value against live best_verified."""
-    bound = paper_data["bound"]
-    direction = bound["direction"]
-    best = bound["best_verified"]
-    if direction == "maximize":
-        if metric_value > best:
-            return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
-        return False, f"Valid witness ({metric_value}), but {best} is already known."
-    if metric_value < best:
+    """Compare a verified candidate's metric_value against the live record.
+
+    The live record is derived from the recorded results (derive_frontier), so a
+    stale hand-edited best_verified cannot make a non-improvement look like a beat.
+    """
+    best = derive_frontier(paper_data)["best_verified"]
+    if _better(paper_data["bound"]["direction"], metric_value, best):
         return True, f"Valid witness ({metric_value}) strictly beats current best ({best})."
     return False, f"Valid witness ({metric_value}), but {best} is already known."
+
+
+def check_witness(pdir: Path, witness: Path, timeout: int = 60) -> dict[str, Any]:
+    """Run a paper's verifier on a witness and compare the result with the live record.
+
+    Returns a verdict dict: verified, metric_value, best_verified, beats_record, message.
+    """
+    data = json.loads((pdir / "paper.json").read_text(encoding="utf-8"))
+    verif = data["verification"]
+    vpath = _safe_relpath(verif["verifier"], pdir)
+    best = derive_frontier(data)["best_verified"]
+    verdict: dict[str, Any] = {
+        "paper": data["id"],
+        "metric_name": data["bound"]["metric_name"],
+        "direction": data["bound"]["direction"],
+        "verified": False,
+        "metric_value": None,
+        "best_verified": best,
+        "beats_record": False,
+    }
+    if vpath is None or not vpath.is_file():
+        verdict["message"] = f"missing verifier {verif['verifier']!r}"
+        return verdict
+    rc, out, timed_out = run_verifier(vpath, pdir, [*verif.get("metric_args", []), str(witness.resolve())], timeout)
+    if timed_out:
+        verdict["message"] = f"verifier timed out after {timeout}s"
+        return verdict
+    if rc != 0:
+        verdict["message"] = f"verifier rejected the witness: {out}"
+        return verdict
+    value, reason = parse_verifier_metric(out)
+    if reason:
+        verdict["message"] = reason
+        return verdict
+    beats, message = check_frontier_submission(data, value)
+    verdict.update(verified=True, metric_value=value, beats_record=beats, message=message)
+    return verdict
 
 
 def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
@@ -485,6 +739,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
         errors.append("no paper directories found under papers/")
 
     seen_ids: set[str] = set()
+    loaded: dict[str, dict[str, Any]] = {}
     for pdir in paper_dirs:
         pjson = pdir / "paper.json"
         readme = pdir / "README.md"
@@ -501,6 +756,8 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
         for err in validate_paper_data(data, pdir.name):
             errors.append(f"{pjson.relative_to(root)}: {err}")
+        if isinstance(data, dict):
+            loaded[pdir.name] = data
 
         pid = data.get("id")
         if isinstance(pid, str):
@@ -527,6 +784,17 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             errors.extend(check_pins_file(pdir, pins_rel))
 
         metric_args = verif.get("metric_args") if isinstance(verif.get("metric_args"), list) else []
+        wex = verif.get("witness_example")
+        if verif.get("kind") == "executable-verifier" and not (isinstance(wex, str) and verif.get("witness_format")):
+            errors.append(f"{pdir.relative_to(root)}: executable verifiers need verification.witness_format and witness_example")
+        if isinstance(wex, str):
+            wpath = _safe_relpath(wex, pdir)
+            if wpath is None or not wpath.is_file():
+                errors.append(f"{pdir.relative_to(root)}: missing witness_example {wex}")
+            elif run_verifiers and vpath is not None and vpath.is_file():
+                rc, out, timed_out = run_verifier(vpath, pdir, [*metric_args, str(wpath)], timeout=60)
+                if timed_out or rc != 0 or parse_verifier_metric(out)[1]:
+                    errors.append(f"{pdir.relative_to(root)}: verifier does not accept witness_example {wex}: {out}")
         for item in list(data.get("verified_improvements", [])) + list(data.get("literature_records", [])):
             art = item.get("artifact")
             if not isinstance(art, str):
@@ -551,6 +819,10 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                 errors.append(
                     f"{pdir.relative_to(root)}: artifact {art} verified {verified_value} != claimed {item.get('metric_value')}"
                 )
+
+    families, fam_errors = load_families(root)
+    errors.extend(fam_errors)
+    errors.extend(check_identity(loaded, families))
 
     profiles_dir = root / "profiles"
     if profiles_dir.is_dir():

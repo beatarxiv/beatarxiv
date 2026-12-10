@@ -1,0 +1,101 @@
+{
+  "id": "matmul-rank-z-m3-n3-p3",
+  "problem": {
+    "family": "matmul-rank-z",
+    "params": {
+      "m": 3,
+      "n": 3,
+      "p": 3
+    }
+  },
+  "xrefs": {
+    "computational_frontier": "mm-rank-3x3-int"
+  },
+  "arxiv_id": "2510.19787",
+  "arxiv_url": "https://arxiv.org/abs/2510.19787",
+  "title": "Exploring the Meta Flip Graph for Matrix Multiplication",
+  "authors": [
+    "Manuel Kauers",
+    "Isaac Wood"
+  ],
+  "published_date": "2025-10-22",
+  "category": "cs.SC",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Improve the exact noncommutative bilinear rank upper bound of 23 over Z for multiplying two 3x3 matrices (<3, 3, 3>), first achieved by Laderman (1976) and still open fifty years later despite large-scale flip-graph exploration.",
+  "bound": {
+    "metric_name": "3x3 matrix multiplication bilinear rank over Z",
+    "direction": "minimize",
+    "paper_baseline": 23,
+    "best_verified": 23,
+    "next_target": 22,
+    "baseline_label": "Laderman (1976) / arXiv:2510.19787: R_Z(<3,3,3>) <= 23",
+    "target_description": "Exhibit an exact integer bilinear decomposition of 3x3 matrix multiplication of rank <= 22.",
+    "opposite_bound": 19,
+    "opposite_bound_label": "Blaeser (2003): R(<3,3,3>) >= 19 over any field"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"format\": [3, 3, 3], \"ring\": \"Z\", \"rank\": <optional int>, \"terms\": [{\"u\": [9 ints], \"v\": [9 ints], \"w\": [9 ints]}, ...]}. metric_value is the number of terms.",
+    "witness_example": "data/baseline_rank23.json"
+  },
+  "non_claims": [
+    "This benchmark tests exact bilinear rank over the integers Z; decompositions over F_2 or approximate border-rank schemes do not qualify.",
+    "A machine-verified finite witness certifies the upper bound R_Z(<3,3,3>) <= r but does not constitute journal peer review or establish optimality."
+  ],
+  "tags": [
+    "matrix-multiplication",
+    "tensor-rank",
+    "bilinear-complexity",
+    "flip-graph",
+    "frontier"
+  ],
+  "source_attribution": {
+    "origin": "M. Kauers & I. Wood (arXiv:2510.19787, Oct 2025); Laderman (1976)",
+    "license": "Apache-2.0 / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2510.19787"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Kauers & Wood (2025), Exploring the Meta Flip Graph for Matrix Multiplication",
+      "url": "https://arxiv.org/abs/2510.19787",
+      "arxiv_id": "2510.19787"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Kauers, Moosbauer & Wood (2026), Exploiting the Structure in Tensor Decompositions for Matrix Multiplication",
+      "url": "https://arxiv.org/abs/2602.11041",
+      "arxiv_id": "2602.11041"
+    },
+    {
+      "kind": "journal",
+      "label": "J. D. Laderman (1976), A noncommutative algorithm for multiplying 3x3 matrices using 23 multiplications, Bull. AMS 82(1):126-128",
+      "url": "https://doi.org/10.1090/S0002-9904-1976-13988-2",
+      "doi": "10.1090/S0002-9904-1976-13988-2"
+    }
+  ],
+  "first_stated_in": {
+    "citation": "J. D. Laderman, A noncommutative algorithm for multiplying 3x3 matrices using 23 multiplications, Bull. AMS 82(1):126-128 (1976)",
+    "year": 1976,
+    "doi": "10.1090/S0002-9904-1976-13988-2",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  },
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  }
+}
