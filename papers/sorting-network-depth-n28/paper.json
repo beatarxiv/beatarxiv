@@ -1,0 +1,79 @@
+{
+  "id": "sorting-network-depth-n28",
+  "problem": {
+    "family": "sorting-network-depth",
+    "params": {
+      "n": 28
+    }
+  },
+  "arxiv_id": "2511.04107",
+  "arxiv_url": "https://arxiv.org/abs/2511.04107",
+  "title": "Depth-13 Sorting Networks for 28 Channels",
+  "authors": [
+    "Chengu Wang"
+  ],
+  "published_date": "2025-11-06",
+  "category": "cs.DS",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Beat the depth-13 sorting network on 28 channels of Wang (arXiv:2511.04107, Theorem 1; previous upper bound 14, lower bound 10) by exhibiting a 28-channel comparator network of parallel depth at most 12 that sorts every input.",
+  "bound": {
+    "metric_name": "28-channel sorting network parallel depth",
+    "direction": "minimize",
+    "paper_baseline": 13,
+    "best_verified": 13,
+    "next_target": 12,
+    "baseline_label": "Wang (arXiv:2511.04107, Theorem 1): D(28) <= 13 (previous upper bound 14)",
+    "target_description": "Exhibit a 28-channel sorting network of parallel depth at most 12.",
+    "opposite_bound": 10,
+    "opposite_bound_label": "Codish et al. (2019), as cited in arXiv:2511.04107 Table 1: D(28) >= 10"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 28, \"layers\": [[[u, v], ...], ...]} where each layer lists disjoint comparator pairs 0 <= u < v < 28. metric_value is the number of layers.",
+    "witness_example": "data/wang_n28_depth13.json"
+  },
+  "non_claims": [
+    "The verifier checks parallel depth only, not total comparator count (size).",
+    "The 27-channel corollary of the same paper is not tracked here. The lower bound D(28) >= 10 is quoted from the paper's Table 1 and was not re-derived.",
+    "A verified witness certifies an upper bound by the 0-1 principle and does not replace peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "sorting-networks",
+    "parallel-depth",
+    "comparator-networks",
+    "algorithms",
+    "frontier"
+  ],
+  "source_attribution": {
+    "origin": "C. Wang (arXiv:2511.04107, Nov 2025), Theorem 1; network from the author's repository (commit 41950ab)",
+    "license": "MIT (network data); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2511.04107"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Wang, Depth-13 Sorting Networks for 28 Channels (arXiv:2511.04107)",
+      "url": "https://arxiv.org/abs/2511.04107",
+      "arxiv_id": "2511.04107"
+    },
+    {
+      "kind": "other",
+      "label": "Author's repository (MIT), paper/n28d13.txt",
+      "url": "https://github.com/wcgbg/sorting-network-n28d13"
+    }
+  ],
+  "verified_improvements": []
+}
