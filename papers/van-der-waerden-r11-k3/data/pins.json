@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 11-coloring of {1..1193} avoiding monochromatic 3-term arithmetic progressions from arXiv:2611.22205v1 (author's certificate repository, MIT).",
+  "files": {
+    "data/mouhib_2026_w11_3_1193.json": "3045a00f83291ca01ddb44246b5de30fd8e89ceb6322d21a1d4c02c5dfc0a720"
+  }
+}
