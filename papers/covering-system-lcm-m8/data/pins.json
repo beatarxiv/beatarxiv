@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned distinct covering system with minimum modulus 8 and LCM 20160 from arXiv:2611.01282v1.",
+  "files": {
+    "data/zhang_2026_m8_lcm20160.json": "6e92b896b08f6f918b2146778b3670d4733f2cd39da5a23c3b6ef7901aab9e56"
+  }
+}

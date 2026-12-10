@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 13-AND Boolean circuit for 5-term binary polynomial multiplication over F_2.",
+  "files": {
+    "data/baseline_and13.json": "4c0dadc8742fe2adb6fe349f560e2bd44eeaf74f9b004378ada46442a7833557"
+  }
+}

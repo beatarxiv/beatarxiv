@@ -5,7 +5,7 @@
 
 ## 1. Problem-First Frontier & Multi-Source Provenance
 
-Every benchmark under `papers/<id>/paper.json` defines a stable problem ID, exact mathematical specification, and an explicit scalar bound in `bound`:
+Every benchmark under `papers/<id>/paper.json` defines a stable problem ID (derived from a family plus parameters; see [RFC 0002](0002-problem-identity.md)), exact mathematical specification, and an explicit scalar bound in `bound`:
 
 - **No arXiv gatekeeper:** `arxiv_id` / `arxiv_url` are optional. Problems may be anchored by `arxiv_id`, `primary_doi` (Zenodo, journal, conference), or `sources` (`arxiv`, `zenodo`, `doi`, `journal`, `preprint`, `oeis`, `other`) alongside `source_attribution`.
 - `direction`: `"maximize"` (lower bounds, code sizes, capacities) or `"minimize"` (upper bounds, algorithm ranks, sequence lengths, circuit depth/size).
@@ -40,5 +40,6 @@ Contributors may add `profiles/<handle>.json` conforming to `schemas/profile.sch
 ## 5. Zero-Trust Verification Boundary
 
 - Every `verify.py` must use Python 3.10+ stdlib only, exact arithmetic, no `assert`-based validation (tested under `python3 -O`), and `--self-test` with negative controls.
-- `scripts/validate.py --verifiers` checks schema validity, SHA-256 `data/pins.json` integrity, `--self-test`, and replays every `verified_improvements[*].artifact` file.
-- `.github/workflows/ci.yml` runs `scripts/check_pr_guard.py` (`protected-paths-guard`) before `validate-and-test`, blocking external PRs from altering infrastructure scripts, schemas, docs, existing `verify.py` files, `data/**`, or immutable `paper.json` contract fields (`arxiv_id`, `arxiv_url`, `verification`, `non_claims`).
+- `scripts/validate.py --verifiers` checks schema validity, SHA-256 `data/pins.json` integrity, `--self-test`, replays every `verified_improvements[*].artifact`, `literature_records[*].artifact` and `verification.witness_example`, and requires `best_verified`, `next_target` and `status` to equal the values derived from the records (`scripts/sync_frontier.py` writes them; `bound.target_step` sets the gap to `next_target`).
+- Witness validity (`verify.py`) stays separate from the live frontier comparison: `scripts/check_witness.py` runs the verifier and compares `metric_value` with the derived record. A verifier's `--require-improvement` flag only compares with the pinned paper baseline.
+- `.github/workflows/ci.yml` runs `scripts/check_pr_guard.py` (`protected-paths-guard`) from the trusted base commit before `validate-and-test`. It is an allow-list: outside PRs may only touch `paper.json`, `README.md` and `submissions/*.json` in paper folders, `CONTRIBUTORS.md`, and their own profile; new paper folders may add `verify.py` and `data/*.json`. Locked `paper.json` fields: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`, `authors`, `published_date`, `verification`, `non_claims`, `bound.paper_baseline`, `bound.direction`, `bound.metric_name`.

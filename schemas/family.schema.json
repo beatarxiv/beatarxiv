@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://beatarxiv.org/schemas/family.schema.json",
+  "title": "BeatArXiv Problem Family",
+  "description": "A parameterized problem family. Benchmarks name a family plus integer or enum parameters, and their ids are derived from that. Classification uses MSC2020 codes, whose hierarchy is positional (05D10 -> 05Dxx -> 05-XX).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["family", "title", "definition", "params", "msc"],
+  "properties": {
+    "family": {
+      "description": "Family name; must match the file name families/<family>.json.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "title": { "type": "string", "minLength": 5, "maxLength": 120 },
+    "definition": { "type": "string", "minLength": 20, "maxLength": 1200 },
+    "params": {
+      "description": "Ordered integer or enum parameters. Their order fixes the id: <family>-<name><int>-<enum>...",
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description"],
+        "anyOf": [{ "required": ["minimum"] }, { "required": ["enum"] }],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z]{1,8}$" },
+          "description": { "type": "string", "minLength": 3, "maxLength": 160 },
+          "type": { "type": "string", "enum": ["integer", "string"] },
+          "minimum": { "type": "integer" },
+          "parity": { "type": "string", "enum": ["even", "odd"] },
+          "enum": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z0-9]+$" }
+          }
+        }
+      }
+    },
+    "constraints": {
+      "description": "Declarative parameter normalization rules enforced on benchmarks in this family.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "param", "of"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["lte", "lt", "lte_half"] },
+          "param": { "type": "string", "pattern": "^[a-z]{1,8}$" },
+          "of": { "type": "string", "pattern": "^[a-z]{1,8}$" },
+          "note": { "type": "string", "minLength": 5, "maxLength": 200 }
+        }
+      }
+    },
+    "msc": {
+      "description": "MSC2020 subject codes, most specific first.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[0-9]{2}(-(XX|[0-9]{2})|[A-Z](xx|[0-9]{2}))$" }
+    },
+    "xrefs": { "$ref": "paper.schema.json#/$defs/xrefs" },
+    "first_stated_in": { "$ref": "paper.schema.json#/$defs/provenance" }
+  }
+}
