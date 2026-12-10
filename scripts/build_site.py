@@ -29,20 +29,20 @@ END_MARKER = "<!-- AUTOGEN:papers END -->"
 # Standard developer & academic themes (light and dark), stored as CSS custom-property palettes.
 THEMES: list[dict[str, str]] = [
     {
-        "id": "midnight",
-        "label": "Midnight (Dark)",
-        "bg": "#0b0f17", "bg_grad": "#141e33", "panel": "#121826", "panel_alt": "#161f32",
-        "border": "#24304a", "text": "#e6edf7", "muted": "#98a6c2", "accent": "#60a5fa",
-        "accent_2": "#34d399", "warn": "#fbbf24", "code_bg": "#070b12", "code_fg": "#a5f3fc",
-        "btn_primary": "#1d4ed8", "btn_primary_hover": "#2563eb", "btn_primary_fg": "#ffffff",
-    },
-    {
         "id": "paper-light",
         "label": "Paper (Light)",
         "bg": "#f8fafc", "bg_grad": "#e2e8f0", "panel": "#ffffff", "panel_alt": "#f1f5f9",
         "border": "#cbd5e1", "text": "#0f172a", "muted": "#475569", "accent": "#1d4ed8",
         "accent_2": "#059669", "warn": "#b45309", "code_bg": "#f1f5f9", "code_fg": "#0f172a",
         "btn_primary": "#1d4ed8", "btn_primary_hover": "#1e40af", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "midnight",
+        "label": "Midnight (Dark)",
+        "bg": "#0b0f17", "bg_grad": "#141e33", "panel": "#121826", "panel_alt": "#161f32",
+        "border": "#24304a", "text": "#e6edf7", "muted": "#98a6c2", "accent": "#60a5fa",
+        "accent_2": "#34d399", "warn": "#fbbf24", "code_bg": "#070b12", "code_fg": "#a5f3fc",
+        "btn_primary": "#1d4ed8", "btn_primary_hover": "#2563eb", "btn_primary_fg": "#ffffff",
     },
     {
         "id": "catppuccin-mocha",
@@ -321,7 +321,7 @@ def _format_delta_badge(bound: dict[str, Any]) -> str:
 def _render_theme_css() -> str:
     blocks: list[str] = []
     for t in THEMES:
-        sel = f':root, [data-theme="{t["id"]}"]' if t["id"] == "midnight" else f'[data-theme="{t["id"]}"]'
+        sel = f':root, [data-theme="{t["id"]}"]' if t["id"] == "paper-light" else f'[data-theme="{t["id"]}"]'
         blocks.append(
             f"""    {sel} {{
       --bg: {t['bg']}; --bg-grad: {t['bg_grad']}; --panel: {t['panel']}; --panel-alt: {t['panel_alt']};
@@ -696,8 +696,8 @@ def render_site_html(
     (function () {{
       try {{
         var saved = localStorage.getItem('beatarxiv-theme');
-        if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {{
-          saved = 'paper-light';
+        if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {{
+          saved = 'midnight';
         }}
         if (saved) document.documentElement.setAttribute('data-theme', saved);
       }} catch (_) {{}}
@@ -980,7 +980,7 @@ def render_site_html(
     (function () {{
       // Theme switcher
       const themeSel = document.getElementById('theme-select');
-      const curTheme = document.documentElement.getAttribute('data-theme') || 'midnight';
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'paper-light';
       themeSel.value = curTheme;
       themeSel.addEventListener('change', () => {{
         const v = themeSel.value;
