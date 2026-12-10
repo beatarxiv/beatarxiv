@@ -90,11 +90,13 @@ def test_workflows_obey_security_rules() -> None:
     ci_text = (wf_dir / "ci.yml").read_text(encoding="utf-8")
     for wf in wf_dir.glob("*.yml"):
         assert "pull_request_target" not in wf.read_text(encoding="utf-8")
+    guard_text = (REPO_ROOT / "scripts" / "check_pr_guard.py").read_text(encoding="utf-8")
     assert "contents: read" in ci_text
-    assert "papers/*/verify.py" in ci_text
-    assert "papers/*/data/**" in ci_text
+    assert "scripts/check_pr_guard.py" in ci_text
+    assert "papers/*/verify.py" in guard_text
+    assert "papers/*/data/**" in guard_text
     assert "needs: protected-paths-guard" in ci_text
-    assert r"docs/verify\.txt" in ci_text
+    assert r"docs/verify\.txt" in guard_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
     assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
 
@@ -248,3 +250,67 @@ def test_witness_visualizer_embedded() -> None:
     html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     for marker in ('id="witness-svg"', 'id="witness-select"', 'id="witness-custom-render"', 'const WITNESS_DATA'):
         assert marker in html_text
+
+
+def test_pr_guard_with_dummy_branches(tmp_path: Path) -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import check_pr_guard
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git(*args: str) -> str:
+        proc = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True)
+        return proc.stdout.strip()
+
+    git("init", "-b", "main")
+    git("config", "user.name", "Test User")
+    git("config", "user.email", "test@example.com")
+
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "validate.py").write_text("# v1\n", encoding="utf-8")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "verify.txt").write_text("spec\n", encoding="utf-8")
+    pdir = repo / "papers" / "2611-00001-demo"
+    (pdir / "data").mkdir(parents=True)
+    (pdir / "submissions").mkdir(parents=True)
+    (pdir / "verify.py").write_text("# verifier\n", encoding="utf-8")
+    (pdir / "data" / "pins.json").write_text("{}\n", encoding="utf-8")
+    base_paper = {
+        "arxiv_id": "2611.00001",
+        "arxiv_url": "https://arxiv.org/abs/2611.00001",
+        "verification": {"kind": "executable-verifier", "verifier": "verify.py"},
+        "non_claims": ["baseline only"],
+        "status": "open",
+        "verified_improvements": [],
+    }
+    (pdir / "paper.json").write_text(json.dumps(base_paper), encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "base")
+    base_sha = git("rev-parse", "HEAD")
+
+    # Dummy branch 1: valid beat submission + new paper folder -> allowed
+    git("checkout", "-b", "dummy-valid")
+    (pdir / "submissions" / "beat.json").write_text('{"x": 1}\n', encoding="utf-8")
+    good_paper = dict(base_paper, status="beaten", verified_improvements=[{"metric_value": 2}])
+    (pdir / "paper.json").write_text(json.dumps(good_paper), encoding="utf-8")
+    new_p = repo / "papers" / "2612-00002-new"
+    new_p.mkdir(parents=True)
+    (new_p / "verify.py").write_text("# new verifier\n", encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "valid beat and new paper")
+    assert check_pr_guard.check_protected_paths(repo, base_sha, git("rev-parse", "HEAD")) == []
+
+    # Dummy branch 2: tampers with docs/verify.txt, existing verify.py, and arxiv_id -> rejected
+    git("checkout", "-b", "dummy-tamper", base_sha)
+    (repo / "docs" / "verify.txt").write_text("hacked\n", encoding="utf-8")
+    (pdir / "verify.py").write_text("# weakened verifier\n", encoding="utf-8")
+    bad_paper = dict(base_paper, arxiv_id="9999.99999")
+    (pdir / "paper.json").write_text(json.dumps(bad_paper), encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-m", "tamper")
+    errs = check_pr_guard.check_protected_paths(repo, base_sha, git("rev-parse", "HEAD"))
+    assert len(errs) == 3
+    assert any("protected infrastructure" in e for e in errs)
+    assert any("existing verifiers" in e for e in errs)
+    assert any("protected fields" in e for e in errs)
