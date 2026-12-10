@@ -1,0 +1,77 @@
+{
+  "id": "covering-design-v13-k7-t5",
+  "problem": {
+    "family": "covering-design",
+    "params": {
+      "v": 13,
+      "k": 7,
+      "t": 5
+    }
+  },
+  "arxiv_id": "2607.23766v1",
+  "arxiv_url": "https://arxiv.org/abs/2607.23766v1",
+  "title": "The covering number C(12, 6, 4) is 41",
+  "authors": [
+    "Charlie Krug"
+  ],
+  "published_date": "2026-07-26",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find a 77-block one-fold covering on 13 points with seven-element blocks covering every five-element subset. The known 78-block construction and proved lower bound leave a one-block gap.",
+  "bound": {
+    "metric_name": "Number of seven-element blocks",
+    "direction": "minimize",
+    "paper_baseline": 78,
+    "best_verified": 78,
+    "next_target": 77,
+    "baseline_label": "Krug arXiv:2607.23766v1 Table 1: upper bound 78; witness from the La Jolla Coverings Repository.",
+    "opposite_bound": 77,
+    "opposite_bound_label": "Krug arXiv:2607.23766v1 §7.2 Corollary 17, lifting C(12,6,4)=41.",
+    "target_description": "Exhibit a covering with at most 77 blocks. A 77-block witness would match the cited lower bound."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON array of blocks. Each block is an array of seven distinct integer labels from 1 through 13. Block order and label order do not matter. All 1,287 five-element subsets must occur in at least one block. metric_value is the number of blocks.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The 78-block fixture is a published baseline, not a new construction.",
+    "The verifier checks explicit coverings, not the cited lower-bound proof."
+  ],
+  "tags": [
+    "covering-designs",
+    "combinatorial-designs"
+  ],
+  "scouted_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "source_attribution": {
+    "origin": "La Jolla Coverings Repository v1.2.1, maintained by Daniel M. Gordon; original constructor not named, archived date 1996-12-01.",
+    "license": "CC BY 4.0 (upstream witness data)",
+    "url": "https://doi.org/10.5281/zenodo.24119701"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Krug §7.2, Corollary 17 and Table 1: 77 ≤ C(13,7,5) ≤ 78.",
+      "url": "https://arxiv.org/abs/2607.23766v1",
+      "arxiv_id": "2607.23766v1"
+    },
+    {
+      "kind": "other",
+      "label": "La Jolla Coverings Repository v1.2.1: 78-block witness, CC BY 4.0.",
+      "url": "https://doi.org/10.5281/zenodo.24119701"
+    }
+  ],
+  "verified_improvements": []
+}

@@ -1,0 +1,6 @@
+{
+  "description": "Normalized 78-block witness extracted from the versioned La Jolla Coverings Repository; see README for source digest and attribution.",
+  "files": {
+    "data/baseline.json": "cb52cc091f1a0e417ff248cfad889c76da4fd75d7a52f85c45d04d5f349d8456"
+  }
+}
