@@ -17,6 +17,13 @@ import build_site  # noqa: E402
 import validate  # noqa: E402
 
 
+@pytest.fixture(scope="module")
+def built_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out_dir = tmp_path_factory.mktemp("site")
+    assert build_site.build(REPO_ROOT, check=False, site_dir=out_dir, update_readme=False) == 0
+    return out_dir
+
+
 def test_validate_repo_passes() -> None:
     errors = validate.validate_repo(REPO_ROOT, run_verifiers=True)
     assert errors == [], f"Validation failed: {errors}"
@@ -103,8 +110,8 @@ def test_workflows_obey_security_rules() -> None:
     assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
 
 
-def test_site_themes_leaderboards_and_og_tags() -> None:
-    html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
     for marker in (
         'id="theme-select"',
         'value="paper-light"',
@@ -207,20 +214,20 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
     assert any("opposite_bound" in err for err in errors)
 
 
-def test_verify_txt_and_artifact_replay() -> None:
+def test_verify_txt_and_artifact_replay(built_site: Path) -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import validate
 
     assert (REPO_ROOT / "docs" / "verify.txt").is_file()
-    assert (REPO_ROOT / "site" / "verify.txt").read_text(encoding="utf-8") == (
+    assert (built_site / "verify.txt").read_text(encoding="utf-8") == (
         REPO_ROOT / "docs" / "verify.txt"
     ).read_text(encoding="utf-8")
-    assert "verify.txt" in (REPO_ROOT / "site" / "llms.txt").read_text(encoding="utf-8")
-    assert 'href="verify.txt"' in (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert "verify.txt" in (built_site / "llms.txt").read_text(encoding="utf-8")
+    assert 'href="verify.txt"' in (built_site / "index.html").read_text(encoding="utf-8")
     assert validate.validate_repo(REPO_ROOT, run_verifiers=True) == []
 
 
-def test_profiles_allowlist_validation_and_rendering() -> None:
+def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import validate
 
@@ -236,20 +243,20 @@ def test_profiles_allowlist_validation_and_rendering() -> None:
     assert any("links.orcid" in err for err in errs)
     assert any("links.github" in err for err in errs)
 
-    assert (REPO_ROOT / "site" / "profiles.json").is_file()
-    html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert (built_site / "profiles.json").is_file()
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
     assert 'class="prof-pill"' in html_text
     assert "https://orcid.org/0000-0001-6443-9897" in html_text
 
 
-def test_witness_visualizer_embedded() -> None:
+def test_witness_visualizer_embedded(built_site: Path) -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import build_site
 
     samples = build_site._load_witness_samples(REPO_ROOT)
     kinds = {s["kind"] for s in samples}
     assert {"rabung", "schur", "covering"}.issubset(kinds)
-    html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
     for marker in ('id="witness-svg"', 'id="witness-select"', 'id="witness-custom-render"', 'const WITNESS_DATA'):
         assert marker in html_text
 
