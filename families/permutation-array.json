@@ -1,0 +1,22 @@
+{
+  "family": "permutation-array",
+  "title": "Maximum size of a permutation array in the Hamming metric",
+  "definition": "The maximum cardinality M(n, d) of a subset of the symmetric group S_n on {0, ..., n-1} such that every pair of distinct permutations differs in at least d coordinates (Hamming distance at least d).",
+  "params": [
+    {
+      "name": "n",
+      "description": "permutation length (number of symbols)",
+      "minimum": 2
+    },
+    {
+      "name": "d",
+      "description": "minimum pairwise Hamming distance",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "94B65",
+    "05A05",
+    "05B15"
+  ]
+}

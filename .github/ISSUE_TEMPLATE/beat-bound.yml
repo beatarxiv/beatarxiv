@@ -7,8 +7,8 @@ body:
     id: benchmark_id
     attributes:
       label: Benchmark ID
-      description: Folder name under papers/ (e.g., 2502-08424-covering-sequences)
-      placeholder: "2502-08424-covering-sequences"
+      description: Folder name under papers/ (e.g., binary-cyclic-covering-sequence-n9-r1)
+      placeholder: "binary-cyclic-covering-sequence-n9-r1"
     validations:
       required: true
   - type: input
