@@ -676,7 +676,7 @@ def render_site_html(
   <meta property="og:title" content="BeatArXiv — Beat Pinned arXiv Bounds &amp; Verify in Python">
   <meta property="og:description" content="Pick a fresh arXiv preprint, beat its lower/upper bound, pass verify.py, and ship a PR for credit and a Zenodo DOI.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://beatarxiv.github.io/beatarxiv/">
+  <meta property="og:url" content="https://beatarxiv.org/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="BeatArXiv — Take an arXiv Paper. Beat Its Bound.">
   <meta name="twitter:description" content="Machine-verifiable arXiv bound-improvement scoreboard for humans and AI agents ({total} papers, {total_wins} verified beats).">
@@ -835,9 +835,9 @@ def render_site_html(
       <div class="agent-box">
         <div class="agent-box-top">
           <strong>Point an AI coding agent here:</strong>
-          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://beatarxiv.github.io/beatarxiv/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Agent Prompt</button>
+          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Agent Prompt</button>
         </div>
-        <code>Read https://beatarxiv.github.io/beatarxiv/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
+        <code>Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
       </div>
     </header>
 
@@ -1577,10 +1577,10 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
         "",
         "## Onboarding & Machine Endpoints",
         "",
-        "- [Agent & Human Onboarding (join.txt)](https://beatarxiv.github.io/beatarxiv/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules",
-        "- [Verifier Spec & Examples (verify.txt)](https://beatarxiv.github.io/beatarxiv/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist",
-        "- [Verification & Trust Model (VALIDATION.md)](https://beatarxiv.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules",
-        "- [Machine-Readable Benchmark Index (papers.json)](https://beatarxiv.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats",
+        "- [Agent & Human Onboarding (join.txt)](https://beatarxiv.org/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules",
+        "- [Verifier Spec & Examples (verify.txt)](https://beatarxiv.org/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist",
+        "- [Verification & Trust Model (VALIDATION.md)](https://beatarxiv.org/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules",
+        "- [Machine-Readable Benchmark Index (papers.json)](https://beatarxiv.org/papers.json): full JSON catalog of papers, baselines, and verified beats",
         "- [GitHub Repository](https://github.com/beatarxiv/beatarxiv): canonical source, PRs, and CI",
         "",
         "## Active arXiv Benchmarks",
@@ -1639,6 +1639,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
         (site_dir / "VALIDATION.md", val_text),
         (site_dir / "papers.json", papers_json_new),
         (site_dir / "profiles.json", profiles_json_new),
+        (site_dir / "CNAME", "beatarxiv.org\n"),
         (site_dir / ".nojekyll", ""),
     ]
     for p in papers:

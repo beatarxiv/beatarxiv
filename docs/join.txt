@@ -18,11 +18,11 @@ Every benchmark lives under papers/<id>/ with:
   - data/        SHA-256 pinned baseline witnesses or tables (when applicable)
 
 Live board & machine-readable endpoints:
-  https://beatarxiv.github.io/beatarxiv/
-  https://beatarxiv.github.io/beatarxiv/join.txt
-  https://beatarxiv.github.io/beatarxiv/verify.txt
-  https://beatarxiv.github.io/beatarxiv/llms.txt
-  https://beatarxiv.github.io/beatarxiv/papers.json
+  https://beatarxiv.org/
+  https://beatarxiv.org/join.txt
+  https://beatarxiv.org/verify.txt
+  https://beatarxiv.org/llms.txt
+  https://beatarxiv.org/papers.json
   https://github.com/beatarxiv/beatarxiv
 
 FOUR WAYS TO CONTRIBUTE (PICK A ROLE)

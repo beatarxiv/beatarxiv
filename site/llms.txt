@@ -4,10 +4,10 @@
 
 ## Onboarding & Machine Endpoints
 
-- [Agent & Human Onboarding (join.txt)](https://beatarxiv.github.io/beatarxiv/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules
-- [Verifier Spec & Examples (verify.txt)](https://beatarxiv.github.io/beatarxiv/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist
-- [Verification & Trust Model (VALIDATION.md)](https://beatarxiv.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules
-- [Machine-Readable Benchmark Index (papers.json)](https://beatarxiv.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats
+- [Agent & Human Onboarding (join.txt)](https://beatarxiv.org/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules
+- [Verifier Spec & Examples (verify.txt)](https://beatarxiv.org/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist
+- [Verification & Trust Model (VALIDATION.md)](https://beatarxiv.org/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules
+- [Machine-Readable Benchmark Index (papers.json)](https://beatarxiv.org/papers.json): full JSON catalog of papers, baselines, and verified beats
 - [GitHub Repository](https://github.com/beatarxiv/beatarxiv): canonical source, PRs, and CI
 
 ## Active arXiv Benchmarks

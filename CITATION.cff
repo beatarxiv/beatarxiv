@@ -6,7 +6,7 @@ version: "0.1.0"
 date-released: "2026-12-09"
 license: Apache-2.0
 repository-code: "https://github.com/beatarxiv/beatarxiv"
-url: "https://beatarxiv.github.io/beatarxiv/"
+url: "https://beatarxiv.org/"
 authors:
   - family-names: "Towell"
     given-names: "Alexander Richard"
