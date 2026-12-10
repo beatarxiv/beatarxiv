@@ -1,0 +1,6 @@
+{
+  "description": "Normalized and independently checked witness.",
+  "files": {
+    "data/baseline.json": "905ca157f17088adc97cf077612acecf5d48003a2936e506d92820a6319ba319"
+  }
+}

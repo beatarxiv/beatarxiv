@@ -1,0 +1,90 @@
+{
+  "id": "equiangular-lines-d42",
+  "problem": {
+    "family": "equiangular-lines",
+    "params": {
+      "d": 42
+    }
+  },
+  "arxiv_id": "1311.3219v3",
+  "arxiv_url": "https://arxiv.org/abs/1311.3219v3",
+  "title": "Equiangular lines in real dimension 42",
+  "authors": [
+    "Alexander Barg",
+    "Wei-Hsuan Yu"
+  ],
+  "published_date": "2014-05-26",
+  "category": "math.MG",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Give a valid Gram certificate for at least 277 equiangular lines in real dimension at most 42.",
+  "bound": {
+    "metric_name": "number of equiangular lines",
+    "direction": "maximize",
+    "paper_baseline": 276,
+    "best_verified": 276,
+    "next_target": 277,
+    "baseline_label": "Taylor's 276-line construction, embeddable into 42 dimensions",
+    "target_description": "Give a valid Gram certificate for at least 277 equiangular lines in real dimension at most 42.",
+    "opposite_bound": 288,
+    "opposite_bound_label": "288 by Barg and Yu, Table 3",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with n, cosine (two positive integers [p,q] with 0<p<q≤1024), and signs. For each j=1 through n−1, append the signs + or - for all pairs (i,j) in increasing i from 0 to j−1. The scaled Gram has diagonal q and off-diagonal ±p. The verifier checks exact PSD and rank at most 42.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "equiangular-lines",
+    "gram-matrix",
+    "certificates"
+  ],
+  "source_attribution": {
+    "origin": "Taylor's equiangular construction; regenerated Witt design realization using Lin–Yu and Daniel Munro's documented formula",
+    "license": "Independently generated data CC BY 4.0; verifier Apache-2.0",
+    "url": "https://doi.org/10.5287/ora-2z5qzpo0w"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1311.3219v3",
+      "label": "Barg and Yu, Table 3 (276–288 in dimension 42)",
+      "url": "https://arxiv.org/abs/1311.3219v3"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.5287/ora-2z5qzpo0w",
+      "label": "Donald E. Taylor, 1971 Oxford thesis",
+      "url": "https://doi.org/10.5287/ora-2z5qzpo0w"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1801.04502v2",
+      "label": "Lin and Yu, Example 2 (Witt design ingredient)",
+      "url": "https://arxiv.org/abs/1801.04502v2"
+    },
+    {
+      "kind": "other",
+      "label": "Daniel Munro, baseline check and reconstruction formula; assistant credit in source",
+      "url": "https://github.com/daniel-munro/leaps-in-bounds/blob/main/certificates/equiangular-lines/equiangular-lines-42-lower-276.yml"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof.",
+    "The 276-line fixture is an exact existence replay, not an independent proof of the opposite bound."
+  ],
+  "verified_improvements": []
+}

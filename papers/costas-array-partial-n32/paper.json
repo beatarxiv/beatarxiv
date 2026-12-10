@@ -1,0 +1,94 @@
+{
+  "id": "costas-array-partial-n32",
+  "problem": {
+    "family": "costas-array-partial",
+    "params": {
+      "n": 32
+    }
+  },
+  "arxiv_id": "1102.5727v1",
+  "arxiv_url": "https://arxiv.org/abs/1102.5727v1",
+  "title": "32×32 Costas array",
+  "authors": [
+    "Konstantinos Drakakis"
+  ],
+  "published_date": "2011-02-28",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Place 32 dots with distinct non-wrapping displacement vectors.",
+  "bound": {
+    "metric_name": "dots",
+    "direction": "maximize",
+    "paper_baseline": 31,
+    "best_verified": 31,
+    "next_target": 32,
+    "baseline_label": "Order-31 array in Beard's catalog, placed inside the 32×32 board",
+    "target_description": "Place 32 dots with distinct non-wrapping displacement vectors.",
+    "opposite_bound": 32,
+    "opposite_bound_label": "32 by the distinct row constraint",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with a points array of zero-based [column,row] pairs, each coordinate from 0 through 31.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "costas-array",
+    "distinct-differences",
+    "grid"
+  ],
+  "source_attribution": {
+    "origin": "James K. Beard database; 31-dot Welch-extension entry, embedded without changing any distances",
+    "license": "CC BY 4.0 source placement data; Apache-2.0 verifier",
+    "url": "https://doi.org/10.21227/H21P42"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1102.5727v1",
+      "label": "Drakakis, Open problems in Costas arrays, §3.2 and §4",
+      "url": "https://arxiv.org/abs/1102.5727v1"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.21227/H21P42",
+      "label": "James K. Beard, Costas array database",
+      "url": "https://doi.org/10.21227/H21P42"
+    },
+    {
+      "kind": "other",
+      "label": "Beard's license statement for the database archive",
+      "url": "https://jameskbeard.com/Files.html"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2602.03407v1",
+      "label": "Güleç and Abolghasemi, Table I; enumeration boundary",
+      "url": "https://arxiv.org/abs/2602.03407v1"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.1109/icc59461.2026.11588169",
+      "label": "Güleç and Abolghasemi, IEEE ICC proceedings",
+      "url": "https://doi.org/10.1109/icc59461.2026.11588169"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+  ],
+  "verified_improvements": []
+}
