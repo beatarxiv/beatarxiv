@@ -18,15 +18,15 @@
   ],
   "published_date": "2025-02-12",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Find a cyclic binary word shorter than 175 bits whose ten-bit windows cover every ten-bit word within Hamming distance one. Table I of arXiv:2502.08424v2 gives 107 to 175 for the shortest (10,1) covering sequence.",
   "bound": {
     "metric_name": "Binary cyclic (10,1) covering-sequence length",
     "direction": "minimize",
     "paper_baseline": 175,
-    "best_verified": 175,
-    "next_target": 174,
+    "best_verified": 149,
+    "next_target": 148,
     "baseline_label": "Chee et al., arXiv:2502.08424v2, Table I and Appendix B: upper bound 175",
     "target_description": "Submit a cyclic binary word of at most 174 bits whose length-ten windows cover every ten-bit word within Hamming distance one.",
     "opposite_bound": 107,
@@ -73,5 +73,17 @@
       "arxiv_id": "2502.08424v2"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ simulated annealing",
+      "date": "2026-12-10",
+      "metric_value": 149,
+      "summary": "Constructed an explicit 149-bit cyclic binary (10, 1) covering sequence covering all 1,024 ten-bit words within Hamming distance 1 (-26 bits below the arXiv:2502.08424v2 baseline of 175).",
+      "artifact": "submissions/queelius_2026_cover10_r1_149.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
