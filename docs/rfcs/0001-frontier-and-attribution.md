@@ -41,6 +41,10 @@ Contributors may add `profiles/<handle>.json` conforming to `schemas/profile.sch
 
 Set `docs/community-focus.json` to a canonical benchmark ID in `paper_id`, plus a title, plain-language description, and the unit for its bound. The build reads the current values from that benchmark and features it on the homepage, in the role assignments, in `llms.txt`, and as the top-level `community_focus` ID in `papers.json`. Set the file to JSON `null` to clear the focus. A closed benchmark drops out automatically. Its watch page and contributor history keep their URLs.
 
+### Public research notes
+
+Map a benchmark ID to its public GitHub Discussion number in `docs/research-threads.json`. Each registered problem keeps its thread when the community focus rotates. The featured problem shows the three latest notes on the homepage. Readers can follow replies on the watch page or join the conversation on GitHub. Contributors choose what to share. A discussion post earns no points and cannot change a verified bound.
+
 ## 5. Zero-Trust Verification Boundary
 
 - Every `verify.py` must use Python 3.10+ stdlib only, exact arithmetic, no `assert`-based validation (tested under `python3 -O`), and `--self-test` with negative controls.
