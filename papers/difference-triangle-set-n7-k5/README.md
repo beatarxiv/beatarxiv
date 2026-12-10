@@ -45,13 +45,13 @@ A JSON object with one required key, `rows`: a list of exactly 7 rows, each a li
 ## Commands
 
 ```bash
-python3 -I -O papers/2502-19517-dts-n7-k5/verify.py --self-test
-python3 -I -O papers/2502-19517-dts-n7-k5/verify.py papers/2502-19517-dts-n7-k5/data/example_n7_k5.json
-python3 -I -O papers/2502-19517-dts-n7-k5/verify.py --require-improvement my_candidate.json
-python3 -I -O papers/2502-19517-dts-n7-k5/verify.py --check-baseline transcribed_paper_witness.json
+python3 -I -O papers/difference-triangle-set-n7-k5/verify.py --self-test
+python3 -I -O papers/difference-triangle-set-n7-k5/verify.py papers/difference-triangle-set-n7-k5/data/example_n7_k5.json
+python3 -I -O papers/difference-triangle-set-n7-k5/verify.py --check-baseline transcribed_paper_witness.json
+python3 scripts/check_witness.py difference-triangle-set-n7-k5 my_candidate.json
 ```
 
-The verifier uses integers only, prints `{"verified": true, "metric_value": scope, ...}` on success and exits non-zero on any error. `--require-improvement` also requires scope $< 112$.
+The verifier uses integers only, prints `{"verified": true, "metric_value": scope, ...}` on success and exits non-zero on any error. Its `--require-improvement` flag also requires scope $< 112$, the paper baseline; `scripts/check_witness.py` compares a candidate with the live record instead.
 
 ## Literature check (2026-12-10)
 

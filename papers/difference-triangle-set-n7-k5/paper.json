@@ -1,5 +1,12 @@
 {
-  "id": "2502-19517-dts-n7-k5",
+  "id": "difference-triangle-set-n7-k5",
+  "problem": {
+    "family": "difference-triangle-set",
+    "params": {
+      "n": 7,
+      "k": 5
+    }
+  },
   "arxiv_id": "2502.19517",
   "arxiv_url": "https://arxiv.org/abs/2502.19517",
   "title": "New Difference Triangle Sets by an FPGA-Based Search Technique",
@@ -11,6 +18,7 @@
   "published_date": "2025-02-26",
   "category": "cs.IT",
   "status": "open",
+  "difficulty": "frontier",
   "summary": "Find a (7,5) difference triangle set, 7 rows of 6 increasing integers starting at 0 with all 105 within-row differences distinct, whose largest entry (scope) is below 112, the upper bound on m(7,5) in Table I of the paper.",
   "bound": {
     "metric_name": "scope of a (7,5) difference triangle set",
@@ -26,7 +34,9 @@
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
-    "pins": "data/pins.json"
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"rows\": [[...], ...]} with exactly 7 rows, each a list of exactly 5 strictly increasing positive integers (the leading zero of each row is left out); optional string keys source, url and notes. metric_value is the scope, the largest entry.",
+    "witness_example": "data/example_n7_k5.json"
   },
   "tags": [
     "difference-triangle-sets",
