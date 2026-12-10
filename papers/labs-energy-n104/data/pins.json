@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the LABS N=104 baseline sequence (energy 600) from arXiv:2504.00987v2 Table II (CC BY 4.0).",
+  "files": {
+    "data/zhang_2025_n104_e600.json": "ee5bba54a24c050f24b85ce4b22e41a8ca4b0acf4550ce8ab3513034f64cd2a1"
+  }
+}

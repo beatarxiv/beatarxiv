@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the LABS N=99 baseline sequence (energy 553) from arXiv:2504.00987v2 Table II (CC BY 4.0).",
+  "files": {
+    "data/zhang_2025_n99_e553.json": "13439037036ef11efb8a1783483ff516a65ebe15d9b67e2f62dcf664eb4ac93e"
+  }
+}
