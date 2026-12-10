@@ -518,6 +518,22 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                         errors.append(
                             f"{vpath.relative_to(root)} failed on artifact {art}: {(aproc.stdout + aproc.stderr).strip()}"
                         )
+                    else:
+                        try:
+                            vout = json.loads(aproc.stdout)
+                        except json.JSONDecodeError:
+                            vout = None
+                        if isinstance(vout, dict):
+                            if "metric_value" in vout and vout["metric_value"] != item.get("metric_value"):
+                                errors.append(
+                                    f"{pdir.relative_to(root)}: artifact {art} verified {vout['metric_value']} != claimed {item.get('metric_value')}"
+                                )
+                            elif isinstance(vout.get("results"), list) and vout["results"]:
+                                hj_vals = [r["hj_lower_bound"] for r in vout["results"] if isinstance(r, dict) and "hj_lower_bound" in r]
+                                if hj_vals and max(hj_vals) != item.get("metric_value"):
+                                    errors.append(
+                                        f"{pdir.relative_to(root)}: artifact {art} max hj_lower_bound {max(hj_vals)} != claimed {item.get('metric_value')}"
+                                    )
 
     profiles_dir = root / "profiles"
     if profiles_dir.is_dir():

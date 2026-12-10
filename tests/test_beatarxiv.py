@@ -105,6 +105,7 @@ def test_workflows_obey_security_rules() -> None:
     assert "papers/*/verify.py" in guard_text
     assert "papers/*/data/**" in guard_text
     assert "needs: protected-paths-guard" in ci_text
+    assert "github.event.pull_request.base.sha" in ci_text
     assert r"docs/verify\.txt" in guard_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
     assert (REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file()
@@ -132,6 +133,9 @@ def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
         'name="twitter:card"',
     ):
         assert marker in html_text, f"missing {marker} in site/index.html"
+    assert "pyodide" not in html_text.lower()
+    assert "progMeta.innerHTML" not in html_text
+    assert "witMeta.innerHTML" not in html_text
 
 
 def test_compute_leaderboards_scout_anti_gaming() -> None:

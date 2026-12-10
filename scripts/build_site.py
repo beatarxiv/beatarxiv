@@ -685,7 +685,7 @@ def render_site_html(
     <span class="source-note">{origin} ({lic})</span>
     <div class="actions">
       <button class="action-link copy-cmd-btn" data-copy="{verify_cmd}" title="Copy self-test command">Copy Cmd</button>
-      <button class="action-link verify-browser-btn" data-paper-id="{pid}" data-paper-title="{title}" data-arxiv="{aid}">Verify in Browser</button>
+      <button class="action-link verify-local-btn" data-paper-id="{pid}" data-paper-title="{title}" data-arxiv="{aid}" data-verifier="{html.escape(p['verification']['verifier'])}">Verify Locally</button>
       {doi_btn}
       <a class="action-link" href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">README</a>
       <a class="action-link primary" href="{repo_base}/{pid}/{html.escape(p['verification']['verifier'])}" target="_blank" rel="noopener">verify.py</a>
@@ -979,21 +979,41 @@ def render_site_html(
 
   <dialog id="verify-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:0.75rem;">
-      <strong id="vm-title">Verify Candidate in Browser (Pyodide)</strong>
+      <strong id="vm-title">Verify Candidate Locally</strong>
       <button class="action-link" id="vm-close">Close</button>
     </div>
-    <p class="pub-meta" style="margin-top:0;">Runs <code>verify.py</code> client-side in WebAssembly Python (lazy-loaded on first run). Paste your candidate JSON below:</p>
+    <p class="pub-meta" style="margin-top:0;">For origin isolation, benchmark verifiers run locally with Python 3.10+ (never executed on the scoreboard origin). Paste your candidate JSON to prepare a submission file and command:</p>
     <textarea id="vm-json" placeholder='{{"t": 8, "r": 3, "p": 73327, "g": 3, "S": [...]}}'></textarea>
-    <div style="display:flex;gap:0.6rem;margin:0.75rem 0;align-items:center;">
-      <button class="btn btn-primary" id="vm-run">Run verify.py</button>
-      <button class="btn" id="vm-selftest">Run --self-test</button>
+    <div style="display:flex;gap:0.6rem;margin:0.75rem 0;align-items:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="vm-copy-cmd" type="button">Copy Verify Command</button>
+      <button class="btn" id="vm-download" type="button">Download candidate.json</button>
       <span class="pub-meta" id="vm-status">Ready</span>
     </div>
-    <pre class="verify-out" id="vm-output">Output will appear here...</pre>
+    <pre class="verify-out" id="vm-output">Select a benchmark to inspect its local verification command.</pre>
   </dialog>
 
   <script>
     (function () {{
+      function setMeta(container, entries) {{
+        container.textContent = '';
+        entries.forEach(entry => {{
+          const span = document.createElement('span');
+          if (entry.dotColor) {{
+            const dot = document.createElement('i');
+            dot.className = 'net-dot';
+            dot.style.background = entry.dotColor;
+            span.appendChild(dot);
+          }}
+          if (entry.prefix) span.appendChild(document.createTextNode(entry.prefix));
+          if (entry.strong) {{
+            const st = document.createElement('strong');
+            st.textContent = entry.strong;
+            span.appendChild(st);
+          }}
+          if (entry.suffix) span.appendChild(document.createTextNode(entry.suffix));
+          container.appendChild(span);
+        }});
+      }}
       // Theme switcher
       const themeSel = document.getElementById('theme-select');
       const curTheme = document.documentElement.getAttribute('data-theme') || 'paper-light';
@@ -1124,16 +1144,22 @@ def render_site_html(
         progSvg.appendChild(el('text', {{ x: tx, y: H - 14, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10, 'font-family': 'var(--mono)' }}, 'next target'));
 
         const arrow = item.direction === 'maximize' ? '↑ higher is better' : '↓ lower is better';
-        const oppMeta = (item.opposite_bound !== null && item.opposite_bound !== undefined)
-          ? `<span>${{item.known_exact ? 'Exact Target' : (item.direction === 'maximize' ? 'Known Upper' : 'Known Lower')}}: <strong>${{item.opposite_bound}}</strong> (gap ${{Math.abs(Number(item.opposite_bound) - Number(item.best_verified))}})</span>`
-          : '';
-        progMeta.innerHTML =
-          `<span><strong>${{item.metric_name}}</strong> (${{arrow}})</span>` +
-          `<span>Baseline: <strong>${{item.paper_baseline}}</strong></span>` +
-          `<span>Best Verified: <strong>${{item.best_verified}}</strong></span>` +
-          `<span>Next Target: <strong>${{item.next_target}}</strong></span>` +
-          oppMeta +
-          `<span>Verified Beats: <strong>${{item.points.length - 1}}</strong></span>`;
+        const metaEntries = [
+          {{ strong: String(item.metric_name), suffix: ` (${{arrow}})` }},
+          {{ prefix: 'Baseline: ', strong: String(item.paper_baseline) }},
+          {{ prefix: 'Best Verified: ', strong: String(item.best_verified) }},
+          {{ prefix: 'Next Target: ', strong: String(item.next_target) }},
+        ];
+        if (item.opposite_bound !== null && item.opposite_bound !== undefined) {{
+          const oppLbl = item.known_exact ? 'Exact Target' : (item.direction === 'maximize' ? 'Known Upper' : 'Known Lower');
+          metaEntries.push({{
+            prefix: `${{oppLbl}}: `,
+            strong: String(item.opposite_bound),
+            suffix: ` (gap ${{Math.abs(Number(item.opposite_bound) - Number(item.best_verified))}})`,
+          }});
+        }}
+        metaEntries.push({{ prefix: 'Verified Beats: ', strong: String(item.points.length - 1) }});
+        setMeta(progMeta, metaEntries);
       }}
 
       if (progSel) {{
@@ -1352,9 +1378,14 @@ def render_site_html(
             rect.appendChild(wel('title', {{}}, `x = ${{x}} · ${{ci === undefined ? 'unassigned' : 'Color ' + (ci + 1)}}`));
             witSvg.appendChild(rect);
           }}
-          witMeta.innerHTML =
-            `<span><strong>Schur Partition</strong> (k=${{colors.length}}, n=${{n}})</span>` +
-            colors.map((c, idx) => `<span><i class="net-dot" style="background:${{palette[idx % palette.length]}}"></i>C${{idx + 1}}: <strong>${{c.length}}</strong></span>`).join('');
+          setMeta(witMeta, [
+            {{ strong: 'Schur Partition', suffix: ` (k=${{colors.length}}, n=${{n}})` }},
+            ...colors.map((c, idx) => ({{
+              dotColor: palette[idx % palette.length],
+              prefix: `C${{idx + 1}}: `,
+              strong: String(c.length),
+            }})),
+          ]);
           return;
         }}
 
@@ -1395,10 +1426,11 @@ def render_site_html(
             witSvg.appendChild(wel('rect', {{ x: 495, y, width: Math.round((220 * cnt) / Math.max(1, S.length)), height: 14, rx: 4, fill: palette[c % palette.length] }}));
             witSvg.appendChild(wel('text', {{ x: 724, y: y + 11, fill: 'var(--text)', 'font-size': 11, 'font-family': 'var(--mono)' }}, String(cnt)));
           }}
-          witMeta.innerHTML =
-            `<span><strong>HJ(${{t}},${{r}}) &ge; ${{p + 1}}</strong></span>` +
-            `<span>p = <strong>${{p}}</strong>, g = <strong>${{g}}</strong></span>` +
-            `<span>|S| = <strong>${{S.length}}</strong></span>`;
+          setMeta(witMeta, [
+            {{ strong: `HJ(${{t}},${{r}}) >= ${{p + 1}}` }},
+            {{ prefix: 'p = ', strong: String(p), suffix: `, g = ${{g}}` }},
+            {{ prefix: '|S| = ', strong: String(S.length) }},
+          ]);
           return;
         }}
 
@@ -1413,7 +1445,9 @@ def render_site_html(
               }}
             }}
           }});
-          witMeta.innerHTML = `<span><strong>Constant-Weight Code</strong> (${{item.codewords.length}} codewords shown: ${{words.length}} × ${{nbits}} bits)</span>`;
+          setMeta(witMeta, [
+            {{ strong: 'Constant-Weight Code', suffix: ` (${{item.codewords.length}} codewords shown: ${{words.length}} × ${{nbits}} bits)` }},
+          ]);
           return;
         }}
 
@@ -1446,7 +1480,12 @@ def render_site_html(
           witSvg.appendChild(wel('text', {{ x: 365, y: 98, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `Sample window [0..${{kwin - 1}}]: ${{word.slice(0, kwin)}} (gold ring)`));
           witSvg.appendChild(wel('text', {{ x: 365, y: 126, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(0, 45)));
           witSvg.appendChild(wel('text', {{ x: 365, y: 146, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(45)));
-          witMeta.innerHTML = `<span><strong>Cyclic Covering Word</strong> (length=${{n}})</span><span>1s: <strong>${{ones}}</strong></span><span>0s: <strong>${{n - ones}}</strong></span><span>Hamming r=<strong>${{item.radius || 1}}</strong></span>`;
+          setMeta(witMeta, [
+            {{ strong: 'Cyclic Covering Word', suffix: ` (length=${{n}})` }},
+            {{ prefix: '1s: ', strong: String(ones) }},
+            {{ prefix: '0s: ', strong: String(n - ones) }},
+            {{ prefix: 'Hamming r=', strong: String(item.radius || 1) }},
+          ]);
         }}
       }}
 
@@ -1551,79 +1590,44 @@ def render_site_html(
           document.getElementById('pr-feed').textContent = 'Open https://github.com/beatarxiv/beatarxiv/pulls to inspect live PRs.';
         }});
 
-      // Lazy Pyodide in-browser verify.py runner
+      // Local-only verification helper modal (no untrusted/remote Python on scoreboard origin)
       const modal = document.getElementById('verify-modal');
       const vmTitle = document.getElementById('vm-title');
       const vmJson = document.getElementById('vm-json');
       const vmOut = document.getElementById('vm-output');
       const vmStatus = document.getElementById('vm-status');
       let activePaper = null;
-      let pyodidePromise = null;
+      let activeCmd = '';
 
-      async function getPyodide() {{
-        if (!pyodidePromise) {{
-          vmStatus.textContent = 'Loading Pyodide (~10 MB, cached)...';
-          pyodidePromise = new Promise((resolve, reject) => {{
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
-            s.onload = async () => {{
-              try {{ resolve(await window.loadPyodide()); }} catch (e) {{ reject(e); }}
-            }};
-            s.onerror = () => reject(new Error('Failed to load Pyodide CDN'));
-            document.head.appendChild(s);
-          }});
-        }}
-        return pyodidePromise;
-      }}
-
-      async function runVerifier(selfTest) {{
-        if (!activePaper) return;
-        vmOut.textContent = 'Running...';
-        try {{
-          const py = await getPyodide();
-          vmStatus.textContent = 'Fetching verifier...';
-          const vResp = await fetch(`verifiers/${{activePaper}}/verify.py`);
-          if (!vResp.ok) throw new Error(`HTTP ${{vResp.status}} fetching verifier`);
-          const vCode = await vResp.text();
-          py.FS.writeFile('/verify.py', vCode);
-          let cmdArgs = selfTest ? "['--self-test']" : "['/candidate.json']";
-          if (!selfTest) py.FS.writeFile('/candidate.json', vmJson.value);
-          vmStatus.textContent = 'Executing...';
-          const res = await py.runPythonAsync(`
-import io, contextlib, importlib.util, sys
-sys.path.insert(0, '/')
-spec = importlib.util.spec_from_file_location('verify', '/verify.py')
-mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
-buf = io.StringIO()
-rc = 0
-with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-    try:
-        rc = mod.main(${{cmdArgs}})
-    except SystemExit as e:
-        rc = int(e.code) if e.code is not None else 0
-f"exit={{rc}}\\n" + buf.getvalue()
-          `);
-          vmOut.textContent = res;
-          vmStatus.textContent = 'Done';
-        }} catch (err) {{
-          vmOut.textContent = String(err);
-          vmStatus.textContent = 'Error';
-        }}
-      }}
-
-      document.querySelectorAll('.verify-browser-btn').forEach(btn => {{
+      document.querySelectorAll('.verify-local-btn').forEach(btn => {{
         btn.addEventListener('click', () => {{
           activePaper = btn.dataset.paperId;
-          vmTitle.textContent = `Verify in Browser — arXiv:${{btn.dataset.arxiv}} (${{activePaper}})`;
-          vmOut.textContent = 'Click "Run verify.py" (or "--self-test" to test the verifier directly).';
+          const vrel = btn.dataset.verifier || 'verify.py';
+          activeCmd = `python3 -O papers/${{activePaper}}/${{vrel}} --self-test && python3 -O papers/${{activePaper}}/${{vrel}} candidate.json`;
+          vmTitle.textContent = `Verify Locally — ${{btn.dataset.arxiv}} (${{activePaper}})`;
+          vmOut.textContent = activeCmd;
           vmStatus.textContent = 'Ready';
           modal.showModal();
         }});
       }});
       document.getElementById('vm-close').addEventListener('click', () => modal.close());
-      document.getElementById('vm-run').addEventListener('click', () => runVerifier(false));
-      document.getElementById('vm-selftest').addEventListener('click', () => runVerifier(true));
+      document.getElementById('vm-copy-cmd').addEventListener('click', async () => {{
+        try {{
+          await navigator.clipboard.writeText(activeCmd);
+          vmStatus.textContent = 'Command copied!';
+        }} catch (_) {{
+          vmStatus.textContent = 'Copy manually above.';
+        }}
+      }});
+      document.getElementById('vm-download').addEventListener('click', () => {{
+        const blob = new Blob([vmJson.value || '{{}}'], {{ type: 'application/json' }});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${{activePaper || 'candidate'}}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        vmStatus.textContent = 'Downloaded JSON';
+      }});
     }})();
   </script>
 </body>
