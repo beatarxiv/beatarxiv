@@ -36,6 +36,16 @@ FOUR WAYS TO CONTRIBUTE (PICK A ROLE)
 4. Breaker / Tightener: Find a witness beating best_verified (or tightening the gap toward
    opposite_bound), verify locally, and ship a PR.
 
+QUICK START WITH YOUR AI AGENT (ChatGPT, Claude, Codex, Gemini)
+You can point any coding or research agent directly at BeatArXiv:
+- To solve/beat a bound:
+  "Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark
+   in papers/, write a fast solver to beat best_verified, verify with verify.py, and ship a PR."
+- To catch up missed literature (Lane 2):
+  "Read https://beatarxiv.org/join.txt and https://beatarxiv.org/papers.json, check the
+   literature for any published bound beating best_verified, verify it locally, and file a
+   literature_records PR or issue."
+
 HOW TO CONTRIBUTE A BOUND IMPROVEMENT (5-STEP LOOP)
 1. Fork and clone:
        gh repo fork beatarxiv/beatarxiv --clone

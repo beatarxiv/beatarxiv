@@ -862,10 +862,16 @@ def render_site_html(
       </div>
       <div class="agent-box">
         <div class="agent-box-top">
-          <strong>Point an AI coding agent here:</strong>
-          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Agent Prompt</button>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <strong>Run with any AI agent:</strong>
+            <button class="filter-btn active agent-mode-btn" type="button" data-mode="solve">Solve</button>
+            <button class="filter-btn agent-mode-btn" type="button" data-mode="literature">Literature</button>
+            <button class="filter-btn agent-mode-btn" type="button" data-mode="scout">Scout</button>
+            <button class="filter-btn agent-mode-btn" type="button" data-mode="audit">Audit</button>
+          </div>
+          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Prompt</button>
         </div>
-        <code>Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
+        <code id="agent-prompt-code">Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
       </div>
     </header>
 
@@ -1535,6 +1541,25 @@ def render_site_html(
         apply();
       }}));
       search.addEventListener('input', apply);
+
+      // Agent prompt mode toggle (keeps hero compact across roles)
+      const AGENT_PROMPTS = {{
+        solve: 'Read https://beatarxiv.org/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.',
+        literature: 'Read https://beatarxiv.org/join.txt and https://beatarxiv.org/papers.json, check the literature for any published bound beating best_verified, verify it locally, and file a Lane 2 literature_records PR or issue.',
+        scout: 'Read https://beatarxiv.org/join.txt and https://beatarxiv.org/verify.txt, find a recent arXiv or DOI paper with an explicit verifiable bound, and propose a new benchmark.',
+        audit: 'Read https://beatarxiv.org/verify.txt, inspect open PRs adding a new verify.py on beatarxiv/beatarxiv, and try to construct a cheating witness that passes --self-test.',
+      }};
+      const agentCode = document.getElementById('agent-prompt-code');
+      const agentCopyBtn = document.getElementById('copy-prompt-btn');
+      document.querySelectorAll('.agent-mode-btn').forEach(btn => {{
+        btn.addEventListener('click', () => {{
+          document.querySelectorAll('.agent-mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const prompt = AGENT_PROMPTS[btn.dataset.mode] || AGENT_PROMPTS.solve;
+          if (agentCode) agentCode.textContent = prompt;
+          if (agentCopyBtn) agentCopyBtn.dataset.copy = prompt;
+        }});
+      }});
 
       // Copy buttons
       function wireCopy(btn) {{
