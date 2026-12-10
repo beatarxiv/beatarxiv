@@ -21,14 +21,31 @@
 
 | Paper | arXiv | Cat | Status | Paper Baseline | Best Verified | Next Target |
 |---|---|---|---|---:|---:|---:|
-| [`hales-jewett-t8-r3`](papers/hales-jewett-t8-r3/README.md) | [`2611.22205`](https://arxiv.org/abs/2611.22205) | `math.CO` | `beaten` | 62402 | **73328** | 73330 |
+| [`constant-weight-code-n28-d10-w12`](papers/constant-weight-code-n28-d10-w12/README.md) | [`2610.24025`](https://arxiv.org/abs/2610.24025) | `math.CO` | `beaten` | 390 | **392** | 393 |
+| [`hales-jewett-t8-r3`](papers/hales-jewett-t8-r3/README.md) | [`2611.22205`](https://arxiv.org/abs/2611.22205) | `math.CO` | `beaten` | 62402 | **118298** | 118300 |
+| [`affine-cap-set-n9`](papers/affine-cap-set-n9/README.md) | [`2611.19543v1`](https://arxiv.org/abs/2611.19543v1) | `math.CO` | `open` | 1104 | **1104** | 1105 |
 | [`binary-cyclic-covering-sequence-n9-r1`](papers/binary-cyclic-covering-sequence-n9-r1/README.md) | [`2502.08424v2`](https://arxiv.org/abs/2502.08424v2) | `math.CO` | `beaten` | 93 | **90** | 89 |
 | [`binary-poly-mul-mc-n5`](papers/binary-poly-mul-mc-n5/README.md) | [`2608.30238`](https://arxiv.org/abs/2608.30238) | `cs.CC` | `open` | 13 | **13** | 12 |
-| [`constant-weight-code-n28-d10-w12`](papers/constant-weight-code-n28-d10-w12/README.md) | [`2610.24025`](https://arxiv.org/abs/2610.24025) | `math.CO` | `open` | 390 | **390** | 391 |
 | [`covering-system-lcm-m8`](papers/covering-system-lcm-m8/README.md) | [`2611.01282`](https://arxiv.org/abs/2611.01282) | `math.NT` | `open` | 20160 | **20160** | 20159 |
+| [`difference-triangle-set-n5-k6`](papers/difference-triangle-set-n5-k6/README.md) | [`2502.19517`](https://arxiv.org/abs/2502.19517) | `cs.IT` | `open` | 118 | **118** | 117 |
+| [`difference-triangle-set-n7-k5`](papers/difference-triangle-set-n7-k5/README.md) | [`2502.19517`](https://arxiv.org/abs/2502.19517) | `cs.IT` | `open` | 112 | **112** | 111 |
 | [`fides-sbox-mc-n5`](papers/fides-sbox-mc-n5/README.md) | [`2405.20713`](https://arxiv.org/abs/2405.20713) | `cs.CR` | `open` | 10 | **10** | 9 |
 | [`hypercube-c4-free-n8`](papers/hypercube-c4-free-n8/README.md) | [`2603.29127`](https://arxiv.org/abs/2603.29127) | `math.CO` | `open` | 682 | **682** | 683 |
+| [`hypergraph-ramsey-s4-t5-r3`](papers/hypergraph-ramsey-s4-t5-r3/README.md) | [`2611.25143v1`](https://arxiv.org/abs/2611.25143v1) | `math.CO` | `open` | 37 | **37** | 38 |
+| [`labs-energy-n104`](papers/labs-energy-n104/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 600 | **600** | 596 |
+| [`labs-energy-n106`](papers/labs-energy-n106/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 645 | **645** | 641 |
+| [`labs-energy-n107`](papers/labs-energy-n107/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 645 | **645** | 641 |
+| [`labs-energy-n108`](papers/labs-energy-n108/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 670 | **670** | 666 |
+| [`labs-energy-n110`](papers/labs-energy-n110/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 707 | **707** | 703 |
+| [`labs-energy-n112`](papers/labs-energy-n112/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 728 | **728** | 724 |
+| [`labs-energy-n114`](papers/labs-energy-n114/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 777 | **777** | 773 |
+| [`labs-energy-n116`](papers/labs-energy-n116/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 802 | **802** | 798 |
+| [`labs-energy-n118`](papers/labs-energy-n118/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 807 | **807** | 803 |
+| [`labs-energy-n92`](papers/labs-energy-n92/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 490 | **490** | 486 |
+| [`labs-energy-n98`](papers/labs-energy-n98/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 529 | **529** | 525 |
+| [`labs-energy-n99`](papers/labs-energy-n99/README.md) | [`2504.00987`](https://arxiv.org/abs/2504.00987) | `cs.DC` | `open` | 553 | **553** | 549 |
 | [`matmul-rank-z-m3-n3-p3`](papers/matmul-rank-z-m3-n3-p3/README.md) | [`2510.19787`](https://arxiv.org/abs/2510.19787) | `cs.SC` | `open` | 23 | **23** | 22 |
+| [`mols-n22`](papers/mols-n22/README.md) | [`2611.16299v1`](https://arxiv.org/abs/2611.16299v1) | `math.CO` | `open` | 4 | **4** | 5 |
 | [`permutation-array-n30-d29`](papers/permutation-array-n30-d29/README.md) | [`2612.06826`](https://arxiv.org/abs/2612.06826) | `cs.IT` | `open` | 176 | **176** | 177 |
 | [`ramsey-s5-t5`](papers/ramsey-s5-t5/README.md) | [`2409.15709`](https://arxiv.org/abs/2409.15709) | `math.CO` | `open` | 43 | **43** | 44 |
 | [`schur-k6`](papers/schur-k6/README.md) | [`2610.31362`](https://arxiv.org/abs/2610.31362) | `math.CO` | `beaten` | 537 | **538** | 539 |

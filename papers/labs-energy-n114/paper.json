@@ -1,0 +1,89 @@
+{
+  "id": "labs-energy-n114",
+  "problem": {
+    "family": "labs-energy",
+    "params": {
+      "n": 114
+    }
+  },
+  "arxiv_id": "2504.00987",
+  "arxiv_url": "https://arxiv.org/abs/2504.00987",
+  "title": "New Improvements in Solving Large LABS Instances Using Massively Parallelizable Memetic Tabu Search",
+  "authors": [
+    "Zhiwei Zhang",
+    "Jiayu Shen",
+    "Niraj Kumar",
+    "Marco Pistoia"
+  ],
+  "published_date": "2025-04-01",
+  "category": "cs.DC",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find a +1/-1 sequence of length 114 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 777, the value in Table II of arXiv:2504.00987v2 (previous best 817). Lower energy means higher merit factor N^2/(2E).",
+  "bound": {
+    "metric_name": "LABS energy at length N=114",
+    "direction": "minimize",
+    "paper_baseline": 777,
+    "best_verified": 777,
+    "next_target": 773,
+    "baseline_label": "arXiv:2504.00987v2 Table II: N=114, energy 777 (merit factor 8.36), previous best 817",
+    "target_description": "Exhibit a +1/-1 sequence of length 114 with energy below 777. Energies at this length are always 1 mod 4, so the next possible value is 773.",
+    "opposite_bound": 57,
+    "opposite_bound_label": "Trivial parity bound N/2 = 57 (each odd-length autocorrelation contributes at least 1); optimal energies are proven only for N <= 66",
+    "target_step": 4
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"sequence\": \"<string of exactly 114 characters, each 0 or 1>\"} where 1 means +1 and 0 means -1; optional string keys source, url and notes. metric_value is the energy, the sum of the squared aperiodic autocorrelations.",
+    "witness_example": "data/zhang_2025_n114_e777.json"
+  },
+  "tags": [
+    "labs",
+    "binary-sequences",
+    "autocorrelation",
+    "merit-factor",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "Z. Zhang, J. Shen, N. Kumar and M. Pistoia, arXiv:2504.00987v2 (Aug 2025), Table II, row N=114",
+    "license": "CC-BY-4.0 (arXiv:2504.00987v2) / Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2504.00987v2"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Zhang, Shen, Kumar, Pistoia: Table II gives energy 777 at N=114 (verified from HTML)",
+      "url": "https://arxiv.org/abs/2504.00987v2",
+      "arxiv_id": "2504.00987v2"
+    },
+    {
+      "kind": "other",
+      "label": "git_labs archive (Boskovic, Brglez, Brest), the paper's source for the previous best 817",
+      "url": "https://github.com/borkob/git_labs"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Packebusch and Mertens: all optimal sequences for N <= 66 (J. Phys. A 49, 2016)",
+      "url": "https://arxiv.org/abs/1512.02475",
+      "arxiv_id": "1512.02475"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "Energy 777 is the best published value found on 2026-12-10, not a proven optimum; optimal energies are proven only for N <= 66.",
+    "A verified finite certificate establishes an upper bound on minimum LABS energy for this length; it is not journal peer review.",
+    "Only length 114 is scored here; the other lengths in the paper's Table II are separate problems."
+  ]
+}
