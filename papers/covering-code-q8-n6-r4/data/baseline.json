@@ -1,0 +1,17 @@
+{
+  "problem": "covering code K_8(6, 4): smallest 8-ary code of length 6 with covering radius 4",
+  "value": 19,
+  "previous_bounds_quoted_by_paper": "15-20",
+  "witness_sha256": "f1e1e425e6b586b983ee67247128f75ee620ff1459c91713ee207110860c7eda",
+  "witness_sha256_definition": "SHA-256 of the ASCII text made of the codewords written as 6-digit strings, sorted, joined by newlines (verify.py canonical_sha256)",
+  "upstream": {
+    "repository": "https://github.com/Mapika/coldcase",
+    "commit": "56a8cce68ec3f6f406c845f5cc3e51711e5b8294",
+    "path": "paper/covering/anc/K8_6_4_M19.txt",
+    "file_sha256": "15f072a8968a9501da7310479ab9af001c0c9d5f7ead4ea68f0eef6bf0dc23f1",
+    "license": "none stated (no LICENSE file and no licence line in the README at this commit)"
+  },
+  "source": "M. Marosi, arXiv:2608.19872v3, Table 1, row K_8(6, 4)",
+  "pinned_as": "hash only: the upstream repository states no licence, so the code is not copied here",
+  "replayed": "2026-12-10: the upstream file was downloaded at the commit above, converted with the snippet in README.md, matched witness_sha256 and verified as a code of 19 words with covering radius 4"
+}

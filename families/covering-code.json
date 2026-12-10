@@ -1,0 +1,34 @@
+{
+  "family": "covering-code",
+  "title": "Covering codes K_q(n, R)",
+  "definition": "K_q(n, R) is the smallest number of codewords of a code C over an alphabet of q symbols with word length n such that every word of the space is within Hamming distance R of at least one codeword, that is, C has covering radius at most R. The code need not be linear.",
+  "params": [
+    {
+      "name": "q",
+      "description": "alphabet size",
+      "minimum": 2
+    },
+    {
+      "name": "n",
+      "description": "word length",
+      "minimum": 1
+    },
+    {
+      "name": "r",
+      "description": "covering radius R",
+      "minimum": 1
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "r",
+      "of": "n",
+      "note": "covering radius cannot exceed the word length n"
+    }
+  ],
+  "msc": [
+    "94B65",
+    "05B40"
+  ]
+}
