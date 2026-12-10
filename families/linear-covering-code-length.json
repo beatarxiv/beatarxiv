@@ -1,0 +1,35 @@
+{
+  "family": "linear-covering-code-length",
+  "title": "Length function l_q(r, R) of linear covering codes",
+  "definition": "l_q(r, R) is the smallest length n of a linear code over GF(q) with codimension r (n - k = r) and covering radius R. Equivalently it is the smallest number of columns of an r-row parity-check matrix over GF(q) such that every vector of GF(q)^r is a linear combination of at most R columns.",
+  "params": [
+    {
+      "name": "q",
+      "description": "field size",
+      "minimum": 2
+    },
+    {
+      "name": "codim",
+      "description": "codimension r = n - k (number of parity-check rows)",
+      "minimum": 1
+    },
+    {
+      "name": "r",
+      "description": "covering radius R",
+      "minimum": 1
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "r",
+      "of": "codim",
+      "note": "the covering radius of a linear code is at most its codimension"
+    }
+  ],
+  "msc": [
+    "94B05",
+    "94B65",
+    "51E22"
+  ]
+}
