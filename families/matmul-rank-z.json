@@ -19,6 +19,20 @@
       "minimum": 1
     }
   ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "m",
+      "of": "n",
+      "note": "the rank of <m, n, p> is the same for every ordering of m, n, p; normalize to m <= n <= p"
+    },
+    {
+      "kind": "lte",
+      "param": "n",
+      "of": "p",
+      "note": "the rank of <m, n, p> is the same for every ordering of m, n, p; normalize to m <= n <= p"
+    }
+  ],
   "msc": [
     "15A69",
     "68Q25"

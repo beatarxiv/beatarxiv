@@ -24,6 +24,24 @@
       "minimum": 1
     }
   ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "m",
+      "of": "n",
+      "note": "z(m, n; s, t) = z(n, m; t, s) by transposing the matrix; normalize to m <= n"
+    },
+    {
+      "kind": "lte",
+      "param": "s",
+      "of": "t",
+      "when_equal": [
+        "m",
+        "n"
+      ],
+      "note": "z(n, n; s, t) = z(n, n; t, s) by transposing the matrix; when m = n normalize to s <= t"
+    }
+  ],
   "msc": [
     "05C35",
     "05B20"
