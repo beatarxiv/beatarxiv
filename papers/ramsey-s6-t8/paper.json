@@ -1,0 +1,79 @@
+{
+  "id": "ramsey-s6-t8",
+  "problem": {
+    "family": "ramsey",
+    "params": {
+      "s": 6,
+      "t": 8
+    }
+  },
+  "arxiv_id": "2610.12122",
+  "arxiv_url": "https://arxiv.org/abs/2610.12122",
+  "title": "Lower bounds for Ramsey numbers: R(6,8) >= 135 and R(8,10) >= 345",
+  "authors": [
+    "Fritz Cremer"
+  ],
+  "published_date": "2026-10-08",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Beat the 134-vertex graph of Cremer (arXiv:2610.12122, Theorem 1) with no 6-clique and no independent set of size 8, which certifies R(6, 8) >= 135 (previous bound 134, Exoo-Tatarevic 2015), by exhibiting a verified simple graph on n >= 135 vertices with the same two properties.",
+  "bound": {
+    "metric_name": "R(6, 8) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 135,
+    "best_verified": 135,
+    "next_target": 136,
+    "baseline_label": "Cremer (arXiv:2610.12122, Theorem 1): R(6, 8) >= 135 (134-vertex witness)",
+    "target_description": "Exhibit an explicit simple graph on n >= 135 vertices containing no K_6 and no independent set of size 8, certifying R(6, 8) >= n + 1 >= 136.",
+    "opposite_bound": 423,
+    "opposite_bound_label": "Radziszowski, Small Ramsey Numbers (DS1 rev. 18, Apr 2026), as quoted in arXiv:2610.12122: R(6, 8) <= 423"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"s\": 6, \"t\": 8, \"n\": <int>, \"edges\": [[u, v], ...]} describing a simple graph on vertices 0..n-1 with no 6-clique and no independent set of size 8. metric_value is n + 1 (the certified lower bound on R(6, 8)).",
+    "witness_example": "data/cremer_r68_n134.json"
+  },
+  "non_claims": [
+    "Only R(6, 8) is tracked here. The paper's second bound, R(8, 10) >= 345, is not a benchmark yet: this pure-Python verifier needs about a minute for its 344-vertex witness.",
+    "verify.py checks constructive lower-bound witnesses only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "ramsey-numbers",
+    "ramsey-theory",
+    "extremal-graph-theory",
+    "cliques",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "F. Cremer (arXiv:2610.12122v1, Oct 2026), Theorem 1; 134-vertex witness from the author's repository (commit 9382a5e)",
+    "license": "CC-BY-4.0 (witness); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2610.12122"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Cremer, Lower bounds for Ramsey numbers: R(6,8) >= 135 and R(8,10) >= 345 (arXiv:2610.12122)",
+      "url": "https://arxiv.org/abs/2610.12122",
+      "arxiv_id": "2610.12122"
+    },
+    {
+      "kind": "other",
+      "label": "Author's witness repository (CC BY 4.0), R6_8/n134-gpt-6.1-sol.txt",
+      "url": "https://github.com/fritzcremer/ramsey-lower-bounds"
+    }
+  ],
+  "verified_improvements": []
+}

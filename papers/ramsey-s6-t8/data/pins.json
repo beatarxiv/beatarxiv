@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 134-vertex graph with no K_6 and no independent set of size 8 from arXiv:2610.12122 (author's repository, CC BY 4.0), as an edge list.",
+  "files": {
+    "data/cremer_r68_n134.json": "885c5fb018aaffda95e25d2714288b1d3ae525ffc87be57562a4222243f2ac5b"
+  }
+}
