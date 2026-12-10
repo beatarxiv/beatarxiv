@@ -1,0 +1,7 @@
+{
+  "description": "SHA-256 pins for the n(4, 10) cage benchmark: the baseline record (value 320 and witness hash for the graph of arXiv:2511.07247, which is GPL-3.0 and not copied) and a format-example graph on 3420 vertices built for this folder.",
+  "files": {
+    "data/baseline.json": "b63579fea50c602be4274f6c4b7b9b5794b6bcf1f5730f0ea3b73394621b43b7",
+    "data/example_n3420.json": "356f0744f27fa3f1f11b8b72801a88d3145fa88bf8ce9e2674865066ea28c97b"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "family": "cage",
+  "title": "Cage numbers n(k, g): smallest k-regular graphs of girth g",
+  "definition": "n(k, g) is the smallest number of vertices of a simple k-regular graph whose girth (the length of a shortest cycle) is exactly g. Such a graph is a (k, g)-graph, and one of smallest order is a (k, g)-cage. Explicit graphs give upper bounds; the Moore bound and exhaustive searches give lower bounds.",
+  "params": [
+    {
+      "name": "k",
+      "description": "degree of every vertex",
+      "minimum": 2
+    },
+    {
+      "name": "g",
+      "description": "girth: length of a shortest cycle",
+      "minimum": 3
+    }
+  ],
+  "msc": [
+    "05C35",
+    "05C38"
+  ]
+}
