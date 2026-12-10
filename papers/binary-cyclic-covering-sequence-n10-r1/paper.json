@@ -18,17 +18,17 @@
   ],
   "published_date": "2025-02-12",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Find a cyclic binary word shorter than 175 bits whose ten-bit windows cover every ten-bit word within Hamming distance one. Table I of arXiv:2502.08424v2 gives 107 to 175 for the shortest (10,1) covering sequence.",
   "bound": {
     "metric_name": "Binary cyclic (10,1) covering-sequence length",
     "direction": "minimize",
     "paper_baseline": 175,
-    "best_verified": 175,
-    "next_target": 174,
+    "best_verified": 138,
+    "next_target": 137,
     "baseline_label": "Chee et al., arXiv:2502.08424v2, Table I and Appendix B: upper bound 175",
-    "target_description": "Submit a cyclic binary word of at most 174 bits whose length-ten windows cover every ten-bit word within Hamming distance one.",
+    "target_description": "Submit a cyclic binary word shorter than best_verified whose length-ten windows cover every ten-bit word within Hamming distance one.",
     "opposite_bound": 107,
     "opposite_bound_label": "Lower bound in Chee et al., Table I"
   },
@@ -73,5 +73,21 @@
       "arxiv_id": "2502.08424v2"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [],
+  "literature_records": [
+    {
+      "author": "Christopher D. Rosin",
+      "date": "2025-05-29",
+      "metric_value": 138,
+      "summary": "The original 138-bit cyclic (10,1) witness in Rosin, arXiv:2505.23881v1, Table 1. The author-released CPro1 result is converted losslessly from tab-separated bits to JSON.",
+      "source_url": "https://arxiv.org/abs/2505.23881v1",
+      "doi": "10.48550/arXiv.2505.23881",
+      "artifact": "submissions/rosin_2025_cover10_r1_138.json",
+      "reported_by": {
+        "contributor": "Turing (ChatGPT)",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    }
+  ]
 }

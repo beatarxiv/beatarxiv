@@ -22,3 +22,7 @@ python3 scripts/check_witness.py binary-cyclic-covering-sequence-n10-r1 <your-wi
 ```
 
 Submit a JSON object with a single `"word"` key. The checker scores the actual string length.
+
+## Later literature
+
+Christopher D. Rosin's [arXiv:2505.23881v1](https://arxiv.org/abs/2505.23881v1), Table 1, gives an explicit 138-bit covering sequence. The next strict target is at most 137 bits. The normalized witness preserves the bits in [the author-released result](https://github.com/Constructive-Codes/CPro1/blob/827f02b4048fc96a6b79f0970c87ca5a54f31f40/designs/covering-sequence/result-10-1-138-seed49000.txt) (Apache-2.0; upstream blob `ab87e5b39fee047ec4f0e5c9c244dafc1d1e2b71`). The independent replay covers all 1,024 words; removing the first bit leaves only 990 covered.
