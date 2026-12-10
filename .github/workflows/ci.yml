@@ -17,12 +17,15 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      merge_base: ${{ steps.guard.outputs.merge_base }}
     steps:
       - name: Checkout trusted base commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Fetch PR head commit
         env:
@@ -30,6 +33,7 @@ jobs:
         run: git fetch --no-tags origin "$HEAD_SHA"
 
       - name: Enforce protected-paths and paper-contract guard (from trusted base)
+        id: guard
         env:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
@@ -43,6 +47,8 @@ jobs:
             --head-repo "$HEAD_REPO" \
             --base-repo "$BASE_REPO" \
             --pr-author "$PR_AUTHOR"
+          MERGE_BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA" || echo "$BASE_SHA")
+          echo "merge_base=$MERGE_BASE" >> "$GITHUB_OUTPUT"
 
   validate-and-test:
     name: Validate Schema, Verifiers, Site Sync & Tests
@@ -53,6 +59,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -70,3 +78,32 @@ jobs:
 
       - name: Run test suite
         run: pytest -v -rs
+
+      - name: Record CI-verified PR metadata
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGE_BASE: ${{ needs.protected-paths-guard.outputs.merge_base }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          out = pathlib.Path("/tmp/ci-verified-meta")
+          out.mkdir(parents=True, exist_ok=True)
+          payload = {
+              "pr_number": int(os.environ["PR_NUMBER"]),
+              "base_sha": os.environ["BASE_SHA"],
+              "head_sha": os.environ["HEAD_SHA"],
+              "merge_base": os.environ["MERGE_BASE"],
+          }
+          (out / "meta.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload CI-verified PR metadata artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-verified-meta
+          path: /tmp/ci-verified-meta/meta.json
+          retention-days: 1

@@ -7,8 +7,10 @@ Zero third-party dependencies (Python 3.10+ standard library only).
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -79,8 +81,65 @@ TEXT_EXTENSIONS = {
 }
 
 
+class StrictJSONError(ValueError):
+    """Raised on duplicate JSON keys or non-finite numbers."""
+
+
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in obj:
+            raise StrictJSONError(f"duplicate JSON key {k!r}")
+        obj[k] = v
+    return obj
+
+
+def _reject_nonfinite_constant(token: str) -> Any:
+    raise StrictJSONError(f"non-standard JSON numeric constant {token!r}")
+
+
+def _parse_finite_float(token: str) -> float:
+    val = float(token)
+    if not math.isfinite(val):
+        raise StrictJSONError(f"non-finite JSON float {token!r}")
+    return val
+
+
+def load_json_strict(text: str) -> Any:
+    """Parse JSON while rejecting duplicate keys and NaN/Infinity/overflow floats."""
+    return json.loads(
+        text,
+        object_pairs_hook=_no_duplicate_keys,
+        parse_constant=_reject_nonfinite_constant,
+        parse_float=_parse_finite_float,
+    )
+
+
 def _is_num(x: Any) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    if isinstance(x, bool):
+        return False
+    if isinstance(x, int):
+        return True
+    if isinstance(x, float):
+        return math.isfinite(x)
+    return False
+
+
+def _is_valid_date(val: Any) -> bool:
+    if not isinstance(val, str) or not DATE_RE.match(val):
+        return False
+    try:
+        datetime.date.fromisoformat(val)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_safe_rel_json(val: Any) -> bool:
+    if not isinstance(val, str) or not JSON_PATH_RE.match(val):
+        return False
+    p = Path(val)
+    return not p.is_absolute() and ".." not in p.parts
 
 
 def _safe_relpath(rel: str, pdir: Path) -> Path | None:
@@ -100,24 +159,9 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
     if not isinstance(data, dict):
         return ["root must be a JSON object"]
 
-    required = {
-        "id", "title", "authors", "published_date",
-        "category", "status", "summary", "bound", "verification", "tags",
-        "source_attribution", "verified_improvements",
-    }
-    allowed = required | {
-        "arxiv_id", "arxiv_url", "primary_doi", "difficulty", "sources",
-        "literature_records", "non_claims", "scouted_by",
-        "formalized_by", "audited_by", *IDENTITY_FIELDS,
-    }
-    errors: list[str] = []
-
-    missing = sorted(required - set(data.keys()))
-    extra = sorted(set(data.keys()) - allowed)
-    if missing:
-        errors.append(f"missing required keys: {missing}")
-    if extra:
-        errors.append(f"unexpected extra keys: {extra}")
+    schema_dir = str(SCHEMA_PATH.parent)
+    schema = schema_lite.load_schema("paper.schema.json", schema_dir)
+    errors: list[str] = schema_lite.validate(data, schema, "", schema, schema_dir)
 
     pid = data.get("id")
     if not isinstance(pid, str) or not ID_RE.match(pid):
@@ -127,192 +171,178 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
 
     aid = data.get("arxiv_id")
     aurl = data.get("arxiv_url")
-    if aid is not None and (not isinstance(aid, str) or not ARXIV_ID_RE.match(aid)):
-        errors.append(f"invalid arxiv_id: {aid!r}")
-    if aurl is not None and (not isinstance(aurl, str) or not ARXIV_URL_RE.match(aurl)):
-        errors.append(f"invalid arxiv_url: {aurl!r}")
     if isinstance(aid, str) and isinstance(aurl, str) and not aurl.endswith(aid):
         errors.append(f"arxiv_url {aurl!r} does not match arxiv_id {aid!r}")
-    pdoi = data.get("primary_doi")
-    if pdoi is not None and (not isinstance(pdoi, str) or not DOI_RE.match(pdoi)):
-        errors.append(f"invalid primary_doi: {pdoi!r}")
-
-    title = data.get("title")
-    if not isinstance(title, str) or not (5 <= len(title) <= 180):
-        errors.append("title must be 5..180 chars")
-
-    authors = data.get("authors")
-    if not isinstance(authors, list) or not authors or any(not isinstance(a, str) or not (2 <= len(a) <= 80) for a in authors):
-        errors.append("authors must be a non-empty list of strings")
 
     pdate = data.get("published_date")
-    if not isinstance(pdate, str) or not DATE_RE.match(pdate):
-        errors.append(f"published_date must be YYYY-MM-DD, got {pdate!r}")
+    if not _is_valid_date(pdate):
+        errors.append(f"published_date must be a valid YYYY-MM-DD calendar date, got {pdate!r}")
 
-    cat = data.get("category")
-    if not isinstance(cat, str) or not CAT_RE.match(cat):
-        errors.append(f"invalid category: {cat!r}")
-
-    if data.get("status") not in VALID_STATUSES:
-        errors.append(f"invalid status: {data.get('status')!r}")
+    status = data.get("status")
+    if not isinstance(status, str) or status not in VALID_STATUSES:
+        errors.append(f"invalid status: {status!r}")
 
     diff = data.get("difficulty")
     if diff is not None and (not isinstance(diff, str) or diff not in VALID_DIFFICULTIES):
         errors.append(f"invalid difficulty: {diff!r} (expected one of {sorted(VALID_DIFFICULTIES)})")
 
-    summary = data.get("summary")
-    if not isinstance(summary, str) or not (20 <= len(summary) <= 500):
-        errors.append("summary must be 20..500 chars")
-
     bound = data.get("bound")
-    if not isinstance(bound, dict):
-        errors.append("bound must be an object")
-    else:
-        b_req = {"metric_name", "direction", "paper_baseline", "best_verified", "next_target", "baseline_label", "target_description"}
-        b_all = b_req | {"opposite_bound", "opposite_bound_label", "known_exact", "target_step"}
-        if not b_req.issubset(bound.keys()) or not set(bound.keys()).issubset(b_all):
-            errors.append(
-                f"bound keys must include {sorted(b_req)} "
-                f"(optional: {sorted(b_all - b_req)})"
-            )
-        else:
-            if bound["direction"] not in VALID_DIRECTIONS:
-                errors.append(f"bound.direction invalid: {bound['direction']!r}")
-            for nk in ("paper_baseline", "best_verified", "next_target"):
-                if not _is_num(bound[nk]):
-                    errors.append(f"bound.{nk} must be a number")
-            if not isinstance(bound["baseline_label"], str) or not (3 <= len(bound["baseline_label"]) <= 160):
-                errors.append("bound.baseline_label invalid")
-            if not isinstance(bound["target_description"], str) or not (5 <= len(bound["target_description"]) <= 240):
-                errors.append("bound.target_description invalid")
-            opp = bound.get("opposite_bound")
-            if opp is not None:
-                if not _is_num(opp):
-                    errors.append("bound.opposite_bound must be a number")
-                elif _is_num(bound.get("best_verified")):
-                    if bound.get("direction") == "maximize" and opp < bound["best_verified"]:
-                        errors.append("bound.opposite_bound must be >= best_verified for maximize")
-                    elif bound.get("direction") == "minimize" and opp > bound["best_verified"]:
-                        errors.append("bound.opposite_bound must be <= best_verified for minimize")
-            opp_lbl = bound.get("opposite_bound_label")
-            if opp_lbl is not None and (not isinstance(opp_lbl, str) or not (2 <= len(opp_lbl) <= 160)):
-                errors.append("bound.opposite_bound_label invalid")
-            if bound.get("known_exact") is not None and not isinstance(bound["known_exact"], bool):
-                errors.append("bound.known_exact must be a boolean")
-            step = bound.get("target_step")
-            if step is not None and (not _is_num(step) or step <= 0):
-                errors.append("bound.target_step must be a positive number")
+    if isinstance(bound, dict):
+        direction = bound.get("direction")
+        if not isinstance(direction, str) or direction not in VALID_DIRECTIONS:
+            errors.append(f"bound.direction invalid: {direction!r}")
+        for nk in ("paper_baseline", "best_verified", "next_target"):
+            if nk in bound and not _is_num(bound[nk]):
+                errors.append(f"bound.{nk} must be a finite number")
+        opp = bound.get("opposite_bound")
+        if opp is not None:
+            if not _is_num(opp):
+                errors.append("bound.opposite_bound must be a finite number")
+            elif _is_num(bound.get("best_verified")):
+                if direction == "maximize" and opp < bound["best_verified"]:
+                    errors.append("bound.opposite_bound must be >= best_verified for maximize")
+                elif direction == "minimize" and opp > bound["best_verified"]:
+                    errors.append("bound.opposite_bound must be <= best_verified for minimize")
+        step = bound.get("target_step")
+        if step is not None and (not _is_num(step) or step <= 0):
+            errors.append("bound.target_step must be a positive finite number")
 
     verif = data.get("verification")
-    if not isinstance(verif, dict):
-        errors.append("verification must be an object")
-    else:
-        v_req = {"kind", "verifier"}
-        v_all = v_req | {"pins", "metric_args", "witness_format", "witness_example"}
-        if not v_req.issubset(verif.keys()) or not set(verif.keys()).issubset(v_all):
-            errors.append("verification has invalid keys")
+    if isinstance(verif, dict):
         margs = verif.get("metric_args")
         if margs is not None and (
             not isinstance(margs, list) or any(not isinstance(a, str) or not METRIC_ARG_RE.match(a) for a in margs)
         ):
             errors.append("verification.metric_args must be a list of simple CLI tokens")
-        if verif.get("kind") not in VALID_VERIF_KINDS:
-            errors.append(f"verification.kind invalid: {verif.get('kind')!r}")
-        if not isinstance(verif.get("verifier"), str) or not PY_PATH_RE.match(verif["verifier"]):
-            errors.append(f"verification.verifier invalid: {verif.get('verifier')!r}")
-        if verif.get("pins") is not None and (not isinstance(verif["pins"], str) or not JSON_PATH_RE.match(verif["pins"])):
+        vkind = verif.get("kind")
+        if not isinstance(vkind, str) or vkind not in VALID_VERIF_KINDS:
+            errors.append(f"verification.kind invalid: {vkind!r}")
+        if verif.get("pins") is not None and not _is_safe_rel_json(verif["pins"]):
             errors.append(f"verification.pins invalid: {verif.get('pins')!r}")
-        wfmt = verif.get("witness_format")
-        if wfmt is not None and (not isinstance(wfmt, str) or not (10 <= len(wfmt) <= 400)):
-            errors.append("verification.witness_format must be a 10..400 char string")
-        wex = verif.get("witness_example")
-        if wex is not None and (not isinstance(wex, str) or not JSON_PATH_RE.match(wex)):
-            errors.append(f"verification.witness_example invalid: {wex!r}")
+        if verif.get("witness_example") is not None and not _is_safe_rel_json(verif["witness_example"]):
+            errors.append(f"verification.witness_example invalid: {verif.get('witness_example')!r}")
 
     tags = data.get("tags")
-    if not isinstance(tags, list) or not (1 <= len(tags) <= 10) or len(set(tags)) != len(tags) or any(not isinstance(t, str) or not TAG_RE.match(t) for t in tags):
+    if (
+        not isinstance(tags, list)
+        or not (1 <= len(tags) <= 10)
+        or any(not isinstance(t, str) or not TAG_RE.match(t) for t in tags)
+        or len(set(tags)) != len(tags)
+    ):
         errors.append("tags must be 1..10 unique kebab-case strings")
-
-    sa = data.get("source_attribution")
-    if not isinstance(sa, dict) or set(sa.keys()) != {"origin", "license", "url"}:
-        errors.append("source_attribution must have keys origin, license, url")
-    else:
-        if not isinstance(sa["url"], str) or not URL_RE.match(sa["url"]):
-            errors.append("source_attribution.url must be http(s) URL")
 
     for role_field in ("scouted_by", "formalized_by", "audited_by"):
         rc = data.get(role_field)
         if rc is not None:
             if not isinstance(rc, dict) or set(rc.keys()) != {"contributor", "handle", "date"}:
                 errors.append(f"{role_field} must have keys contributor, handle, date")
-            elif not isinstance(rc.get("date"), str) or not DATE_RE.match(rc["date"]):
-                errors.append(f"{role_field}.date must be YYYY-MM-DD")
+            elif not _is_valid_date(rc.get("date")):
+                errors.append(f"{role_field}.date must be a valid YYYY-MM-DD calendar date")
+
+    fsi = data.get("first_stated_in")
+    if isinstance(fsi, dict):
+        rb = fsi.get("reported_by")
+        if isinstance(rb, dict) and not _is_valid_date(rb.get("date")):
+            errors.append("first_stated_in.reported_by.date must be a valid YYYY-MM-DD calendar date")
+
+    rels = data.get("relations")
+    if isinstance(rels, list):
+        for idx, rel in enumerate(rels):
+            if isinstance(rel, dict):
+                rb = rel.get("reported_by")
+                if isinstance(rb, dict) and not _is_valid_date(rb.get("date")):
+                    errors.append(f"relations[{idx}].reported_by.date must be a valid YYYY-MM-DD calendar date")
 
     sources = data.get("sources")
-    if sources is not None:
-        if not isinstance(sources, list):
-            errors.append("sources must be a list")
-        else:
-            valid_kinds = {"arxiv", "zenodo", "doi", "journal", "preprint", "oeis", "other"}
-            for idx, src in enumerate(sources):
-                if not isinstance(src, dict) or not {"kind", "label", "url"}.issubset(src.keys()):
-                    errors.append(f"sources[{idx}] must have kind, label, url")
-                    continue
-                if src.get("kind") not in valid_kinds:
-                    errors.append(f"sources[{idx}].kind invalid: {src.get('kind')!r}")
-                if not isinstance(src.get("url"), str) or not URL_RE.match(src["url"]):
-                    errors.append(f"sources[{idx}].url invalid")
-                if src.get("doi") is not None and (not isinstance(src["doi"], str) or not DOI_RE.match(src["doi"])):
-                    errors.append(f"sources[{idx}].doi invalid")
+    if isinstance(sources, list):
+        valid_kinds = {"arxiv", "zenodo", "doi", "journal", "preprint", "oeis", "other"}
+        for idx, src in enumerate(sources):
+            if not isinstance(src, dict):
+                continue
+            skind = src.get("kind")
+            if not isinstance(skind, str) or skind not in valid_kinds:
+                errors.append(f"sources[{idx}].kind invalid: {skind!r}")
 
     lit = data.get("literature_records")
-    if lit is not None:
-        if not isinstance(lit, list):
-            errors.append("literature_records must be a list")
-        else:
-            for idx, rec in enumerate(lit):
-                if not isinstance(rec, dict) or not {"author", "date", "metric_value", "summary"}.issubset(rec.keys()):
-                    errors.append(f"literature_records[{idx}] must have author, date, metric_value, summary")
-                    continue
-                if not _is_num(rec.get("metric_value")):
-                    errors.append(f"literature_records[{idx}].metric_value must be a number")
-                if not isinstance(rec.get("date"), str) or not DATE_RE.match(rec["date"]):
-                    errors.append(f"literature_records[{idx}].date must be YYYY-MM-DD")
-                if rec.get("doi") is not None and (not isinstance(rec["doi"], str) or not DOI_RE.match(rec["doi"])):
-                    errors.append(f"literature_records[{idx}].doi invalid")
-                rb = rec.get("reported_by")
-                if rb is not None and (not isinstance(rb, dict) or set(rb.keys()) != {"contributor", "handle", "date"} or not DATE_RE.match(str(rb.get("date")))):
-                    errors.append(f"literature_records[{idx}].reported_by invalid")
-                if not rec.get("source_url") and not rec.get("doi"):
-                    errors.append(f"literature_records[{idx}] needs a source_url or doi")
+    if isinstance(lit, list):
+        seen_lit_artifacts: set[str] = set()
+        seen_lit_doi_val: set[tuple[str, Any]] = set()
+        seen_lit_url_val: set[tuple[str, Any]] = set()
+        seen_lit_author_date_val: set[tuple[str, str, Any]] = set()
+        for idx, rec in enumerate(lit):
+            if not isinstance(rec, dict):
+                continue
+            if not _is_num(rec.get("metric_value")):
+                errors.append(f"literature_records[{idx}].metric_value must be a finite number")
+            if not _is_valid_date(rec.get("date")):
+                errors.append(f"literature_records[{idx}].date must be a valid YYYY-MM-DD calendar date")
+            if rec.get("source_url") is not None and (
+                not isinstance(rec["source_url"], str) or not URL_RE.match(rec["source_url"])
+            ):
+                errors.append(f"literature_records[{idx}].source_url invalid")
+            if rec.get("doi") is not None and (not isinstance(rec["doi"], str) or not DOI_RE.match(rec["doi"])):
+                errors.append(f"literature_records[{idx}].doi invalid")
+            rb = rec.get("reported_by")
+            if rb is not None and (
+                not isinstance(rb, dict)
+                or set(rb.keys()) != {"contributor", "handle", "date"}
+                or not _is_valid_date(rb.get("date"))
+            ):
+                errors.append(f"literature_records[{idx}].reported_by invalid")
+            has_url = isinstance(rec.get("source_url"), str) and bool(rec["source_url"].strip())
+            has_doi = isinstance(rec.get("doi"), str) and bool(rec["doi"].strip())
+            if not has_url and not has_doi:
+                errors.append(f"literature_records[{idx}] needs a source_url or doi")
+            art = rec.get("artifact")
+            if not _is_safe_rel_json(art):
+                errors.append(f"literature_records[{idx}] needs an artifact (a replayable relative JSON witness file)")
+            else:
+                norm_art = Path(art).as_posix()
+                if norm_art in seen_lit_artifacts:
+                    errors.append(f"literature_records[{idx}] duplicates artifact {norm_art!r}")
+                else:
+                    seen_lit_artifacts.add(norm_art)
+            mval = rec.get("metric_value")
+            if _is_num(mval):
+                if has_doi:
+                    key_doi = (rec["doi"].strip().lower(), mval)
+                    if key_doi in seen_lit_doi_val:
+                        errors.append(f"literature_records[{idx}] duplicates existing record for doi {rec['doi']!r} and value {mval}")
+                    else:
+                        seen_lit_doi_val.add(key_doi)
+                if has_url:
+                    key_url = (rec["source_url"].strip(), mval)
+                    if key_url in seen_lit_url_val:
+                        errors.append(f"literature_records[{idx}] duplicates existing record for source_url {rec['source_url']!r} and value {mval}")
+                    else:
+                        seen_lit_url_val.add(key_url)
+                if isinstance(rec.get("author"), str) and isinstance(rec.get("date"), str):
+                    key_ad = (rec["author"].strip().lower(), rec["date"], mval)
+                    if key_ad in seen_lit_author_date_val:
+                        errors.append(f"literature_records[{idx}] duplicates existing record for author/date/value {key_ad!r}")
+                    else:
+                        seen_lit_author_date_val.add(key_ad)
 
     vi = data.get("verified_improvements")
-    if not isinstance(vi, list):
-        errors.append("verified_improvements must be a list")
-    else:
+    if isinstance(vi, list):
         for idx, item in enumerate(vi):
             if not isinstance(item, dict):
-                errors.append(f"verified_improvements[{idx}] must be an object")
                 continue
-            r_k = {"contributor", "handle", "date", "metric_value", "summary"}
-            a_k = r_k | {"model", "artifact", "doi", "pr_url", "code_url"}
-            if not r_k.issubset(item.keys()) or not set(item.keys()).issubset(a_k):
-                errors.append(f"verified_improvements[{idx}] has invalid keys")
             if not _is_num(item.get("metric_value")):
-                errors.append(f"verified_improvements[{idx}].metric_value must be a number")
-            if not isinstance(item.get("date"), str) or not DATE_RE.match(item["date"]):
-                errors.append(f"verified_improvements[{idx}].date must be YYYY-MM-DD")
-            if item.get("doi") is not None and (not isinstance(item["doi"], str) or not DOI_RE.match(item["doi"])):
-                errors.append(f"verified_improvements[{idx}].doi invalid")
-            if item.get("pr_url") is not None and (not isinstance(item["pr_url"], str) or not URL_RE.match(item["pr_url"])):
-                errors.append(f"verified_improvements[{idx}].pr_url invalid")
-            if item.get("code_url") is not None and (not isinstance(item["code_url"], str) or not HTTPS_URL_RE.match(item["code_url"])):
+                errors.append(f"verified_improvements[{idx}].metric_value must be a finite number")
+            if not _is_valid_date(item.get("date")):
+                errors.append(f"verified_improvements[{idx}].date must be a valid YYYY-MM-DD calendar date")
+            if item.get("code_url") is not None and (
+                not isinstance(item["code_url"], str) or not HTTPS_URL_RE.match(item["code_url"])
+            ):
                 errors.append(f"verified_improvements[{idx}].code_url must be an https:// URL")
-            if not isinstance(item.get("artifact"), str):
+            if not _is_safe_rel_json(item.get("artifact")):
                 errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
 
-    errors.extend(validate_identity_fields(data))
+    if "problem" not in data:
+        errors.append("missing problem (family + params); see docs/rfcs/0002-problem-identity.md")
 
+    errors = list(dict.fromkeys(errors))
     if not errors and check_frontier_fields:
         errors.extend(check_frontier(data))
     return errors
@@ -368,8 +398,8 @@ def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], li
     for path in sorted((root / "families").glob("*.json")):
         rel = path.relative_to(root)
         try:
-            fam = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
+            fam = load_json_strict(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
             errors.append(f"{rel}: invalid JSON ({exc})")
             continue
         errs = schema_lite.validate(fam, schema, "", schema, schema_dir)
@@ -397,15 +427,21 @@ def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[s
     errors: list[str] = []
     owner: dict[str, str] = {}  # id or alias -> folder
     for folder, data in papers.items():
+        if not isinstance(data, dict):
+            continue
         prob = data.get("problem")
         if not isinstance(prob, dict):
             continue
-        fam = families.get(prob.get("family"))
+        fam_name = prob.get("family")
+        fam = families.get(fam_name) if isinstance(fam_name, str) else None
         if fam is None:
-            errors.append(f"{folder}: unknown problem family {prob.get('family')!r} (add families/<family>.json)")
+            errors.append(f"{folder}: unknown problem family {fam_name!r} (add families/<family>.json)")
             continue
         want = [p["name"] for p in fam["params"]]
         params = prob.get("params", {})
+        if not isinstance(params, dict):
+            errors.append(f"{folder}: problem.params must be an object")
+            continue
         if sorted(params) != sorted(want):
             errors.append(f"{folder}: params {sorted(params)} must be exactly {want} for family {fam['family']!r}")
             continue
@@ -441,35 +477,51 @@ def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[s
                     errors.append(
                         f"{folder}: param {c['param']}={lhs} violates constraint {kind} {c['of']}={rhs}{note}"
                     )
-        derived = derive_problem_id(prob, fam)
-        if data.get("id") != derived:
-            errors.append(f"{folder}: id {data.get('id')!r} must be the derived problem id {derived!r}")
-        for name in [data.get("id"), *data.get("aliases", [])]:
+            derived = derive_problem_id(prob, fam)
+            if data.get("id") != derived:
+                errors.append(f"{folder}: id {data.get('id')!r} must be the derived problem id {derived!r}")
+        raw_aliases = data.get("aliases")
+        alias_names = [a for a in raw_aliases if isinstance(a, str)] if isinstance(raw_aliases, list) else []
+        pid_val = data.get("id")
+        names = ([pid_val] if isinstance(pid_val, str) else []) + alias_names
+        for name in names:
             if name in owner and owner[name] != folder:
                 errors.append(f"{folder}: id or alias {name!r} is already used by {owner[name]}")
             owner.setdefault(name, folder)
 
     seen_xref: dict[tuple[str, str], str] = {}
     for folder, data in papers.items():
+        if not isinstance(data, dict):
+            continue
         prob = data.get("problem")
-        fam = families.get(prob.get("family")) if isinstance(prob, dict) else None
+        fam_name = prob.get("family") if isinstance(prob, dict) else None
+        fam = families.get(fam_name) if isinstance(fam_name, str) else None
         fam_xrefs = (fam.get("xrefs") or {}) if fam else {}
-        for key, value in (data.get("xrefs") or {}).items():
-            if fam_xrefs.get(key) == value:
-                errors.append(
-                    f"{folder}: xrefs.{key}={value!r} already names the whole family "
-                    f"(families/{fam['family']}.json); a benchmark xref must name this one instance"
-                )
-                continue
-            other = seen_xref.setdefault((key, value), folder)
-            if other != folder:
-                errors.append(f"{folder}: xrefs.{key}={value!r} already names {other}; one outside id, one benchmark")
-        for idx, rel in enumerate(data.get("relations") or []):
-            target = owner.get(rel.get("target"))
-            if target is None:
-                errors.append(f"{folder}: relations[{idx}].target {rel.get('target')!r} is not a known benchmark")
-            elif target == folder:
-                errors.append(f"{folder}: relations[{idx}] points at itself")
+        xrefs = data.get("xrefs")
+        if isinstance(xrefs, dict):
+            for key, value in xrefs.items():
+                if not isinstance(key, str) or not isinstance(value, str):
+                    continue
+                if fam_xrefs.get(key) == value:
+                    errors.append(
+                        f"{folder}: xrefs.{key}={value!r} already names the whole family "
+                        f"(families/{fam['family']}.json); a benchmark xref must name this one instance"
+                    )
+                    continue
+                other = seen_xref.setdefault((key, value), folder)
+                if other != folder:
+                    errors.append(f"{folder}: xrefs.{key}={value!r} already names {other}; one outside id, one benchmark")
+        rels = data.get("relations")
+        if isinstance(rels, list):
+            for idx, rel in enumerate(rels):
+                if not isinstance(rel, dict):
+                    continue
+                tval = rel.get("target")
+                target = owner.get(tval) if isinstance(tval, str) else None
+                if target is None:
+                    errors.append(f"{folder}: relations[{idx}].target {tval!r} is not a known benchmark")
+                elif target == folder:
+                    errors.append(f"{folder}: relations[{idx}] points at itself")
     return errors
 
 
@@ -479,10 +531,10 @@ def resolve_paper_id(root: Path, name: str) -> str | None:
         return name
     for pjson in sorted((root / "papers").glob("*/paper.json")):
         try:
-            data = json.loads(pjson.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+            data = load_json_strict(pjson.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError):
             continue
-        if name in (data.get("aliases") or []):
+        if isinstance(data, dict) and isinstance(data.get("aliases"), list) and name in data["aliases"]:
             return pjson.parent.name
     return None
 
@@ -508,11 +560,12 @@ def derive_frontier(data: dict[str, Any]) -> dict[str, Any]:
         if _better(direction, rec["metric_value"], best):
             best = rec["metric_value"]
     step = b.get("target_step", 1)
-    next_target = best + step if direction == "maximize" else best - step
     if data.get("status") == "closed":
         status = "closed"
+        next_target = best
     else:
         status = "beaten" if best != base else "open"
+        next_target = best + step if direction == "maximize" else best - step
     return {"best_verified": best, "next_target": next_target, "status": status}
 
 
@@ -548,18 +601,30 @@ def check_frontier(data: dict[str, Any]) -> list[str]:
     if b["best_verified"] != want["best_verified"]:
         errs.append(f"bound.best_verified {b['best_verified']} != best recorded value {want['best_verified']}{hint}")
     if b["next_target"] != want["next_target"]:
-        errs.append(
-            f"bound.next_target {b['next_target']} != best_verified moved by target_step "
-            f"({want['next_target']}){hint}"
-        )
+        if want["status"] == "closed":
+            errs.append(
+                f"bound.next_target {b['next_target']} != best_verified ({want['next_target']}) for closed benchmark{hint}"
+            )
+        else:
+            errs.append(
+                f"bound.next_target {b['next_target']} != best_verified moved by target_step "
+                f"({want['next_target']}){hint}"
+            )
     if data["status"] != want["status"]:
         errs.append(f"status {data['status']!r} disagrees with frontier (baseline {base}, best {want['best_verified']}){hint}")
 
     for idx, imp in enumerate(imps):
         prior = base
-        for rec in [*lit, *imps]:
-            if rec is not imp and rec["date"] <= imp["date"] and _better(direction, rec["metric_value"], prior):
+        for rec in lit:
+            if rec["date"] <= imp["date"] and _better(direction, rec["metric_value"], prior):
                 prior = rec["metric_value"]
+        for j, other in enumerate(imps):
+            if j == idx:
+                continue
+            if (other["date"] < imp["date"] or (other["date"] == imp["date"] and j < idx)) and _better(
+                direction, other["metric_value"], prior
+            ):
+                prior = other["metric_value"]
         if not _better(direction, imp["metric_value"], prior):
             errs.append(
                 f"verified_improvements[{idx}] value {imp['metric_value']} does not strictly beat "
@@ -569,27 +634,31 @@ def check_frontier(data: dict[str, Any]) -> list[str]:
     return errs
 
 
-def run_verifier(vpath: Path, cwd: Path, args: list[str], timeout: int) -> tuple[int, str, bool]:
-    """Run a verifier in isolated mode (-I drops the script directory from sys.path)."""
+def run_verifier(vpath: Path, cwd: Path, args: list[str], timeout: int) -> tuple[int, str, str, bool]:
+    """Run a verifier in isolated mode (-I drops the script directory from sys.path).
+
+    Returns (returncode, stdout, stderr, timed_out) with stdout and stderr kept separate.
+    """
     try:
         proc = subprocess.run(
             [sys.executable, "-I", "-O", str(vpath), *args],
             cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False,
         )
     except subprocess.TimeoutExpired:
-        return -1, "", True
-    return proc.returncode, (proc.stdout + proc.stderr).strip(), False
+        return -1, "", "", True
+    return proc.returncode, proc.stdout.strip(), proc.stderr.strip(), False
 
 
-def parse_verifier_metric(output: str) -> tuple[Any, str]:
-    """Read the verifier output contract: a JSON object with verified=true and metric_value."""
-    start = output.find("{")
-    if start < 0:
-        return None, "verifier printed no JSON summary"
+def parse_verifier_metric(stdout: str) -> tuple[Any, str]:
+    """Read the verifier output contract: stdout alone must parse as one JSON object
+    with verified=true and a finite numeric metric_value."""
+    text = stdout.strip()
+    if not text:
+        return None, "verifier printed no JSON summary on stdout"
     try:
-        doc, _ = json.JSONDecoder().raw_decode(output[start:])
-    except json.JSONDecodeError:
-        return None, "verifier output is not valid JSON"
+        doc = load_json_strict(text)
+    except (json.JSONDecodeError, StrictJSONError):
+        return None, "verifier stdout is not a single valid JSON object"
     if not isinstance(doc, dict) or doc.get("verified") is not True:
         return None, "verifier summary lacks verified=true"
     if not _is_num(doc.get("metric_value")):
@@ -614,7 +683,7 @@ def check_witness(pdir: Path, witness: Path, timeout: int = 60) -> dict[str, Any
 
     Returns a verdict dict: verified, metric_value, best_verified, beats_record, message.
     """
-    data = json.loads((pdir / "paper.json").read_text(encoding="utf-8"))
+    data = load_json_strict((pdir / "paper.json").read_text(encoding="utf-8"))
     verif = data["verification"]
     vpath = _safe_relpath(verif["verifier"], pdir)
     best = derive_frontier(data)["best_verified"]
@@ -630,14 +699,17 @@ def check_witness(pdir: Path, witness: Path, timeout: int = 60) -> dict[str, Any
     if vpath is None or not vpath.is_file():
         verdict["message"] = f"missing verifier {verif['verifier']!r}"
         return verdict
-    rc, out, timed_out = run_verifier(vpath, pdir, [*verif.get("metric_args", []), str(witness.resolve())], timeout)
+    rc, stdout, stderr, timed_out = run_verifier(
+        vpath, pdir, [*verif.get("metric_args", []), str(witness.resolve())], timeout
+    )
     if timed_out:
         verdict["message"] = f"verifier timed out after {timeout}s"
         return verdict
     if rc != 0:
-        verdict["message"] = f"verifier rejected the witness: {out}"
+        diag = stderr or stdout
+        verdict["message"] = f"verifier rejected the witness: {diag}"
         return verdict
-    value, reason = parse_verifier_metric(out)
+    value, reason = parse_verifier_metric(stdout)
     if reason:
         verdict["message"] = reason
         return verdict
@@ -651,8 +723,8 @@ def check_pins_file(pdir: Path, pins_rel: str) -> list[str]:
     if pins_path is None or not pins_path.is_file():
         return [f"{pdir.name}: missing or unsafe pins file {pins_rel!r}"]
     try:
-        payload = json.loads(pins_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+        payload = load_json_strict(pins_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, StrictJSONError) as exc:
         return [f"{pdir.name}/{pins_rel}: invalid JSON ({exc})"]
     if not isinstance(payload, dict) or not isinstance(payload.get("files"), dict) or not payload["files"]:
         return [f"{pdir.name}/{pins_rel}: must contain non-empty 'files' mapping"]
@@ -728,7 +800,8 @@ def check_privacy_and_secrets(root: Path) -> list[str]:
         for label, pattern in FORBIDDEN_PRIVACY_PATTERNS:
             m = pattern.search(text)
             if m:
-                errors.append(f"{rel}: potential {label} leak ({m.group(0)!r})")
+                line = text.count("\n", 0, m.start()) + 1
+                errors.append(f"{rel}:{line}: potential {label} leak (redacted, {len(m.group(0))} chars)")
     return errors
 
 
@@ -739,8 +812,8 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
         errors.append("missing schemas/paper.schema.json")
     else:
         try:
-            json.loads(schema_file.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
+            load_json_strict(schema_file.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
             errors.append(f"schemas/paper.schema.json invalid JSON: {exc}")
 
     papers_dir = root / "papers"
@@ -762,15 +835,16 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
         if not readme.is_file():
             errors.append(f"{pdir.relative_to(root)}: missing README.md")
         try:
-            data = json.loads(pjson.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
+            data = load_json_strict(pjson.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
             errors.append(f"{pjson.relative_to(root)}: invalid JSON ({exc})")
             continue
 
         for err in validate_paper_data(data, pdir.name):
             errors.append(f"{pjson.relative_to(root)}: {err}")
-        if isinstance(data, dict):
-            loaded[pdir.name] = data
+        if not isinstance(data, dict):
+            continue
+        loaded[pdir.name] = data
 
         pid = data.get("id")
         if isinstance(pid, str):
@@ -786,17 +860,21 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             if vpath is None or not vpath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing verifier {vrel}")
             elif run_verifiers:
-                rc, out, timed_out = run_verifier(vpath, pdir, ["--self-test"], timeout=30)
+                rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, ["--self-test"], timeout=30)
                 if timed_out:
                     errors.append(f"{vpath.relative_to(root)} --self-test timed out")
                 elif rc != 0:
-                    errors.append(f"{vpath.relative_to(root)} --self-test failed: {out}")
+                    diag = stderr or stdout
+                    errors.append(f"{vpath.relative_to(root)} --self-test failed: {diag}")
 
         pins_rel = verif.get("pins")
-        if isinstance(pins_rel, str):
+        if verif.get("kind") == "executable-verifier" and not isinstance(pins_rel, str):
+            errors.append(f"{pdir.relative_to(root)}: executable verifiers need verification.pins")
+        elif isinstance(pins_rel, str):
             errors.extend(check_pins_file(pdir, pins_rel))
 
-        metric_args = verif.get("metric_args") if isinstance(verif.get("metric_args"), list) else []
+        raw_margs = verif.get("metric_args")
+        metric_args = [a for a in raw_margs if isinstance(a, str)] if isinstance(raw_margs, list) else []
         wex = verif.get("witness_example")
         if verif.get("kind") == "executable-verifier" and not (isinstance(wex, str) and verif.get("witness_format")):
             errors.append(f"{pdir.relative_to(root)}: executable verifiers need verification.witness_format and witness_example")
@@ -805,10 +883,21 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             if wpath is None or not wpath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing witness_example {wex}")
             elif run_verifiers and vpath is not None and vpath.is_file():
-                rc, out, timed_out = run_verifier(vpath, pdir, [*metric_args, str(wpath)], timeout=60)
-                if timed_out or rc != 0 or parse_verifier_metric(out)[1]:
-                    errors.append(f"{pdir.relative_to(root)}: verifier does not accept witness_example {wex}: {out}")
-        for item in list(data.get("verified_improvements", [])) + list(data.get("literature_records", [])):
+                rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, [*metric_args, str(wpath)], timeout=60)
+                _, parse_reason = parse_verifier_metric(stdout) if rc == 0 and not timed_out else (None, "")
+                if timed_out or rc != 0 or parse_reason:
+                    diag = parse_reason or stderr or stdout
+                    errors.append(f"{pdir.relative_to(root)}: verifier does not accept witness_example {wex}: {diag}")
+        raw_vi = data.get("verified_improvements")
+        raw_lit = data.get("literature_records")
+        records = [
+            item
+            for seq in (raw_vi, raw_lit)
+            if isinstance(seq, list)
+            for item in seq
+            if isinstance(item, dict)
+        ]
+        for item in records:
             art = item.get("artifact")
             if not isinstance(art, str):
                 continue
@@ -818,14 +907,15 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                 continue
             if not (run_verifiers and vpath is not None and vpath.is_file()):
                 continue
-            rc, out, timed_out = run_verifier(vpath, pdir, [*metric_args, str(apath)], timeout=60)
+            rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, [*metric_args, str(apath)], timeout=60)
             if timed_out:
                 errors.append(f"{vpath.relative_to(root)} timed out on artifact {art}")
                 continue
             if rc != 0:
-                errors.append(f"{vpath.relative_to(root)} failed on artifact {art}: {out}")
+                diag = stderr or stdout
+                errors.append(f"{vpath.relative_to(root)} failed on artifact {art}: {diag}")
                 continue
-            verified_value, reason = parse_verifier_metric(out)
+            verified_value, reason = parse_verifier_metric(stdout)
             if reason:
                 errors.append(f"{pdir.relative_to(root)}: artifact {art}: {reason}")
             elif verified_value != item.get("metric_value"):
@@ -841,8 +931,8 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
     if profiles_dir.is_dir():
         for prof_file in sorted(profiles_dir.glob("*.json")):
             try:
-                pdata = json.loads(prof_file.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as exc:
+                pdata = load_json_strict(prof_file.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, StrictJSONError) as exc:
                 errors.append(f"{prof_file.relative_to(root)}: invalid JSON ({exc})")
                 continue
             for err in validate_profile_data(pdata, prof_file.stem):

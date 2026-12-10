@@ -13,14 +13,16 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    are checksum-pinned and verified by `scripts/validate.py`.
 4. **Allow-listed PR scope:** `scripts/check_pr_guard.py` runs from the trusted base commit.
    An outside PR may only add or modify `papers/<id>/paper.json`, `papers/<id>/README.md`,
-   `papers/<id>/submissions/*.json`, `CONTRIBUTORS.md`, and the author's own
-   `profiles/<login>.json`; a new paper folder may also add `verify.py` and `data/*.json`, and a
-   PR may add (never modify) a `families/<family>.json`.
+   `CONTRIBUTORS.md`, and the author's own `profiles/<login>.json`; add (never modify)
+   `papers/<id>/submissions/*.json`; in a new paper folder also add `verify.py` and `data/*.json`;
+   and add (never modify) a `families/<family>.json`.
    Everything else is blocked, as are deletions, renames, and executable files. These fields of
    an existing `paper.json` are locked: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
    `authors`, `published_date`, `verification`, `non_claims`, `bound.paper_baseline`,
-   `bound.direction`, `bound.metric_name`, `problem`, `aliases`, `bound.opposite_bound`,
-   `bound.opposite_bound_label`, and `bound.known_exact`. `status` may move between `open` and
+   `bound.direction`, `bound.metric_name`, `problem`, `aliases`, `scouted_by`, `formalized_by`,
+   `audited_by`, `bound.opposite_bound`, `bound.opposite_bound_label`, and `bound.known_exact`.
+   `verified_improvements` and `literature_records` are append-only on existing papers (existing
+   entries must remain verbatim as an unmodified prefix). `status` may move between `open` and
    `beaten` with the records, but only a maintainer may set or clear `closed`.
 5. **Two trust tiers & safe auto-merge:** Because running untrusted PR code carries risk, `ci.yml`
    runs strictly on `pull_request`/`push` with `contents: read` and zero secrets.

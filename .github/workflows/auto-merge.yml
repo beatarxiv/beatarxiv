@@ -13,7 +13,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: auto-merge
+  group: auto-merge-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
@@ -30,22 +30,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           python3 - <<'PY'
           import json
           import os
+          import pathlib
           import re
           import subprocess
           import sys
 
           repo = os.environ["REPO"]
           head_sha = os.environ["HEAD_SHA"]
+          run_id = os.environ["RUN_ID"]
 
           SLUG = r"[a-z0-9][a-z0-9-]{2,63}"
           FILE = r"[A-Za-z0-9_.-]+"
-          TIER1_PAPER_RE = re.compile(
-              rf"^papers/({SLUG})/(?:paper\.json|README\.md|submissions/{FILE}\.json)$"
-          )
+          SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
+          TIER1_META_RE = re.compile(rf"^papers/({SLUG})/(?:paper\.json|README\.md)\Z")
+          TIER1_SUBMISSION_RE = re.compile(rf"^papers/({SLUG})/submissions/{FILE}\.json\Z")
 
           def gh_api(endpoint: str, paginate: bool = False):
               cmd = ["gh", "api"]
@@ -70,15 +73,38 @@ jobs:
               print(f"Skipping Tier 1 auto-merge: {reason}")
               sys.exit(0)
 
-          # 1. Resolve open PR targeting main by exact head SHA (handles fork PRs reliably).
-          pulls, err = gh_api(f"repos/{repo}/pulls?state=open&base=main&per_page=100", paginate=True)
-          if pulls is None:
-              skip(f"failed to list open PRs: {err}")
-          matches = [p for p in pulls if p.get("head", {}).get("sha") == head_sha]
-          if len(matches) != 1:
-              skip(f"expected exactly 1 open PR on main matching head SHA {head_sha}, found {len(matches)}")
+          # 1. Download ci-verified-meta artifact binding CI approval to exact PR, base_sha, and head_sha.
+          meta_dir = pathlib.Path("/tmp/ci-verified-meta")
+          dl = subprocess.run(
+              ["gh", "run", "download", run_id, "--repo", repo, "--name", "ci-verified-meta", "--dir", str(meta_dir)],
+              capture_output=True,
+              text=True,
+          )
+          if dl.returncode != 0:
+              skip(f"failed to download ci-verified-meta from run {run_id}: {dl.stderr.strip()}")
+          meta_file = meta_dir / "meta.json"
+          if not meta_file.is_file() or meta_file.is_symlink():
+              skip("ci-verified-meta/meta.json missing or not a regular file")
+          try:
+              meta = json.loads(meta_file.read_text(encoding="utf-8"))
+          except (OSError, json.JSONDecodeError) as exc:
+              skip(f"invalid ci-verified-meta/meta.json: {exc}")
+          if not isinstance(meta, dict):
+              skip("ci-verified-meta/meta.json root is not an object")
 
-          pr_num = matches[0]["number"]
+          pr_num = meta.get("pr_number")
+          tested_base_sha = meta.get("base_sha")
+          tested_head_sha = meta.get("head_sha")
+          if not (isinstance(pr_num, int) and not isinstance(pr_num, bool) and pr_num > 0):
+              skip(f"invalid pr_number in ci-verified-meta: {pr_num!r}")
+          if not (isinstance(tested_base_sha, str) and SHA_RE.fullmatch(tested_base_sha)):
+              skip(f"invalid base_sha in ci-verified-meta: {tested_base_sha!r}")
+          if not (isinstance(tested_head_sha, str) and SHA_RE.fullmatch(tested_head_sha)):
+              skip(f"invalid head_sha in ci-verified-meta: {tested_head_sha!r}")
+          if tested_head_sha != head_sha:
+              skip(f"ci-verified-meta head_sha {tested_head_sha} != workflow_run head_sha {head_sha}")
+
+          # 2. Fetch the exact PR and bind it to the CI-tested head_sha and live main SHA.
           pr, err = gh_api(f"repos/{repo}/pulls/{pr_num}")
           if pr is None:
               skip(f"failed to fetch PR #{pr_num}: {err}")
@@ -86,15 +112,25 @@ jobs:
               skip(f"PR #{pr_num} is not open or is draft")
           if pr.get("base", {}).get("ref") != "main":
               skip(f"PR #{pr_num} base is not main")
-          if pr.get("head", {}).get("sha") != head_sha:
+          if pr.get("head", {}).get("sha") != tested_head_sha:
               skip(f"PR #{pr_num} head SHA moved since CI ran (TOCTOU)")
           if pr.get("mergeable") is False:
               skip(f"PR #{pr_num} has merge conflicts")
 
+          main_ref, err = gh_api(f"repos/{repo}/git/ref/heads/main")
+          if main_ref is None:
+              skip(f"failed to resolve heads/main ref: {err}")
+          current_main_sha = (main_ref.get("object") or {}).get("sha", "")
+          if current_main_sha != tested_base_sha:
+              skip(
+                  f"main moved since CI ran (current {current_main_sha} != CI-tested base {tested_base_sha}); "
+                  "re-run CI against current main"
+              )
+
           author = (pr.get("user") or {}).get("login") or ""
           author_profile = f"profiles/{author.lower()}.json" if re.fullmatch(r"[a-z0-9][a-z0-9-]*", author.lower()) else None
 
-          # 2. Fetch all changed files (paginated) and enforce strict Tier 1 data-only allow-list.
+          # 3. Fetch all changed files (paginated) and enforce strict Tier 1 data-only allow-list.
           files, err = gh_api(f"repos/{repo}/pulls/{pr_num}/files?per_page=100", paginate=True)
           if files is None:
               skip(f"failed to list files for PR #{pr_num}: {err}")
@@ -107,44 +143,28 @@ jobs:
               status = f.get("status", "")
               if status not in ("added", "modified") or f.get("previous_filename"):
                   skip(f"PR #{pr_num} has disallowed status '{status}' on {path}")
-              m = TIER1_PAPER_RE.match(path)
-              if m:
-                  touched_papers.add(m.group(1))
+              m_sub = TIER1_SUBMISSION_RE.fullmatch(path)
+              if m_sub:
+                  if status != "added":
+                      skip(f"PR #{pr_num} modifies existing submission {path} (only additions allowed)")
+                  touched_papers.add(m_sub.group(1))
+                  continue
+              m_meta = TIER1_META_RE.fullmatch(path)
+              if m_meta:
+                  touched_papers.add(m_meta.group(1))
                   continue
               if author_profile and path == author_profile:
                   continue
               skip(f"PR #{pr_num} touches non-Tier-1 path: {path}")
 
-          # 3. Verify every touched benchmark already exists on main (never auto-merge new benchmarks).
+          # 4. Verify every touched benchmark already exists on main (never auto-merge new benchmarks).
           for slug in sorted(touched_papers):
               existing, err = gh_api(f"repos/{repo}/contents/papers/{slug}/paper.json?ref=main")
               if existing is None:
                   skip(f"PR #{pr_num} touches new benchmark papers/{slug}/ (Tier 2 review required)")
 
-          # 4. Stale-frontier guard: decline auto-merge if main updated any touched benchmark since PR base.
-          base_sha = pr.get("base", {}).get("sha", "")
-          if touched_papers:
-              cmp_data, err = gh_api(f"repos/{repo}/compare/{base_sha}...main")
-              if cmp_data is None:
-                  skip(f"failed to compare {base_sha}...main: {err}")
-              cmp_status = cmp_data.get("status")
-              if cmp_status not in ("identical", "ahead"):
-                  skip(f"PR #{pr_num} base is {cmp_status} relative to main; rebase required")
-              if cmp_status == "ahead":
-                  cmp_files = cmp_data.get("files") or []
-                  if len(cmp_files) >= 300:
-                      skip(f"compare {base_sha}...main truncated ({len(cmp_files)} files); rebase required")
-                  for cf in cmp_files:
-                      cf_path = cf.get("filename", "")
-                      for slug in touched_papers:
-                          if cf_path.startswith(f"papers/{slug}/"):
-                              skip(
-                                  f"main updated papers/{slug}/ since PR #{pr_num} base ({cf_path}); "
-                                  "rebase and re-verify frontier"
-                              )
-
           # 5. Squash-merge pinned to the exact CI-verified head SHA.
-          print(f"Auto-merging Tier 1 PR #{pr_num} (head {head_sha}, papers={sorted(touched_papers)})")
+          print(f"Auto-merging Tier 1 PR #{pr_num} (head {head_sha}, base {tested_base_sha}, papers={sorted(touched_papers)})")
           merge = subprocess.run(
               [
                   "gh", "pr", "merge", str(pr_num),
@@ -168,7 +188,7 @@ jobs:
               text=True,
           )
           if deploy.returncode != 0:
-              print(f"::warning::Failed to dispatch pages.yml: {deploy.stderr.strip()}")
-          else:
-              print("Dispatched pages.yml on main.")
+              print(f"::error::Failed to dispatch pages.yml: {deploy.stderr.strip()}", file=sys.stderr)
+              sys.exit(deploy.returncode)
+          print("Dispatched pages.yml on main.")
           PY

@@ -17,7 +17,8 @@
     "verification",
     "tags",
     "source_attribution",
-    "verified_improvements"
+    "verified_improvements",
+    "problem"
   ],
   "properties": {
     "id": {
@@ -189,7 +190,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["author", "date", "metric_value", "summary"],
+        "required": ["author", "date", "metric_value", "summary", "artifact"],
         "anyOf": [{ "required": ["source_url"] }, { "required": ["doi"] }],
         "properties": {
           "author": { "type": "string", "minLength": 2, "maxLength": 120 },
@@ -198,7 +199,7 @@
           "summary": { "type": "string", "minLength": 5, "maxLength": 260 },
           "source_url": { "type": ["string", "null"], "pattern": "^https?://\\S+$" },
           "doi": { "type": ["string", "null"], "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
-          "artifact": { "type": ["string", "null"], "maxLength": 160 },
+          "artifact": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.json$", "maxLength": 160 },
           "reported_by": {
             "type": "object",
             "additionalProperties": false,
@@ -225,7 +226,7 @@
           "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
           "metric_value": { "type": "number" },
           "summary": { "type": "string", "minLength": 5, "maxLength": 260 },
-          "artifact": { "type": ["string", "null"], "maxLength": 160 },
+          "artifact": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.json$", "maxLength": 160 },
           "doi": { "type": ["string", "null"], "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
           "pr_url": { "type": ["string", "null"], "pattern": "^https?://\\S+$" },
           "code_url": { "type": ["string", "null"], "pattern": "^https://\\S+$" }

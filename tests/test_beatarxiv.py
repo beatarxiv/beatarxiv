@@ -400,7 +400,7 @@ def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
     )
     fake = tmp_path / "fake.json"
     fake.write_text('{"k":6,"n":9999,"colors":[[],[],[],[],[],[]]}', encoding="utf-8")
-    rc, _, timed_out = validate.run_verifier(pdir / "verify.py", pdir, [str(fake)], timeout=30)
+    rc, _, _, timed_out = validate.run_verifier(pdir / "verify.py", pdir, [str(fake)], timeout=30)
     assert not timed_out and rc != 0
 
 
@@ -433,8 +433,9 @@ def test_frontier_must_follow_from_witnesses() -> None:
     d["status"] = "beaten"
     d["bound"].update(best_verified=46, next_target=45)
     d["literature_records"] = [{
-        "author": "A", "date": "2020-01-01", "metric_value": 46, "summary": "Earlier 46.",
+        "author": "Author A", "date": "2020-01-01", "metric_value": 46, "summary": "Earlier 46.",
         "source_url": "https://example.org/46",
+        "artifact": "submissions/a_46.json",
     }]
     d["verified_improvements"] = [{
         "contributor": "M", "handle": "m", "date": "2026-12-10", "metric_value": 46,
@@ -493,6 +494,7 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
                 "metric_value": 71,
                 "summary": "Published upper bound 71 missed by later baseline.",
                 "source_url": "https://example.org/rosin-71",
+                "artifact": "submissions/rosin_71.json",
                 "reported_by": {"contributor": "Alice", "handle": "alice", "date": "2026-12-09"},
             }
         ],
@@ -584,7 +586,7 @@ def test_check_witness_compares_with_live_record_not_baseline(tmp_path: Path) ->
     w91 = tmp_path / "w91.json"
     w91.write_text(json.dumps({"word": _covering_word_without(55, 57)}), encoding="utf-8")
     vpath = REPO_ROOT / "papers" / COVERING / "verify.py"
-    rc, _, _ = validate.run_verifier(vpath, vpath.parent, ["--require-improvement", str(w91)], timeout=30)
+    rc, _, _, _ = validate.run_verifier(vpath, vpath.parent, ["--require-improvement", str(w91)], timeout=30)
     assert rc == 0, "the verifier flag only knows the paper baseline"
 
     proc = _run_script("check_witness.py", COVERING, str(w91))
@@ -631,17 +633,18 @@ def test_check_witness_uses_metric_args_and_beats_record(tmp_path: Path) -> None
 def test_derive_frontier_and_target_step() -> None:
     hj = json.loads((REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json").read_text(encoding="utf-8"))
     hj_best = hj["bound"]["best_verified"]
-    assert validate.derive_frontier(hj) == {"best_verified": hj_best, "next_target": hj_best + 2, "status": "beaten"}
+    hj_step = hj["bound"]["target_step"]
+    assert validate.derive_frontier(hj) == {"best_verified": hj_best, "next_target": hj_best + hj_step, "status": "beaten"}
 
     d = json.loads(json.dumps(hj))
     d["verified_improvements"] = [d["verified_improvements"][0]]
-    assert validate.derive_frontier(d) == {"best_verified": 73328, "next_target": 73330, "status": "beaten"}
+    assert validate.derive_frontier(d) == {"best_verified": 73328, "next_target": 73328 + hj_step, "status": "beaten"}
     del d["bound"]["target_step"]
     assert validate.derive_frontier(d)["next_target"] == 73329
     d["verified_improvements"] = []
     assert validate.derive_frontier(d) == {"best_verified": 62402, "next_target": 62403, "status": "open"}
     d["status"] = "closed"
-    assert validate.derive_frontier(d)["status"] == "closed"
+    assert validate.derive_frontier(d) == {"best_verified": 62402, "next_target": 62402, "status": "closed"}
 
     cov = json.loads((REPO_ROOT / "papers" / COVERING / "paper.json").read_text(encoding="utf-8"))
     cov_best = cov["bound"]["best_verified"]
@@ -727,20 +730,20 @@ def test_verify_txt_template_meets_its_own_spec(tmp_path: Path) -> None:
     vpath = tmp_path / "verify.py"
     vpath.write_text(template, encoding="utf-8")
 
-    rc, out, _ = validate.run_verifier(vpath, tmp_path, ["--self-test"], timeout=30)
-    assert rc == 0, out
+    rc, out, err, _ = validate.run_verifier(vpath, tmp_path, ["--self-test"], timeout=30)
+    assert rc == 0, out or err
     assert "4 rejection controls rejected" in out, "template must run at least two negative controls"
 
     junk = tmp_path / "junk.json"
     junk.write_text("{not json", encoding="utf-8")
-    rc, out, _ = validate.run_verifier(vpath, tmp_path, [str(junk)], timeout=30)
-    assert rc == 1 and "Traceback" not in out
+    rc, out, err, _ = validate.run_verifier(vpath, tmp_path, [str(junk)], timeout=30)
+    assert rc == 1 and "Traceback" not in out and "Traceback" not in err
 
     good = tmp_path / "good.json"
     good.write_text(json.dumps({"items": list(range(100))}), encoding="utf-8")
-    rc, out, _ = validate.run_verifier(vpath, tmp_path, [str(good)], timeout=30)
+    rc, out, _, _ = validate.run_verifier(vpath, tmp_path, [str(good)], timeout=30)
     assert rc == 0 and validate.parse_verifier_metric(out) == (100, "")
-    rc, _, _ = validate.run_verifier(vpath, tmp_path, ["--require-improvement", str(good)], timeout=30)
+    rc, _, _, _ = validate.run_verifier(vpath, tmp_path, ["--require-improvement", str(good)], timeout=30)
     assert rc == 1
 
     import re
@@ -1038,14 +1041,14 @@ def test_matmul_ring_split_and_schur_oeis_fix(tmp_path: Path) -> None:
     # Verifier with --ring F2 rejects a valid Z scheme
     vpath = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "verify.py"
     example_f2 = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5-f2" / "data" / "example_naive_rank55.json"
-    rc_ok, _, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(example_f2)], timeout=30)
+    rc_ok, _, _, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(example_f2)], timeout=30)
     assert rc_ok == 0
     z_doc = json.loads(example_f2.read_text(encoding="utf-8"))
     z_doc["ring"] = "Z"
     z_path = tmp_path / "z_scheme.json"
     z_path.write_text(json.dumps(z_doc), encoding="utf-8")
-    rc_bad, out_bad, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(z_path)], timeout=30)
-    assert rc_bad != 0 and "ring must be 'F2'" in out_bad
+    rc_bad, out_bad, err_bad, _ = validate.run_verifier(vpath, vpath.parent, ["--ring", "F2", str(z_path)], timeout=30)
+    assert rc_bad != 0 and "ring must be 'F2'" in (out_bad + err_bad)
 
     # Schur OEIS xref uses the 1, 4, 13, 44, 160 convention (A045652)
     assert families["schur"]["xrefs"]["oeis"] == "A045652"
@@ -1096,7 +1099,11 @@ def test_pr_guard_alias_immutability(tmp_path: Path) -> None:
 
 def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> None:
     papers = build_site.load_papers(REPO_ROOT)
-    assert all(p.get("difficulty") in {"accessible", "frontier", "stretch"} for p in papers)
+    # difficulty is optional by schema; validate its value whenever present.
+    assert all(
+        "difficulty" not in p or p["difficulty"] in {"accessible", "frontier", "stretch"}
+        for p in papers
+    )
 
     html_text = (built_site / "index.html").read_text(encoding="utf-8")
     for marker in (
