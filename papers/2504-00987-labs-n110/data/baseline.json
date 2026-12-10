@@ -1,0 +1,14 @@
+{
+  "problem": "low autocorrelation binary sequences (LABS), minimise energy",
+  "n": 110,
+  "energy": 707,
+  "previous_best_energy_quoted_by_paper": 723,
+  "witness_sha256": [
+    "7f1aeb58c8ed1fb356cf1c804166cd6bf5b12b309ecd829e1e69f1234ebc12f2"
+  ],
+  "witness_encoding": "ASCII string of 110 characters, '1' for +1 and '0' for -1, obtained from the paper's hexadecimal string: each hex digit is 4 bits, most significant bit first, keep the first 110 bits",
+  "source": "Zhang, Shen, Kumar, Pistoia, arXiv:2504.00987v2, Table II, row N=110 (1 sequence printed)",
+  "url": "https://arxiv.org/abs/2504.00987v2",
+  "pinned_as": "hash only: the paper's licence could not be read on 2026-12-10, so the sequence is not copied here",
+  "replayed": "2026-12-10: each printed sequence was transcribed, matched its hash above and scored energy 707 with verify.py"
+}
