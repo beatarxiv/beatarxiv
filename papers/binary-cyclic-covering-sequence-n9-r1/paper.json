@@ -28,8 +28,8 @@
     "metric_name": "Binary cyclic (9,1) covering-sequence length",
     "direction": "minimize",
     "paper_baseline": 93,
-    "best_verified": 90,
-    "next_target": 89,
+    "best_verified": 77,
+    "next_target": 76,
     "baseline_label": "Chee et al., arXiv:2502.08424v2, Section III and Table I: upper bound 93",
     "target_description": "Submit a cyclic binary word of at most 89 bits whose length-nine windows cover every nine-bit word within Hamming distance one.",
     "opposite_bound": 62,
@@ -58,7 +58,19 @@
     "The 90-bit witness matches the 90 in Cooper's 2004 table; it is the first explicit public witness we know of, not a new bound.",
     "No claim of optimality; the known lower bound is 62."
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ cyclic-deletion simulated annealing",
+      "date": "2026-12-10",
+      "metric_value": 77,
+      "summary": "Constructed a 77-bit binary cyclic (9,1) covering sequence covering all 512 9-bit words within Hamming distance 1 (-13 bits vs prior 90-bit witness and Cooper 2004 table, -16 bits vs Chee et al. arXiv:2502.08424v2 baseline 93).",
+      "artifact": "submissions/queelius_2026_cover9_r1_77.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ],
   "literature_records": [
     {
       "author": "M. Cooke (personal communication), in J. Cooper's de Bruijn covering-code table",
