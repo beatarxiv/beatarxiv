@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 42-vertex R(5,5)-free graph (Exoo 1989 / McKay-Radziszowski 1997 r55_42some.g6), proving R(5,5) >= 43.",
+  "files": {
+    "data/exoo_mckay_r55_n42.json": "cfd13aaf9fa8278abceff7b501c783803e27d5ab7e3ac038887e9f9830cadc38"
+  }
+}

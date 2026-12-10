@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned exact integer rank-23 bilinear decomposition of <3,3,3> matrix multiplication (Laderman-class baseline).",
+  "files": {
+    "data/baseline_rank23.json": "6a1adf9880b1bb64569b024e7badff505bd4319903e1c93d975a421b31e9e075"
+  }
+}
