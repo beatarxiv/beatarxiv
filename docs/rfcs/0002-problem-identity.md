@@ -56,6 +56,13 @@ upper-lower-matmul-rank-n5-f2
   (`derive_problem_id`), and rejects a mismatch. Two people who add the same problem therefore
   arrive at the same id and collide in CI.
 - A one-off problem is a family with no parameters, so its id is just the family name.
+- A family's definition fixes what its ids mean, so it is never edited to mean something else.
+  If the meaning has to change (a different convention, such as counting the threshold instead
+  of the largest colourable $n$, or a different quantity), the old family stays and a new file
+  `families/<family>-v2.json` is added with `"supersedes": "<family>"`. Its ids read
+  `<family>-v2-<params>`; `-v3` supersedes `-v2`, and so on. A verifier fix that only rejects
+  witnesses that were wrongly accepted keeps the id. `validate.check_family_versions` enforces
+  the naming, and no parameter may be named `v`, so `<family>-v2-...` is never ambiguous.
 - We chose readable ids over opaque numbers (like OEIS A-numbers). The parameters are
   informative to people and to agents, and the id is recomputed, not looked up. Opaque numbers
   only help for problems that resist a family, and those can still use a parameterless family.

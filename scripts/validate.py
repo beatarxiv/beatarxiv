@@ -359,6 +359,42 @@ def msc_ancestors(code: str) -> list[str]:
     return [f"{code[:3]}xx", top]
 
 
+FAMILY_VERSION_RE = re.compile(r"^(?P<base>.+)-v(?P<n>[0-9]+)$")
+# The id token v<int> right after a family name means "version", so no parameter may use it.
+RESERVED_PARAM_NAMES = frozenset({"v"})
+
+
+def check_family_versions(families: dict[str, dict[str, Any]]) -> list[str]:
+    """A family named <base>-v<N> is version N of <base> and must say what it supersedes.
+
+    A family's definition fixes what its ids mean. When the meaning has to change (a different
+    convention, a different quantity), the old family stays and a new one is added as
+    <base>-v2, <base>-v3, ..., so its ids read <base>-v2-<params>. Old ids never change meaning.
+    """
+    errors: list[str] = []
+    for name, fam in sorted(families.items()):
+        rel = f"families/{name}.json"
+        for p in fam["params"]:
+            if p["name"] in RESERVED_PARAM_NAMES:
+                errors.append(f"{rel}: parameter name {p['name']!r} is reserved for family versions (<family>-v<N>)")
+        supersedes = fam.get("supersedes")
+        m = FAMILY_VERSION_RE.match(name)
+        if m is None:
+            if supersedes is not None:
+                errors.append(f"{rel}: supersedes is only allowed on a versioned family named <base>-v<N>")
+            continue
+        base, n = m["base"], int(m["n"])
+        if n < 2 or m["n"] != str(n):
+            errors.append(f"{rel}: family versions start at -v2 and have no leading zeros (the unversioned name is version 1)")
+            continue
+        want = base if n == 2 else f"{base}-v{n - 1}"
+        if supersedes != want:
+            errors.append(f"{rel}: version {n} of {base!r} must set supersedes to {want!r}")
+        elif want not in families:
+            errors.append(f"{rel}: supersedes {want!r}, which is not a family in families/")
+    return errors
+
+
 def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], list[str]]:
     """Load and validate families/<family>.json files."""
     schema_dir = str(root / "schemas")
@@ -383,6 +419,7 @@ def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], li
         errors.extend(f"{rel}: {e}" for e in errs)
         if not errs:
             families[fam["family"]] = fam
+    errors.extend(check_family_versions(families))
     return families, errors
 
 

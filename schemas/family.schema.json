@@ -14,6 +14,12 @@
       "maxLength": 48
     },
     "title": { "type": "string", "minLength": 5, "maxLength": 120 },
+    "supersedes": {
+      "description": "Only on a family named <base>-v<N> (N >= 2): the family whose meaning this version replaces, <base> for N = 2 and <base>-v<N-1> after that. The older family and every id derived from it stay valid.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
     "definition": { "type": "string", "minLength": 20, "maxLength": 1200 },
     "params": {
       "description": "Ordered integer or enum parameters. Their order fixes the id: <family>-<name><int>-<enum>...",
