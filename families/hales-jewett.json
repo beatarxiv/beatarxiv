@@ -1,0 +1,32 @@
+{
+  "family": "hales-jewett",
+  "title": "Hales-Jewett numbers HJ(t, r)",
+  "definition": "HJ(t, r) is the least n such that every r-coloring of the cube [t]^n contains a monochromatic combinatorial line. Benchmarks in this family score explicit lower-bound constructions.",
+  "params": [
+    {
+      "name": "t",
+      "description": "alphabet size (side of the cube)",
+      "minimum": 2
+    },
+    {
+      "name": "r",
+      "description": "number of colors",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05D10"
+  ],
+  "xrefs": {
+    "computational_frontier": "hales-jewett-rabung"
+  },
+  "first_stated_in": {
+    "citation": "A. W. Hales and R. I. Jewett, Regularity and positional games, Transactions of the American Mathematical Society 106 (1963), 222-229.",
+    "year": 1963,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-09"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "family": "schur",
+  "title": "Schur numbers S(k)",
+  "definition": "S(k) is the largest n such that {1, ..., n} can be partitioned into k sum-free sets, that is, sets with no x, y, z (not necessarily distinct) satisfying x + y = z. Some sources, including one OEIS convention, index the threshold S(k) + 1 instead.",
+  "params": [
+    {
+      "name": "k",
+      "description": "number of colors (sum-free parts)",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05D10",
+    "11B75"
+  ],
+  "xrefs": {
+    "oeis": "A045652"
+  },
+  "first_stated_in": {
+    "citation": "I. Schur, Über die Kongruenz x^m + y^m ≡ z^m (mod p), Jahresbericht der Deutschen Mathematiker-Vereinigung 25 (1916), 114-117.",
+    "year": 1916,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-09"
+    }
+  }
+}

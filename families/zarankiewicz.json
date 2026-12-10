@@ -1,0 +1,40 @@
+{
+  "family": "zarankiewicz",
+  "title": "Zarankiewicz numbers z(m, n; s, t)",
+  "definition": "z(m, n; s, t) is the maximum number of 1-entries in an m-by-n binary matrix containing no s-by-t all-ones submatrix (equivalently, the maximum number of edges in a bipartite graph with parts of sizes m and n containing no ordered K_{s,t} subgraph). Benchmarks in this family score explicit K_{s,t}-free binary matrices.",
+  "params": [
+    {
+      "name": "m",
+      "description": "number of rows in the binary matrix",
+      "minimum": 1
+    },
+    {
+      "name": "n",
+      "description": "number of columns in the binary matrix",
+      "minimum": 1
+    },
+    {
+      "name": "s",
+      "description": "row size of the forbidden all-ones submatrix",
+      "minimum": 1
+    },
+    {
+      "name": "t",
+      "description": "column size of the forbidden all-ones submatrix",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05C35",
+    "05B20"
+  ],
+  "first_stated_in": {
+    "citation": "K. Zarankiewicz, Problem P 101, Colloquium Mathematicum 2 (1951), 301.",
+    "year": 1951,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

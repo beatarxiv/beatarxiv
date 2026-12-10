@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned exact rank-47 5x5 ul bilinear decomposition over Z converted from khoruzhii/flip-cpd data/schemes_paper/ul-555-rank47-rec-0-10-9-z.txt (MIT, arXiv:2511.10786).",
+  "files": {
+    "data/khoruzhii_2025_ul5_rank47_z.json": "3b6905b8ecaa7be5f87a554028c168e40b56cac1e04e139d48d7ac6271a89049"
+  }
+}
