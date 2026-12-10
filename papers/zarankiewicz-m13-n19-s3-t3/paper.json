@@ -17,15 +17,15 @@
   ],
   "published_date": "2026-08-27",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Beat the explicit 13-by-19 K_{3,3}-free binary matrix with 118 ones from arXiv:2608.26603 by exhibiting a verified 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 119 ones.",
   "bound": {
     "metric_name": "z(13, 19; 3, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 118,
-    "best_verified": 118,
-    "next_target": 119,
+    "best_verified": 120,
+    "next_target": 121,
     "baseline_label": "arXiv:2608.26603: z(13, 19; 3, 3) >= 118",
     "target_description": "Exhibit an explicit 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 119 ones accepted by verify.py.",
     "opposite_bound": 125,
@@ -64,5 +64,17 @@
     "license": "CC-BY-4.0",
     "url": "https://arxiv.org/abs/2608.26603"
   },
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ Parallel Tempering swap search",
+      "date": "2026-12-10",
+      "metric_value": 120,
+      "summary": "Found an explicit 13x19 K_{3,3}-free binary matrix with 120 ones (+2 over arXiv:2608.26603 baseline 118; upper bound 125) via Parallel Tempering fixed-weight swap search.",
+      "artifact": "submissions/queelius_2026_z_13_19_120.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
