@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned permutation array of 176 permutations of length 30 with minimum Hamming distance 29.",
+  "files": {
+    "data/baseline_size176.json": "7c89ca9c3c706d3570d2c2aa5049c63bc4760712318f2c53a94d6dbc95665e52"
+  }
+}

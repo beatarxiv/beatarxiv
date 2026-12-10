@@ -1,0 +1,82 @@
+{
+  "id": "upper-lower-matmul-rank-n5-z",
+  "problem": {
+    "family": "upper-lower-matmul-rank",
+    "params": {
+      "n": 5,
+      "ring": "z"
+    }
+  },
+  "relations": [
+    {
+      "type": "implies_bound_on",
+      "target": "upper-lower-matmul-rank-n5-f2",
+      "source_url": "https://arxiv.org/abs/2511.10786",
+      "note": "Any exact integer bilinear decomposition reduces modulo 2 to an F2 decomposition of at most the same rank.",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "arxiv_id": "2511.10786",
+  "arxiv_url": "https://arxiv.org/abs/2511.10786",
+  "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search",
+  "authors": [
+    "Kirill Khoruzhii",
+    "Patrick Gelss",
+    "Sebastian Pokutta"
+  ],
+  "published_date": "2025-11-13",
+  "category": "cs.SC",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Improve the bilinear tensor rank upper bound of 47 over Z (naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix (format ul, Table 3).",
+  "bound": {
+    "metric_name": "5x5 ul bilinear rank over Z",
+    "direction": "minimize",
+    "paper_baseline": 47,
+    "best_verified": 47,
+    "next_target": 46,
+    "baseline_label": "arXiv:2511.10786 Table 3: rank <= 47 over Z",
+    "target_description": "Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over Z of rank <= 46."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "metric_args": [
+      "--ring",
+      "Z"
+    ],
+    "witness_format": "JSON object {\"format\": \"ul\", \"n\": 5, \"ring\": \"Z\", \"rank\": <optional int>, \"terms\": [{\"u\", \"v\", \"w\"}, ...]}. u, v, w are integer lists of length 15, 15, 25. metric_value is the number of terms.",
+    "witness_example": "data/khoruzhii_2025_ul5_rank47_z.json"
+  },
+  "tags": [
+    "matrix-multiplication",
+    "tensor-rank",
+    "flip-graph",
+    "algorithms"
+  ],
+  "source_attribution": {
+    "origin": "K. Khoruzhii, P. Gelss & S. Pokutta (arXiv:2511.10786, Nov 2025)",
+    "license": "MIT / Apache-2.0 / CC-BY-4.0",
+    "url": "https://github.com/khoruzhii/flip-cpd"
+  },
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "A verified rank <= 46 decomposition over Z improves the arXiv:2511.10786 Table 3 upper bound over Z and also implies rank <= 46 over F2, but does not prove optimality.",
+    "A verified finite certificate is not journal peer review."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "binary-cyclic-covering-sequence-n9-r1",
+  "problem": {
+    "family": "binary-cyclic-covering-sequence",
+    "params": {
+      "n": 9,
+      "r": 1
+    }
+  },
+  "aliases": [
+    "2502-08424-covering-sequences"
+  ],
+  "arxiv_id": "2502.08424v2",
+  "arxiv_url": "https://arxiv.org/abs/2502.08424v2",
+  "title": "Constructions of Covering Sequences and Arrays",
+  "authors": [
+    "Yeow Meng Chee",
+    "Tuvi Etzion",
+    "Hoang Ta",
+    "Van Khu Vu"
+  ],
+  "published_date": "2025-02-12",
+  "category": "math.CO",
+  "status": "beaten",
+  "difficulty": "accessible",
+  "summary": "Shorten a cyclic bit string whose nine-bit windows cover all 512 patterns within one flipped bit. The pinned paper gives 93 bits and a reproducible deletion witness gives 90.",
+  "bound": {
+    "metric_name": "Binary cyclic (9,1) covering-sequence length",
+    "direction": "minimize",
+    "paper_baseline": 93,
+    "best_verified": 90,
+    "next_target": 89,
+    "baseline_label": "Chee et al., arXiv:2502.08424v2, Section III and Table I: upper bound 93",
+    "target_description": "Submit a cyclic binary word of at most 89 bits whose length-nine windows cover every nine-bit word within Hamming distance one.",
+    "opposite_bound": 62,
+    "opposite_bound_label": "Lower bound in Chee et al., Table I",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with exactly one key: {\"word\": \"<binary string>\"}. The word is read cyclically; every 9-bit word must be within Hamming distance 1 of some cyclic window. metric_value is the word length.",
+    "witness_example": "data/chee_et_al_v2_cover9_radius1.json"
+  },
+  "tags": [
+    "covering-sequences",
+    "coding-theory",
+    "binary",
+    "certificates"
+  ],
+  "source_attribution": {
+    "origin": "Y. M. Chee, T. Etzion, H. Ta and V. K. Vu; arXiv:2502.08424v2, §III and Table I",
+    "license": "CC BY 4.0 baseline; Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2502.08424v2"
+  },
+  "non_claims": [
+    "The 90-bit witness matches the 90 in Cooper's 2004 table; it is the first explicit public witness we know of, not a new bound.",
+    "No claim of optimality; the known lower bound is 62."
+  ],
+  "verified_improvements": [],
+  "literature_records": [
+    {
+      "author": "M. Cooke (personal communication), in J. Cooper's de Bruijn covering-code table",
+      "date": "2004-09-07",
+      "metric_value": 90,
+      "summary": "Cooper's table lists 62-90 for n=9, R=1 with no sequence printed. The pinned artifact is an explicit 90-bit witness found by Turing (OpenAI) with Alex Towell on 2026-12-09.",
+      "source_url": "https://people.math.sc.edu/cooper/dbcc.html",
+      "artifact": "submissions/turing_cover9_radius1_len90.json"
+    }
+  ]
+}
