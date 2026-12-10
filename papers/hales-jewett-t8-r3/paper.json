@@ -25,11 +25,11 @@
     "metric_name": "HJ(8, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 62402,
-    "best_verified": 73328,
-    "next_target": 73330,
+    "best_verified": 118298,
+    "next_target": 118300,
     "target_step": 2,
     "baseline_label": "arXiv:2611.22205 Table 1: HJ(8,3) >= 62402 (p=62401)",
-    "target_description": "Exhibit a valid (p, g, S) pushing any (t, r) row above its current best prime p (e.g., HJ(8,3) > 73328 or HJ(11,2) > 40232)."
+    "target_description": "Exhibit a valid (p, g, S) pushing any (t, r) row above its current best prime p (e.g., HJ(8,3) > 118298 or HJ(11,2) > 63612)."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -64,6 +64,17 @@
       "artifact": "submissions/queelius_2026_rabung_improvements.json",
       "doi": "10.5281/zenodo.24981035",
       "pr_url": null
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ 2-coset multiplicative subgroup search",
+      "date": "2026-12-10",
+      "metric_value": 118298,
+      "summary": "Improved 7 rows (verified over 335,621 translates) via 2-coset multiplicative subgroup search S = Z u H u bH: HJ(8,3)>=118298 (+44970 over 73328; +55896 over paper), HJ(11,2)>=63612 (+23380), HJ(5,6)>=44972 (+10938, first beat), HJ(10,2)>=29312 (+9728), HJ(7,3)>=31334 (+8964), HJ(6,4)>=36278 (+4800), HJ(9,2)>=11822 (+2600).",
+      "artifact": "submissions/queelius_2026_rabung_sym_improvements.json",
+      "doi": null,
+      "pr_url": "https://github.com/beatarxiv/beatarxiv/pull/14"
     }
   ],
   "scouted_by": {

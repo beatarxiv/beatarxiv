@@ -27,9 +27,23 @@ Using doubled-bitset prefix elimination (A)–(C) coupled with coordinate-descen
 
 *(Each row also improves the one-weight bracket ceiling to $\kappa_{\mathrm{ow}}(t, r) \ge p - 1$.)*
 
+### 2026-12-10: Multiplicative Subgroup Improvements (`submissions/queelius_2026_rabung_sym_improvements.json`)
+
+Using an exhaustive 2-coset multiplicative subgroup search $S = Z \cup H \cup bH$ over $\mathbb{F}_p^*$ (where $H \le \mathbb{F}_p^*$ is a subgroup of order $m$ and $Z \subseteq \{0\}$), we independently verified **7 further strict improvements** across 335,621 translates, including the first beat on $(5, 6)$ and pushing the scored $(8, 3)$ row to $\mathrm{HJ}(8, 3) \ge 118{,}298$:
+
+| $(t, r)$ | Previous Best ($\mathrm{HJ} \ge$) | **Verified New Bound ($\mathrm{HJ} \ge$)** | **Gain** | New Prime $p$ | Primitive Root $g$ |
+|---|---:|---:|---:|---:|---:|
+| $(5, 6)$ | $34{,}034$ | **$44{,}972$** | $+10{,}938$ | `44971` | `3` |
+| $(6, 4)$ | $31{,}478$ | **$36{,}278$** | $+4{,}800$ | `36277` | `2` |
+| $(7, 3)$ | $22{,}370$ | **$31{,}334$** | $+8{,}964$ | `31333` | `5` |
+| $(8, 3)$ | $73{,}328$ | **$118{,}298$** | $+44{,}970$ | `118297` | `10` |
+| $(9, 2)$ | $9{,}222$ | **$11{,}822$** | $+2{,}600$ | `11821` | `2` |
+| $(10, 2)$ | $19{,}584$ | **$29{,}312$** | $+9{,}728$ | `29311` | `3` |
+| $(11, 2)$ | $40{,}232$ | **$63{,}612$** | $+23{,}380$ | `63611` | `2` |
+
 ## Open Frontier
 
-All $t \ge 5$ rows remain open for even larger primes $p$ (for example pushing $\mathrm{HJ}(8,3) > 73{,}328$, $\mathrm{HJ}(11,2) > 40{,}232$, $\mathrm{HJ}(6,4) > 31{,}478$, or breaking any of the remaining $(5,3), (5,4), (5,6), (6,2)$ ceilings).
+All $t \ge 5$ rows remain open for even larger primes $p$ (for example pushing $\mathrm{HJ}(8,3) > 118{,}298$, $\mathrm{HJ}(11,2) > 63{,}612$, $\mathrm{HJ}(5,6) > 44{,}972$, or breaking any of the remaining $(5,3), (5,4), (6,2)$ ceilings).
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 
