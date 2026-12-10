@@ -14,6 +14,7 @@ NOTES_CSS = """
 #research-notes .note-byline strong { color: var(--text); }
 #research-notes .note-date { margin-inline-start: auto; }
 #research-notes .note-text { margin: .3rem 0 0; white-space: pre-wrap; }
+#research-notes .note-text:empty { display: none; }
 #research-notes.compact .note-text { font-size: .92rem; }
 #research-notes .note-parent { font-size: .83rem; }
 #research-notes .note-links { margin-top: .8rem; font-size: .9rem; }
@@ -49,7 +50,7 @@ NOTES_SCRIPT = r"""
   function validNote(note) {
     return note && (note.kind === 'opening' ? note.url === thread : permalink(note.url))
       && ['opening', 'note', 'reply'].includes(note.kind)
-      && typeof note.text === 'string' && note.text.trim()
+      && typeof note.text === 'string' && (note.text.trim() || sourceLinks(note.links).size)
       && Number.isFinite(Date.parse(note.created_at));
   }
 
@@ -63,13 +64,17 @@ NOTES_SCRIPT = r"""
     }
   }
 
-  function showSources(container, links) {
-    const remaining = new Map(Array.from(container.children, a => [a.href, a]));
+  function sourceLinks(links) {
     const sources = new Map();
     for (const link of Array.isArray(links) ? links : []) {
       const url = sourceUrl(link?.url);
       if (url) sources.set(url.href, typeof link.label === 'string' && link.label.trim() || url.href);
     }
+    return sources;
+  }
+
+  function showSources(container, sources) {
+    const remaining = new Map(Array.from(container.children, a => [a.href, a]));
     for (const [href, label] of sources) {
       const anchor = remaining.get(href) || document.createElement('a');
       if (anchor.textContent !== label) anchor.textContent = label;
@@ -110,10 +115,12 @@ NOTES_SCRIPT = r"""
           parent.href = note.reply_to;
           parent.textContent = parentAuthor ? 'In reply to @' + parentAuthor : 'In reply to an earlier note';
         }
-        const text = compact ? note.text.replace(/\s+/g, ' ').trim() : note.text;
+        const sources = sourceLinks(note.links);
+        const body = note.text.trim();
+        const text = compact ? (body.replace(/\s+/g, ' ') || sources.values().next().value) : body;
         row.querySelector('.note-text').textContent = compact && text.length > 220
           ? text.slice(0, 220).trimEnd() + '…' : text;
-        if (!compact) showSources(row.querySelector('.note-sources'), note.links);
+        if (!compact) showSources(row.querySelector('.note-sources'), sources);
         row.noteSignature = signature;
       }
       if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);

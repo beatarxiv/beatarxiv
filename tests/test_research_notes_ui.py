@@ -107,6 +107,17 @@ BROWSER_CHECK = """
   check(!rows().length && status.textContent.includes('GitHub'), 'withdrawn feed still shown');
   mode = 'ok'; notes.length = 0; await refresh();
   check(!rows().length && status.textContent.includes('No public notes'), 'empty state');
+  const attached = {url:'https://example.org/witness.json', label:'Witness JSON'};
+  notes.push({...make(7), text:'', links:[{url:'/relative', label:'unsafe'}, attached]},
+             {...make(8), text:'  ', links:[{url:'javascript:alert(1)', label:'unsafe'}]});
+  await refresh();
+  check(rows().length === 1 && rows()[0].dataset.url.endsWith('comment-7'), 'lost valid attachment or displayed unsafe-only note');
+  check(compact ? rows()[0].querySelector('p').textContent === 'Witness JSON'
+                : rows()[0].querySelector('.note-sources a').href === attached.url, 'missing attachment');
+  attached.label = '';
+  await refresh();
+  check(compact ? rows()[0].querySelector('p').textContent === attached.url
+                : rows()[0].querySelector('.note-sources a').textContent === attached.url, 'missing unnamed attachment fallback');
   document.body.dataset.testResult = 'pass';
 })().catch(error => document.body.dataset.testResult = error.message);
 """
