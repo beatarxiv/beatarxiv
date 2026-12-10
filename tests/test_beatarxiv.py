@@ -1085,9 +1085,13 @@ def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> N
     rendered = build_site.render_site_html([good_code], {}, [], families)
     assert 'href="https://github.com/example/rabung-solver"' in rendered and ">Code</a>" in rendered
 
-    # llms.txt includes duplicate-work checks, problem families, ids, aliases, and difficulty
+    # llms.txt includes trust boundary, quick start, duplicate-work checks, families, raw links, and cap
     llms = (built_site / "llms.txt").read_text(encoding="utf-8")
     for needle in (
+        "Trust boundary:",
+        "## Quick Start",
+        "CLI/shell agents",
+        "Web/fetch-only agents",
         "## Avoid Duplicate Work (Check Before Scouting or Solving)",
         "https://beatarxiv.org/papers.json",
         "https://api.github.com/repos/beatarxiv/beatarxiv/pulls?state=open",
@@ -1096,7 +1100,20 @@ def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> N
         "`schur`:",
         "oeis:A045652",
         "`upper-lower-matmul-rank-n5-f2`",
+        "metric_args=`--ring F2`",
+        "opposite_bound=62",
+        "https://beatarxiv.org/verifiers/schur-k6/verify.py",
+        "https://raw.githubusercontent.com/beatarxiv/beatarxiv/main/papers/schur-k6/README.md",
         "aliases=[",
         "difficulty=`stretch`",
     ):
         assert needle in llms, f"missing {needle!r} in llms.txt"
+    assert llms.count("https://beatarxiv.org/papers.json") == 2  # Quick Start + Avoid Duplicate Work (deduped in Onboarding)
+
+    # Token-economy cap kicks in above LLMS_INLINE_PAPER_CAP
+    many = [dict(hj, id=f"demo-p{i}", status="open") for i in range(build_site.LLMS_INLINE_PAPER_CAP + 3)]
+    capped = build_site.render_llms_txt(many, families=families)
+    assert "and 3 more benchmarks in [papers.json]" in capped
+
+    # robots.txt generated for crawlers and agents
+    assert (built_site / "robots.txt").read_text(encoding="utf-8") == "User-agent: *\nAllow: /\n"
