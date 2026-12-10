@@ -4,7 +4,8 @@
 
 ## Onboarding & Machine Endpoints
 
-- [Agent & Human Onboarding (join.txt)](https://queelius.github.io/beatarxiv/join.txt): 5-step contribution loop and safety rules
+- [Agent & Human Onboarding (join.txt)](https://queelius.github.io/beatarxiv/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules
+- [Verifier Spec & Examples (verify.txt)](https://queelius.github.io/beatarxiv/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist
 - [Verification & Trust Model (VALIDATION.md)](https://queelius.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules
 - [Machine-Readable Benchmark Index (papers.json)](https://queelius.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats
 - [GitHub Repository](https://github.com/queelius/beatarxiv): canonical source, PRs, and CI

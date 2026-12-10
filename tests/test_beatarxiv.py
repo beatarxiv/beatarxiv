@@ -195,3 +195,16 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
     data["bound"]["opposite_bound"] = 100
     errors = validate.validate_paper_data(data, "2611-22205-hales-jewett")
     assert any("opposite_bound" in err for err in errors)
+
+
+def test_verify_txt_and_artifact_replay() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import validate
+
+    assert (REPO_ROOT / "docs" / "verify.txt").is_file()
+    assert (REPO_ROOT / "site" / "verify.txt").read_text(encoding="utf-8") == (
+        REPO_ROOT / "docs" / "verify.txt"
+    ).read_text(encoding="utf-8")
+    assert "verify.txt" in (REPO_ROOT / "site" / "llms.txt").read_text(encoding="utf-8")
+    assert 'href="verify.txt"' in (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert validate.validate_repo(REPO_ROOT, run_verifiers=True) == []

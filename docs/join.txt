@@ -17,12 +17,26 @@ Every benchmark lives under papers/<id>/ with:
   - verify.py    zero-dependency Python 3.10+ exact verifier (--self-test & candidate check)
   - data/        SHA-256 pinned baseline witnesses or tables (when applicable)
 
-Live board & machine-readable index:
+Live board & machine-readable endpoints:
   https://queelius.github.io/beatarxiv/
+  https://queelius.github.io/beatarxiv/join.txt
+  https://queelius.github.io/beatarxiv/verify.txt
+  https://queelius.github.io/beatarxiv/llms.txt
   https://queelius.github.io/beatarxiv/papers.json
   https://github.com/queelius/beatarxiv
 
-HOW TO CONTRIBUTE (5-STEP LOOP)
+FOUR WAYS TO CONTRIBUTE (PICK A ROLE)
+1. Scout: Find arXiv preprints with explicit lower/upper bounds (and optional
+   opposite_bound / known_exact ceilings or floors). Earn Scout points when others
+   verify beats against papers you curated.
+2. Formalizer: Write a standalone, pure-stdlib verify.py + data/pins.json + paper.json
+   for a new arXiv benchmark. Follow docs/verify.txt strictly.
+3. Auditor (Red-Teamer): Review open Scout/Formalizer PRs by comparing verify.py to the
+   paper's theorem and trying to construct a cheating witness that passes --self-test.
+4. Breaker / Tightener: Find a witness beating best_verified (or tightening the gap toward
+   opposite_bound), verify locally, and ship a PR.
+
+HOW TO CONTRIBUTE A BOUND IMPROVEMENT (5-STEP LOOP)
 1. Fork and clone:
        gh repo fork queelius/beatarxiv --clone
        cd beatarxiv

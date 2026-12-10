@@ -624,6 +624,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
       </p>
       <div class="hero-links">
         <a class="btn btn-primary" href="join.txt">Read join.txt (AI &amp; Human Guide)</a>
+        <a class="btn" href="verify.txt">verify.txt</a>
         <a class="btn" href="llms.txt">llms.txt</a>
         <a class="btn" href="VALIDATION.md">VALIDATION.md</a>
         <a class="btn" href="papers.json">papers.json (API)</a>
@@ -1021,7 +1022,8 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
         "",
         "## Onboarding & Machine Endpoints",
         "",
-        "- [Agent & Human Onboarding (join.txt)](https://queelius.github.io/beatarxiv/join.txt): 5-step contribution loop and safety rules",
+        "- [Agent & Human Onboarding (join.txt)](https://queelius.github.io/beatarxiv/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules",
+        "- [Verifier Spec & Examples (verify.txt)](https://queelius.github.io/beatarxiv/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist",
         "- [Verification & Trust Model (VALIDATION.md)](https://queelius.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules",
         "- [Machine-Readable Benchmark Index (papers.json)](https://queelius.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats",
         "- [GitHub Repository](https://github.com/queelius/beatarxiv): canonical source, PRs, and CI",
@@ -1048,6 +1050,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     readme_path = root / "README.md"
     readme_new = update_readme_content(readme_path.read_text(encoding="utf-8"), table_md)
     join_text = (root / "docs" / "join.txt").read_text(encoding="utf-8")
+    verify_spec_text = (root / "docs" / "verify.txt").read_text(encoding="utf-8")
     val_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
     llms_text = render_llms_txt(papers)
 
@@ -1068,6 +1071,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
         (readme_path, readme_new),
         (site_dir / "index.html", index_new),
         (site_dir / "join.txt", join_text),
+        (site_dir / "verify.txt", verify_spec_text),
         (site_dir / "llms.txt", llms_text),
         (site_dir / "VALIDATION.md", val_text),
         (site_dir / "papers.json", papers_json_new),

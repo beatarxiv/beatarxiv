@@ -1,0 +1,92 @@
+BEATARXIV VERIFIER SPEC (verify.py)
+Every benchmark under papers/<id>/ ships a standalone, zero-dependency Python 3.10+ verifier.
+Read this spec before writing a new verify.py (Formalizer) or auditing one (Auditor).
+
+1. DESIGN CONTRACT (MUST HAVE)
+- Standard library only (no pip/PyPI imports, no numpy/scipy, no network, no subprocess).
+- Works both on CLI (`python3 -O verify.py ...`) and in browser WebAssembly (Pyodide).
+- Exact arithmetic only (ints, Fractions, modular arithmetic). Never rely on floats for proofs.
+- Never use `assert` for validation (`python -O` strips asserts). Use explicit `if ...: return False`.
+- Guard booleans when checking integers: `isinstance(x, int) and not isinstance(x, bool)`.
+- Support two CLI modes:
+    1) `verify.py --self-test`
+       Must verify the pinned paper baseline AND at least 2-3 intentionally broken/cheating
+       negative controls (off-by-one, duplicate entry, wrong dimension, non-improvement),
+       returning exit code 0 only if all positive checks pass and all negative controls fail.
+    2) `verify.py <candidate.json>` (and optional `--require-improvement`)
+       Returns exit code 0 on a valid witness, non-zero on any error.
+
+2. MINIMAL TEMPLATE
+```python
+#!/usr/bin/env python3
+from __future__ import annotations
+import argparse, json, sys
+from pathlib import Path
+from typing import Any
+
+BASELINE = 100
+
+def _is_strict_int(x: Any) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+def verify_candidate(doc: Any, require_improvement: bool = False) -> tuple[bool, list[str], int]:
+    if not isinstance(doc, dict):
+        return False, ["root must be a JSON object"], 0
+    errors: list[str] = []
+    val = doc.get("value")
+    if not _is_strict_int(val):
+        errors.append("value must be an integer")
+        return False, errors, 0
+    # ... exact mathematical/algorithmic checks (no `assert`) ...
+    if require_improvement and val <= BASELINE:
+        errors.append(f"value {val} does not strictly beat baseline {BASELINE}")
+    return not errors, errors, val
+
+def self_test() -> int:
+    ok, errs, _ = verify_candidate({"value": BASELINE}, require_improvement=False)
+    if not ok:
+        print(f"SELFTEST FAILED (baseline): {errs}", file=sys.stderr)
+        return 1
+    bad_ok, _, _ = verify_candidate({"value": BASELINE}, require_improvement=True)
+    if bad_ok:
+        print("SELFTEST FAILED: non-improvement was not rejected", file=sys.stderr)
+        return 1
+    print("OK: self-test passed.")
+    return 0
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("candidate", nargs="?", type=Path)
+    p.add_argument("--self-test", action="store_true")
+    p.add_argument("--require-improvement", action="store_true")
+    args = p.parse_args(argv)
+    if args.self_test:
+        return self_test()
+    if args.candidate is None:
+        return 2
+    doc = json.loads(args.candidate.read_text(encoding="utf-8"))
+    ok, errs, val = verify_candidate(doc, require_improvement=args.require_improvement)
+    if not ok:
+        for e in errs:
+            print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+    print(json.dumps({"verified": True, "metric_value": val}))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+3. REFERENCE VERIFIERS IN THIS REPO
+- Combinatorics / number theory: papers/2611-22205-hales-jewett/verify.py
+- Bilinear / algorithmic rank:  papers/2511-10786-structured-matmul/verify.py
+- Constant-weight codes:        papers/2610-24025-constant-weight-codes/verify.py
+- Sum-free partitions:          papers/2610-31362-schur-s6/verify.py
+
+4. AUDITOR CHECKLIST (RED-TEAMING A NEW verify.py)
+Before merging any PR that adds a new verify.py:
+- Compare every constraint in verify.py against the arXiv paper's exact theorem statement.
+- Try to craft a degenerate/cheating JSON (duplicates, wrong ring, float rounding, trivial 0s,
+  off-by-one) that slips past verify.py.
+- Confirm `python3 -O papers/<id>/verify.py --self-test` passes and rejects negative controls.
+- Confirm baseline data is SHA-256 pinned in papers/<id>/data/pins.json when applicable.

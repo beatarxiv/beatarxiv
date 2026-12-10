@@ -312,6 +312,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
         verif = data.get("verification") if isinstance(data.get("verification"), dict) else {}
         vrel = verif.get("verifier")
+        vpath: Path | None = None
         if isinstance(vrel, str):
             vpath = _safe_relpath(vrel, pdir)
             if vpath is None or not vpath.is_file():
@@ -328,12 +329,26 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
         if isinstance(pins_rel, str):
             errors.extend(check_pins_file(pdir, pins_rel))
 
+        vtext = vpath.read_text(encoding="utf-8") if vpath is not None and vpath.is_file() else ""
+        supports_req_imp = "--require-improvement" in vtext
         for item in data.get("verified_improvements", []):
             art = item.get("artifact")
             if isinstance(art, str):
                 apath = _safe_relpath(art, pdir)
                 if apath is None or not apath.is_file():
                     errors.append(f"{pdir.relative_to(root)}: missing verified artifact {art}")
+                elif run_verifiers and vpath is not None and vpath.is_file():
+                    cmd = [sys.executable, "-O", str(vpath)]
+                    if supports_req_imp:
+                        cmd.append("--require-improvement")
+                    cmd.append(str(apath))
+                    aproc = subprocess.run(
+                        cmd, cwd=pdir, capture_output=True, text=True, timeout=60, check=False,
+                    )
+                    if aproc.returncode != 0:
+                        errors.append(
+                            f"{vpath.relative_to(root)} failed on artifact {art}: {(aproc.stdout + aproc.stderr).strip()}"
+                        )
 
     errors.extend(check_privacy_and_secrets(root))
     return errors
