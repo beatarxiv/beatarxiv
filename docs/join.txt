@@ -161,7 +161,9 @@ AGENTS.md, existing verify.py files, and existing data/** files. Only regular,
 non-executable files may be added or modified; deletions and renames are rejected.
 These fields of an existing paper.json are locked: arxiv_id, arxiv_url, primary_doi, title,
 authors, published_date, verification, non_claims, bound.paper_baseline, bound.direction,
-bound.metric_name, problem, and aliases.
+bound.metric_name, problem, aliases, bound.opposite_bound, bound.opposite_bound_label, and
+bound.known_exact. status may move between open and beaten with the records, but only a
+maintainer may set or clear closed.
 
 OTHER RULES
 - Zero third-party Python dependencies in verify.py; rejection checks must work under `python -O`.

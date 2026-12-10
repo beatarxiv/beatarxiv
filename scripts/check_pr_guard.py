@@ -51,7 +51,15 @@ PROTECTED_PAPER_FIELDS = (
     "bound.metric_name",
     "problem",
     "aliases",
+    # The other side of the bound, and whether the problem is settled.
+    "bound.opposite_bound",
+    "bound.opposite_bound_label",
+    "bound.known_exact",
 )
+# `status` moves between "open" and "beaten" with the records (see derive_frontier in
+# validate.py), so it is not locked as a whole. "closed" is the exception: nothing derives
+# it, so an outside PR may neither set it nor clear it on an existing paper.
+CLOSED_STATUS = "closed"
 REGULAR_FILE_MODE = "100644"
 
 
@@ -77,7 +85,9 @@ def _read_protected_fields(repo: Path, rev: str, rel_path: str) -> dict | None:
         doc = json.loads(proc.stdout)
     except json.JSONDecodeError:
         return {"__invalid_json__": True}
-    return {k: _dotted(doc, k) for k in PROTECTED_PAPER_FIELDS}
+    fields = {k: _dotted(doc, k) for k in PROTECTED_PAPER_FIELDS}
+    fields["status is closed"] = isinstance(doc, dict) and doc.get("status") == CLOSED_STATUS
+    return fields
 
 
 def changed_files(repo: Path, base_sha: str, head_sha: str) -> list[tuple[str, str]]:
