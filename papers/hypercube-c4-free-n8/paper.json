@@ -1,0 +1,66 @@
+{
+  "id": "hypercube-c4-free-n8",
+  "problem": {
+    "family": "hypercube-c4-free",
+    "params": {
+      "n": 8
+    }
+  },
+  "xrefs": {
+    "erdosproblems": "86"
+  },
+  "arxiv_id": "2603.29127",
+  "arxiv_url": "https://arxiv.org/abs/2603.29127",
+  "title": "C4-Free Subgraphs of the Hypercubes Q6, Q7, and Q8: Odd Squares, Fully Frustrated Models, and Computational Structure",
+  "authors": [
+    "Minamo Minamoto"
+  ],
+  "published_date": "2026-03-31",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Beat the explicit 682-edge C_4-free subgraph of the 8-dimensional hypercube Q_8 from arXiv:2603.29127 (Erdos Problem #86) by exhibiting a verified C_4-free subgraph of Q_8 with at least 683 edges. Because arXiv:2603.29127 proves the odd-square maximum is 682, any improvement must be non-odd-square.",
+  "bound": {
+    "metric_name": "ex(Q_8, C_4) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 682,
+    "best_verified": 682,
+    "next_target": 683,
+    "baseline_label": "arXiv:2603.29127: ex(Q_8, C_4) >= 682",
+    "target_description": "Exhibit an explicit C_4-free subgraph of Q_8 with at least 683 edges accepted by verify.py."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 8, \"edges\": [[u, v], ...]} where each edge joins vertices in 0..255 at Hamming distance 1, with no duplicates and no 4-cycle C_4. metric_value is the number of edges.",
+    "witness_example": "data/minamoto_2026_q8_682.json"
+  },
+  "non_claims": [
+    "verify.py checks general C_4-freeness in Q_8, not the odd-square restriction; any valid C_4-free subgraph of Q_8 is eligible.",
+    "A verified C_4-free edge set certifies a lower bound only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "hypercube",
+    "extremal-graph-theory",
+    "c4-free",
+    "erdos-problems",
+    "sat"
+  ],
+  "source_attribution": {
+    "origin": "M. Minamoto (arXiv:2603.29127v5, Mar 2026; companion repo minamominamoto/c4free-hypercube)",
+    "license": "MIT / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2603.29127"
+  },
+  "verified_improvements": []
+}

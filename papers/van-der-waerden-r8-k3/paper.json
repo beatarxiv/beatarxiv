@@ -1,0 +1,64 @@
+{
+  "id": "van-der-waerden-r8-k3",
+  "problem": {
+    "family": "van-der-waerden",
+    "params": {
+      "r": 8,
+      "k": 3
+    }
+  },
+  "arxiv_id": "2611.22205",
+  "arxiv_url": "https://arxiv.org/abs/2611.22205",
+  "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
+  "authors": [
+    "Younes Mouhib"
+  ],
+  "published_date": "2026-11-17",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Beat the explicit 8-coloring of {1, ..., 522} avoiding monochromatic 3-term arithmetic progressions (certifying W(8, 3) >= 523) from arXiv:2611.22205 by exhibiting a valid 8-coloring of {1, ..., n} for n >= 523.",
+  "bound": {
+    "metric_name": "W(8, 3) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 523,
+    "best_verified": 523,
+    "next_target": 524,
+    "baseline_label": "arXiv:2611.22205: W(8, 3) >= 523 (coloring of length 522)",
+    "target_description": "Exhibit an explicit 8-coloring of {1, ..., n} with n >= 523 containing no monochromatic 3-term arithmetic progression, certifying W(8, 3) >= n + 1 >= 524."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"r\": 8, \"k\": 3, \"n\": <int>, \"coloring\": [<int in 0..7>, ...]} of length n containing no monochromatic 3-term arithmetic progression. metric_value is n + 1 (the certified lower bound on W(8, 3)).",
+    "witness_example": "data/mouhib_2026_w8_3_522.json"
+  },
+  "non_claims": [
+    "Only the van der Waerden W(8, 3) lower bound is tracked here; other van der Waerden and Hales-Jewett rows in arXiv:2611.22205 are separate benchmarks.",
+    "A verified coloring certifies a lower bound only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "van-der-waerden",
+    "ramsey-theory",
+    "arithmetic-progressions",
+    "sat",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "Y. Mouhib (arXiv:2611.22205v1, Nov 2026)",
+    "license": "MIT / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2611.22205"
+  },
+  "verified_improvements": []
+}

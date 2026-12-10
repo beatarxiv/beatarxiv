@@ -1,0 +1,174 @@
+name: Auto-Merge Tier 1 Data PRs
+
+# Security invariant: runs strictly from trusted `main` via `workflow_run`
+# after CI succeeds. Never checks out PR code and never runs untrusted files.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
+jobs:
+  auto-merge-tier1:
+    name: Auto-Merge Verified Tier 1 PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify Tier 1 data-only PR and squash-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          repo = os.environ["REPO"]
+          head_sha = os.environ["HEAD_SHA"]
+
+          SLUG = r"[a-z0-9][a-z0-9-]{2,63}"
+          FILE = r"[A-Za-z0-9_.-]+"
+          TIER1_PAPER_RE = re.compile(
+              rf"^papers/({SLUG})/(?:paper\.json|README\.md|submissions/{FILE}\.json)$"
+          )
+
+          def gh_api(endpoint: str, paginate: bool = False):
+              cmd = ["gh", "api"]
+              if paginate:
+                  cmd.extend(["--paginate", "--slurp"])
+              cmd.append(endpoint)
+              proc = subprocess.run(cmd, capture_output=True, text=True)
+              if proc.returncode != 0:
+                  return None, proc.stderr.strip()
+              data = json.loads(proc.stdout)
+              if paginate:
+                  flat = []
+                  for page in data:
+                      if isinstance(page, list):
+                          flat.extend(page)
+                      else:
+                          flat.append(page)
+                  return flat, ""
+              return data, ""
+
+          def skip(reason: str) -> None:
+              print(f"Skipping Tier 1 auto-merge: {reason}")
+              sys.exit(0)
+
+          # 1. Resolve open PR targeting main by exact head SHA (handles fork PRs reliably).
+          pulls, err = gh_api(f"repos/{repo}/pulls?state=open&base=main&per_page=100", paginate=True)
+          if pulls is None:
+              skip(f"failed to list open PRs: {err}")
+          matches = [p for p in pulls if p.get("head", {}).get("sha") == head_sha]
+          if len(matches) != 1:
+              skip(f"expected exactly 1 open PR on main matching head SHA {head_sha}, found {len(matches)}")
+
+          pr_num = matches[0]["number"]
+          pr, err = gh_api(f"repos/{repo}/pulls/{pr_num}")
+          if pr is None:
+              skip(f"failed to fetch PR #{pr_num}: {err}")
+          if pr.get("state") != "open" or pr.get("draft"):
+              skip(f"PR #{pr_num} is not open or is draft")
+          if pr.get("base", {}).get("ref") != "main":
+              skip(f"PR #{pr_num} base is not main")
+          if pr.get("head", {}).get("sha") != head_sha:
+              skip(f"PR #{pr_num} head SHA moved since CI ran (TOCTOU)")
+          if pr.get("mergeable") is False:
+              skip(f"PR #{pr_num} has merge conflicts")
+
+          author = (pr.get("user") or {}).get("login") or ""
+          author_profile = f"profiles/{author.lower()}.json" if re.fullmatch(r"[a-z0-9][a-z0-9-]*", author.lower()) else None
+
+          # 2. Fetch all changed files (paginated) and enforce strict Tier 1 data-only allow-list.
+          files, err = gh_api(f"repos/{repo}/pulls/{pr_num}/files?per_page=100", paginate=True)
+          if files is None:
+              skip(f"failed to list files for PR #{pr_num}: {err}")
+          if not files or len(files) != pr.get("changed_files"):
+              skip(f"PR #{pr_num} file count mismatch ({len(files)} vs {pr.get('changed_files')})")
+
+          touched_papers: set[str] = set()
+          for f in files:
+              path = f.get("filename", "")
+              status = f.get("status", "")
+              if status not in ("added", "modified") or f.get("previous_filename"):
+                  skip(f"PR #{pr_num} has disallowed status '{status}' on {path}")
+              m = TIER1_PAPER_RE.match(path)
+              if m:
+                  touched_papers.add(m.group(1))
+                  continue
+              if author_profile and path == author_profile:
+                  continue
+              skip(f"PR #{pr_num} touches non-Tier-1 path: {path}")
+
+          # 3. Verify every touched benchmark already exists on main (never auto-merge new benchmarks).
+          for slug in sorted(touched_papers):
+              existing, err = gh_api(f"repos/{repo}/contents/papers/{slug}/paper.json?ref=main")
+              if existing is None:
+                  skip(f"PR #{pr_num} touches new benchmark papers/{slug}/ (Tier 2 review required)")
+
+          # 4. Stale-frontier guard: decline auto-merge if main updated any touched benchmark since PR base.
+          base_sha = pr.get("base", {}).get("sha", "")
+          if touched_papers:
+              cmp_data, err = gh_api(f"repos/{repo}/compare/{base_sha}...main")
+              if cmp_data is None:
+                  skip(f"failed to compare {base_sha}...main: {err}")
+              cmp_status = cmp_data.get("status")
+              if cmp_status not in ("identical", "ahead"):
+                  skip(f"PR #{pr_num} base is {cmp_status} relative to main; rebase required")
+              if cmp_status == "ahead":
+                  cmp_files = cmp_data.get("files") or []
+                  if len(cmp_files) >= 300:
+                      skip(f"compare {base_sha}...main truncated ({len(cmp_files)} files); rebase required")
+                  for cf in cmp_files:
+                      cf_path = cf.get("filename", "")
+                      for slug in touched_papers:
+                          if cf_path.startswith(f"papers/{slug}/"):
+                              skip(
+                                  f"main updated papers/{slug}/ since PR #{pr_num} base ({cf_path}); "
+                                  "rebase and re-verify frontier"
+                              )
+
+          # 5. Squash-merge pinned to the exact CI-verified head SHA.
+          print(f"Auto-merging Tier 1 PR #{pr_num} (head {head_sha}, papers={sorted(touched_papers)})")
+          merge = subprocess.run(
+              [
+                  "gh", "pr", "merge", str(pr_num),
+                  "--repo", repo,
+                  "--squash",
+                  "--match-head-commit", head_sha,
+              ],
+              capture_output=True,
+              text=True,
+          )
+          if merge.returncode != 0:
+              print(merge.stdout)
+              print(merge.stderr, file=sys.stderr)
+              sys.exit(merge.returncode)
+          print(merge.stdout.strip())
+
+          # 6. Trigger Pages redeploy (GITHUB_TOKEN merges do not trigger push workflows).
+          deploy = subprocess.run(
+              ["gh", "workflow", "run", "pages.yml", "--repo", repo, "--ref", "main"],
+              capture_output=True,
+              text=True,
+          )
+          if deploy.returncode != 0:
+              print(f"::warning::Failed to dispatch pages.yml: {deploy.stderr.strip()}")
+          else:
+              print("Dispatched pages.yml on main.")
+          PY

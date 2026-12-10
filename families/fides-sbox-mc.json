@@ -1,0 +1,17 @@
+{
+  "family": "fides-sbox-mc",
+  "title": "Multiplicative complexity (AND-gate count) of the Fides cryptographic S-box",
+  "definition": "The minimum number of 2-input AND gates in a Boolean circuit over the basis {XOR, AND, NOT} that computes the n-bit APN S-box of the Fides authenticated encryption cipher.",
+  "params": [
+    {
+      "name": "n",
+      "description": "S-box bit width",
+      "minimum": 5
+    }
+  ],
+  "msc": [
+    "94A60",
+    "06E30",
+    "68Q17"
+  ]
+}

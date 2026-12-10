@@ -1,0 +1,19 @@
+{
+  "family": "sorting-network-depth",
+  "title": "Minimum parallel depth of an n-channel sorting network",
+  "definition": "The smallest number of parallel comparator layers D(n) in a comparator network on n channels that sorts every binary (and hence, by the 0-1 principle, every totally ordered) input sequence of length n into non-decreasing order. Within each layer, comparators act on pairwise disjoint channel pairs.",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of input channels",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "68P10",
+    "68Q25"
+  ],
+  "xrefs": {
+    "oeis": "A067782"
+  }
+}
