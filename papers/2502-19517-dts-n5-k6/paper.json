@@ -1,0 +1,83 @@
+{
+  "id": "2502-19517-dts-n5-k6",
+  "arxiv_id": "2502.19517",
+  "arxiv_url": "https://arxiv.org/abs/2502.19517",
+  "title": "New Difference Triangle Sets by an FPGA-Based Search Technique",
+  "authors": [
+    "Mohannad Shehadeh",
+    "William Kingsford",
+    "Frank R. Kschischang"
+  ],
+  "published_date": "2025-02-26",
+  "category": "cs.IT",
+  "status": "open",
+  "summary": "Find a (5,6) difference triangle set, 5 rows of 7 increasing integers starting at 0 with all 105 within-row differences distinct, whose largest entry (scope) is below 118, the upper bound on m(5,6) in Table I of the paper.",
+  "bound": {
+    "metric_name": "scope of a (5,6) difference triangle set",
+    "direction": "minimize",
+    "paper_baseline": 118,
+    "best_verified": 118,
+    "next_target": 117,
+    "baseline_label": "arXiv:2502.19517v2 Table I: m(5,6) <= 118 (previous best 119), array in Appendix A",
+    "target_description": "Exhibit a (5,6) difference triangle set with scope 117 or less: 5 rows, 6 positive marks each, all 105 differences distinct.",
+    "opposite_bound": 113,
+    "opposite_bound_label": "Shearer 1999 (Electron. J. Combin. 6, R31), Table 1 linear-programming lower bound m(5,6) >= 113"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json"
+  },
+  "tags": [
+    "difference-triangle-sets",
+    "golomb-rulers",
+    "combinatorial-designs",
+    "convolutional-codes"
+  ],
+  "source_attribution": {
+    "origin": "M. Shehadeh, W. Kingsford and F. R. Kschischang, arXiv:2502.19517v2 (Jun 2025), Table I and Appendix A, (5,6)",
+    "license": "Paper licence not readable on 2026-12-10, so the baseline witness is pinned by SHA-256 only; verifier Apache-2.0, other files CC BY 4.0",
+    "url": "https://arxiv.org/abs/2502.19517v2"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Shehadeh, Kingsford, Kschischang: Table I gives m(5,6) <= 118, array in Appendix A (read 2026-12-10)",
+      "url": "https://arxiv.org/abs/2502.19517v2",
+      "arxiv_id": "2502.19517v2"
+    },
+    {
+      "kind": "journal",
+      "label": "Shearer, Improved LP lower bounds for difference triangle sets, EJC 6 (1999) R31: m(5,6) >= 113 (read 2026-12-10)",
+      "url": "https://www.combinatorics.org/ojs/index.php/eljc/article/download/v6i1r31/pdf"
+    },
+    {
+      "kind": "other",
+      "label": "Shearer, Difference triangle set constructions, IBM RC24623 (2008), Table 8: 119 for (5,6) (read 2026-12-10)",
+      "url": "https://dominoweb.draco.res.ibm.com/reports/rc24623.pdf"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Rosin (2025) lists difference triangle sets among its targets and reports no new scope (read 2026-12-10)",
+      "url": "https://arxiv.org/abs/2505.23881",
+      "arxiv_id": "2505.23881"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "Scope 118 is the best published value found on 2026-12-10, not a proven optimum; the known lower bound is 113.",
+    "The baseline witness is pinned by SHA-256 only, because the paper's licence could not be read on 2026-12-10; the array itself is not copied into this folder.",
+    "The Handbook of Combinatorial Designs table that the paper cites for the previous best was not opened; the previous value is quoted from the paper.",
+    "Only (5,6) is scored here; the other entries of the paper's Table I are separate problems."
+  ]
+}
