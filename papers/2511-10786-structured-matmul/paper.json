@@ -3,7 +3,11 @@
   "arxiv_id": "2511.10786",
   "arxiv_url": "https://arxiv.org/abs/2511.10786",
   "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search",
-  "authors": ["Kirill Khoruzhii", "Patrick Gelss", "Sebastian Pokutta"],
+  "authors": [
+    "Kirill Khoruzhii",
+    "Patrick Gelss",
+    "Sebastian Pokutta"
+  ],
   "published_date": "2025-11-13",
   "category": "cs.SC",
   "status": "open",
@@ -21,11 +25,21 @@
     "kind": "executable-verifier",
     "verifier": "verify.py"
   },
-  "tags": ["matrix-multiplication", "tensor-rank", "flip-graph", "algorithms"],
+  "tags": [
+    "matrix-multiplication",
+    "tensor-rank",
+    "flip-graph",
+    "algorithms"
+  ],
   "source_attribution": {
     "origin": "K. Khoruzhii, P. Gelss & S. Pokutta (arXiv:2511.10786, Nov 2025)",
     "license": "Apache-2.0 / CC-BY-4.0",
     "url": "https://arxiv.org/abs/2511.10786"
   },
-  "verified_improvements": []
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-08"
+  }
 }

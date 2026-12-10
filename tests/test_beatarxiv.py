@@ -93,4 +93,75 @@ def test_workflows_obey_security_rules() -> None:
     assert "contents: read" in ci_text
     assert "papers/*/verify.py" in ci_text
     assert "papers/*/data/**" in ci_text
+    assert "needs: protected-paths-guard" in ci_text
     assert (REPO_ROOT / ".github" / "CODEOWNERS").is_file()
+
+
+def test_site_themes_leaderboards_and_og_tags() -> None:
+    html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    for marker in (
+        'id="theme-select"',
+        'value="paper-light"',
+        'value="catppuccin-mocha"',
+        'value="tokyo-night"',
+        'id="lb-breakers"',
+        'id="lb-models"',
+        'id="lb-scouts"',
+        'property="og:title"',
+        'name="twitter:card"',
+    ):
+        assert marker in html_text, f"missing {marker} in site/index.html"
+
+
+def test_compute_leaderboards_scout_anti_gaming() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import build_site
+
+    papers = [
+        {
+            "id": "p-self",
+            "status": "beaten",
+            "bound": {"direction": "maximize", "paper_baseline": 10},
+            "scouted_by": {"contributor": "Alice", "handle": "alice", "date": "2026-12-08"},
+            "verified_improvements": [
+                {
+                    "contributor": "Alice",
+                    "handle": "alice",
+                    "model": "solver-a",
+                    "metric_value": 20,
+                    "date": "2026-12-09",
+                }
+            ],
+        },
+        {
+            "id": "p-other",
+            "status": "beaten",
+            "bound": {"direction": "maximize", "paper_baseline": 10},
+            "scouted_by": {"contributor": "Alice", "handle": "alice", "date": "2026-12-08"},
+            "verified_improvements": [
+                {
+                    "contributor": "Bob",
+                    "handle": "bob",
+                    "model": "solver-b",
+                    "metric_value": 20,
+                    "date": "2026-12-09",
+                }
+            ],
+        },
+    ]
+    lb = build_site.compute_leaderboards(papers)
+    scouts = {row["handle"]: row for row in lb["scouts"]}
+    assert scouts["alice"]["papers"] == 2
+    assert scouts["alice"]["beaten"] == 1
+    assert scouts["alice"]["points"] == 200  # 2 * 50 + 1 * 100
+
+
+def test_validate_paper_rejects_invalid_scouted_by() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import validate
+
+    paper_path = REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json"
+    data = json.loads(paper_path.read_text(encoding="utf-8"))
+    data["scouted_by"] = {"contributor": "Alice", "handle": "alice", "date": "not-a-date"}
+    errors = validate.validate_paper_data(data, paper_path)
+    assert any("scouted_by.date" in err for err in errors)

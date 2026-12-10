@@ -3,7 +3,7 @@
 
 Outputs:
   - README.md (regenerates block between AUTOGEN:papers BEGIN / END)
-  - site/index.html (live interactive scoreboard with GitHub PR feed & lazy Pyodide verifier)
+  - site/index.html (live interactive scoreboard, 8 themes, 3-tab leaderboard, GitHub PR feed, Pyodide verifier)
   - site/join.txt (copied verbatim from docs/join.txt)
   - site/llms.txt (llmstxt.org standard index generated from papers/)
   - site/VALIDATION.md (copied verbatim from docs/VALIDATION.md)
@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,74 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BEGIN_MARKER = "<!-- AUTOGEN:papers BEGIN -->"
 END_MARKER = "<!-- AUTOGEN:papers END -->"
+
+# Standard developer & academic themes (light and dark), stored as CSS custom-property palettes.
+THEMES: list[dict[str, str]] = [
+    {
+        "id": "midnight",
+        "label": "Midnight (Dark)",
+        "bg": "#0b0f17", "bg_grad": "#141e33", "panel": "#121826", "panel_alt": "#161f32",
+        "border": "#24304a", "text": "#e6edf7", "muted": "#98a6c2", "accent": "#60a5fa",
+        "accent_2": "#34d399", "warn": "#fbbf24", "code_bg": "#070b12", "code_fg": "#a5f3fc",
+        "btn_primary": "#1d4ed8", "btn_primary_hover": "#2563eb", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "paper-light",
+        "label": "Paper (Light)",
+        "bg": "#f8fafc", "bg_grad": "#e2e8f0", "panel": "#ffffff", "panel_alt": "#f1f5f9",
+        "border": "#cbd5e1", "text": "#0f172a", "muted": "#475569", "accent": "#1d4ed8",
+        "accent_2": "#059669", "warn": "#b45309", "code_bg": "#f1f5f9", "code_fg": "#0f172a",
+        "btn_primary": "#1d4ed8", "btn_primary_hover": "#1e40af", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "catppuccin-mocha",
+        "label": "Catppuccin Mocha",
+        "bg": "#1e1e2e", "bg_grad": "#313244", "panel": "#181825", "panel_alt": "#242436",
+        "border": "#45475a", "text": "#cdd6f4", "muted": "#a6adc8", "accent": "#89b4fa",
+        "accent_2": "#a6e3a1", "warn": "#f9e2af", "code_bg": "#11111b", "code_fg": "#94e2d5",
+        "btn_primary": "#3b5bdb", "btn_primary_hover": "#4c6ef5", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "tokyo-night",
+        "label": "Tokyo Night",
+        "bg": "#1a1b26", "bg_grad": "#24283b", "panel": "#16161e", "panel_alt": "#1f2335",
+        "border": "#292e42", "text": "#c0caf5", "muted": "#7aa2f7", "accent": "#7dcfff",
+        "accent_2": "#9ece6a", "warn": "#e0af68", "code_bg": "#101016", "code_fg": "#73daca",
+        "btn_primary": "#3d59a1", "btn_primary_hover": "#5170c4", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "nord",
+        "label": "Nord",
+        "bg": "#2e3440", "bg_grad": "#3b4252", "panel": "#272c36", "panel_alt": "#343b48",
+        "border": "#4c566a", "text": "#eceff4", "muted": "#d8dee9", "accent": "#88c0d0",
+        "accent_2": "#a3be8c", "warn": "#ebcb8b", "code_bg": "#21262e", "code_fg": "#8fbcbb",
+        "btn_primary": "#5e81ac", "btn_primary_hover": "#4c6d96", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "gruvbox-dark",
+        "label": "Gruvbox Dark",
+        "bg": "#1d2021", "bg_grad": "#282828", "panel": "#282828", "panel_alt": "#32302f",
+        "border": "#504945", "text": "#ebdbb2", "muted": "#bdae93", "accent": "#83a598",
+        "accent_2": "#b8bb26", "warn": "#fabd2f", "code_bg": "#141617", "code_fg": "#8ec07c",
+        "btn_primary": "#458588", "btn_primary_hover": "#549c9f", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "dracula",
+        "label": "Dracula",
+        "bg": "#282a36", "bg_grad": "#343746", "panel": "#21222c", "panel_alt": "#2c2e3b",
+        "border": "#44475a", "text": "#f8f8f2", "muted": "#bd93f9", "accent": "#8be9fd",
+        "accent_2": "#50fa7b", "warn": "#f1fa8c", "code_bg": "#191a21", "code_fg": "#8be9fd",
+        "btn_primary": "#6272a4", "btn_primary_hover": "#7486bd", "btn_primary_fg": "#ffffff",
+    },
+    {
+        "id": "solarized-light",
+        "label": "Solarized Light",
+        "bg": "#fdf6e3", "bg_grad": "#eee8d5", "panel": "#fffcf2", "panel_alt": "#eee8d5",
+        "border": "#d3cbb7", "text": "#073642", "muted": "#586e75", "accent": "#268bd2",
+        "accent_2": "#2aa198", "warn": "#b58900", "code_bg": "#eee8d5", "code_fg": "#073642",
+        "btn_primary": "#268bd2", "btn_primary_hover": "#1e73ae", "btn_primary_fg": "#ffffff",
+    },
+]
 
 
 def load_papers(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
@@ -36,6 +105,69 @@ def load_papers(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
         records.append(json.loads(pjson.read_text(encoding="utf-8")))
     records.sort(key=lambda r: (0 if r["verified_improvements"] else 1, r["id"]))
     return records
+
+
+def compute_beat_points(baseline: float, metric_val: float, is_first_blood: bool) -> int:
+    """Normalized score: 100 base + 50 first-blood + up to 200 for relative log gain."""
+    pts = 100 + (50 if is_first_blood else 0)
+    if baseline > 0 and metric_val > 0 and metric_val != baseline:
+        rel = abs(math.log(metric_val / baseline))
+        pts += int(round(200.0 * min(1.0, rel)))
+    return pts
+
+
+def compute_leaderboards(papers: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    breakers: dict[str, dict[str, Any]] = {}
+    models: dict[str, dict[str, Any]] = {}
+    scouts: dict[str, dict[str, Any]] = {}
+
+    for p in papers:
+        sb = p.get("scouted_by")
+        scout_handle = sb["handle"] if isinstance(sb, dict) else None
+        if isinstance(sb, dict):
+            row = scouts.setdefault(
+                sb["handle"],
+                {"contributor": sb["contributor"], "handle": sb["handle"], "papers": 0, "beaten": 0, "points": 0},
+            )
+            row["papers"] += 1
+            row["points"] += 50  # base curation score
+
+        base = p["bound"]["paper_baseline"]
+        imps = p.get("verified_improvements", [])
+        if imps and scout_handle and scout_handle in scouts:
+            # Anti-gaming: only award beaten-scout bonus if beaten by a different handle
+            if any(imp["handle"] != scout_handle for imp in imps):
+                scouts[scout_handle]["beaten"] += 1
+                scouts[scout_handle]["points"] += 100
+
+        for idx, imp in enumerate(imps):
+            is_fb = idx == 0
+            pts = compute_beat_points(base, imp["metric_value"], is_fb)
+            h = imp["handle"]
+            brow = breakers.setdefault(
+                h,
+                {"contributor": imp["contributor"], "handle": h, "beats": 0, "first_bloods": 0, "points": 0},
+            )
+            brow["beats"] += 1
+            if is_fb:
+                brow["first_bloods"] += 1
+            brow["points"] += pts
+
+            mname = imp.get("model") or "Human / Unspecified"
+            mrow = models.setdefault(
+                mname,
+                {"model": mname, "beats": 0, "first_bloods": 0, "points": 0},
+            )
+            mrow["beats"] += 1
+            if is_fb:
+                mrow["first_bloods"] += 1
+            mrow["points"] += pts
+
+    return {
+        "breakers": sorted(breakers.values(), key=lambda r: (-r["points"], -r["beats"], r["handle"])),
+        "models": sorted(models.values(), key=lambda r: (-r["points"], -r["beats"], r["model"])),
+        "scouts": sorted(scouts.values(), key=lambda r: (-r["points"], -r["papers"], r["handle"])),
+    }
 
 
 def render_readme_table(papers: list[dict[str, Any]]) -> str:
@@ -82,12 +214,33 @@ def _format_delta_badge(bound: dict[str, Any]) -> str:
     return ""
 
 
+def _render_theme_css() -> str:
+    blocks: list[str] = []
+    for t in THEMES:
+        sel = f':root, [data-theme="{t["id"]}"]' if t["id"] == "midnight" else f'[data-theme="{t["id"]}"]'
+        blocks.append(
+            f"""    {sel} {{
+      --bg: {t['bg']}; --bg-grad: {t['bg_grad']}; --panel: {t['panel']}; --panel-alt: {t['panel_alt']};
+      --border: {t['border']}; --text: {t['text']}; --muted: {t['muted']}; --accent: {t['accent']};
+      --accent-2: {t['accent_2']}; --warn: {t['warn']}; --code-bg: {t['code_bg']}; --code-fg: {t['code_fg']};
+      --btn-primary: {t['btn_primary']}; --btn-primary-hover: {t['btn_primary_hover']}; --btn-primary-fg: {t['btn_primary_fg']};
+    }}"""
+        )
+    return "\n".join(blocks)
+
+
 def render_site_html(papers: list[dict[str, Any]]) -> str:
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
     open_count = sum(1 for p in papers if p["status"] in ("open", "beaten"))
     total_wins = sum(len(p["verified_improvements"]) for p in papers)
     cats = sorted({p["category"] for p in papers})
+    lbs = compute_leaderboards(papers)
+
+    theme_options = "\n".join(
+        f'<option value="{html.escape(t["id"])}">{html.escape(t["label"])}</option>'
+        for t in THEMES
+    )
 
     board_rows: list[str] = []
     for p in papers:
@@ -117,6 +270,22 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         else '<div class="empty-board">No verified improvements recorded yet. Pick any paper below and ship a PR!</div>'
     )
 
+    breakers_rows = "".join(
+        f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>)</td>"
+        f"<td><strong>{r['points']}</strong></td><td>{r['beats']}</td><td>{r['first_bloods']}</td></tr>"
+        for i, r in enumerate(lbs["breakers"], 1)
+    ) or '<tr><td colspan="5">No verified beats yet.</td></tr>'
+    models_rows = "".join(
+        f"<tr><td>#{i}</td><td>{html.escape(r['model'])}</td><td><strong>{r['points']}</strong></td>"
+        f"<td>{r['beats']}</td><td>{r['first_bloods']}</td></tr>"
+        for i, r in enumerate(lbs["models"], 1)
+    ) or '<tr><td colspan="5">No model-attributed beats yet.</td></tr>'
+    scouts_rows = "".join(
+        f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>)</td>"
+        f"<td><strong>{r['points']}</strong></td><td>{r['papers']}</td><td>{r['beaten']}</td></tr>"
+        for i, r in enumerate(lbs["scouts"], 1)
+    ) or '<tr><td colspan="5">No scout attributions yet.</td></tr>'
+
     cat_buttons = ['<button class="filter-btn active" data-filter-group="cat" data-value="all">All Categories</button>']
     for c in cats:
         cat_buttons.append(f'<button class="filter-btn" data-filter-group="cat" data-value="{html.escape(c)}">{html.escape(c)}</button>')
@@ -139,6 +308,8 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         summary = html.escape(p["summary"])
         authors_str = html.escape(", ".join(p["authors"][:3]) + (" et al." if len(p["authors"]) > 3 else ""))
         pub_date = html.escape(p["published_date"])
+        sb = p.get("scouted_by")
+        scout_note = f" · Scout: @{html.escape(sb['handle'])}" if isinstance(sb, dict) else ""
         b = p["bound"]
         delta_badge = _format_delta_badge(b)
         origin = html.escape(p["source_attribution"]["origin"])
@@ -155,11 +326,11 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
             f"{p['id']} {p['arxiv_id']} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
         )
         cards.append(
-            f"""<article class="card" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
+            f"""<article class="card" id="paper-{pid}" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
   <div class="card-top">
     <div class="card-top-left">
       <a class="arxiv-pill" href="{aurl}" target="_blank" rel="noopener">arXiv:{aid}</a>
-      <span class="pub-meta">{authors_str} &middot; {pub_date}</span>
+      <span class="pub-meta">{authors_str} &middot; {pub_date}{scout_note}</span>
     </div>
     <div class="badges">
       <span class="badge pr-slot" data-pr-for="{pid}"></span>
@@ -199,93 +370,114 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BeatArXiv — Take an arXiv Paper, Beat Its Bound, Verify in Python</title>
-  <meta name="description" content="Machine-verifiable arXiv bound-improvement scoreboard for humans and AI coding agents via join.txt.">
+  <meta name="description" content="Machine-verifiable arXiv bound-improvement scoreboard for humans and AI coding agents via join.txt and llms.txt.">
+  <meta property="og:title" content="BeatArXiv — Beat Pinned arXiv Bounds &amp; Verify in Python">
+  <meta property="og:description" content="Pick a fresh arXiv preprint, beat its lower/upper bound, pass verify.py, and ship a PR for credit and a Zenodo DOI.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://queelius.github.io/beatarxiv/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="BeatArXiv — Take an arXiv Paper. Beat Its Bound.">
+  <meta name="twitter:description" content="Machine-verifiable arXiv bound-improvement scoreboard for humans and AI agents ({total} papers, {total_wins} verified beats).">
+  <script>
+    (function () {{
+      try {{
+        var saved = localStorage.getItem('beatarxiv-theme');
+        if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {{
+          saved = 'paper-light';
+        }}
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+      }} catch (_) {{}}
+    }})();
+  </script>
   <style>
+{_render_theme_css()}
     :root {{
-      --bg: #0b0f17; --panel: #121826; --panel-alt: #161f32; --border: #24304a;
-      --text: #e6edf7; --muted: #98a6c2; --accent: #60a5fa; --accent-2: #34d399;
-      --warn: #fbbf24; --danger: #f87171; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }}
     * {{ box-sizing: border-box; }}
-    body {{ margin: 0; font-family: var(--sans); background: radial-gradient(circle at top right, #141e33 0%, var(--bg) 55%); color: var(--text); line-height: 1.55; }}
+    body {{ margin: 0; font-family: var(--sans); background: radial-gradient(circle at top right, var(--bg-grad) 0%, var(--bg) 55%); color: var(--text); line-height: 1.55; transition: background 0.2s, color 0.2s; }}
     a {{ color: var(--accent); text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
     .wrap {{ max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
     header {{ border-bottom: 1px solid var(--border); padding-bottom: 1.75rem; margin-bottom: 2rem; }}
     .eyebrow-row {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem; }}
     .eyebrow {{ font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); }}
-    .live-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); color: var(--accent-2); }}
+    .header-right {{ display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }}
+    .theme-select {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.28rem 0.6rem; font-family: var(--mono); font-size: 0.78rem; cursor: pointer; }}
+    .live-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: color-mix(in srgb, var(--accent-2) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent); color: var(--accent-2); }}
     h1 {{ font-size: clamp(1.95rem, 3.8vw, 2.85rem); margin: 0 0 0.75rem; letter-spacing: -0.02em; }}
     .lead {{ color: var(--muted); max-width: 78ch; font-size: 1.05rem; margin: 0 0 1.25rem; }}
     .hero-links {{ display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }}
     .btn {{ display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 600; font-size: 0.92rem; cursor: pointer; }}
     .btn:hover {{ background: var(--panel-alt); text-decoration: none; }}
-    .btn-primary {{ background: #1d4ed8; border-color: #3b82f6; color: #fff; }}
-    .btn-primary:hover {{ background: #2563eb; }}
+    .btn-primary {{ background: var(--btn-primary); border-color: var(--accent); color: var(--btn-primary-fg); }}
+    .btn-primary:hover {{ background: var(--btn-primary-hover); }}
     .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; }}
     .stat {{ background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }}
     .stat-num {{ font-size: 1.6rem; font-weight: 700; font-family: var(--mono); }}
     .stat-label {{ font-size: 0.82rem; color: var(--muted); }}
-    .agent-box {{ background: #0f1729; border: 1px solid #2b3f66; border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0 2rem; }}
+    .agent-box {{ background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.5rem 0 2rem; }}
     .agent-box-top {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }}
-    .agent-box code {{ display: block; margin-top: 0.6rem; padding: 0.7rem 0.9rem; background: #070b12; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: 0.86rem; color: #a5f3fc; overflow-x: auto; }}
-    .copy-btn {{ font-family: var(--mono); font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid #3b82f6; background: #1e3a8a; color: #fff; cursor: pointer; }}
-    .copy-btn:hover {{ background: #2563eb; }}
+    .agent-box code {{ display: block; margin-top: 0.6rem; padding: 0.7rem 0.9rem; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: 0.86rem; color: var(--code-fg); overflow-x: auto; }}
+    .copy-btn {{ font-family: var(--mono); font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--btn-primary); color: var(--btn-primary-fg); cursor: pointer; }}
+    .copy-btn:hover {{ background: var(--btn-primary-hover); }}
     .controls {{ display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.25rem; }}
     .controls-row {{ display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }}
     .filters {{ display: flex; flex-wrap: wrap; gap: 0.45rem; }}
-    .filter-btn {{ background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 0.84rem; cursor: pointer; }}
-    .filter-btn:hover, .filter-btn.active {{ background: #1e3a8a; border-color: var(--accent); color: #fff; }}
+    .filter-btn, .tab-btn {{ background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 0.84rem; cursor: pointer; }}
+    .filter-btn:hover, .filter-btn.active, .tab-btn:hover, .tab-btn.active {{ background: var(--btn-primary); border-color: var(--accent); color: var(--btn-primary-fg); }}
     #search {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.9rem; min-width: 260px; }}
     .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(510px, 1fr)); gap: 1.25rem; }}
     @media (max-width: 560px) {{ .grid {{ grid-template-columns: 1fr; }} }}
     .card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.7rem; }}
     .card.hidden {{ display: none; }}
+    .card.highlight {{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }}
     .card-top {{ display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }}
     .card-top-left {{ display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }}
-    .arxiv-pill {{ font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: #93c5fd; }}
+    .arxiv-pill {{ font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--accent); }}
     .pub-meta {{ font-size: 0.78rem; color: var(--muted); }}
     .badges {{ display: flex; gap: 0.4rem; flex-wrap: wrap; }}
     .badge {{ font-family: var(--mono); font-size: 0.73rem; padding: 0.16rem 0.52rem; border-radius: 999px; border: 1px solid transparent; }}
     .pr-slot:empty {{ display: none; }}
-    .pr-slot {{ background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }}
-    .cat-badge {{ background: rgba(96, 165, 250, 0.12); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.3); }}
-    .status-open {{ background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.35); }}
-    .status-beaten {{ background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }}
-    .status-closed {{ background: rgba(96, 165, 250, 0.16); color: var(--accent); }}
-    .delta-pill {{ font-family: var(--mono); font-size: 0.73rem; padding: 0.1rem 0.45rem; border-radius: 6px; background: rgba(52, 211, 153, 0.16); color: #6ee7b7; margin-left: 0.4rem; }}
+    .pr-slot {{ background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }}
+    .cat-badge {{ background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }}
+    .status-open {{ background: color-mix(in srgb, var(--accent-2) 14%, transparent); color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 35%, transparent); }}
+    .status-beaten {{ background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }}
+    .status-closed {{ background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }}
+    .delta-pill {{ font-family: var(--mono); font-size: 0.73rem; padding: 0.1rem 0.45rem; border-radius: 6px; background: color-mix(in srgb, var(--accent-2) 16%, transparent); color: var(--accent-2); margin-left: 0.4rem; }}
     .card-title {{ margin: 0; font-size: 1.12rem; line-height: 1.3; }}
     .card-title a {{ color: var(--text); }}
-    .card-summary {{ margin: 0; color: #cbd5e1; font-size: 0.94rem; }}
+    .card-summary {{ margin: 0; font-size: 0.94rem; }}
     .bound-box {{ margin: 0.2rem 0; padding: 0.8rem 0.95rem; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; display: grid; grid-template-columns: 130px 1fr; gap: 0.35rem 0.75rem; font-size: 0.86rem; }}
     .bound-box dt {{ color: var(--muted); font-weight: 600; }}
     .bound-box dd {{ margin: 0; word-break: break-word; }}
-    .bound-box code {{ font-family: var(--mono); font-size: 0.82rem; color: #bfdbfe; }}
-    .target-text {{ color: #fde68a; font-weight: 500; }}
+    .bound-box code {{ font-family: var(--mono); font-size: 0.82rem; color: var(--accent); }}
+    .target-text {{ color: var(--warn); font-weight: 500; }}
     .tags {{ display: flex; flex-wrap: wrap; gap: 0.4rem; }}
     .tag {{ font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }}
     .card-footer {{ margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }}
     .source-note {{ font-size: 0.76rem; color: var(--muted); }}
     .actions {{ display: flex; gap: 0.4rem; flex-wrap: wrap; }}
-    .action-link {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.28rem 0.56rem; border-radius: 6px; border: 1px solid var(--border); background: #0d1320; color: var(--text); cursor: pointer; }}
-    .action-link:hover {{ background: var(--panel-alt); text-decoration: none; }}
-    .action-link.primary {{ border-color: #3b82f6; color: #bfdbfe; }}
-    .doi-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.16rem 0.5rem; border-radius: 6px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; }}
+    .action-link {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.28rem 0.56rem; border-radius: 6px; border: 1px solid var(--border); background: var(--panel-alt); color: var(--text); cursor: pointer; }}
+    .action-link:hover {{ opacity: 0.9; text-decoration: none; }}
+    .action-link.primary {{ border-color: var(--accent); color: var(--accent); }}
+    .doi-pill {{ font-family: var(--mono); font-size: 0.76rem; padding: 0.16rem 0.5rem; border-radius: 6px; background: color-mix(in srgb, var(--accent-2) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent); color: var(--accent-2); }}
     section {{ margin-top: 3rem; }}
     section h2 {{ font-size: 1.4rem; margin-bottom: 0.75rem; }}
     .muted {{ color: var(--muted); }}
     .table-wrap {{ overflow-x: auto; }}
-    table {{ width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }}
+    table {{ width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }}
     th, td {{ padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }}
     th {{ background: var(--panel-alt); color: var(--muted); font-weight: 600; }}
+    .lb-panel.hidden {{ display: none; }}
     .pr-feed {{ background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }}
     .pr-item {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }}
     .pr-item:last-child {{ border-bottom: none; }}
     dialog {{ background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 760px; width: 92vw; padding: 1.25rem; }}
     dialog::backdrop {{ background: rgba(3, 6, 12, 0.78); }}
-    textarea {{ width: 100%; min-height: 170px; background: #070b12; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-family: var(--mono); font-size: 0.82rem; }}
-    pre.verify-out {{ background: #070b12; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-family: var(--mono); font-size: 0.82rem; max-height: 220px; overflow: auto; white-space: pre-wrap; }}
+    textarea {{ width: 100%; min-height: 170px; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-family: var(--mono); font-size: 0.82rem; }}
+    pre.verify-out {{ background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font-family: var(--mono); font-size: 0.82rem; max-height: 220px; overflow: auto; white-space: pre-wrap; }}
     footer {{ margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.86rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }}
   </style>
 </head>
@@ -294,7 +486,12 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     <header>
       <div class="eyebrow-row">
         <div class="eyebrow">queelius / beatarxiv</div>
-        <div class="live-pill" id="live-status-pill">Live GitHub Feed: connecting...</div>
+        <div class="header-right">
+          <div class="live-pill" id="live-status-pill">Live GitHub Feed: connecting...</div>
+          <select id="theme-select" class="theme-select" aria-label="Color theme">
+            {theme_options}
+          </select>
+        </div>
       </div>
       <h1>BeatArXiv</h1>
       <p class="lead">
@@ -336,6 +533,24 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
       </div>
       <div class="grid">{"".join(cards)}</div>
 
+      <section id="leaderboards">
+        <h2>Leaderboards</h2>
+        <div class="filters" style="margin-bottom:0.85rem;">
+          <button class="tab-btn active" data-tab="breakers">Breakers</button>
+          <button class="tab-btn" data-tab="models">Models &amp; Toolchains</button>
+          <button class="tab-btn" data-tab="scouts">Scouts</button>
+        </div>
+        <div class="lb-panel" id="lb-breakers">
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Contributor</th><th>Points</th><th>Beats</th><th>First Bloods</th></tr></thead><tbody>{breakers_rows}</tbody></table></div>
+        </div>
+        <div class="lb-panel hidden" id="lb-models">
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Model / Toolchain</th><th>Points</th><th>Beats</th><th>First Bloods</th></tr></thead><tbody>{models_rows}</tbody></table></div>
+        </div>
+        <div class="lb-panel hidden" id="lb-scouts">
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Scout</th><th>Points</th><th>Papers Curated</th><th>Beaten by Others</th></tr></thead><tbody>{scouts_rows}</tbody></table></div>
+        </div>
+      </section>
+
       <section id="board">
         <h2>Verified Bound Improvements</h2>
         {board_html}
@@ -370,6 +585,35 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
 
   <script>
     (function () {{
+      // Theme switcher
+      const themeSel = document.getElementById('theme-select');
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'midnight';
+      themeSel.value = curTheme;
+      themeSel.addEventListener('change', () => {{
+        const v = themeSel.value;
+        document.documentElement.setAttribute('data-theme', v);
+        try {{ localStorage.setItem('beatarxiv-theme', v); }} catch (_) {{}}
+      }});
+
+      // Deep-link highlight (#paper-<id>)
+      if (location.hash && location.hash.startsWith('#paper-')) {{
+        const target = document.getElementById(location.hash.slice(1));
+        if (target) {{
+          target.classList.add('highlight');
+          target.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+        }}
+      }}
+
+      // Leaderboard tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {{
+        btn.addEventListener('click', () => {{
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.lb-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('lb-' + btn.dataset.tab).classList.remove('hidden');
+        }});
+      }});
+
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');
       const cards = document.querySelectorAll('.card');
@@ -436,7 +680,6 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
             div.appendChild(right);
             feed.appendChild(div);
           }});
-          // Annotate cards with matching open PRs
           document.querySelectorAll('.pr-slot').forEach(slot => {{
             const pid = slot.dataset.prFor;
             const hits = openPrs.filter(p => (p.title + ' ' + (p.head?.ref || '')).toLowerCase().includes(pid));

@@ -3,7 +3,11 @@
   "arxiv_id": "2610.31362",
   "arxiv_url": "https://arxiv.org/abs/2610.31362",
   "title": "A new lower bound for the sixth Schur number: S(6) >= 537",
-  "authors": ["Zhiyang Chen", "Ligeng Zhu", "Fan Long"],
+  "authors": [
+    "Zhiyang Chen",
+    "Ligeng Zhu",
+    "Fan Long"
+  ],
   "published_date": "2026-10-22",
   "category": "math.CO",
   "status": "open",
@@ -22,11 +26,21 @@
     "verifier": "verify.py",
     "pins": "data/pins.json"
   },
-  "tags": ["schur-numbers", "sum-free", "ramsey-theory", "sat"],
+  "tags": [
+    "schur-numbers",
+    "sum-free",
+    "ramsey-theory",
+    "sat"
+  ],
   "source_attribution": {
     "origin": "Z. Chen, L. Zhu & F. Long (arXiv:2610.31362, Oct 2026)",
     "license": "CC-BY-4.0",
     "url": "https://arxiv.org/abs/2610.31362"
   },
-  "verified_improvements": []
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-08"
+  }
 }

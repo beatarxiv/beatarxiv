@@ -52,7 +52,12 @@
           "doi": "10.5281/zenodo.24981035",
           "pr_url": null
         }
-      ]
+      ],
+      "scouted_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-08"
+      }
     },
     {
       "id": "2511-10786-structured-matmul",
@@ -92,7 +97,12 @@
         "license": "Apache-2.0 / CC-BY-4.0",
         "url": "https://arxiv.org/abs/2511.10786"
       },
-      "verified_improvements": []
+      "verified_improvements": [],
+      "scouted_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-08"
+      }
     },
     {
       "id": "2610-24025-constant-weight-codes",
@@ -130,7 +140,12 @@
         "license": "CC-BY-4.0 / Apache-2.0",
         "url": "https://arxiv.org/abs/2610.24025"
       },
-      "verified_improvements": []
+      "verified_improvements": [],
+      "scouted_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-08"
+      }
     },
     {
       "id": "2610-31362-schur-s6",
@@ -171,7 +186,12 @@
         "license": "CC-BY-4.0",
         "url": "https://arxiv.org/abs/2610.31362"
       },
-      "verified_improvements": []
+      "verified_improvements": [],
+      "scouted_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-08"
+      }
     }
   ]
 }

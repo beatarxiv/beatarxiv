@@ -88,6 +88,8 @@ jobs:
 
   validate-and-test:
     name: Validate Schema, Verifiers, Site Sync & Tests
+    needs: protected-paths-guard
+    if: always() && (github.event_name == 'push' || needs.protected-paths-guard.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

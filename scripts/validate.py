@@ -84,7 +84,7 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
         "category", "status", "summary", "bound", "verification", "tags",
         "source_attribution", "verified_improvements",
     }
-    allowed = required | {"non_claims"}
+    allowed = required | {"non_claims", "scouted_by"}
     errors: list[str] = []
 
     missing = sorted(required - set(data.keys()))
@@ -175,6 +175,13 @@ def validate_paper_data(data: Any, expected_id: str) -> list[str]:
     else:
         if not isinstance(sa["url"], str) or not URL_RE.match(sa["url"]):
             errors.append("source_attribution.url must be http(s) URL")
+
+    sb = data.get("scouted_by")
+    if sb is not None:
+        if not isinstance(sb, dict) or set(sb.keys()) != {"contributor", "handle", "date"}:
+            errors.append("scouted_by must have keys contributor, handle, date")
+        elif not isinstance(sb.get("date"), str) or not DATE_RE.match(sb["date"]):
+            errors.append("scouted_by.date must be YYYY-MM-DD")
 
     vi = data.get("verified_improvements")
     if not isinstance(vi, list):

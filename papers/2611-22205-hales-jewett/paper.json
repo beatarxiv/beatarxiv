@@ -3,7 +3,9 @@
   "arxiv_id": "2611.22205",
   "arxiv_url": "https://arxiv.org/abs/2611.22205",
   "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
-  "authors": ["Younes Mouhib"],
+  "authors": [
+    "Younes Mouhib"
+  ],
   "published_date": "2026-11-17",
   "category": "math.CO",
   "status": "beaten",
@@ -22,7 +24,12 @@
     "verifier": "verify.py",
     "pins": "data/pins.json"
   },
-  "tags": ["hales-jewett", "ramsey-theory", "power-residues", "certificates"],
+  "tags": [
+    "hales-jewett",
+    "ramsey-theory",
+    "power-residues",
+    "certificates"
+  ],
   "source_attribution": {
     "origin": "Y. Mouhib (arXiv:2611.22205v1, Nov 2026) & verified extensions",
     "license": "Apache-2.0 / CC-BY-4.0",
@@ -40,5 +47,10 @@
       "doi": "10.5281/zenodo.24981035",
       "pr_url": null
     }
-  ]
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-08"
+  }
 }
