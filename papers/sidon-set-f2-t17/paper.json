@@ -1,0 +1,80 @@
+{
+  "id": "sidon-set-f2-t17",
+  "problem": {
+    "family": "sidon-set-f2",
+    "params": {
+      "t": 17
+    }
+  },
+  "arxiv_id": "2501.11184",
+  "arxiv_url": "https://arxiv.org/abs/2501.11184",
+  "title": "On generalizing cryptographic results to Sidon sets in F_2^n",
+  "authors": [
+    "Darrion Thornburgh"
+  ],
+  "published_date": "2025-01-19",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find a Sidon set in F_2^17 with more than 279 elements: vectors whose pairwise sums are all different. Theorem 5.6 of arXiv:2501.11184 gives size 279 for dimension 17 (previous 278 in arXiv:2411.12911); the best upper bound listed there is 510.",
+  "bound": {
+    "metric_name": "size of a Sidon set in F_2^17",
+    "direction": "maximize",
+    "paper_baseline": 279,
+    "best_verified": 279,
+    "next_target": 280,
+    "baseline_label": "arXiv:2501.11184 Theorem 5.6 with n = 9: a Sidon set of size 279 in F_2^17 (previous 278)",
+    "target_description": "Exhibit at least 280 distinct vectors of F_2^17 whose pairwise sums (XORs of two distinct vectors) are all different.",
+    "opposite_bound": 510,
+    "opposite_bound_label": "arXiv:2411.12911v3 (Czerwinski and Pott), Table 2: upper bound 510 for dimension 17"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"t\": 17, \"points\": [<int>, ...]} with distinct integers in 0..131071 (vectors of F_2^17, addition is XOR; at most 1024 points). All XORs of two distinct points must be pairwise different. metric_value is the number of points.",
+    "witness_example": "data/thornburgh_thm56_t17_size279.json"
+  },
+  "non_claims": [
+    "The paper states a size formula, 2^(n-1) + 2 floor((2^(n/2+1) + 1)/4) + 1 for odd n, not the number 279; 279 is that formula at n = 9, and the pinned set was built here by following the construction.",
+    "The pinned set is maximal: no vector of F_2^17 can be added to it, so an improvement needs a different set. The bounds 278 and 510 are quoted from arXiv:2411.12911v3, Table 2.",
+    "A verified set certifies a lower bound only and does not replace peer review of the paper."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "sidon-sets",
+    "additive-combinatorics",
+    "apn-functions",
+    "coding-theory",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "D. Thornburgh, arXiv:2501.11184v1 (Jan 2025), Theorem 5.6; the point set was built for this benchmark from the theorem's construction",
+    "license": "Apache-2.0 (constructed witness and verifier)",
+    "url": "https://arxiv.org/abs/2501.11184"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Thornburgh, On generalizing cryptographic results to Sidon sets in F_2^n (arXiv:2501.11184), Theorem 5.6",
+      "url": "https://arxiv.org/abs/2501.11184",
+      "arxiv_id": "2501.11184"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Czerwinski and Pott, On large Sidon sets (arXiv:2411.12911v3), Table 2: dimension 17 has 278 and upper bound 510",
+      "url": "https://arxiv.org/abs/2411.12911v3",
+      "arxiv_id": "2411.12911v3"
+    }
+  ],
+  "verified_improvements": []
+}

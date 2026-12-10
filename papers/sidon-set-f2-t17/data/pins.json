@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned Sidon set of 279 points in F_2^17, built for this benchmark from the construction of arXiv:2501.11184 Theorem 5.6 (subgroup of order 513 in F_(2^18), largest hyperplane section).",
+  "files": {
+    "data/thornburgh_thm56_t17_size279.json": "68fd0236fb391a7c74fc5bfe8a7142b91ef2126aaa9a30a1b9e5c55dd7c5eefe"
+  }
+}

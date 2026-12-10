@@ -1,0 +1,17 @@
+{
+  "family": "sidon-set-f2",
+  "title": "Largest Sidon sets in the binary vector space F_2^t",
+  "definition": "The largest size of a Sidon set in F_2^t: a set S of vectors such that the sums a + b of two distinct elements of S are pairwise different, equivalently such that no four distinct elements of S sum to zero. Explicit sets give lower bounds; counting pair sums and coding-theory bounds give upper bounds.",
+  "params": [
+    {
+      "name": "t",
+      "description": "dimension of the vector space F_2^t",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "11B13",
+    "05B10",
+    "94B65"
+  ]
+}
