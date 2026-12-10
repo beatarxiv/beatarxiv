@@ -333,30 +333,39 @@ def _render_theme_css() -> str:
     return "\n".join(blocks)
 
 
+def _mark_frontier_points(points: list[dict[str, Any]], direction: str, baseline: float) -> list[dict[str, Any]]:
+    """Mark points on the monotonic frontier; non-improving historical submissions stay unconnected."""
+    best = float(baseline)
+    out: list[dict[str, Any]] = []
+    for idx, pt in enumerate(points):
+        val = float(pt["value"])
+        if idx == 0:
+            on_f = True
+        elif direction == "maximize":
+            on_f = val > best
+            if on_f:
+                best = val
+        else:
+            on_f = val < best
+            if on_f:
+                best = val
+        out.append({**pt, "on_frontier": on_f})
+    return out
+
+
 def _render_sparkline_svg(p: dict[str, Any]) -> str:
     b = p["bound"]
-    pts: list[tuple[str, float, str]] = [
-        (p["published_date"], float(b["paper_baseline"]), f"Paper baseline: {b['paper_baseline']} ({p['published_date']})")
+    raw_pts: list[dict[str, Any]] = [
+        {"date": p["published_date"], "value": float(b["paper_baseline"]), "label": f"Paper baseline: {b['paper_baseline']} ({p['published_date']})"}
     ]
     for rec in p.get("literature_records", []):
-        pts.append(
-            (
-                rec["date"],
-                float(rec["metric_value"]),
-                f"Literature: {rec['metric_value']} by {rec['author']} ({rec['date']})",
-            )
-        )
+        raw_pts.append({"date": rec["date"], "value": float(rec["metric_value"]), "label": f"Literature: {rec['metric_value']} by {rec['author']} ({rec['date']})"})
     for imp in p.get("verified_improvements", []):
-        pts.append(
-            (
-                imp["date"],
-                float(imp["metric_value"]),
-                f"Verified: {imp['metric_value']} by @{imp['handle']} ({imp['date']})",
-            )
-        )
+        raw_pts.append({"date": imp["date"], "value": float(imp["metric_value"]), "label": f"Verified: {imp['metric_value']} by @{imp['handle']} ({imp['date']})"})
+    pts = _mark_frontier_points(raw_pts, b["direction"], float(b["paper_baseline"]))
     target_val = float(b["next_target"])
     opp_val = float(b["opposite_bound"]) if b.get("opposite_bound") is not None else None
-    all_vals = [v for _, v, _ in pts] + [target_val] + ([opp_val] if opp_val is not None else [])
+    all_vals = [pt["value"] for pt in pts] + [target_val] + ([opp_val] if opp_val is not None else [])
     vmin, vmax = min(all_vals), max(all_vals)
     span = (vmax - vmin) or 1.0
     w, h, px, py = 420.0, 42.0, 14.0, 7.0
@@ -367,11 +376,12 @@ def _render_sparkline_svg(p: dict[str, Any]) -> str:
         return py + usable_h * (1.0 - (v - vmin) / span)
 
     n = len(pts) + 1  # include next_target slot at right edge
-    coords = [(px + usable_w * (i / max(1, n - 1)), y_of(v), label) for i, (_, v, label) in enumerate(pts)]
+    coords = [(px + usable_w * (i / max(1, n - 1)), y_of(pt["value"]), pt["label"], pt["on_frontier"]) for i, pt in enumerate(pts)]
+    frontier_coords = [(x, y) for x, y, _, on_f in coords if on_f]
     tx = px + usable_w
     ty = y_of(target_val)
-    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in coords)
-    last_x, last_y, _ = coords[-1]
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in frontier_coords)
+    last_x, last_y = frontier_coords[-1]
     pinch_svg = ""
     if opp_val is not None:
         oy = y_of(opp_val)
@@ -384,11 +394,17 @@ def _render_sparkline_svg(p: dict[str, Any]) -> str:
             f'<title>{html.escape(opp_kind + ": " + str(b["opposite_bound"]))}</title></line>'
         )
     circles = []
-    for idx, (x, y, label) in enumerate(coords):
-        fill = "var(--accent)" if idx == 0 else "var(--accent-2)"
-        circles.append(
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{fill}"><title>{html.escape(label)}</title></circle>'
-        )
+    for idx, (x, y, label, on_f) in enumerate(coords):
+        if not on_f:
+            circles.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.0" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.4">'
+                f'<title>{html.escape("Historical: " + label)}</title></circle>'
+            )
+        else:
+            fill = "var(--accent)" if idx == 0 else "var(--accent-2)"
+            circles.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{fill}"><title>{html.escape(label)}</title></circle>'
+            )
     return (
         f'<div class="spark-wrap" title="Bound progression from baseline to next target">'
         f'<svg viewBox="0 0 {int(w)} {int(h)}" width="100%" height="{int(h)}" role="img" aria-label="Bound progression">'
@@ -450,7 +466,7 @@ def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, A
                 "opposite_bound": b.get("opposite_bound"),
                 "opposite_bound_label": b.get("opposite_bound_label"),
                 "known_exact": bool(b.get("known_exact", False)),
-                "points": points,
+                "points": _mark_frontier_points(points, b["direction"], float(b["paper_baseline"])),
             }
         )
     return payload
@@ -1066,13 +1082,14 @@ def render_site_html(
         progSvg.appendChild(el('line', {{ x1: padL, y1: baseY, x2: W - padR, y2: baseY, stroke: 'var(--accent)', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', opacity: 0.7 }}));
         progSvg.appendChild(el('line', {{ x1: padL, y1: targY, x2: W - padR, y2: targY, stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-dasharray': '6 4', opacity: 0.85 }}));
 
-        // Connected trajectory line + dashed projection to next target
+        // Connected monotonic frontier line + dashed projection from best frontier to next target
         const coords = item.points.map((pt, i) => ({{ x: xOf(i), y: yOf(Number(pt.value)), pt }}));
+        const frontierCoords = coords.filter(c => c.pt.on_frontier !== false);
         const tx = xOf(nSlots - 1), ty = targY;
-        const last = coords[coords.length - 1];
+        const last = frontierCoords[frontierCoords.length - 1] || coords[coords.length - 1];
         progSvg.appendChild(el('line', {{ x1: last.x, y1: last.y, x2: tx, y2: ty, stroke: 'var(--warn)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }}));
-        if (coords.length > 1) {{
-          const poly = el('polyline', {{ fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${{c.x.toFixed(1)}},${{c.y.toFixed(1)}}`).join(' ') }});
+        if (frontierCoords.length > 1) {{
+          const poly = el('polyline', {{ fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: frontierCoords.map(c => `${{c.x.toFixed(1)}},${{c.y.toFixed(1)}}`).join(' ') }});
           progSvg.appendChild(poly);
           try {{
             const len = poly.getTotalLength();
@@ -1084,16 +1101,19 @@ def render_site_html(
           }} catch (_) {{}}
         }}
 
-        // Points + labels + animated frontier pulse
+        // Points + labels + animated frontier pulse (non-frontier shown as historical hollow dots)
         coords.forEach((c, idx) => {{
+          const isFrontier = c.pt.on_frontier !== false;
           const color = idx === 0 ? 'var(--accent)' : 'var(--accent-2)';
-          if (idx === coords.length - 1 && coords.length > 1) {{
+          if (isFrontier && c === last && frontierCoords.length > 1) {{
             progSvg.appendChild(el('circle', {{ cx: c.x, cy: c.y, r: 7, fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 2, class: 'pulse-ring' }}));
           }}
-          const dot = el('circle', {{ cx: c.x, cy: c.y, r: 5.5, fill: color, stroke: 'var(--panel)', 'stroke-width': 2 }});
-          dot.appendChild(el('title', {{}}, `${{c.pt.label}}: ${{c.pt.value}} (${{c.pt.date}} · ${{c.pt.actor}})`));
+          const dot = isFrontier
+            ? el('circle', {{ cx: c.x, cy: c.y, r: 5.5, fill: color, stroke: 'var(--panel)', 'stroke-width': 2 }})
+            : el('circle', {{ cx: c.x, cy: c.y, r: 4.5, fill: 'var(--panel)', stroke: 'var(--muted)', 'stroke-width': 2 }});
+          dot.appendChild(el('title', {{}}, `${{isFrontier ? '' : 'Historical: '}}${{c.pt.label}}: ${{c.pt.value}} (${{c.pt.date}} · ${{c.pt.actor}})`));
           progSvg.appendChild(dot);
-          progSvg.appendChild(el('text', {{ x: c.x, y: c.y - 10, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }}, String(c.pt.value)));
+          progSvg.appendChild(el('text', {{ x: c.x, y: c.y - 10, 'text-anchor': 'middle', fill: isFrontier ? 'var(--text)' : 'var(--muted)', 'font-size': 11, 'font-weight': isFrontier ? 700 : 500, 'font-family': 'var(--mono)' }}, String(c.pt.value)));
           progSvg.appendChild(el('text', {{ x: c.x, y: H - 14, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--mono)' }}, c.pt.date));
         }});
 

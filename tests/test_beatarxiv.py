@@ -402,6 +402,12 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
     assert "DOI:10.5281/zenodo.1234567" in html_out
     assert "Christopher D. Rosin" in html_out
 
+    # Monotonic frontier marks 90 (after 71) as historical rather than regressing the line
+    marked = build_site._mark_frontier_points(
+        [{"value": 93}, {"value": 71}, {"value": 90}], "minimize", 93
+    )
+    assert [pt["on_frontier"] for pt in marked] == [True, True, False]
+
 
 def test_scout_arxiv_atom_parser_and_issue_templates() -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
