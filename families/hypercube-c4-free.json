@@ -1,0 +1,28 @@
+{
+  "family": "hypercube-c4-free",
+  "title": "Maximum C4-free subgraphs of the n-dimensional hypercube ex(Q_n, C_4)",
+  "definition": "ex(Q_n, C_4) is the maximum number of edges in a subgraph of the n-dimensional hypercube Q_n (vertices {0, 1}^n, edges between vertices at Hamming distance 1) that contains no 4-cycle C_4. Benchmarks in this family score explicit C_4-free edge sets in Q_n.",
+  "params": [
+    {
+      "name": "n",
+      "description": "dimension of the hypercube Q_n",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05C35",
+    "05C38"
+  ],
+  "xrefs": {
+    "erdosproblems": "86"
+  },
+  "first_stated_in": {
+    "citation": "P. Erdos, On some problems in graph theory, combinatorial analysis and combinatorial number theory, in Graph Theory and Combinatorics (B. Bollobas, ed.), Academic Press, 1984, pp. 1-17.",
+    "year": 1984,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "family": "van-der-waerden",
+  "title": "Van der Waerden numbers W(r, k)",
+  "definition": "W(r, k) is the least positive integer N such that every r-coloring of {1, ..., N} contains a monochromatic k-term arithmetic progression. A valid r-coloring of {1, ..., M} with no monochromatic k-term arithmetic progression certifies the lower bound W(r, k) >= M + 1.",
+  "params": [
+    {
+      "name": "r",
+      "description": "number of colors",
+      "minimum": 2
+    },
+    {
+      "name": "k",
+      "description": "length of the forbidden monochromatic arithmetic progression",
+      "minimum": 3
+    }
+  ],
+  "msc": [
+    "05D10",
+    "11B25"
+  ],
+  "first_stated_in": {
+    "citation": "B. L. van der Waerden, Beweis einer Baudetschen Vermutung, Nieuw Archief voor Wiskunde 15 (1927), 212-216.",
+    "year": 1927,
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

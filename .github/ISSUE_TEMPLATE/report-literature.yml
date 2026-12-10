@@ -7,7 +7,7 @@ body:
     id: benchmark_id
     attributes:
       label: Benchmark ID
-      placeholder: "2502-08424-covering-sequences"
+      placeholder: "binary-cyclic-covering-sequence-n9-r1"
     validations:
       required: true
   - type: input
