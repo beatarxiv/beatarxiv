@@ -1,0 +1,80 @@
+{
+  "id": "grid-complete-set-n96",
+  "problem": {
+    "family": "grid-complete-set",
+    "params": {
+      "n": 96
+    }
+  },
+  "arxiv_id": "2606.26399",
+  "arxiv_url": "https://arxiv.org/abs/2606.26399",
+  "title": "Geometry-Aware MCTS for Extremal Problems in Combinatorial Geometry",
+  "authors": [
+    "Luoning Zhang",
+    "Xu Zhuang",
+    "Tianhao Wang",
+    "Nathan Kaplan"
+  ],
+  "published_date": "2026-06-24",
+  "category": "cs.AI",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Place the fewest dots on a 96×96 grid so no three dots line up, but every empty cell lies on a line through two dots. The published witness uses 92 dots.",
+  "bound": {
+    "metric_name": "number of selected grid points",
+    "direction": "minimize",
+    "paper_baseline": 92,
+    "baseline_label": "arXiv:2606.26399v1, Figure 10(a): verified 92-point complete set",
+    "target_description": "Exhibit a complete set using at most 91 dots on the 96×96 grid.",
+    "opposite_bound": 22,
+    "opposite_bound_label": "Elementary coverage count grouped by direction; full integer derivation in the README.",
+    "best_verified": 92,
+    "next_target": 91
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "A JSON object with exactly one field \"points\", a list of distinct [x,y] integer coordinate pairs in 0..95.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "lattice",
+    "independent-domination",
+    "discrete-geometry"
+  ],
+  "source_attribution": {
+    "origin": "Zhang, Zhuang, Wang and Kaplan, arXiv:2606.26399v1, Figure 10(a), vector markers",
+    "license": "CC-BY-4.0 (published figure data)",
+    "url": "https://arxiv.org/src/2606.26399v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Figure 10(a), the 92-point configuration; Appendix G.2",
+      "url": "https://arxiv.org/html/2606.26399v1",
+      "arxiv_id": "2606.26399v1"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Aichholzer–Eppstein–Hainzl: Definitions and lower-bound method, §2",
+      "url": "https://arxiv.org/abs/2203.13170v1",
+      "arxiv_id": "2203.13170v1"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The 92-point witness is published, not a new construction or a claimed optimum.",
+    "Complete set here means independent geometric domination; a line can extend beyond the pair that defines it."
+  ]
+}

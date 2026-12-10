@@ -1,0 +1,19 @@
+{
+  "family": "grid-no-four-cocircular",
+  "title": "No four points on a circle or line",
+  "definition": "Maximize the number of distinct points in {0,…,n−1}² such that no four lie on a single circle or a single line. Lines are regarded as degenerate circles.",
+  "msc": [
+    "52C35",
+    "05D05"
+  ],
+  "xrefs": {
+    "oeis": "A395821"
+  },
+  "params": [
+    {
+      "name": "n",
+      "description": "number of lattice positions along each axis",
+      "minimum": 2
+    }
+  ]
+}
