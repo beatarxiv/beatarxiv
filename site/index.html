@@ -157,6 +157,16 @@
     .prog-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
     .prog-meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; }
     .prog-svg { width: 100%; height: auto; display: block; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }
+    @keyframes pulseRing { 0% { r: 6; opacity: 0.85; } 100% { r: 16; opacity: 0; } }
+    .pulse-ring { animation: pulseRing 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .lb-bar-wrap { margin-top: 0.28rem; height: 5px; width: 110px; background: var(--panel-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .lb-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width 0.65s ease; }
+    .net-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }
+    .net-svg { width: 100%; height: auto; display: block; background: radial-gradient(circle at center, var(--bg-grad) 0%, var(--panel-alt) 85%); border: 1px solid var(--border); border-radius: 8px; cursor: grab; user-select: none; }
+    .net-svg:active { cursor: grabbing; }
+    .net-legend { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-top: 0.65rem; font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+    .net-keys { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }
+    .net-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.35rem; }
     .pr-feed { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
     .pr-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }
     .pr-item:last-child { border-bottom: none; }
@@ -378,16 +388,41 @@
       <section id="progression">
         <div class="prog-head">
           <h2 style="margin:0;">Bound Progression Over Time</h2>
-          <select id="progression-select" class="theme-select" aria-label="Select benchmark for bound progression">
-            <option value="2611-22205-hales-jewett" selected>arXiv:2611.22205 — More lower bounds for Hales-Jewett and van der Waerden numbers</option>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <select id="progression-select" class="theme-select" aria-label="Select benchmark for bound progression">
+              <option value="2611-22205-hales-jewett" selected>arXiv:2611.22205 — More lower bounds for Hales-Jewett and van der Waerden numbers</option>
 <option value="2511-10786-structured-matmul">arXiv:2511.10786 — Faster Algorithms for Structured Matrix Multiplication via Flip Grap</option>
 <option value="2610-24025-constant-weight-codes">arXiv:2610.24025 — New lower bounds for binary constant-weight codes from prescribed-au</option>
 <option value="2610-31362-schur-s6">arXiv:2610.31362 — A new lower bound for the sixth Schur number: S(6) &gt;= 537</option>
-          </select>
+            </select>
+            <button class="action-link" id="progression-replay" type="button">Replay</button>
+          </div>
         </div>
         <div class="prog-card">
           <svg id="progression-svg" class="prog-svg" viewBox="0 0 760 240" role="img" aria-label="Bound progression chart"></svg>
           <div class="prog-meta" id="progression-meta"></div>
+        </div>
+      </section>
+
+      <section id="network">
+        <div class="prog-head">
+          <h2 style="margin:0;">Benchmark &amp; Agent Network</h2>
+          <div style="display:flex;gap:0.45rem;align-items:center;">
+            <button class="action-link" id="net-toggle" type="button">Pause Motion</button>
+            <button class="action-link" id="net-reset" type="button">Reset Layout</button>
+          </div>
+        </div>
+        <div class="net-card">
+          <svg id="network-svg" class="net-svg" viewBox="0 0 760 320" role="img" aria-label="Interactive force-directed network of papers, contributors, models, and arXiv categories"></svg>
+          <div class="net-legend">
+            <div class="net-keys">
+              <span><i class="net-dot" style="background:var(--accent-2)"></i>Beaten Paper</span>
+              <span><i class="net-dot" style="background:var(--accent)"></i>Open Paper / Model</span>
+              <span><i class="net-dot" style="background:var(--warn)"></i>Scout / Breaker</span>
+              <span><i class="net-dot" style="background:var(--muted)"></i>arXiv Category</span>
+            </div>
+            <div id="net-info">Hover a node to inspect connections · Drag nodes or click a paper to jump</div>
+          </div>
         </div>
       </section>
 
@@ -399,13 +434,13 @@
           <button class="tab-btn" data-tab="scouts">Scouts</button>
         </div>
         <div class="lb-panel" id="lb-breakers">
-          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Contributor</th><th>Points</th><th>Beats</th><th>First Bloods</th></tr></thead><tbody><tr><td>#1</td><td>Alexander Richard Towell (<code>@queelius</code>)</td><td><strong>182</strong></td><td>1</td><td>1</td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Contributor</th><th>Points</th><th>Beats</th><th>First Bloods</th></tr></thead><tbody><tr><td>#1</td><td>Alexander Richard Towell (<code>@queelius</code>)</td><td><strong>182</strong><div class="lb-bar-wrap"><div class="lb-bar" style="width:100%"></div></div></td><td>1</td><td>1</td></tr></tbody></table></div>
         </div>
         <div class="lb-panel hidden" id="lb-models">
-          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Model / Toolchain</th><th>Points</th><th>Beats</th><th>First Bloods</th></tr></thead><tbody><tr><td>#1</td><td>Antigravity + 60-core C++20 bitset-prefix search</td><td><strong>182</strong></td><td>1</td><td>1</td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Model / Toolchain</th><th>Points</th><th>Beats</th><th>First Bloods</th></tr></thead><tbody><tr><td>#1</td><td>Antigravity + 60-core C++20 bitset-prefix search</td><td><strong>182</strong><div class="lb-bar-wrap"><div class="lb-bar" style="width:100%"></div></div></td><td>1</td><td>1</td></tr></tbody></table></div>
         </div>
         <div class="lb-panel hidden" id="lb-scouts">
-          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Scout</th><th>Points</th><th>Papers Curated</th><th>Beaten by Others</th></tr></thead><tbody><tr><td>#1</td><td>Alexander Richard Towell (<code>@queelius</code>)</td><td><strong>200</strong></td><td>4</td><td>0</td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Scout</th><th>Points</th><th>Papers Curated</th><th>Beaten by Others</th></tr></thead><tbody><tr><td>#1</td><td>Alexander Richard Towell (<code>@queelius</code>)</td><td><strong>200</strong><div class="lb-bar-wrap"><div class="lb-bar" style="width:100%"></div></div></td><td>4</td><td>0</td></tr></tbody></table></div>
         </div>
       </section>
 
@@ -537,12 +572,24 @@
         const last = coords[coords.length - 1];
         progSvg.appendChild(el('line', { x1: last.x, y1: last.y, x2: tx, y2: ty, stroke: 'var(--warn)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
         if (coords.length > 1) {
-          progSvg.appendChild(el('polyline', { fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ') }));
+          const poly = el('polyline', { fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ') });
+          progSvg.appendChild(poly);
+          try {
+            const len = poly.getTotalLength();
+            poly.style.strokeDasharray = String(len);
+            poly.style.strokeDashoffset = String(len);
+            poly.getBoundingClientRect();
+            poly.style.transition = 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+            poly.style.strokeDashoffset = '0';
+          } catch (_) {}
         }
 
-        // Points + labels
+        // Points + labels + animated frontier pulse
         coords.forEach((c, idx) => {
           const color = idx === 0 ? 'var(--accent)' : 'var(--accent-2)';
+          if (idx === coords.length - 1 && coords.length > 1) {
+            progSvg.appendChild(el('circle', { cx: c.x, cy: c.y, r: 7, fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 2, class: 'pulse-ring' }));
+          }
           const dot = el('circle', { cx: c.x, cy: c.y, r: 5.5, fill: color, stroke: 'var(--panel)', 'stroke-width': 2 });
           dot.appendChild(el('title', {}, `${c.pt.label}: ${c.pt.value} (${c.pt.date} · ${c.pt.actor})`));
           progSvg.appendChild(dot);
@@ -571,7 +618,167 @@
 
       if (progSel) {
         progSel.addEventListener('change', () => renderProgression(progSel.value));
+        const replayBtn = document.getElementById('progression-replay');
+        if (replayBtn) replayBtn.addEventListener('click', () => renderProgression(progSel.value));
         renderProgression(progSel.value);
+      }
+
+      // Interactive Force-Directed Benchmark & Agent Network
+      const NET_DATA = {"nodes": [{"id": "paper:2611-22205-hales-jewett", "label": "arXiv:2611.22205", "kind": "paper", "status": "beaten", "paper_id": "2611-22205-hales-jewett", "title": "More lower bounds for Hales-Jewett and van der Waerden numbers"}, {"id": "cat:math.CO", "label": "math.CO", "kind": "category"}, {"id": "user:queelius", "label": "@queelius", "kind": "contributor", "name": "Alexander Richard Towell"}, {"id": "model:Antigravity + 60-core C++20 bitset-prefix search", "label": "Antigravity + 60-core C++20 …", "kind": "model", "full_name": "Antigravity + 60-core C++20 bitset-prefix search"}, {"id": "paper:2511-10786-structured-matmul", "label": "arXiv:2511.10786", "kind": "paper", "status": "open", "paper_id": "2511-10786-structured-matmul", "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search"}, {"id": "cat:cs.SC", "label": "cs.SC", "kind": "category"}, {"id": "paper:2610-24025-constant-weight-codes", "label": "arXiv:2610.24025", "kind": "paper", "status": "open", "paper_id": "2610-24025-constant-weight-codes", "title": "New lower bounds for binary constant-weight codes from prescribed-automorphism search"}, {"id": "cat:cs.IT", "label": "cs.IT", "kind": "category"}, {"id": "paper:2610-31362-schur-s6", "label": "arXiv:2610.31362", "kind": "paper", "status": "open", "paper_id": "2610-31362-schur-s6", "title": "A new lower bound for the sixth Schur number: S(6) >= 537"}], "edges": [{"source": "paper:2611-22205-hales-jewett", "target": "cat:math.CO", "kind": "category"}, {"source": "user:queelius", "target": "paper:2611-22205-hales-jewett", "kind": "scouted"}, {"source": "user:queelius", "target": "paper:2611-22205-hales-jewett", "kind": "beat", "value": 73328}, {"source": "user:queelius", "target": "model:Antigravity + 60-core C++20 bitset-prefix search", "kind": "used_model"}, {"source": "model:Antigravity + 60-core C++20 bitset-prefix search", "target": "paper:2611-22205-hales-jewett", "kind": "model_beat"}, {"source": "paper:2511-10786-structured-matmul", "target": "cat:cs.SC", "kind": "category"}, {"source": "user:queelius", "target": "paper:2511-10786-structured-matmul", "kind": "scouted"}, {"source": "paper:2610-24025-constant-weight-codes", "target": "cat:cs.IT", "kind": "category"}, {"source": "user:queelius", "target": "paper:2610-24025-constant-weight-codes", "kind": "scouted"}, {"source": "paper:2610-31362-schur-s6", "target": "cat:math.CO", "kind": "category"}, {"source": "user:queelius", "target": "paper:2610-31362-schur-s6", "kind": "scouted"}]};
+      const netSvg = document.getElementById('network-svg');
+      const netInfo = document.getElementById('net-info');
+      const netToggle = document.getElementById('net-toggle');
+      const netReset = document.getElementById('net-reset');
+      if (netSvg && NET_DATA.nodes.length) {
+        const NW = 760, NH = 320, ns = 'http://www.w3.org/2000/svg';
+        let netRunning = true;
+        let dragNode = null;
+        let hoverId = null;
+
+        function initPositions() {
+          NET_DATA.nodes.forEach((n, i) => {
+            const ang = (2 * Math.PI * i) / NET_DATA.nodes.length;
+            const rad = n.kind === 'paper' ? 95 : (n.kind === 'contributor' ? 50 : 125);
+            n.x = NW / 2 + Math.cos(ang) * rad;
+            n.y = NH / 2 + Math.sin(ang) * rad * 0.72;
+            n.vx = 0; n.vy = 0;
+          });
+        }
+        initPositions();
+
+        const nodeById = Object.fromEntries(NET_DATA.nodes.map(n => [n.id, n]));
+        function nel(tag, attrs, text) {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+          if (text !== undefined) el.textContent = text;
+          return el;
+        }
+
+        const edgeEls = NET_DATA.edges.map(e => {
+          const dashed = e.kind === 'scouted' || e.kind === 'category';
+          const stroke = e.kind === 'beat' ? 'var(--accent-2)' : (e.kind === 'model_beat' ? 'var(--accent)' : 'var(--border)');
+          const line = nel('line', {
+            stroke,
+            'stroke-width': e.kind === 'beat' ? 2.4 : 1.4,
+            'stroke-dasharray': dashed ? '4 3' : '',
+            opacity: e.kind === 'category' ? 0.5 : 0.85,
+          });
+          netSvg.appendChild(line);
+          return { e, line };
+        });
+
+        const nodeEls = NET_DATA.nodes.map(n => {
+          const g = nel('g', { style: 'cursor:pointer' });
+          const r = n.kind === 'paper' ? 13 : (n.kind === 'contributor' ? 11 : (n.kind === 'model' ? 10 : 8));
+          const fill = n.kind === 'paper'
+            ? (n.status === 'beaten' ? 'var(--accent-2)' : 'var(--accent)')
+            : (n.kind === 'contributor' ? 'var(--warn)' : (n.kind === 'model' ? 'var(--accent)' : 'var(--muted)'));
+          const circle = nel('circle', { r, fill, stroke: 'var(--panel)', 'stroke-width': 2 });
+          const label = nel('text', { y: r + 13, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': 10, 'font-family': 'var(--mono)' }, n.label);
+          g.appendChild(circle);
+          g.appendChild(label);
+          netSvg.appendChild(g);
+
+          g.addEventListener('pointerenter', () => {
+            hoverId = n.id;
+            const deg = NET_DATA.edges.filter(e => e.source === n.id || e.target === n.id).length;
+            netInfo.textContent = `${n.label} (${n.kind}) · ${deg} connection(s)${n.title ? ' — ' + n.title.slice(0, 64) : ''}`;
+          });
+          g.addEventListener('pointerleave', () => {
+            hoverId = null;
+          });
+          g.addEventListener('pointerdown', ev => {
+            dragNode = n;
+            g.setPointerCapture(ev.pointerId);
+          });
+          g.addEventListener('click', () => {
+            if (n.kind === 'paper' && n.paper_id) {
+              const card = document.getElementById('paper-' + n.paper_id);
+              if (card) {
+                document.querySelectorAll('.card.highlight').forEach(c => c.classList.remove('highlight'));
+                card.classList.add('highlight');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          });
+          return { n, g, circle };
+        });
+
+        netSvg.addEventListener('pointermove', ev => {
+          if (!dragNode) return;
+          const pt = netSvg.getBoundingClientRect();
+          dragNode.x = Math.max(30, Math.min(NW - 30, ((ev.clientX - pt.left) / pt.width) * NW));
+          dragNode.y = Math.max(25, Math.min(NH - 35, ((ev.clientY - pt.top) / pt.height) * NH));
+          dragNode.vx = 0; dragNode.vy = 0;
+        });
+        window.addEventListener('pointerup', () => { dragNode = null; });
+
+        if (netToggle) {
+          netToggle.addEventListener('click', () => {
+            netRunning = !netRunning;
+            netToggle.textContent = netRunning ? 'Pause Motion' : 'Resume Motion';
+          });
+        }
+        if (netReset) {
+          netReset.addEventListener('click', () => { initPositions(); });
+        }
+
+        function tick() {
+          if (netRunning) {
+            const nodes = NET_DATA.nodes;
+            for (let i = 0; i < nodes.length; i++) {
+              const a = nodes[i];
+              // Gentle pull toward center
+              a.vx += (NW / 2 - a.x) * 0.0025;
+              a.vy += (NH / 2 - a.y) * 0.0025;
+              for (let j = i + 1; j < nodes.length; j++) {
+                const b = nodes[j];
+                const dx = a.x - b.x, dy = a.y - b.y;
+                const d2 = dx * dx + dy * dy + 16;
+                const rep = 1800 / d2;
+                const d = Math.sqrt(d2);
+                const fx = (dx / d) * rep, fy = (dy / d) * rep;
+                a.vx += fx; a.vy += fy;
+                b.vx -= fx; b.vy -= fy;
+              }
+            }
+            NET_DATA.edges.forEach(e => {
+              const s = nodeById[e.source], t = nodeById[e.target];
+              if (!s || !t) return;
+              const dx = t.x - s.x, dy = t.y - s.y;
+              const d = Math.sqrt(dx * dx + dy * dy) || 1;
+              const targetLen = e.kind === 'category' ? 105 : 88;
+              const pull = (d - targetLen) * 0.018;
+              const fx = (dx / d) * pull, fy = (dy / d) * pull;
+              s.vx += fx; s.vy += fy;
+              t.vx -= fx; t.vy -= fy;
+            });
+            nodes.forEach(n => {
+              if (n === dragNode) return;
+              n.vx *= 0.84; n.vy *= 0.84;
+              n.x = Math.max(36, Math.min(NW - 36, n.x + n.vx));
+              n.y = Math.max(24, Math.min(NH - 34, n.y + n.vy));
+            });
+          }
+          edgeEls.forEach(({ e, line }) => {
+            const s = nodeById[e.source], t = nodeById[e.target];
+            line.setAttribute('x1', s.x.toFixed(1));
+            line.setAttribute('y1', s.y.toFixed(1));
+            line.setAttribute('x2', t.x.toFixed(1));
+            line.setAttribute('y2', t.y.toFixed(1));
+            if (hoverId) {
+              const hit = e.source === hoverId || e.target === hoverId;
+              line.setAttribute('opacity', hit ? '1' : '0.18');
+            } else {
+              line.setAttribute('opacity', e.kind === 'category' ? '0.5' : '0.85');
+            }
+          });
+          nodeEls.forEach(({ n, g }) => {
+            g.setAttribute('transform', `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
+          });
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
       }
 
       const buttons = document.querySelectorAll('.filter-btn');

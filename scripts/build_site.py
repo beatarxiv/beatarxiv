@@ -333,6 +333,49 @@ def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, A
     return payload
 
 
+def _build_network_payload(papers: list[dict[str, Any]]) -> dict[str, Any]:
+    nodes: dict[str, dict[str, Any]] = {}
+    edges: list[dict[str, Any]] = []
+
+    def add_node(nid: str, label: str, kind: str, **extra: Any) -> None:
+        if nid not in nodes:
+            nodes[nid] = {"id": nid, "label": label, "kind": kind, **extra}
+
+    for p in papers:
+        pid = p["id"]
+        pnode = f"paper:{pid}"
+        add_node(
+            pnode,
+            f"arXiv:{p['arxiv_id']}",
+            "paper",
+            status=p["status"],
+            paper_id=pid,
+            title=p["title"],
+        )
+        cat_id = f"cat:{p['category']}"
+        add_node(cat_id, p["category"], "category")
+        edges.append({"source": pnode, "target": cat_id, "kind": "category"})
+
+        sb = p.get("scouted_by")
+        if isinstance(sb, dict):
+            h_id = f"user:{sb['handle']}"
+            add_node(h_id, f"@{sb['handle']}", "contributor", name=sb["contributor"])
+            edges.append({"source": h_id, "target": pnode, "kind": "scouted"})
+
+        for imp in p.get("verified_improvements", []):
+            h_id = f"user:{imp['handle']}"
+            add_node(h_id, f"@{imp['handle']}", "contributor", name=imp["contributor"])
+            edges.append({"source": h_id, "target": pnode, "kind": "beat", "value": imp["metric_value"]})
+            mname = imp.get("model")
+            if mname:
+                m_id = f"model:{mname}"
+                add_node(m_id, mname[:28] + ("…" if len(mname) > 28 else ""), "model", full_name=mname)
+                edges.append({"source": h_id, "target": m_id, "kind": "used_model"})
+                edges.append({"source": m_id, "target": pnode, "kind": "model_beat"})
+
+    return {"nodes": list(nodes.values()), "edges": edges}
+
+
 def render_site_html(papers: list[dict[str, Any]]) -> str:
     total = len(papers)
     beaten_count = sum(1 for p in papers if p["status"] == "beaten")
@@ -342,6 +385,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     lbs = compute_leaderboards(papers)
     prog_payload = _build_progression_payload(papers)
     prog_json = json.dumps(prog_payload, ensure_ascii=False).replace("</", "<\\/")
+    net_json = json.dumps(_build_network_payload(papers), ensure_ascii=False).replace("</", "<\\/")
     default_prog_id = next((p["id"] for p in papers if p.get("verified_improvements")), papers[0]["id"] if papers else "")
     prog_options = "\n".join(
         f'<option value="{html.escape(p["id"])}"{" selected" if p["id"] == default_prog_id else ""}>'
@@ -382,19 +426,27 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         else '<div class="empty-board">No verified improvements recorded yet. Pick any paper below and ship a PR!</div>'
     )
 
+    def _lb_bar(pts: int, max_pts: int) -> str:
+        pct = max(6, int(round(100.0 * pts / max_pts))) if max_pts > 0 and pts > 0 else 0
+        return f'<div class="lb-bar-wrap"><div class="lb-bar" style="width:{pct}%"></div></div>'
+
+    max_b = max((r["points"] for r in lbs["breakers"]), default=1)
+    max_m = max((r["points"] for r in lbs["models"]), default=1)
+    max_s = max((r["points"] for r in lbs["scouts"]), default=1)
+
     breakers_rows = "".join(
         f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>)</td>"
-        f"<td><strong>{r['points']}</strong></td><td>{r['beats']}</td><td>{r['first_bloods']}</td></tr>"
+        f"<td><strong>{r['points']}</strong>{_lb_bar(r['points'], max_b)}</td><td>{r['beats']}</td><td>{r['first_bloods']}</td></tr>"
         for i, r in enumerate(lbs["breakers"], 1)
     ) or '<tr><td colspan="5">No verified beats yet.</td></tr>'
     models_rows = "".join(
-        f"<tr><td>#{i}</td><td>{html.escape(r['model'])}</td><td><strong>{r['points']}</strong></td>"
+        f"<tr><td>#{i}</td><td>{html.escape(r['model'])}</td><td><strong>{r['points']}</strong>{_lb_bar(r['points'], max_m)}</td>"
         f"<td>{r['beats']}</td><td>{r['first_bloods']}</td></tr>"
         for i, r in enumerate(lbs["models"], 1)
     ) or '<tr><td colspan="5">No model-attributed beats yet.</td></tr>'
     scouts_rows = "".join(
         f"<tr><td>#{i}</td><td>{html.escape(r['contributor'])} (<code>@{html.escape(r['handle'])}</code>)</td>"
-        f"<td><strong>{r['points']}</strong></td><td>{r['papers']}</td><td>{r['beaten']}</td></tr>"
+        f"<td><strong>{r['points']}</strong>{_lb_bar(r['points'], max_s)}</td><td>{r['papers']}</td><td>{r['beaten']}</td></tr>"
         for i, r in enumerate(lbs["scouts"], 1)
     ) or '<tr><td colspan="5">No scout attributions yet.</td></tr>'
 
@@ -595,6 +647,16 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
     .prog-head {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }}
     .prog-meta {{ font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; }}
     .prog-svg {{ width: 100%; height: auto; display: block; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; }}
+    @keyframes pulseRing {{ 0% {{ r: 6; opacity: 0.85; }} 100% {{ r: 16; opacity: 0; }} }}
+    .pulse-ring {{ animation: pulseRing 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }}
+    .lb-bar-wrap {{ margin-top: 0.28rem; height: 5px; width: 110px; background: var(--panel-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }}
+    .lb-bar {{ height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width 0.65s ease; }}
+    .net-card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }}
+    .net-svg {{ width: 100%; height: auto; display: block; background: radial-gradient(circle at center, var(--bg-grad) 0%, var(--panel-alt) 85%); border: 1px solid var(--border); border-radius: 8px; cursor: grab; user-select: none; }}
+    .net-svg:active {{ cursor: grabbing; }}
+    .net-legend {{ display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-top: 0.65rem; font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }}
+    .net-keys {{ display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }}
+    .net-dot {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.35rem; }}
     .pr-feed {{ background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }}
     .pr-item {{ display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; }}
     .pr-item:last-child {{ border-bottom: none; }}
@@ -661,13 +723,38 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
       <section id="progression">
         <div class="prog-head">
           <h2 style="margin:0;">Bound Progression Over Time</h2>
-          <select id="progression-select" class="theme-select" aria-label="Select benchmark for bound progression">
-            {prog_options}
-          </select>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <select id="progression-select" class="theme-select" aria-label="Select benchmark for bound progression">
+              {prog_options}
+            </select>
+            <button class="action-link" id="progression-replay" type="button">Replay</button>
+          </div>
         </div>
         <div class="prog-card">
           <svg id="progression-svg" class="prog-svg" viewBox="0 0 760 240" role="img" aria-label="Bound progression chart"></svg>
           <div class="prog-meta" id="progression-meta"></div>
+        </div>
+      </section>
+
+      <section id="network">
+        <div class="prog-head">
+          <h2 style="margin:0;">Benchmark &amp; Agent Network</h2>
+          <div style="display:flex;gap:0.45rem;align-items:center;">
+            <button class="action-link" id="net-toggle" type="button">Pause Motion</button>
+            <button class="action-link" id="net-reset" type="button">Reset Layout</button>
+          </div>
+        </div>
+        <div class="net-card">
+          <svg id="network-svg" class="net-svg" viewBox="0 0 760 320" role="img" aria-label="Interactive force-directed network of papers, contributors, models, and arXiv categories"></svg>
+          <div class="net-legend">
+            <div class="net-keys">
+              <span><i class="net-dot" style="background:var(--accent-2)"></i>Beaten Paper</span>
+              <span><i class="net-dot" style="background:var(--accent)"></i>Open Paper / Model</span>
+              <span><i class="net-dot" style="background:var(--warn)"></i>Scout / Breaker</span>
+              <span><i class="net-dot" style="background:var(--muted)"></i>arXiv Category</span>
+            </div>
+            <div id="net-info">Hover a node to inspect connections · Drag nodes or click a paper to jump</div>
+          </div>
         </div>
       </section>
 
@@ -817,12 +904,24 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
         const last = coords[coords.length - 1];
         progSvg.appendChild(el('line', {{ x1: last.x, y1: last.y, x2: tx, y2: ty, stroke: 'var(--warn)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }}));
         if (coords.length > 1) {{
-          progSvg.appendChild(el('polyline', {{ fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${{c.x.toFixed(1)}},${{c.y.toFixed(1)}}`).join(' ') }}));
+          const poly = el('polyline', {{ fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 3, points: coords.map(c => `${{c.x.toFixed(1)}},${{c.y.toFixed(1)}}`).join(' ') }});
+          progSvg.appendChild(poly);
+          try {{
+            const len = poly.getTotalLength();
+            poly.style.strokeDasharray = String(len);
+            poly.style.strokeDashoffset = String(len);
+            poly.getBoundingClientRect();
+            poly.style.transition = 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+            poly.style.strokeDashoffset = '0';
+          }} catch (_) {{}}
         }}
 
-        // Points + labels
+        // Points + labels + animated frontier pulse
         coords.forEach((c, idx) => {{
           const color = idx === 0 ? 'var(--accent)' : 'var(--accent-2)';
+          if (idx === coords.length - 1 && coords.length > 1) {{
+            progSvg.appendChild(el('circle', {{ cx: c.x, cy: c.y, r: 7, fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 2, class: 'pulse-ring' }}));
+          }}
           const dot = el('circle', {{ cx: c.x, cy: c.y, r: 5.5, fill: color, stroke: 'var(--panel)', 'stroke-width': 2 }});
           dot.appendChild(el('title', {{}}, `${{c.pt.label}}: ${{c.pt.value}} (${{c.pt.date}} · ${{c.pt.actor}})`));
           progSvg.appendChild(dot);
@@ -851,7 +950,167 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
 
       if (progSel) {{
         progSel.addEventListener('change', () => renderProgression(progSel.value));
+        const replayBtn = document.getElementById('progression-replay');
+        if (replayBtn) replayBtn.addEventListener('click', () => renderProgression(progSel.value));
         renderProgression(progSel.value);
+      }}
+
+      // Interactive Force-Directed Benchmark & Agent Network
+      const NET_DATA = {net_json};
+      const netSvg = document.getElementById('network-svg');
+      const netInfo = document.getElementById('net-info');
+      const netToggle = document.getElementById('net-toggle');
+      const netReset = document.getElementById('net-reset');
+      if (netSvg && NET_DATA.nodes.length) {{
+        const NW = 760, NH = 320, ns = 'http://www.w3.org/2000/svg';
+        let netRunning = true;
+        let dragNode = null;
+        let hoverId = null;
+
+        function initPositions() {{
+          NET_DATA.nodes.forEach((n, i) => {{
+            const ang = (2 * Math.PI * i) / NET_DATA.nodes.length;
+            const rad = n.kind === 'paper' ? 95 : (n.kind === 'contributor' ? 50 : 125);
+            n.x = NW / 2 + Math.cos(ang) * rad;
+            n.y = NH / 2 + Math.sin(ang) * rad * 0.72;
+            n.vx = 0; n.vy = 0;
+          }});
+        }}
+        initPositions();
+
+        const nodeById = Object.fromEntries(NET_DATA.nodes.map(n => [n.id, n]));
+        function nel(tag, attrs, text) {{
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs || {{}})) el.setAttribute(k, String(v));
+          if (text !== undefined) el.textContent = text;
+          return el;
+        }}
+
+        const edgeEls = NET_DATA.edges.map(e => {{
+          const dashed = e.kind === 'scouted' || e.kind === 'category';
+          const stroke = e.kind === 'beat' ? 'var(--accent-2)' : (e.kind === 'model_beat' ? 'var(--accent)' : 'var(--border)');
+          const line = nel('line', {{
+            stroke,
+            'stroke-width': e.kind === 'beat' ? 2.4 : 1.4,
+            'stroke-dasharray': dashed ? '4 3' : '',
+            opacity: e.kind === 'category' ? 0.5 : 0.85,
+          }});
+          netSvg.appendChild(line);
+          return {{ e, line }};
+        }});
+
+        const nodeEls = NET_DATA.nodes.map(n => {{
+          const g = nel('g', {{ style: 'cursor:pointer' }});
+          const r = n.kind === 'paper' ? 13 : (n.kind === 'contributor' ? 11 : (n.kind === 'model' ? 10 : 8));
+          const fill = n.kind === 'paper'
+            ? (n.status === 'beaten' ? 'var(--accent-2)' : 'var(--accent)')
+            : (n.kind === 'contributor' ? 'var(--warn)' : (n.kind === 'model' ? 'var(--accent)' : 'var(--muted)'));
+          const circle = nel('circle', {{ r, fill, stroke: 'var(--panel)', 'stroke-width': 2 }});
+          const label = nel('text', {{ y: r + 13, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': 10, 'font-family': 'var(--mono)' }}, n.label);
+          g.appendChild(circle);
+          g.appendChild(label);
+          netSvg.appendChild(g);
+
+          g.addEventListener('pointerenter', () => {{
+            hoverId = n.id;
+            const deg = NET_DATA.edges.filter(e => e.source === n.id || e.target === n.id).length;
+            netInfo.textContent = `${{n.label}} (${{n.kind}}) · ${{deg}} connection(s)${{n.title ? ' — ' + n.title.slice(0, 64) : ''}}`;
+          }});
+          g.addEventListener('pointerleave', () => {{
+            hoverId = null;
+          }});
+          g.addEventListener('pointerdown', ev => {{
+            dragNode = n;
+            g.setPointerCapture(ev.pointerId);
+          }});
+          g.addEventListener('click', () => {{
+            if (n.kind === 'paper' && n.paper_id) {{
+              const card = document.getElementById('paper-' + n.paper_id);
+              if (card) {{
+                document.querySelectorAll('.card.highlight').forEach(c => c.classList.remove('highlight'));
+                card.classList.add('highlight');
+                card.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+              }}
+            }}
+          }});
+          return {{ n, g, circle }};
+        }});
+
+        netSvg.addEventListener('pointermove', ev => {{
+          if (!dragNode) return;
+          const pt = netSvg.getBoundingClientRect();
+          dragNode.x = Math.max(30, Math.min(NW - 30, ((ev.clientX - pt.left) / pt.width) * NW));
+          dragNode.y = Math.max(25, Math.min(NH - 35, ((ev.clientY - pt.top) / pt.height) * NH));
+          dragNode.vx = 0; dragNode.vy = 0;
+        }});
+        window.addEventListener('pointerup', () => {{ dragNode = null; }});
+
+        if (netToggle) {{
+          netToggle.addEventListener('click', () => {{
+            netRunning = !netRunning;
+            netToggle.textContent = netRunning ? 'Pause Motion' : 'Resume Motion';
+          }});
+        }}
+        if (netReset) {{
+          netReset.addEventListener('click', () => {{ initPositions(); }});
+        }}
+
+        function tick() {{
+          if (netRunning) {{
+            const nodes = NET_DATA.nodes;
+            for (let i = 0; i < nodes.length; i++) {{
+              const a = nodes[i];
+              // Gentle pull toward center
+              a.vx += (NW / 2 - a.x) * 0.0025;
+              a.vy += (NH / 2 - a.y) * 0.0025;
+              for (let j = i + 1; j < nodes.length; j++) {{
+                const b = nodes[j];
+                const dx = a.x - b.x, dy = a.y - b.y;
+                const d2 = dx * dx + dy * dy + 16;
+                const rep = 1800 / d2;
+                const d = Math.sqrt(d2);
+                const fx = (dx / d) * rep, fy = (dy / d) * rep;
+                a.vx += fx; a.vy += fy;
+                b.vx -= fx; b.vy -= fy;
+              }}
+            }}
+            NET_DATA.edges.forEach(e => {{
+              const s = nodeById[e.source], t = nodeById[e.target];
+              if (!s || !t) return;
+              const dx = t.x - s.x, dy = t.y - s.y;
+              const d = Math.sqrt(dx * dx + dy * dy) || 1;
+              const targetLen = e.kind === 'category' ? 105 : 88;
+              const pull = (d - targetLen) * 0.018;
+              const fx = (dx / d) * pull, fy = (dy / d) * pull;
+              s.vx += fx; s.vy += fy;
+              t.vx -= fx; t.vy -= fy;
+            }});
+            nodes.forEach(n => {{
+              if (n === dragNode) return;
+              n.vx *= 0.84; n.vy *= 0.84;
+              n.x = Math.max(36, Math.min(NW - 36, n.x + n.vx));
+              n.y = Math.max(24, Math.min(NH - 34, n.y + n.vy));
+            }});
+          }}
+          edgeEls.forEach(({{ e, line }}) => {{
+            const s = nodeById[e.source], t = nodeById[e.target];
+            line.setAttribute('x1', s.x.toFixed(1));
+            line.setAttribute('y1', s.y.toFixed(1));
+            line.setAttribute('x2', t.x.toFixed(1));
+            line.setAttribute('y2', t.y.toFixed(1));
+            if (hoverId) {{
+              const hit = e.source === hoverId || e.target === hoverId;
+              line.setAttribute('opacity', hit ? '1' : '0.18');
+            }} else {{
+              line.setAttribute('opacity', e.kind === 'category' ? '0.5' : '0.85');
+            }}
+          }});
+          nodeEls.forEach(({{ n, g }}) => {{
+            g.setAttribute('transform', `translate(${{n.x.toFixed(1)}},${{n.y.toFixed(1)}})`);
+          }});
+          requestAnimationFrame(tick);
+        }}
+        requestAnimationFrame(tick);
       }}
 
       const buttons = document.querySelectorAll('.filter-btn');
