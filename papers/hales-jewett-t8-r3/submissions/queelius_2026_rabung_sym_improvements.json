@@ -1,0 +1,149 @@
+{
+  "contributor": "Alexander Richard Towell",
+  "handle": "queelius",
+  "date": "2026-12-10",
+  "ai_assistance": "Antigravity (2-coset multiplicative subgroup search design, C++ solver, independent Python verification)",
+  "method": "Exhaustive 2-coset multiplicative subgroup search S = Z u H u bH over F_p^*",
+  "certificates": [
+    {
+      "t": 5,
+      "r": 6,
+      "p": 44971,
+      "g": 3,
+      "S": [
+        0,
+        1,
+        6108,
+        38863,
+        44970
+      ],
+      "previous_p": 34033,
+      "hj_lower_bound": 44972,
+      "kappa_ow_lower_bound": 44970,
+      "gain": 10938
+    },
+    {
+      "t": 6,
+      "r": 4,
+      "p": 36277,
+      "g": 2,
+      "S": [
+        1,
+        8282,
+        8283,
+        27994,
+        27995,
+        36276
+      ],
+      "previous_p": 31477,
+      "hj_lower_bound": 36278,
+      "kappa_ow_lower_bound": 36276,
+      "gain": 4800
+    },
+    {
+      "t": 7,
+      "r": 3,
+      "p": 31333,
+      "g": 5,
+      "S": [
+        0,
+        1,
+        1371,
+        4457,
+        9983,
+        21349,
+        25505
+      ],
+      "previous_p": 22369,
+      "hj_lower_bound": 31334,
+      "kappa_ow_lower_bound": 31332,
+      "gain": 8964
+    },
+    {
+      "t": 8,
+      "r": 3,
+      "p": 118297,
+      "g": 10,
+      "S": [
+        1,
+        8553,
+        15775,
+        57563,
+        60734,
+        102522,
+        109744,
+        118296
+      ],
+      "previous_p": 73327,
+      "hj_lower_bound": 118298,
+      "kappa_ow_lower_bound": 118296,
+      "gain": 44970
+    },
+    {
+      "t": 9,
+      "r": 2,
+      "p": 11821,
+      "g": 2,
+      "S": [
+        0,
+        1,
+        1610,
+        4071,
+        5476,
+        6345,
+        7750,
+        10211,
+        11820
+      ],
+      "previous_p": 9221,
+      "hj_lower_bound": 11822,
+      "kappa_ow_lower_bound": 11820,
+      "gain": 2600
+    },
+    {
+      "t": 10,
+      "r": 2,
+      "p": 29311,
+      "g": 3,
+      "S": [
+        1,
+        3679,
+        12257,
+        13135,
+        13185,
+        15587,
+        19137,
+        19683,
+        22670,
+        27221
+      ],
+      "previous_p": 19583,
+      "hj_lower_bound": 29312,
+      "kappa_ow_lower_bound": 29310,
+      "gain": 9728
+    },
+    {
+      "t": 11,
+      "r": 2,
+      "p": 63611,
+      "g": 2,
+      "S": [
+        0,
+        1,
+        3971,
+        26807,
+        27304,
+        30162,
+        31040,
+        35242,
+        51107,
+        54632,
+        57789
+      ],
+      "previous_p": 40231,
+      "hj_lower_bound": 63612,
+      "kappa_ow_lower_bound": 63610,
+      "gain": 23380
+    }
+  ]
+}
