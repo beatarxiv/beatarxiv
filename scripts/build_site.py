@@ -140,6 +140,18 @@ def _load_witness_samples(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
                 "t": t, "r": r, "p": p, "g": g, "S": s_set,
                 "cosets": [cosets.get(x % p, -1) for x in s_set],
             })
+    cov_file = root / "papers" / "2502-08424-covering-sequences" / "submissions" / "turing_cover9_radius1_len90.json"
+    if cov_file.is_file():
+        cdoc = json.loads(cov_file.read_text(encoding="utf-8"))
+        w = cdoc["word"]
+        samples.append({
+            "id": f"covering-9-1-{len(w)}",
+            "label": f"(9,1) Covering Sequence len={len(w)} · Turing verified beat (arXiv:2502.08424v2)",
+            "kind": "covering",
+            "word": w,
+            "window": 9,
+            "radius": 1,
+        })
     schur_file = root / "papers" / "2610-31362-schur-s6" / "data" / "chen_2026_s6_537.json"
     if schur_file.is_file():
         sdoc = json.loads(schur_file.read_text(encoding="utf-8"))
@@ -1382,6 +1394,39 @@ def render_site_html(
             }}
           }});
           witMeta.innerHTML = `<span><strong>Constant-Weight Code</strong> (${{item.codewords.length}} codewords shown: ${{words.length}} × ${{nbits}} bits)</span>`;
+          return;
+        }}
+
+        if (item.kind === 'covering' || typeof item.word === 'string') {{
+          const word = String(item.word || '');
+          const n = word.length;
+          const kwin = Number(item.window || 9);
+          const cx = 190, cy = H / 2, rad = 104;
+          witSvg.appendChild(wel('circle', {{ cx, cy, r: rad, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.4 }}));
+          witSvg.appendChild(wel('text', {{ x: cx, y: cy + 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12, 'font-family': 'var(--mono)' }}, `${{n}} bits`));
+          let ones = 0;
+          for (let i = 0; i < n; i++) {{
+            const ang = (2 * Math.PI * i) / n - Math.PI / 2;
+            const bx = cx + rad * Math.cos(ang), by = cy + rad * Math.sin(ang);
+            const bit = word[i] === '1';
+            if (bit) ones++;
+            const dot = wel('circle', {{
+              cx: bx.toFixed(1),
+              cy: by.toFixed(1),
+              r: i < kwin ? 4.2 : 3.2,
+              fill: bit ? 'var(--accent-2)' : 'var(--panel)',
+              stroke: i < kwin ? 'var(--warn)' : (bit ? 'var(--accent-2)' : 'var(--muted)'),
+              'stroke-width': i < kwin ? 1.6 : 1,
+            }});
+            dot.appendChild(wel('title', {{}}, `pos ${{i}}: ${{word[i]}}`));
+            witSvg.appendChild(dot);
+          }}
+          witSvg.appendChild(wel('text', {{ x: 365, y: 48, fill: 'var(--text)', 'font-size': 13, 'font-weight': 700, 'font-family': 'var(--mono)' }}, `Cyclic (${{kwin}}, ${{item.radius || 1}}) Covering Sequence`));
+          witSvg.appendChild(wel('text', {{ x: 365, y: 74, fill: 'var(--accent-2)', 'font-size': 12, 'font-family': 'var(--mono)' }}, `Length: ${{n}} bits · Ones: ${{ones}} · Zeros: ${{n - ones}}`));
+          witSvg.appendChild(wel('text', {{ x: 365, y: 98, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `Sample window [0..${{kwin - 1}}]: ${{word.slice(0, kwin)}} (gold ring)`));
+          witSvg.appendChild(wel('text', {{ x: 365, y: 126, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(0, 45)));
+          witSvg.appendChild(wel('text', {{ x: 365, y: 146, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(45)));
+          witMeta.innerHTML = `<span><strong>Cyclic Covering Word</strong> (length=${{n}})</span><span>1s: <strong>${{ones}}</strong></span><span>0s: <strong>${{n - ones}}</strong></span><span>Hamming r=<strong>${{item.radius || 1}}</strong></span>`;
         }}
       }}
 
@@ -1599,7 +1644,12 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def build(root: Path = REPO_ROOT, check: bool = False) -> int:
+def build(
+    root: Path = REPO_ROOT,
+    check: bool = False,
+    site_dir: Path | None = None,
+    update_readme: bool = True,
+) -> int:
     papers = load_papers(root)
     profiles = load_profiles(root)
     witnesses = _load_witness_samples(root)
@@ -1612,7 +1662,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     val_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
     llms_text = render_llms_txt(papers)
 
-    site_dir = root / "site"
+    out_site_dir = site_dir if site_dir is not None else (root / "site")
     index_new = render_site_html(papers, profiles=profiles, witnesses=witnesses)
     profiles_json_new = json.dumps(
         {"schema_version": 1, "count": len(profiles), "profiles": list(profiles.values())},
@@ -1631,36 +1681,43 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     ) + "\n"
 
     targets: list[tuple[Path, str]] = [
-        (readme_path, readme_new),
-        (site_dir / "index.html", index_new),
-        (site_dir / "join.txt", join_text),
-        (site_dir / "verify.txt", verify_spec_text),
-        (site_dir / "llms.txt", llms_text),
-        (site_dir / "VALIDATION.md", val_text),
-        (site_dir / "papers.json", papers_json_new),
-        (site_dir / "profiles.json", profiles_json_new),
-        (site_dir / "CNAME", "beatarxiv.org\n"),
-        (site_dir / ".nojekyll", ""),
+        (out_site_dir / "index.html", index_new),
+        (out_site_dir / "join.txt", join_text),
+        (out_site_dir / "verify.txt", verify_spec_text),
+        (out_site_dir / "llms.txt", llms_text),
+        (out_site_dir / "VALIDATION.md", val_text),
+        (out_site_dir / "papers.json", papers_json_new),
+        (out_site_dir / "profiles.json", profiles_json_new),
+        (out_site_dir / "CNAME", "beatarxiv.org\n"),
+        (out_site_dir / ".nojekyll", ""),
     ]
+    if update_readme:
+        targets.insert(0, (readme_path, readme_new))
     for p in papers:
         pid = p["id"]
         vrel = p["verification"]["verifier"]
         vsrc = root / "papers" / pid / vrel
-        targets.append((site_dir / "verifiers" / pid / "verify.py", vsrc.read_text(encoding="utf-8")))
+        targets.append((out_site_dir / "verifiers" / pid / "verify.py", vsrc.read_text(encoding="utf-8")))
 
     if check:
-        stale = [str(p.relative_to(root)) for p, exp in targets if not p.is_file() or p.read_text(encoding="utf-8") != exp]
+        stale = []
+        for p, exp in targets:
+            if not p.is_file() or p.read_text(encoding="utf-8") != exp:
+                try:
+                    stale.append(str(p.relative_to(root)))
+                except ValueError:
+                    stale.append(str(p))
         if stale:
             print("STALE GENERATED FILES:", *stale, file=sys.stderr)
             return 1
-        print(f"OK: README.md and site/ up to date ({len(papers)} papers).")
+        print(f"OK: built outputs up to date ({len(papers)} papers).")
         return 0
 
-    site_dir.mkdir(parents=True, exist_ok=True)
+    out_site_dir.mkdir(parents=True, exist_ok=True)
     for p, content in targets:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
-    print(f"BUILT: README.md and site/ ({len(papers)} papers).")
+    print(f"BUILT: {out_site_dir} ({len(papers)} papers).")
     return 0
 
 
@@ -1668,8 +1725,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build BeatArXiv README and static site.")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--site-dir", type=Path, default=None, help="Override generated static site directory.")
+    parser.add_argument("--no-readme", action="store_true", help="Skip reading/writing README.md.")
     args = parser.parse_args(argv)
-    return build(root=args.root, check=args.check)
+    return build(root=args.root, check=args.check, site_dir=args.site_dir, update_readme=not args.no_readme)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ jobs:
       - name: Validate and build static site
         run: |
           python3 scripts/validate.py
-          python3 scripts/build_site.py
+          python3 scripts/build_site.py --no-readme
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -1,0 +1,40 @@
+name: "Lane 2: Report Missed Published Literature"
+description: Report a published/peer-reviewed bound that beats the benchmark's current best_verified value.
+title: "[Literature] <benchmark-id>: <author> (<value>)"
+labels: ["literature"]
+body:
+  - type: input
+    id: benchmark_id
+    attributes:
+      label: Benchmark ID
+      placeholder: "2502-08424-covering-sequences"
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Original Author(s) & Year
+      placeholder: "Christopher D. Rosin (2019)"
+    validations:
+      required: true
+  - type: input
+    id: metric_value
+    attributes:
+      label: Published Bound Value
+      placeholder: "71"
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: DOI or Canonical Paper URL
+      placeholder: "https://doi.org/..."
+    validations:
+      required: true
+  - type: textarea
+    id: witness_json
+    attributes:
+      label: Witness / Notes (if available)
+      description: Paste the verified witness JSON or exact citation/table location.
+    validations:
+      required: false

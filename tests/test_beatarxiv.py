@@ -30,18 +30,20 @@ def test_paper_count_and_unique_ids() -> None:
     assert any(p["status"] == "beaten" and p["verified_improvements"] for p in papers)
 
 
-def test_site_and_readme_are_in_sync() -> None:
-    assert build_site.build(REPO_ROOT, check=True) == 0
-    assert (REPO_ROOT / "site" / "join.txt").read_text(encoding="utf-8") == (
+def test_site_and_readme_are_in_sync(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site"
+    assert build_site.build(REPO_ROOT, check=False, site_dir=out_dir, update_readme=False) == 0
+    assert (out_dir / "join.txt").read_text(encoding="utf-8") == (
         REPO_ROOT / "docs" / "join.txt"
     ).read_text(encoding="utf-8")
-    assert (REPO_ROOT / "site" / "VALIDATION.md").read_text(encoding="utf-8") == (
+    assert (out_dir / "VALIDATION.md").read_text(encoding="utf-8") == (
         REPO_ROOT / "docs" / "VALIDATION.md"
     ).read_text(encoding="utf-8")
-    llms_txt = (REPO_ROOT / "site" / "llms.txt").read_text(encoding="utf-8")
+    assert (out_dir / "CNAME").read_text(encoding="utf-8") == "beatarxiv.org\n"
+    llms_txt = (out_dir / "llms.txt").read_text(encoding="utf-8")
     assert "# BeatArXiv" in llms_txt and "join.txt" in llms_txt and "papers.json" in llms_txt
-    payload = json.loads((REPO_ROOT / "site" / "papers.json").read_text(encoding="utf-8"))
-    assert payload["count"] == len(payload["papers"]) >= 4
+    payload = json.loads((out_dir / "papers.json").read_text(encoding="utf-8"))
+    assert payload["count"] == len(payload["papers"]) >= 5
 
 
 @pytest.mark.parametrize(
@@ -246,7 +248,7 @@ def test_witness_visualizer_embedded() -> None:
 
     samples = build_site._load_witness_samples(REPO_ROOT)
     kinds = {s["kind"] for s in samples}
-    assert {"rabung", "schur"}.issubset(kinds)
+    assert {"rabung", "schur", "covering"}.issubset(kinds)
     html_text = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     for marker in ('id="witness-svg"', 'id="witness-select"', 'id="witness-custom-render"', 'const WITNESS_DATA'):
         assert marker in html_text
@@ -392,3 +394,36 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
     html_out = build_site.render_site_html([prob])
     assert "DOI:10.5281/zenodo.1234567" in html_out
     assert "Christopher D. Rosin" in html_out
+
+
+def test_scout_arxiv_atom_parser_and_issue_templates() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import scout_arxiv
+
+    sample_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>http://arxiv.org/abs/2612.00001v1</id>
+    <published>2026-12-09T00:00:00Z</published>
+    <title>New Lower Bound for Covering Sequences</title>
+    <summary>We establish a new lower bound and beat the previous covering sequence table.</summary>
+    <author><name>Jane Doe</name></author>
+    <category term="math.CO"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.00002v1</id>
+    <published>2026-12-09T00:00:00Z</published>
+    <title>Unrelated Survey</title>
+    <summary>A broad overview of topology with no explicit bound claims.</summary>
+    <author><name>John Smith</name></author>
+    <category term="math.GT"/>
+  </entry>
+</feed>"""
+    hits = scout_arxiv.parse_arxiv_atom(sample_xml)
+    assert len(hits) == 1
+    assert hits[0]["arxiv_id"] == "2612.00001v1"
+    assert "lower bound" in hits[0]["signals"]
+
+    tpl_dir = REPO_ROOT / ".github" / "ISSUE_TEMPLATE"
+    for name in ("beat-bound.yml", "report-literature.yml", "scout-paper.yml"):
+        assert (tpl_dir / name).is_file()

@@ -57,8 +57,8 @@ jobs:
       - name: Validate papers, SHA-256 pins, verifier self-tests, and privacy rules
         run: python3 scripts/validate.py --verifiers
 
-      - name: Check deterministic README and static site generation
-        run: python3 scripts/build_site.py --check
+      - name: Verify static site builds cleanly
+        run: python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
 
       - name: Run test suite
         run: pytest -v -rs

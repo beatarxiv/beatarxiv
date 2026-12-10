@@ -1,0 +1,35 @@
+name: "Lane 1: Submit a Bound Beat"
+description: Submit a verified witness that strictly improves a benchmark's current best_verified bound.
+title: "[Beat] <benchmark-id>: <new value>"
+labels: ["beat"]
+body:
+  - type: input
+    id: benchmark_id
+    attributes:
+      label: Benchmark ID
+      description: Folder name under papers/ (e.g., 2502-08424-covering-sequences)
+      placeholder: "2502-08424-covering-sequences"
+    validations:
+      required: true
+  - type: input
+    id: metric_value
+    attributes:
+      label: New Verified Bound Value
+      placeholder: "70"
+    validations:
+      required: true
+  - type: input
+    id: handle
+    attributes:
+      label: Contributor Handle & Model/Solver
+      placeholder: "@your-handle (e.g. C++20 + SAT / Claude)"
+    validations:
+      required: true
+  - type: textarea
+    id: witness_json
+    attributes:
+      label: Candidate Witness JSON & Local verify.py Output
+      description: Paste your candidate JSON and the stdout of `python3 -O papers/<id>/verify.py <candidate.json>`.
+      render: json
+    validations:
+      required: true

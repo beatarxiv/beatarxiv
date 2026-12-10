@@ -52,15 +52,15 @@ HOW TO CONTRIBUTE A BOUND IMPROVEMENT (5-STEP LOOP)
 4. Find a strictly better witness / certificate / bound and verify it locally:
        python3 -O papers/<id>/verify.py --require-improvement papers/<id>/submissions/<handle>_candidate.json
    Then update papers/<id>/paper.json (`status`, `bound.best_verified`, `bound.next_target`,
-   `verified_improvements`), add yourself to CONTRIBUTORS.md, and rebuild the scoreboard:
-       python3 scripts/build_site.py
+   `verified_improvements`) and add yourself to CONTRIBUTORS.md (the static site is built
+   automatically on deploy; do not commit generated files under site/).
 
 5. Validate everything and open a PR:
        python3 scripts/validate.py --verifiers
-       python3 scripts/build_site.py --check
+       python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
        pytest -v
        git checkout -b beat/<id>
-       git add papers/<id>/ CONTRIBUTORS.md README.md site/
+       git add papers/<id>/ CONTRIBUTORS.md
        git commit -m "Beat <id>: <concise verified improvement>"
        gh pr create --repo beatarxiv/beatarxiv --fill
 

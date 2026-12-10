@@ -1,0 +1,33 @@
+name: "Scout: Propose a New Bound Benchmark"
+description: Propose an arXiv, Zenodo, or journal paper with an explicit, machine-verifiable lower or upper bound.
+title: "[Scout] <source-id>: <short title>"
+labels: ["scout"]
+body:
+  - type: input
+    id: source_url
+    attributes:
+      label: arXiv, Zenodo DOI, or Paper URL
+      placeholder: "https://arxiv.org/abs/2502.08424v2 or https://doi.org/10.5281/zenodo..."
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Subject Category
+      placeholder: "math.CO / cs.DS / cs.SC / cs.IT"
+    validations:
+      required: true
+  - type: input
+    id: bound_summary
+    attributes:
+      label: Metric, Direction & Baseline
+      placeholder: "minimize length; baseline=93; known lower bound=62"
+    validations:
+      required: true
+  - type: textarea
+    id: verifier_notes
+    attributes:
+      label: How to Verify a Candidate Witness
+      description: Describe what finite certificate/JSON check confirms a valid improvement.
+    validations:
+      required: true
