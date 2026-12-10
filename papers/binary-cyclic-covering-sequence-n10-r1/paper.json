@@ -1,0 +1,77 @@
+{
+  "id": "binary-cyclic-covering-sequence-n10-r1",
+  "problem": {
+    "family": "binary-cyclic-covering-sequence",
+    "params": {
+      "n": 10,
+      "r": 1
+    }
+  },
+  "arxiv_id": "2502.08424v2",
+  "arxiv_url": "https://arxiv.org/abs/2502.08424v2",
+  "title": "Constructions of Covering Sequences and Arrays",
+  "authors": [
+    "Yeow Meng Chee",
+    "Tuvi Etzion",
+    "Hoang Ta",
+    "Van Khu Vu"
+  ],
+  "published_date": "2025-02-12",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Find a cyclic binary word shorter than 175 bits whose ten-bit windows cover every ten-bit word within Hamming distance one. Table I of arXiv:2502.08424v2 gives 107 to 175 for the shortest (10,1) covering sequence.",
+  "bound": {
+    "metric_name": "Binary cyclic (10,1) covering-sequence length",
+    "direction": "minimize",
+    "paper_baseline": 175,
+    "best_verified": 175,
+    "next_target": 174,
+    "baseline_label": "Chee et al., arXiv:2502.08424v2, Table I and Appendix B: upper bound 175",
+    "target_description": "Submit a cyclic binary word of at most 174 bits whose length-ten windows cover every ten-bit word within Hamming distance one.",
+    "opposite_bound": 107,
+    "opposite_bound_label": "Lower bound in Chee et al., Table I"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with exactly one key: {\"word\": \"<binary string>\"}. The word is read cyclically; every 10-bit word must be within Hamming distance 1 of some cyclic window. metric_value is the word length.",
+    "witness_example": "data/chee_et_al_v2_cover10_radius1.json"
+  },
+  "non_claims": [
+    "The paper prints the thirteen length-11 codewords and the total overlap (260 - 85 = 175) but not the 175-bit sequence itself; the pinned word was rebuilt by merging cyclic extensions of those codewords and is checked exactly here.",
+    "The pinned 175 is the paper's published value, not a hard frontier: deleting single bits of the pinned word already leaves valid 174-bit words, so first improvements are expected to be easy.",
+    "No claim of global optimality or literature-wide priority is made; the verifier scores the actual string length."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "covering-sequences",
+    "coding-theory",
+    "binary",
+    "certificates"
+  ],
+  "source_attribution": {
+    "origin": "Y. M. Chee, T. Etzion, H. Ta and V. K. Vu; arXiv:2502.08424v2, Table I and Appendix B",
+    "license": "Word rebuilt from the paper's codewords; Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2502.08424v2"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Chee, Etzion, Ta and Vu, Constructions of Covering Sequences and Arrays (arXiv:2502.08424v2)",
+      "url": "https://arxiv.org/abs/2502.08424v2",
+      "arxiv_id": "2502.08424v2"
+    }
+  ],
+  "verified_improvements": []
+}
