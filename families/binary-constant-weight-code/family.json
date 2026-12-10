@@ -1,0 +1,133 @@
+{
+  "family": "binary-constant-weight-code",
+  "version": 1,
+  "title": "Binary constant-weight codes A(n, d, w)",
+  "quantity": {
+    "symbol": "A(n, d, w)",
+    "definition": "A(n, d, w) is the largest number of binary words of length n, each of Hamming weight exactly w, such that any two distinct words are at Hamming distance at least d.",
+    "conventions": [
+      "Binary alphabet only. Codes over larger alphabets belong to another family.",
+      "d is the minimum Hamming distance, not the maximum intersection of supports."
+    ]
+  },
+  "params": [
+    {
+      "name": "n",
+      "id_key": "n",
+      "type": "int",
+      "min": 1,
+      "description": "word length"
+    },
+    {
+      "name": "d",
+      "id_key": "d",
+      "type": "int",
+      "min": 1,
+      "description": "minimum Hamming distance"
+    },
+    {
+      "name": "w",
+      "id_key": "w",
+      "type": "int",
+      "min": 0,
+      "description": "Hamming weight of every word"
+    }
+  ],
+  "constraints": [
+    [
+      "w",
+      "<=",
+      "n"
+    ]
+  ],
+  "normalize": [
+    {
+      "op": "round_up_to_even",
+      "param": "d",
+      "reason": "Two words of the same weight differ in an even number of positions, so distance >= 2e - 1 already means distance >= 2e, and A(n, 2e - 1, w) = A(n, 2e, w)."
+    },
+    {
+      "op": "min_with_complement",
+      "param": "w",
+      "of": "n",
+      "reason": "Flipping every bit of every word maps weight-w codes to weight-(n - w) codes one to one and keeps all distances, so A(n, d, w) = A(n, d, n - w)."
+    }
+  ],
+  "tracks": {
+    "lower": {
+      "statement": "A(n, d, w) >= M",
+      "certificate": {
+        "kind": "witness",
+        "trust": "definition",
+        "description": "A list of M distinct words. The verifier checks length, weight and all pairwise distances."
+      }
+    },
+    "upper": {
+      "statement": "A(n, d, w) <= M",
+      "certificate": {
+        "kind": "none",
+        "description": "No certificate format is accepted. Upper bounds in the tables come from counting and optimisation arguments and are cited, not scored."
+      }
+    }
+  },
+  "not_this_family": [
+    "Constant-weight codes over alphabets with more than two symbols.",
+    "Unrestricted binary codes A(n, d) and constant-weight codes with further structure required (cyclic, optical orthogonal)."
+  ],
+  "msc": [
+    "94B25",
+    "94B65"
+  ],
+  "xrefs": [
+    {
+      "db": "table",
+      "id": "brouwer-andw",
+      "url": "https://aeb.win.tue.nl/codes/Andw.html",
+      "match": "exact",
+      "note": "Brouwer's table of bounds for binary constant weight codes."
+    },
+    {
+      "db": "table",
+      "id": "agrell-cw",
+      "url": "https://codes.se/bounds/cw.html",
+      "match": "exact",
+      "note": "Agrell's table of lower and upper bounds for binary constant-weight codes."
+    }
+  ],
+  "id_examples": [
+    {
+      "params": {
+        "n": 28,
+        "d": 10,
+        "w": 12
+      },
+      "id": "binary-constant-weight-code-n28-d10-w12"
+    },
+    {
+      "params": {
+        "n": 28,
+        "d": 10,
+        "w": 16
+      },
+      "id": "binary-constant-weight-code-n28-d10-w12",
+      "note": "w and n - w name the same quantity."
+    },
+    {
+      "params": {
+        "n": 28,
+        "d": 9,
+        "w": 16
+      },
+      "id": "binary-constant-weight-code-n28-d10-w12",
+      "note": "An odd d rounds up."
+    },
+    {
+      "params": {
+        "n": 29,
+        "d": 5,
+        "w": 5
+      },
+      "id": "binary-constant-weight-code-n29-d6-w5"
+    }
+  ]
+}

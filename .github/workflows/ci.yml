@@ -65,6 +65,17 @@ jobs:
       - name: Validate papers, SHA-256 pins, verifier self-tests, and privacy rules
         run: python3 scripts/validate.py --verifiers
 
+      - name: Check problem identity (ids computed from family and params, duplicates, aliases)
+        run: python3 scripts/problem_id.py check
+
+      - name: Check that no problem id or alias was retired
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          python3 scripts/problem_id.py check --base-rev "$BASE_SHA"
+
       - name: Verify static site builds cleanly
         run: python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
 

@@ -1,0 +1,77 @@
+{
+  "family": "hales-jewett",
+  "version": 1,
+  "title": "Hales-Jewett numbers HJ(t, r)",
+  "quantity": {
+    "symbol": "HJ(t, r)",
+    "definition": "HJ(t, r) is the least n such that every colouring of the cube [t]^n with r colours contains a monochromatic combinatorial line.",
+    "conventions": [
+      "t is the alphabet size (the length of a line) and r the number of colours, in that order."
+    ]
+  },
+  "params": [
+    {
+      "name": "t",
+      "id_key": "t",
+      "type": "int",
+      "min": 2,
+      "description": "alphabet size, which is the length of a combinatorial line"
+    },
+    {
+      "name": "r",
+      "id_key": "r",
+      "type": "int",
+      "min": 2,
+      "description": "number of colours"
+    }
+  ],
+  "tracks": {
+    "lower": {
+      "statement": "HJ(t, r) >= p + 1",
+      "certificate": {
+        "kind": "proof-certificate",
+        "trust": "theorem",
+        "description": "A generalised Rabung certificate (p, g, S): p prime with r dividing p - 1, g a primitive root mod p, S a t-subset of F_p. The verifier checks the hypotheses of the cited theorem; it does not build or check a colouring of [t]^p.",
+        "relies_on": [
+          {
+            "kind": "arxiv",
+            "ref": "2611.22205v1",
+            "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
+            "locator": "Theorem 2 and Proposition 3"
+          }
+        ]
+      }
+    },
+    "upper": {
+      "statement": "HJ(t, r) <= n",
+      "certificate": {
+        "kind": "none",
+        "description": "No certificate format is accepted. Upper bounds are cited, not scored."
+      }
+    }
+  },
+  "not_this_family": [
+    "The quantity kappa_ow(t, r) bounded by the same certificates (>= p - 1) is a different quantity.",
+    "Van der Waerden numbers W(r, t). They are related to HJ(t, r) by known implications, recorded as relations, not as the same problem."
+  ],
+  "msc": [
+    "05D10"
+  ],
+  "id_examples": [
+    {
+      "params": {
+        "t": 8,
+        "r": 3
+      },
+      "id": "hales-jewett-t8-r3"
+    },
+    {
+      "params": {
+        "t": 3,
+        "r": 8
+      },
+      "id": "hales-jewett-t3-r8",
+      "note": "HJ(t, r) is not symmetric, so the two orders are different problems and nothing is sorted."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "upper-lower-matmul-rank-n5-f2",
+  "family": "upper-lower-matmul-rank",
+  "family_version": 1,
+  "params": {
+    "n": 5,
+    "ring": "f2"
+  },
+  "title": "Rank over F2 of 5 x 5 upper-triangular times lower-triangular matrix multiplication",
+  "aliases": [
+    "2511-10786-structured-matmul"
+  ],
+  "tracks": {
+    "lower": {
+      "scoring": "literature-only"
+    },
+    "upper": {
+      "scoring": "scored",
+      "legacy": {
+        "benchmark": "2511-10786-structured-matmul",
+        "metric_args": [],
+        "scored_there": true,
+        "witness_note": "The old verifier accepts a witness over F2 or over Z and keeps one number for both. A witness with ring Z bounds the integer problem, and this one only through the mod 2 reduction."
+      }
+    }
+  },
+  "provenance": {
+    "baselines": [
+      {
+        "track": "upper",
+        "value": 47,
+        "source": {
+          "kind": "arxiv",
+          "ref": "2511.10786",
+          "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search"
+        },
+        "note": "The old benchmark's label says Table 9; an earlier audit of the paper found the value in Table 3.",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "The old id pointed at a benchmark that mixed two rings. It becomes an alias of the F2 problem because every witness the old verifier accepts gives an F2 decomposition of the same or smaller size."
+  ]
+}

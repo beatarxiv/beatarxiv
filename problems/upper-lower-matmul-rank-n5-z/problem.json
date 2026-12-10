@@ -1,0 +1,61 @@
+{
+  "id": "upper-lower-matmul-rank-n5-z",
+  "family": "upper-lower-matmul-rank",
+  "family_version": 1,
+  "params": {
+    "n": 5,
+    "ring": "z"
+  },
+  "title": "Rank over Z of 5 x 5 upper-triangular times lower-triangular matrix multiplication",
+  "tracks": {
+    "lower": {
+      "scoring": "literature-only"
+    },
+    "upper": {
+      "scoring": "checkable",
+      "legacy": {
+        "benchmark": "2511-10786-structured-matmul",
+        "metric_args": [],
+        "scored_there": false,
+        "witness_note": "Only witnesses that declare ring Z count for this problem."
+      }
+    }
+  },
+  "provenance": {
+    "baselines": [
+      {
+        "track": "upper",
+        "value": 47,
+        "source": {
+          "kind": "arxiv",
+          "ref": "2511.10786",
+          "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search"
+        },
+        "note": "The old benchmark's label says Table 9; an earlier audit of the paper found the value in Table 3.",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  },
+  "relations": [
+    {
+      "type": "implies_bound_on",
+      "from_track": "upper",
+      "target": "upper-lower-matmul-rank-n5-f2#upper",
+      "carries_bound": false,
+      "source": {
+        "kind": "argument",
+        "ref": "Reducing every coefficient mod 2 is a ring homomorphism from Z to F2. It sends an exact integer decomposition with m terms to an exact F2 decomposition with at most m non-zero terms, so R(n; F2) <= R(n; Z)."
+      },
+      "note": "No transfer verifier exists yet, so no number moves along this edge. One would reduce the witness mod 2 and hand it to the F2 verifier.",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    }
+  ]
+}

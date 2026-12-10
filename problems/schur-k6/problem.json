@@ -1,0 +1,96 @@
+{
+  "id": "schur-k6",
+  "family": "schur",
+  "family_version": 1,
+  "params": {
+    "k": 6
+  },
+  "title": "Sixth Schur number S(6)",
+  "aliases": [
+    "2610-31362-schur-s6"
+  ],
+  "tracks": {
+    "lower": {
+      "scoring": "scored",
+      "legacy": {
+        "benchmark": "2610-31362-schur-s6",
+        "metric_args": [],
+        "scored_there": true
+      }
+    },
+    "upper": {
+      "scoring": "literature-only"
+    }
+  },
+  "xrefs": [
+    {
+      "db": "oeis",
+      "id": "A045652",
+      "index": "6",
+      "match": "exact",
+      "observed": {
+        "date": "2026-12-10",
+        "value": "a(6) not listed; data ends 1, 4, 13, 44, 160",
+        "note": "A comment on the entry gives a(6) >= 537 and cites arXiv:2610.31362."
+      },
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "db": "oeis",
+      "id": "A030126",
+      "index": "6",
+      "match": "exact",
+      "value_map": "a(k) = S(k) + 1",
+      "observed": {
+        "date": "2026-12-10",
+        "value": "a(6) not listed; data ends 2, 5, 14, 45, 161",
+        "note": "A comment on the entry gives a(6) >= 538, which is S(6) >= 537 in this family's convention."
+      },
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "provenance": {
+    "baselines": [
+      {
+        "track": "lower",
+        "value": 537,
+        "source": {
+          "kind": "arxiv",
+          "ref": "2610.31362",
+          "title": "A new lower bound for the sixth Schur number: S(6) >= 537"
+        },
+        "source_date": "2026-10-22",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ],
+    "literature": [
+      {
+        "track": "lower",
+        "value": 538,
+        "source": {
+          "kind": "url",
+          "ref": "https://github.com/mysticflounder/schur-538"
+        },
+        "verified_here": false,
+        "note": "The repository's README states a 6-colouring of 1..538 with x = y allowed and a Lean 4 check. The colouring has not been replayed by this repository's verifier.",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  }
+}

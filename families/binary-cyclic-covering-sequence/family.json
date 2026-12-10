@@ -1,0 +1,94 @@
+{
+  "family": "binary-cyclic-covering-sequence",
+  "version": 1,
+  "title": "Binary cyclic covering sequences",
+  "quantity": {
+    "symbol": "L(n, r)",
+    "definition": "L(n, r) is the least length M >= n of a cyclic binary word such that every binary word of length n is within Hamming distance r of at least one of the M windows of length n read cyclically.",
+    "conventions": [
+      "Cyclic: windows wrap around the end of the word. The linear variant is a different quantity.",
+      "Binary alphabet. The same object is called a de Bruijn covering code with q = 2 in some sources."
+    ]
+  },
+  "params": [
+    {
+      "name": "n",
+      "id_key": "n",
+      "type": "int",
+      "min": 1,
+      "description": "window length"
+    },
+    {
+      "name": "r",
+      "id_key": "r",
+      "type": "int",
+      "min": 0,
+      "description": "covering radius"
+    }
+  ],
+  "constraints": [
+    [
+      "r",
+      "<=",
+      "n"
+    ]
+  ],
+  "tracks": {
+    "lower": {
+      "statement": "L(n, r) >= M",
+      "certificate": {
+        "kind": "none",
+        "description": "No certificate format is accepted. Lower bounds are cited, not scored."
+      }
+    },
+    "upper": {
+      "statement": "L(n, r) <= M",
+      "certificate": {
+        "kind": "witness",
+        "trust": "definition",
+        "description": "A binary word of length M. The verifier reads the M cyclic windows and checks that every word of length n is within distance r of one of them."
+      }
+    }
+  },
+  "not_this_family": [
+    "Linear (non-cyclic) covering sequences and covering arrays.",
+    "Covering codes K(n, r) without the sequence structure."
+  ],
+  "msc": [
+    "94B75",
+    "68R15"
+  ],
+  "xrefs": [
+    {
+      "db": "table",
+      "id": "cooper-dbcc",
+      "url": "https://people.math.sc.edu/cooper/dbcc.html",
+      "match": "exact",
+      "note": "Cooper's table of bounds for binary de Bruijn covering codes."
+    }
+  ],
+  "first_stated_in": {
+    "source": {
+      "kind": "arxiv",
+      "ref": "math/0310385",
+      "title": "De Bruijn Cycles for Covering Codes",
+      "locator": "Introduction; Table 1"
+    },
+    "year": 2003,
+    "note": "Earliest source found so far. Chung and Cooper define de Bruijn covering codes with indices taken modulo the length of the string; the binary case is this quantity.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  },
+  "id_examples": [
+    {
+      "params": {
+        "n": 9,
+        "r": 1
+      },
+      "id": "binary-cyclic-covering-sequence-n9-r1"
+    }
+  ]
+}

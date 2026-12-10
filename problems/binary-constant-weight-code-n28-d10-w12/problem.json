@@ -1,0 +1,101 @@
+{
+  "id": "binary-constant-weight-code-n28-d10-w12",
+  "family": "binary-constant-weight-code",
+  "family_version": 1,
+  "params": {
+    "n": 28,
+    "d": 10,
+    "w": 12
+  },
+  "title": "Binary constant-weight code size A(28, 10, 12)",
+  "aliases": [
+    "2610-24025-constant-weight-codes"
+  ],
+  "tracks": {
+    "lower": {
+      "scoring": "scored",
+      "legacy": {
+        "benchmark": "2610-24025-constant-weight-codes",
+        "metric_args": [],
+        "scored_there": true
+      }
+    },
+    "upper": {
+      "scoring": "literature-only"
+    }
+  },
+  "xrefs": [
+    {
+      "db": "table",
+      "id": "agrell-cw",
+      "url": "https://codes.se/bounds/cw.html",
+      "index": "n=28,d=10,w=12",
+      "match": "exact",
+      "observed": {
+        "date": "2026-12-10",
+        "value": "365-1977",
+        "note": "The page's last history line is dated January 5, 2015."
+      },
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "db": "table",
+      "id": "brouwer-andw",
+      "url": "https://aeb.win.tue.nl/codes/Andw.html",
+      "index": "n=28,d=10,w=12",
+      "match": "exact",
+      "track": "lower",
+      "observed": {
+        "date": "2026-12-10",
+        "value": "365",
+        "note": "Read from the name of the code file listed for this cell (a28.10.12.365, dated 2010). The table cell itself could not be read in that session."
+      },
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "provenance": {
+    "literature": [
+      {
+        "track": "lower",
+        "value": 365,
+        "source": {
+          "kind": "url",
+          "ref": "https://codes.se/bounds/cw.html",
+          "locator": "row n = 28, d = 10, w = 12"
+        },
+        "verified_here": false,
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      },
+      {
+        "track": "upper",
+        "value": 1977,
+        "source": {
+          "kind": "url",
+          "ref": "https://codes.se/bounds/cw.html",
+          "locator": "row n = 28, d = 10, w = 12"
+        },
+        "verified_here": false,
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "The old benchmark pins a baseline of 390. No source for 390 was found on 2026-12-10: both tables give 365 and the benchmark's own notes say the cited paper does not state it. No baseline claim is recorded here until a source or a witness turns up."
+  ]
+}

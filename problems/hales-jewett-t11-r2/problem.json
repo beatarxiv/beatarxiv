@@ -1,0 +1,47 @@
+{
+  "id": "hales-jewett-t11-r2",
+  "family": "hales-jewett",
+  "family_version": 1,
+  "params": {
+    "t": 11,
+    "r": 2
+  },
+  "title": "Hales-Jewett number HJ(11, 2)",
+  "tracks": {
+    "lower": {
+      "scoring": "checkable",
+      "legacy": {
+        "benchmark": "2611-22205-hales-jewett",
+        "metric_args": [
+          "--row",
+          "11,2"
+        ],
+        "scored_there": false
+      },
+      "note": "The same verifier checks this row, but the old benchmark keeps no frontier for it."
+    },
+    "upper": {
+      "scoring": "literature-only"
+    }
+  },
+  "provenance": {
+    "baselines": [
+      {
+        "track": "lower",
+        "value": 32174,
+        "source": {
+          "kind": "arxiv",
+          "ref": "2611.22205v1",
+          "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
+          "locator": "Table 1, row (t, r) = (11, 2), p = 32173"
+        },
+        "source_date": "2026-11-17",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  }
+}

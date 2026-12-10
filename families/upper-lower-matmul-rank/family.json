@@ -1,0 +1,72 @@
+{
+  "family": "upper-lower-matmul-rank",
+  "version": 1,
+  "title": "Rank of upper-triangular times lower-triangular matrix multiplication",
+  "quantity": {
+    "symbol": "R(n; K)",
+    "definition": "R(n; K) is the least number of rank-one terms in an exact bilinear decomposition, with coefficients in the ring K, of the map (U, L) -> U L, where U is an n x n upper-triangular and L an n x n lower-triangular matrix.",
+    "conventions": [
+      "The coefficient ring is a parameter. Rank over F2 and rank over Z are different quantities: an integer decomposition reduces mod 2 to one over F2, but not the other way round."
+    ]
+  },
+  "params": [
+    {
+      "name": "n",
+      "id_key": "n",
+      "type": "int",
+      "min": 1,
+      "description": "matrix size"
+    },
+    {
+      "name": "ring",
+      "id_key": "",
+      "type": "enum",
+      "values": [
+        "f2",
+        "z"
+      ],
+      "description": "coefficient ring: f2 is the field with two elements, z the integers"
+    }
+  ],
+  "tracks": {
+    "lower": {
+      "statement": "R(n; K) >= m",
+      "certificate": {
+        "kind": "none",
+        "description": "No certificate format is accepted. Lower bounds are cited, not scored."
+      }
+    },
+    "upper": {
+      "statement": "R(n; K) <= m",
+      "certificate": {
+        "kind": "witness",
+        "trust": "definition",
+        "description": "A list of m rank-one terms. The verifier expands them over the stated ring and compares every coefficient with the tensor of the map."
+      }
+    }
+  },
+  "not_this_family": [
+    "Other structured formats (symmetric, general times transpose, and so on); each has its own tensor and its own family.",
+    "Border rank and rank over the reals or rationals."
+  ],
+  "msc": [
+    "15A69",
+    "68Q25"
+  ],
+  "id_examples": [
+    {
+      "params": {
+        "n": 5,
+        "ring": "f2"
+      },
+      "id": "upper-lower-matmul-rank-n5-f2"
+    },
+    {
+      "params": {
+        "n": 5,
+        "ring": "z"
+      },
+      "id": "upper-lower-matmul-rank-n5-z"
+    }
+  ]
+}

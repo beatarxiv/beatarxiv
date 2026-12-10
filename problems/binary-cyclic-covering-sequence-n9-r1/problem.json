@@ -1,0 +1,131 @@
+{
+  "id": "binary-cyclic-covering-sequence-n9-r1",
+  "family": "binary-cyclic-covering-sequence",
+  "family_version": 1,
+  "params": {
+    "n": 9,
+    "r": 1
+  },
+  "title": "Shortest binary cyclic (9, 1) covering sequence",
+  "aliases": [
+    "2502-08424-covering-sequences"
+  ],
+  "tracks": {
+    "lower": {
+      "scoring": "literature-only"
+    },
+    "upper": {
+      "scoring": "scored",
+      "legacy": {
+        "benchmark": "2502-08424-covering-sequences",
+        "metric_args": [],
+        "scored_there": true
+      }
+    }
+  },
+  "xrefs": [
+    {
+      "db": "table",
+      "id": "cooper-dbcc",
+      "url": "https://people.math.sc.edu/cooper/dbcc.html",
+      "index": "n=9,R=1",
+      "match": "exact",
+      "observed": {
+        "date": "2026-12-10",
+        "value": "62-90",
+        "note": "The page says it was last edited on 9/7/2004 and prints no sequence for the 90."
+      },
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "provenance": {
+    "baselines": [
+      {
+        "track": "upper",
+        "value": 93,
+        "source": {
+          "kind": "arxiv",
+          "ref": "2502.08424v2",
+          "title": "Constructions of Covering Sequences and Arrays",
+          "locator": "Section III and Table I"
+        },
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ],
+    "literature": [
+      {
+        "track": "lower",
+        "value": 57,
+        "source": {
+          "kind": "arxiv",
+          "ref": "math/0310385",
+          "locator": "Table 1, n = 9, R = 1"
+        },
+        "source_date": "2003-10-24",
+        "verified_here": false,
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      },
+      {
+        "track": "upper",
+        "value": 130,
+        "source": {
+          "kind": "arxiv",
+          "ref": "math/0310385",
+          "locator": "Table 1, n = 9, R = 1"
+        },
+        "source_date": "2003-10-24",
+        "verified_here": false,
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      },
+      {
+        "track": "lower",
+        "value": 62,
+        "source": {
+          "kind": "url",
+          "ref": "https://people.math.sc.edu/cooper/dbcc.html",
+          "locator": "row n = 9, R = 1"
+        },
+        "source_date": "2004-09-07",
+        "verified_here": false,
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      },
+      {
+        "track": "upper",
+        "value": 90,
+        "source": {
+          "kind": "url",
+          "ref": "https://people.math.sc.edu/cooper/dbcc.html",
+          "locator": "row n = 9, R = 1"
+        },
+        "source_date": "2004-09-07",
+        "verified_here": true,
+        "note": "The table credits a personal communication and prints no sequence. A 90-bit witness is pinned in the old benchmark and passes its verifier.",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  }
+}

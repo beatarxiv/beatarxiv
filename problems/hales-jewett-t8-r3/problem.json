@@ -1,0 +1,52 @@
+{
+  "id": "hales-jewett-t8-r3",
+  "family": "hales-jewett",
+  "family_version": 1,
+  "params": {
+    "t": 8,
+    "r": 3
+  },
+  "title": "Hales-Jewett number HJ(8, 3)",
+  "aliases": [
+    "2611-22205-hales-jewett"
+  ],
+  "tracks": {
+    "lower": {
+      "scoring": "scored",
+      "legacy": {
+        "benchmark": "2611-22205-hales-jewett",
+        "metric_args": [
+          "--row",
+          "8,3"
+        ],
+        "scored_there": true
+      }
+    },
+    "upper": {
+      "scoring": "literature-only"
+    }
+  },
+  "provenance": {
+    "baselines": [
+      {
+        "track": "lower",
+        "value": 62402,
+        "source": {
+          "kind": "arxiv",
+          "ref": "2611.22205v1",
+          "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
+          "locator": "Table 1, row (t, r) = (8, 3), p = 62401"
+        },
+        "source_date": "2026-11-17",
+        "reported_by": {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "date": "2026-12-10"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "The old benchmark bundles 19 rows of the paper's Table 1 and scores only this one. The old id therefore becomes an alias of this problem; the other rows are problems of their own (see hales-jewett-t11-r2)."
+  ]
+}

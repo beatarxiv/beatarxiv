@@ -1,0 +1,72 @@
+{
+  "family": "schur",
+  "version": 1,
+  "title": "Schur numbers S(k)",
+  "quantity": {
+    "symbol": "S(k)",
+    "definition": "S(k) is the largest n such that {1, ..., n} can be split into k classes, none of which contains x, y, z with x + y = z. Here x = y is allowed, so no class may contain both x and 2x.",
+    "conventions": [
+      "Largest colourable n, not the threshold. Sources that give the least n with no valid colouring report S(k) + 1.",
+      "x = y is allowed in x + y = z. The variant that requires x and y to be distinct is the weak Schur number, a different quantity."
+    ]
+  },
+  "params": [
+    {
+      "name": "k",
+      "id_key": "k",
+      "type": "int",
+      "min": 1,
+      "description": "number of colour classes"
+    }
+  ],
+  "tracks": {
+    "lower": {
+      "statement": "S(k) >= n",
+      "certificate": {
+        "kind": "witness",
+        "trust": "definition",
+        "description": "A colouring of {1, ..., n} with k colours. The verifier checks that the classes partition {1, ..., n} and that each is sum-free with x = y allowed."
+      }
+    },
+    "upper": {
+      "statement": "S(k) <= n",
+      "certificate": {
+        "kind": "none",
+        "description": "No certificate format is accepted. Upper bounds come from exhaustive search and are cited, not scored."
+      }
+    }
+  },
+  "not_this_family": [
+    "Weak Schur numbers WS(k), where x and y must be distinct.",
+    "Generalised Schur numbers for equations other than x + y = z."
+  ],
+  "msc": [
+    "05D10",
+    "11B75"
+  ],
+  "xrefs": [
+    {
+      "db": "oeis",
+      "id": "A045652",
+      "match": "exact",
+      "index_param": "k",
+      "note": "Titled Schur's numbers (version 2): the largest n with a sum-free k-colouring of 1..n. Same convention as this family."
+    },
+    {
+      "db": "oeis",
+      "id": "A030126",
+      "match": "exact",
+      "index_param": "k",
+      "value_map": "a(k) = S(k) + 1",
+      "note": "Titled Schur's numbers (version 1): the least n that forces a monochromatic x + y = z. One more than this family's value."
+    }
+  ],
+  "id_examples": [
+    {
+      "params": {
+        "k": 6
+      },
+      "id": "schur-k6"
+    }
+  ]
+}

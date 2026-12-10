@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://beatarxiv.org/schemas/family.schema.json",
+  "title": "BeatArXiv problem family (RFC 0002 prototype)",
+  "description": "A family defines a quantity, its parameters, how equal parameter sets are normalized, and which certificate each bound direction accepts. Problem ids are computed from a family and normalized parameters by scripts/problem_id.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "family",
+    "version",
+    "title",
+    "quantity",
+    "params",
+    "tracks"
+  ],
+  "properties": {
+    "family": {
+      "description": "Family name; equals the folder families/<family>/.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "version": {
+      "description": "Starts at 1. Any change that alters which witnesses are accepted, or the value read from one, is a new version and gives new ids.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "changes": {
+      "description": "For version 2 and later: what changed in meaning from the version before.",
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 600
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "definition"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "conventions": {
+          "description": "Choices that other sources make differently (off-by-one indexing, cyclic or linear, x = y allowed).",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "params": {
+      "description": "Ordered parameters. The order fixes the id: <family>[-v<N>]-<id_key><value>-...",
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "id_key",
+          "type",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+          },
+          "id_key": {
+            "description": "Prefix of this parameter's token in the id. May be empty for an enum.",
+            "type": "string",
+            "pattern": "^[a-z]{0,8}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "int",
+              "enum"
+            ]
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]{1,16}$"
+            }
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "constraints": {
+      "description": "Each item is [left, comparator, right]; operands are integer parameter names or integers.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        }
+      }
+    },
+    "normalize": {
+      "description": "Steps applied in order to reach the normal form. A step may only identify parameter sets whose quantities are equal by a short argument given in reason.",
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "reason"
+        ],
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "round_up_to_even",
+              "min_with_complement",
+              "sort_group"
+            ]
+          },
+          "param": {
+            "type": "string"
+          },
+          "of": {
+            "type": "string"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    "tracks": {
+      "description": "One track per bound direction on the quantity: lower (value >= x) and upper (value <= x).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/track"
+        },
+        "upper": {
+          "$ref": "#/$defs/track"
+        }
+      }
+    },
+    "not_this_family": {
+      "description": "Nearby quantities that are different problems.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 400
+      }
+    },
+    "msc": {
+      "description": "MSC2020 subject codes. Classification only; never part of an id.",
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{2}(-(XX|[0-9]{2})|[A-Z](xx|[0-9]{2}))$"
+      }
+    },
+    "xrefs": {
+      "description": "Outside registries that index the whole family. With index_param, a member problem's index in that registry is the value of that parameter.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "db",
+          "id",
+          "match"
+        ],
+        "properties": {
+          "db": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,31}$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://\\S+$"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "related"
+            ]
+          },
+          "index_param": {
+            "type": "string"
+          },
+          "value_map": {
+            "description": "How the registry's value relates to the quantity when it is not equal, for example a(k) = S(k) + 1.",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "first_stated_in": {
+      "$ref": "#/$defs/first_stated_in"
+    },
+    "id_examples": {
+      "description": "Parameter sets and the id each must give. Checked by scripts/problem_id.py, so the normalization cannot drift unnoticed.",
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "params",
+          "id"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "certificate"
+      ],
+      "properties": {
+        "statement": {
+          "description": "What an accepted certificate with value x establishes.",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "certificate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "description"
+          ],
+          "properties": {
+            "kind": {
+              "description": "witness: the object itself. proof-certificate: data whose check establishes the bound through a theorem. none: no accepted certificate, so the track is literature only.",
+              "type": "string",
+              "enum": [
+                "witness",
+                "proof-certificate",
+                "none"
+              ]
+            },
+            "trust": {
+              "description": "definition: the verifier checks the definition of the quantity directly. theorem: the verifier checks the hypotheses of a cited theorem, so the bound is only as sound as that theorem.",
+              "type": "string",
+              "enum": [
+                "definition",
+                "theorem"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 600
+            },
+            "relies_on": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "description": "Where a claim comes from. kind=arxiv: ref is an arXiv id; doi: a DOI; url: an https URL; argument: a short self-contained argument a reader can check.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "arxiv",
+            "doi",
+            "url",
+            "argument"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "locator": {
+          "description": "Theorem, table, row or page inside the source.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "reporter": {
+      "description": "Who entered this claim and when. Same shape as reported_by in paper.schema.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributor",
+        "handle",
+        "date"
+      ],
+      "properties": {
+        "contributor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "first_stated_in": {
+      "description": "Earliest source found that poses the problem. A dated claim that can be revised; never part of the id. Absent means unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "reported_by"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1600,
+          "maximum": 2100
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "reported_by": {
+          "$ref": "#/$defs/reporter"
+        }
+      }
+    }
+  }
+}

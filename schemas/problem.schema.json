@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://beatarxiv.org/schemas/problem.schema.json",
+  "title": "BeatArXiv problem entry (RFC 0002 prototype)",
+  "description": "One problem: a family, a family version and normalized parameters. The id is computed from those three by scripts/problem_id.py and must equal the folder name problems/<id>/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "family",
+    "family_version",
+    "params",
+    "title",
+    "tracks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "family_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "params": {
+      "description": "In normal form, exactly the family's parameters.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    },
+    "aliases": {
+      "description": "Former ids. Never removed and never pointed at a different problem.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/track"
+        },
+        "upper": {
+          "$ref": "#/$defs/track"
+        }
+      }
+    },
+    "xrefs": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/xref"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "first_stated_in": {
+          "$ref": "#/$defs/first_stated_in"
+        },
+        "baselines": {
+          "description": "Where each pinned baseline comes from.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/bound_claim"
+          }
+        },
+        "literature": {
+          "description": "Bounds reported in the literature, checked here or not.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/bound_claim"
+          }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 600
+      }
+    }
+  },
+  "$defs": {
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scoring"
+      ],
+      "properties": {
+        "scoring": {
+          "description": "scored: the board keeps a verified frontier for this track. checkable: a verifier accepts certificates but no frontier is kept yet. literature-only: no accepted certificate; values are cited, never scored.",
+          "type": "string",
+          "enum": [
+            "scored",
+            "checkable",
+            "literature-only"
+          ]
+        },
+        "legacy": {
+          "description": "Prototype bridge to the existing benchmark whose verify.py checks this track. The frontier numbers stay in that benchmark's paper.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "benchmark",
+            "scored_there"
+          ],
+          "properties": {
+            "benchmark": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+            },
+            "metric_args": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "scored_there": {
+              "description": "True if this track is the single metric that benchmark scores.",
+              "type": "boolean"
+            },
+            "witness_note": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 400
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        }
+      }
+    },
+    "xref": {
+      "description": "The same object, or a related one, in an outside registry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "db",
+        "id",
+        "match",
+        "reported_by"
+      ],
+      "properties": {
+        "db": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,31}$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://\\S+$"
+        },
+        "index": {
+          "description": "Position inside the registry entry: a sequence index, or a table cell.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "match": {
+          "description": "exact: the entry at this index determines this problem's quantity (through value_map if given). related: anything weaker.",
+          "type": "string",
+          "enum": [
+            "exact",
+            "related"
+          ]
+        },
+        "value_map": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "track": {
+          "type": "string",
+          "enum": [
+            "lower",
+            "upper"
+          ]
+        },
+        "observed": {
+          "description": "What the source showed on the day it was read. Required for sources that change.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "value"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "note": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 400
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "reported_by": {
+          "$ref": "#/$defs/reporter"
+        }
+      }
+    },
+    "relation": {
+      "description": "A typed, sourced edge to another problem. Store one direction; inverses are derived.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "target",
+        "source",
+        "reported_by"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "special_case_of",
+            "equivalent_to",
+            "implies_bound_on"
+          ]
+        },
+        "target": {
+          "description": "<id>, or <id>#<track> for implies_bound_on.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{2,63}(#(lower|upper))?$"
+        },
+        "from_track": {
+          "type": "string",
+          "enum": [
+            "lower",
+            "upper"
+          ]
+        },
+        "carries_bound": {
+          "description": "True only when transfer names a verifier that turns a certificate here into one the target's verifier accepts. Otherwise the edge is a pointer and no number moves along it.",
+          "type": "boolean"
+        },
+        "transfer": {
+          "description": "Repository path of the transfer verifier.",
+          "type": "string",
+          "pattern": "^[a-z0-9][A-Za-z0-9_./-]{2,160}$"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "reported_by": {
+          "$ref": "#/$defs/reporter"
+        }
+      }
+    },
+    "bound_claim": {
+      "description": "A dated claim that a source states a bound on one track. Kept apart from the id and from the scored frontier.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track",
+        "value",
+        "source",
+        "reported_by"
+      ],
+      "properties": {
+        "track": {
+          "type": "string",
+          "enum": [
+            "lower",
+            "upper"
+          ]
+        },
+        "value": {
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "source_date": {
+          "description": "Date the source gives for the bound, when it gives one.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "verified_here": {
+          "description": "True only if a witness for this value has been replayed by this repository's verifier.",
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "reported_by": {
+          "$ref": "#/$defs/reporter"
+        }
+      }
+    },
+    "source": {
+      "description": "Where a claim comes from. kind=arxiv: ref is an arXiv id; doi: a DOI; url: an https URL; argument: a short self-contained argument a reader can check.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "arxiv",
+            "doi",
+            "url",
+            "argument"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "locator": {
+          "description": "Theorem, table, row or page inside the source.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "reporter": {
+      "description": "Who entered this claim and when. Same shape as reported_by in paper.schema.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributor",
+        "handle",
+        "date"
+      ],
+      "properties": {
+        "contributor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "first_stated_in": {
+      "description": "Earliest source found that poses the problem. A dated claim that can be revised; never part of the id. Absent means unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "reported_by"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1600,
+          "maximum": 2100
+        },
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "reported_by": {
+          "$ref": "#/$defs/reporter"
+        }
+      }
+    }
+  },
+  "x-xref-dbs": {
+    "oeis": {
+      "id_pattern": "^A[0-9]{6}$",
+      "live": true
+    },
+    "table": {
+      "id_pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "live": true,
+      "needs_url": true
+    },
+    "erdosproblems": {
+      "id_pattern": "^[1-9][0-9]{0,4}$",
+      "live": true
+    },
+    "computational_frontier": {
+      "id_pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "live": true
+    },
+    "house_of_graphs": {
+      "id_pattern": "^[1-9][0-9]{0,7}$",
+      "live": false
+    },
+    "wikidata": {
+      "id_pattern": "^Q[1-9][0-9]*$",
+      "live": false
+    },
+    "mathworld": {
+      "id_pattern": "^[A-Za-z0-9]{2,80}$",
+      "live": false
+    },
+    "arxiv": {
+      "id_pattern": "^([0-9]{4}\\.[0-9]{4,5}|[a-z-]+(\\.[A-Z]{2})?/[0-9]{7})(v[0-9]+)?$",
+      "live": false
+    },
+    "doi": {
+      "id_pattern": "^10\\.[0-9]{4,9}/\\S+$",
+      "live": false
+    }
+  }
+}
