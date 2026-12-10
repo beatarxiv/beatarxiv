@@ -447,7 +447,16 @@ def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[s
 
     seen_xref: dict[tuple[str, str], str] = {}
     for folder, data in papers.items():
+        prob = data.get("problem")
+        fam = families.get(prob.get("family")) if isinstance(prob, dict) else None
+        fam_xrefs = (fam.get("xrefs") or {}) if fam else {}
         for key, value in (data.get("xrefs") or {}).items():
+            if fam_xrefs.get(key) == value:
+                errors.append(
+                    f"{folder}: xrefs.{key}={value!r} already names the whole family "
+                    f"(families/{fam['family']}.json); a benchmark xref must name this one instance"
+                )
+                continue
             other = seen_xref.setdefault((key, value), folder)
             if other != folder:
                 errors.append(f"{folder}: xrefs.{key}={value!r} already names {other}; one outside id, one benchmark")
