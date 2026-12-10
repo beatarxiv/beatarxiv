@@ -1,4 +1,4 @@
-"""Test suite for queelius/beatarxiv."""
+"""Test suite for beatarxiv/beatarxiv."""
 
 from __future__ import annotations
 

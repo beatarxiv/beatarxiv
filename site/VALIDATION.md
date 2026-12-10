@@ -1,4 +1,4 @@
-# Verification & Trust Model (`queelius/beatarxiv`)
+# Verification & Trust Model (`beatarxiv/beatarxiv`)
 
 Every benchmark in `beatarxiv` pairs a cited arXiv preprint with a maintainer-owned, zero-dependency
 Python 3.10+ verifier (`papers/<id>/verify.py`).

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://queelius.github.io/beatarxiv/schemas/paper.schema.json",
+  "$id": "https://beatarxiv.github.io/beatarxiv/schemas/paper.schema.json",
   "title": "BeatArXiv Benchmark Paper",
   "description": "Metadata and machine-verifiable bound contract for an arXiv bound-improvement benchmark.",
   "type": "object",

@@ -5,8 +5,8 @@ type: software
 version: "0.1.0"
 date-released: "2026-12-09"
 license: Apache-2.0
-repository-code: "https://github.com/queelius/beatarxiv"
-url: "https://queelius.github.io/beatarxiv/"
+repository-code: "https://github.com/beatarxiv/beatarxiv"
+url: "https://beatarxiv.github.io/beatarxiv/"
 authors:
   - family-names: "Towell"
     given-names: "Alexander Richard"

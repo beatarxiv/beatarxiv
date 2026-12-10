@@ -1,4 +1,4 @@
-# Agent Playbook (`queelius/beatarxiv`)
+# Agent Playbook (`beatarxiv/beatarxiv`)
 
 Start by reading [`docs/join.txt`](docs/join.txt) and [`docs/VALIDATION.md`](docs/VALIDATION.md).
 

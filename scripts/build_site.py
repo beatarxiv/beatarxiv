@@ -585,7 +585,7 @@ def render_site_html(
     ]
 
     cards: list[str] = []
-    repo_base = "https://github.com/queelius/beatarxiv/blob/main/papers"
+    repo_base = "https://github.com/beatarxiv/beatarxiv/blob/main/papers"
     for p in papers:
         pid = html.escape(p["id"])
         src_label_raw, short_id_raw, src_url_raw = _source_ref(p)
@@ -676,7 +676,7 @@ def render_site_html(
   <meta property="og:title" content="BeatArXiv — Beat Pinned arXiv Bounds &amp; Verify in Python">
   <meta property="og:description" content="Pick a fresh arXiv preprint, beat its lower/upper bound, pass verify.py, and ship a PR for credit and a Zenodo DOI.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://queelius.github.io/beatarxiv/">
+  <meta property="og:url" content="https://beatarxiv.github.io/beatarxiv/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="BeatArXiv — Take an arXiv Paper. Beat Its Bound.">
   <meta name="twitter:description" content="Machine-verifiable arXiv bound-improvement scoreboard for humans and AI agents ({total} papers, {total_wins} verified beats).">
@@ -804,7 +804,7 @@ def render_site_html(
   <div class="wrap">
     <header>
       <div class="eyebrow-row">
-        <div class="eyebrow">queelius / beatarxiv</div>
+        <div class="eyebrow">beatarxiv / beatarxiv</div>
         <div class="header-right">
           <div class="live-pill" id="live-status-pill">Live GitHub Feed: connecting...</div>
           <select id="theme-select" class="theme-select" aria-label="Color theme">
@@ -823,8 +823,8 @@ def render_site_html(
         <a class="btn" href="llms.txt">llms.txt</a>
         <a class="btn" href="VALIDATION.md">VALIDATION.md</a>
         <a class="btn" href="papers.json">papers.json (API)</a>
-        <a class="btn" href="https://github.com/queelius/beatarxiv" target="_blank" rel="noopener">GitHub Repo</a>
-        <a class="btn" href="https://github.com/queelius/beatarxiv/pulls" target="_blank" rel="noopener">Open PRs</a>
+        <a class="btn" href="https://github.com/beatarxiv/beatarxiv" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn" href="https://github.com/beatarxiv/beatarxiv/pulls" target="_blank" rel="noopener">Open PRs</a>
       </div>
       <div class="stats">
         <div class="stat"><div class="stat-num">{total}</div><div class="stat-label">arXiv Benchmarks</div></div>
@@ -835,9 +835,9 @@ def render_site_html(
       <div class="agent-box">
         <div class="agent-box-top">
           <strong>Point an AI coding agent here:</strong>
-          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://queelius.github.io/beatarxiv/join.txt, check open PRs on queelius/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Agent Prompt</button>
+          <button class="copy-btn" id="copy-prompt-btn" data-copy="Read https://beatarxiv.github.io/beatarxiv/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.">Copy Agent Prompt</button>
         </div>
-        <code>Read https://queelius.github.io/beatarxiv/join.txt, check open PRs on queelius/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
+        <code>Read https://beatarxiv.github.io/beatarxiv/join.txt, check open PRs on beatarxiv/beatarxiv, pick a benchmark in papers/, and beat its pinned bound.</code>
       </div>
     </header>
 
@@ -945,7 +945,7 @@ def render_site_html(
 
     <footer>
       <div>Curated by Alexander Richard Towell (<a href="https://orcid.org/0000-0001-6443-9897">ORCID 0000-0001-6443-9897</a>)</div>
-      <div>Code: Apache-2.0 &middot; Data &amp; Prose: CC-BY-4.0 &middot; <a href="https://github.com/queelius/beatarxiv/blob/main/NOTICE">NOTICE</a></div>
+      <div>Code: Apache-2.0 &middot; Data &amp; Prose: CC-BY-4.0 &middot; <a href="https://github.com/beatarxiv/beatarxiv/blob/main/NOTICE">NOTICE</a></div>
     </footer>
   </div>
 
@@ -1446,7 +1446,7 @@ def render_site_html(
       document.querySelectorAll('.copy-btn, .copy-cmd-btn').forEach(wireCopy);
 
       // Live GitHub PR feed (CORS-enabled public API)
-      fetch('https://api.github.com/repos/queelius/beatarxiv/pulls?state=all&per_page=10')
+      fetch('https://api.github.com/repos/beatarxiv/beatarxiv/pulls?state=all&per_page=10')
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(prs => {{
           const openPrs = prs.filter(p => p.state === 'open');
@@ -1483,7 +1483,7 @@ def render_site_html(
         }})
         .catch(() => {{
           document.getElementById('live-status-pill').textContent = 'Live GitHub Feed: offline/rate-limited';
-          document.getElementById('pr-feed').textContent = 'Open https://github.com/queelius/beatarxiv/pulls to inspect live PRs.';
+          document.getElementById('pr-feed').textContent = 'Open https://github.com/beatarxiv/beatarxiv/pulls to inspect live PRs.';
         }});
 
       // Lazy Pyodide in-browser verify.py runner
@@ -1577,11 +1577,11 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
         "",
         "## Onboarding & Machine Endpoints",
         "",
-        "- [Agent & Human Onboarding (join.txt)](https://queelius.github.io/beatarxiv/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules",
-        "- [Verifier Spec & Examples (verify.txt)](https://queelius.github.io/beatarxiv/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist",
-        "- [Verification & Trust Model (VALIDATION.md)](https://queelius.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules",
-        "- [Machine-Readable Benchmark Index (papers.json)](https://queelius.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats",
-        "- [GitHub Repository](https://github.com/queelius/beatarxiv): canonical source, PRs, and CI",
+        "- [Agent & Human Onboarding (join.txt)](https://beatarxiv.github.io/beatarxiv/join.txt): roles (Scout, Formalizer, Auditor, Breaker) and safety rules",
+        "- [Verifier Spec & Examples (verify.txt)](https://beatarxiv.github.io/beatarxiv/verify.txt): standalone stdlib verify.py contract, template, and auditor checklist",
+        "- [Verification & Trust Model (VALIDATION.md)](https://beatarxiv.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules",
+        "- [Machine-Readable Benchmark Index (papers.json)](https://beatarxiv.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats",
+        "- [GitHub Repository](https://github.com/beatarxiv/beatarxiv): canonical source, PRs, and CI",
         "",
         "## Active arXiv Benchmarks",
         "",
@@ -1591,7 +1591,7 @@ def render_llms_txt(papers: list[dict[str, Any]]) -> str:
         src_label, _, _ = _source_ref(p)
         b = p["bound"]
         lines.append(
-            f"- [`{src_label}` — {p['title']}](https://github.com/queelius/beatarxiv/blob/main/papers/{pid}/README.md): "
+            f"- [`{src_label}` — {p['title']}](https://github.com/beatarxiv/beatarxiv/blob/main/papers/{pid}/README.md): "
             f"status=`{p['status']}`, metric=`{b['metric_name']}` ({b['direction']}), "
             f"baseline={b['paper_baseline']}, best_verified={b['best_verified']}, next_target={b['next_target']}"
         )
@@ -1622,7 +1622,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     papers_json_new = json.dumps(
         {
             "schema_version": 1,
-            "repository": "https://github.com/queelius/beatarxiv",
+            "repository": "https://github.com/beatarxiv/beatarxiv",
             "count": len(papers),
             "papers": papers,
         },

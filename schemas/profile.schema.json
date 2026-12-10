@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://queelius.github.io/beatarxiv/schemas/profile.schema.json",
+  "$id": "https://beatarxiv.github.io/beatarxiv/schemas/profile.schema.json",
   "title": "BeatArXiv Contributor Profile",
   "description": "Strict allowlisted identity links for a BeatArXiv contributor (no freeform bio to prevent spam and prompt injection).",
   "type": "object",
