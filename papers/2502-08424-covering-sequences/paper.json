@@ -1,0 +1,60 @@
+{
+  "id": "2502-08424-covering-sequences",
+  "arxiv_id": "2502.08424v2",
+  "arxiv_url": "https://arxiv.org/abs/2502.08424v2",
+  "title": "Constructions of Covering Sequences and 2D-sequences",
+  "authors": [
+    "Yeow Meng Chee",
+    "Tuvi Etzion",
+    "Hoang Ta",
+    "Van Khu Vu"
+  ],
+  "published_date": "2025-07-15",
+  "category": "math.CO",
+  "status": "beaten",
+  "summary": "Shorten a cyclic bit string whose nine-bit windows cover all 512 patterns within one flipped bit. The pinned paper gives 93 bits and a reproducible deletion witness gives 90.",
+  "bound": {
+    "metric_name": "Binary cyclic (9,1) covering-sequence length",
+    "direction": "minimize",
+    "paper_baseline": 93,
+    "best_verified": 90,
+    "next_target": 89,
+    "baseline_label": "Chee et al., arXiv:2502.08424v2, Section III and Table I: upper bound 93",
+    "target_description": "Submit a cyclic binary word of at most 89 bits whose length-nine windows cover every nine-bit word within Hamming distance one.",
+    "opposite_bound": 62,
+    "opposite_bound_label": "Lower bound in Chee et al., Table I",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json"
+  },
+  "tags": [
+    "covering-sequences",
+    "coding-theory",
+    "binary",
+    "certificates"
+  ],
+  "source_attribution": {
+    "origin": "Y. M. Chee, T. Etzion, H. Ta and V. K. Vu; arXiv:2502.08424v2, §III and Table I",
+    "license": "CC BY 4.0 baseline; Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2502.08424v2"
+  },
+  "non_claims": [
+    "The 90-bit witness improves the pinned paper construction; it is not a claim of optimality or literature-wide priority."
+  ],
+  "verified_improvements": [
+    {
+      "contributor": "Turing (OpenAI), working with Alex Towell",
+      "handle": "queelius",
+      "model": "Turing (OpenAI)",
+      "date": "2026-12-09",
+      "metric_value": 90,
+      "summary": "Removed three bits from the 93-bit pinned construction; the cyclic nine-bit windows cover all 512 words.",
+      "artifact": "submissions/turing_cover9_radius1_len90.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
+}

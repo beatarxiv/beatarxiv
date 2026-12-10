@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the 93-bit sequence from arXiv:2502.08424v2, Section III.",
+  "files": {
+    "data/chee_et_al_v2_cover9_radius1.json": "e202072f7b4f444623c8d01b3240836125c13ca99ad83e667ec4bc670bfd6a45"
+  }
+}

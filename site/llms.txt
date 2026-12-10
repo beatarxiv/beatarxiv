@@ -12,6 +12,7 @@
 
 ## Active arXiv Benchmarks
 
+- [`arXiv:2502.08424v2` — Constructions of Covering Sequences and 2D-sequences](https://github.com/queelius/beatarxiv/blob/main/papers/2502-08424-covering-sequences/README.md): status=`beaten`, metric=`Binary cyclic (9,1) covering-sequence length` (minimize), baseline=93, best_verified=90, next_target=89
 - [`arXiv:2611.22205` — More lower bounds for Hales-Jewett and van der Waerden numbers](https://github.com/queelius/beatarxiv/blob/main/papers/2611-22205-hales-jewett/README.md): status=`beaten`, metric=`HJ(8, 3) lower bound` (maximize), baseline=62402, best_verified=73328, next_target=73330
 - [`arXiv:2511.10786` — Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search](https://github.com/queelius/beatarxiv/blob/main/papers/2511-10786-structured-matmul/README.md): status=`open`, metric=`5x5 ul bilinear rank` (minimize), baseline=47, best_verified=47, next_target=46
 - [`arXiv:2610.24025` — New lower bounds for binary constant-weight codes from prescribed-automorphism search](https://github.com/queelius/beatarxiv/blob/main/papers/2610-24025-constant-weight-codes/README.md): status=`open`, metric=`A(28, 10, 12) code size` (maximize), baseline=390, best_verified=390, next_target=391

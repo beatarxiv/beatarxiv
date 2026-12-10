@@ -21,6 +21,7 @@
 
 | Paper | arXiv | Cat | Status | Paper Baseline | Best Verified | Next Target |
 |---|---|---|---|---:|---:|---:|
+| [`2502-08424-covering-sequences`](papers/2502-08424-covering-sequences/README.md) | [`2502.08424v2`](https://arxiv.org/abs/2502.08424v2) | `math.CO` | `beaten` | 93 | **90** | 89 |
 | [`2611-22205-hales-jewett`](papers/2611-22205-hales-jewett/README.md) | [`2611.22205`](https://arxiv.org/abs/2611.22205) | `math.CO` | `beaten` | 62402 | **73328** | 73330 |
 | [`2511-10786-structured-matmul`](papers/2511-10786-structured-matmul/README.md) | [`2511.10786`](https://arxiv.org/abs/2511.10786) | `cs.SC` | `open` | 47 | **47** | 46 |
 | [`2610-24025-constant-weight-codes`](papers/2610-24025-constant-weight-codes/README.md) | [`2610.24025`](https://arxiv.org/abs/2610.24025) | `cs.IT` | `open` | 390 | **390** | 391 |
