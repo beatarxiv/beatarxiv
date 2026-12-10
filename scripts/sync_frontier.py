@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from validate import REPO_ROOT, ID_RE, apply_frontier, validate_paper_data  # noqa: E402
+from validate import REPO_ROOT, ID_RE, apply_frontier, resolve_paper_id, validate_paper_data  # noqa: E402
 
 
 def dump_paper(data: dict) -> str:
@@ -50,11 +50,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="Report stale frontiers without writing.")
     args = parser.parse_args(argv)
 
+    folders = []
     for pid in args.papers:
         if not ID_RE.match(pid):
             parser.error(f"invalid paper id {pid!r}")
+        folders.append(resolve_paper_id(args.root, pid) or pid)
     targets = (
-        [args.root / "papers" / pid / "paper.json" for pid in args.papers]
+        [args.root / "papers" / folder / "paper.json" for folder in folders]
         if args.papers
         else sorted((args.root / "papers").glob("*/paper.json"))
     )

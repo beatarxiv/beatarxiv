@@ -1,0 +1,68 @@
+{
+  "id": "zarankiewicz-m13-n19-s3-t3",
+  "problem": {
+    "family": "zarankiewicz",
+    "params": {
+      "m": 13,
+      "n": 19,
+      "s": 3,
+      "t": 3
+    }
+  },
+  "arxiv_id": "2608.26603",
+  "arxiv_url": "https://arxiv.org/abs/2608.26603",
+  "title": "Five improved lower bounds for Zarankiewicz numbers z(m,n;3,3)",
+  "authors": [
+    "Abhishek Saurabh"
+  ],
+  "published_date": "2026-08-27",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Beat the explicit 13-by-19 K_{3,3}-free binary matrix with 118 ones from arXiv:2608.26603 by exhibiting a verified 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 119 ones.",
+  "bound": {
+    "metric_name": "z(13, 19; 3, 3) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 118,
+    "best_verified": 118,
+    "next_target": 119,
+    "baseline_label": "arXiv:2608.26603: z(13, 19; 3, 3) >= 118",
+    "target_description": "Exhibit an explicit 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 119 ones accepted by verify.py.",
+    "opposite_bound": 125,
+    "opposite_bound_label": "arXiv:2605.01120 upper bound: z(13, 19; 3, 3) <= 125"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"m\": 13, \"n\": 19, \"s\": 3, \"t\": 3, \"matrix\": [[0|1, ...], ...]} with 13 rows of length 19 containing no 3-by-3 all-ones submatrix. metric_value is the number of 1-entries.",
+    "witness_example": "data/saurabh_2026_z_13_19_118.json"
+  },
+  "non_claims": [
+    "Only the (13, 19; 3, 3) cell from arXiv:2608.26603 is tracked here; the other cells in that note are separate parameter instances.",
+    "A verified K_{3,3}-free matrix proves a lower bound only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "zarankiewicz",
+    "extremal-graph-theory",
+    "bipartite-graphs",
+    "sat",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "A. Saurabh (arXiv:2608.26603v1, Aug 2026)",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2608.26603"
+  },
+  "verified_improvements": []
+}

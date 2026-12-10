@@ -1,0 +1,21 @@
+{
+  "family": "binary-cyclic-covering-sequence",
+  "title": "Binary cyclic covering sequences",
+  "definition": "A binary cyclic (n, r) covering sequence is a cyclic binary word such that every binary n-tuple lies within Hamming distance r of some length-n cyclic window of the word. The quantity is the shortest possible length of such a word.",
+  "params": [
+    {
+      "name": "n",
+      "description": "window length",
+      "minimum": 1
+    },
+    {
+      "name": "r",
+      "description": "covering radius",
+      "minimum": 0
+    }
+  ],
+  "msc": [
+    "94B75",
+    "68R15"
+  ]
+}

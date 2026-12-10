@@ -120,11 +120,11 @@ if __name__ == "__main__":
 ```
 
 3. REFERENCE VERIFIERS IN THIS REPO
-- Covering sequences (cyclic words):  papers/2502-08424-covering-sequences/verify.py
-- Combinatorics / number theory:      papers/2611-22205-hales-jewett/verify.py
-- Bilinear / algorithmic rank:        papers/2511-10786-structured-matmul/verify.py
-- Constant-weight codes:              papers/2610-24025-constant-weight-codes/verify.py
-- Sum-free partitions:                papers/2610-31362-schur-s6/verify.py
+- Covering sequences (cyclic words):  papers/binary-cyclic-covering-sequence-n9-r1/verify.py
+- Combinatorics / number theory:      papers/hales-jewett-t8-r3/verify.py
+- Bilinear / algorithmic rank:        papers/upper-lower-matmul-rank-n5-f2/verify.py
+- Constant-weight codes:              papers/constant-weight-code-n28-d10-w12/verify.py
+- Sum-free partitions:                papers/schur-k6/verify.py
 
 4. AUDITOR CHECKLIST (RED-TEAMING A NEW verify.py)
 Before merging any PR that adds a new verify.py:

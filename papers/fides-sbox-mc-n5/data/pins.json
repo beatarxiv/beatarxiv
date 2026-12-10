@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 10-AND Boolean circuit for the Fides-80 5-bit S-box from arXiv:2405.20713.",
+  "files": {
+    "data/baseline_and10.json": "b826fd78aec4150784052f82e3774eef0ef1b4476ba7a66d291289703e1fc9e1"
+  }
+}

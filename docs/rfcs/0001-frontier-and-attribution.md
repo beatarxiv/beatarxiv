@@ -5,7 +5,7 @@
 
 ## 1. Problem-First Frontier & Multi-Source Provenance
 
-Every benchmark under `papers/<id>/paper.json` defines a stable problem ID, exact mathematical specification, and an explicit scalar bound in `bound`:
+Every benchmark under `papers/<id>/paper.json` defines a stable problem ID (derived from a family plus parameters; see [RFC 0002](0002-problem-identity.md)), exact mathematical specification, and an explicit scalar bound in `bound`:
 
 - **No arXiv gatekeeper:** `arxiv_id` / `arxiv_url` are optional. Problems may be anchored by `arxiv_id`, `primary_doi` (Zenodo, journal, conference), or `sources` (`arxiv`, `zenodo`, `doi`, `journal`, `preprint`, `oeis`, `other`) alongside `source_attribution`.
 - `direction`: `"maximize"` (lower bounds, code sizes, capacities) or `"minimize"` (upper bounds, algorithm ranks, sequence lengths, circuit depth/size).

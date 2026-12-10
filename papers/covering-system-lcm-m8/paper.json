@@ -1,0 +1,64 @@
+{
+  "id": "covering-system-lcm-m8",
+  "problem": {
+    "family": "covering-system-lcm",
+    "params": {
+      "m": 8
+    }
+  },
+  "arxiv_id": "2611.01282",
+  "arxiv_url": "https://arxiv.org/abs/2611.01282",
+  "title": "Small-LCM Distinct Covering Systems via Segmented Local Search",
+  "authors": [
+    "Jiheng Zhang"
+  ],
+  "published_date": "2026-10-31",
+  "category": "math.NT",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Beat the explicit distinct covering system with minimum modulus 8 and least common multiple 20160 from arXiv:2611.01282 by exhibiting a verified distinct covering system with all moduli >= 8 and strictly smaller LCM (exclusion computations leave only 10080 and 15120 unresolved below 20160).",
+  "bound": {
+    "metric_name": "Minimum LCM (m >= 8)",
+    "direction": "minimize",
+    "paper_baseline": 20160,
+    "best_verified": 20160,
+    "next_target": 20159,
+    "baseline_label": "arXiv:2611.01282: distinct covering system (m >= 8) with LCM = 20160",
+    "target_description": "Exhibit a valid distinct covering system with all moduli >= 8 and LCM < 20160 (e.g., 15120 or 10080) accepted by verify.py."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"min_modulus\": 8, \"congruences\": [[residue, modulus], ...]} with pairwise distinct integer moduli >= 8 and 0 <= residue < modulus covering every integer mod L = lcm(moduli). metric_value is L.",
+    "witness_example": "data/zhang_2026_m8_lcm20160.json"
+  },
+  "non_claims": [
+    "Only minimum modulus m = 8 is tracked here; the m = 9, 10, 11 constructions in arXiv:2611.01282 are separate parameter instances.",
+    "Exclusion of intermediate LCMs below 20160 is reported in arXiv:2611.01282 and not re-proved by verify.py, which only checks constructive witnesses.",
+    "A verified covering system is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "covering-systems",
+    "number-theory",
+    "congruences",
+    "local-search",
+    "sat"
+  ],
+  "source_attribution": {
+    "origin": "J. Zhang (arXiv:2611.01282v1, Oct 2026)",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2611.01282"
+  },
+  "verified_improvements": []
+}

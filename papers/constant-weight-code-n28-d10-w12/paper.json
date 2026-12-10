@@ -1,0 +1,65 @@
+{
+  "id": "constant-weight-code-n28-d10-w12",
+  "problem": {
+    "family": "constant-weight-code",
+    "params": {
+      "n": 28,
+      "d": 10,
+      "w": 12
+    }
+  },
+  "aliases": [
+    "2610-24025-constant-weight-codes"
+  ],
+  "xrefs": {
+    "computational_frontier": "cw-code-a28-10-12"
+  },
+  "arxiv_id": "2610.24025",
+  "arxiv_url": "https://arxiv.org/abs/2610.24025",
+  "title": "New lower bounds for binary constant-weight codes from prescribed-automorphism search",
+  "authors": [
+    "Christopher Dzoba"
+  ],
+  "published_date": "2026-10-16",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Raise the lower bound A(28, 10, 12) >= 390 in Brouwer's binary constant-weight code table (upper bound 1977; neighboring A(28, 10, 13) >= 756) using prescribed-automorphism MWIS or combinatorial search.",
+  "bound": {
+    "metric_name": "A(28, 10, 12) code size",
+    "direction": "maximize",
+    "paper_baseline": 390,
+    "best_verified": 390,
+    "next_target": 391,
+    "baseline_label": "Brouwer table (cwc/d10/i28.12): A(28, 10, 12) >= 390",
+    "target_description": "Exhibit >= 391 distinct 28-bit weight-12 vectors with all-pairs Hamming distance >= 10 passing verify.py."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 28, \"d\": 10, \"w\": 12, \"size\": <optional int>, \"codewords\": [...]}. Each codeword is a 28-character 0/1 string or an integer in [0, 2^28). metric_value is the number of codewords.",
+    "witness_example": "data/brouwer_i28_12_390.json"
+  },
+  "tags": [
+    "coding-theory",
+    "constant-weight-codes",
+    "mwis",
+    "automorphism-groups"
+  ],
+  "source_attribution": {
+    "origin": "C. Dzoba (arXiv:2610.24025, Oct 2026) & A. E. Brouwer A(n,d,w) Table",
+    "license": "CC-BY-4.0 / Apache-2.0",
+    "url": "https://arxiv.org/abs/2610.24025"
+  },
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-08"
+  },
+  "non_claims": [
+    "The baseline 390 is verified and SHA-256 pinned from A. E. Brouwer's cwc/d10/i28.12 orbit construction; arXiv:2610.24025 provides prescribed-automorphism search context and does not itself state A(28,10,12).",
+    "A verified finite constant-weight code is not journal peer review and does not by itself rule out larger unpublished codes."
+  ]
+}
