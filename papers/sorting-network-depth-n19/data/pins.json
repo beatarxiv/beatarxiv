@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin of the verified published baseline witness.",
+  "files": {
+    "data/baseline_depth11.json": "9680b54c2232c8968a521aaa4eeea8a29aa2a2b9cd0ad13c163648ae47291d6d"
+  }
+}

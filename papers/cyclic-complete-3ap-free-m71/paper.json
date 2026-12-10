@@ -1,0 +1,77 @@
+{
+  "id": "cyclic-complete-3ap-free-m71",
+  "problem": {
+    "family": "cyclic-complete-3ap-free",
+    "params": {
+      "m": 71
+    }
+  },
+  "arxiv_id": "2606.30186v1",
+  "arxiv_url": "https://arxiv.org/abs/2606.30186v1",
+  "title": "Small complete 3-term progression free sets in cyclic groups and vector spaces",
+  "authors": [
+    "Bence Csajbók",
+    "Zoltán Lóránt Nagy"
+  ],
+  "published_date": "2026-06-29",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Minimize the cardinality of an inclusion-maximal 3-term-progression-free subset of Z/71Z. The pinned 10-element set is 3-AP-free, and each of its 61 missing residues completes a progression with two members.",
+  "bound": {
+    "metric_name": "Minimum size of a complete 3-AP-free set modulo 71",
+    "direction": "minimize",
+    "paper_baseline": 10,
+    "best_verified": 10,
+    "next_target": 9,
+    "baseline_label": "Csajbók–Nagy arXiv:2606.30186v1 Appendix A: complete 3-AP-free set of size 10",
+    "target_description": "Supply an inclusion-maximal 3-AP-free set of nine or fewer residues.",
+    "opposite_bound": 8,
+    "opposite_bound_label": "7 + 3 binom(7,2) = 70 < 71, since a pair blocks at most three outsiders"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with points: a list of distinct integers from 0 through 70.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "Completeness means maximal by inclusion, not maximum size, and this is not the stronger R-complete variant in the other appendix column."
+  ],
+  "tags": [
+    "cyclic-complete-3ap-free",
+    "finite-verification",
+    "arxiv"
+  ],
+  "source_attribution": {
+    "origin": "Bence Csajbók and Zoltán Lóránt Nagy, Appendix A, row m = 71, first witness column",
+    "license": "Mathematical data; source arXiv non-exclusive license",
+    "url": "https://arxiv.org/html/2606.30186v1#A1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Bence Csajbók and Zoltán Lóránt Nagy (2026)",
+      "url": "https://arxiv.org/abs/2606.30186v1",
+      "arxiv_id": "2606.30186v1"
+    },
+    {
+      "kind": "journal",
+      "label": "Csajbók and Nagy (2025), earlier paper on complete 3-AP-free sets",
+      "url": "https://doi.org/10.1016/j.jcta.2025.106061",
+      "doi": "10.1016/j.jcta.2025.106061"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  }
+}
