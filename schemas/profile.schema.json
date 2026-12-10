@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://beatarxiv.org/schemas/profile.schema.json",
   "title": "BeatArXiv Contributor Profile",
-  "description": "Strict allowlisted identity links for a BeatArXiv contributor (no freeform bio to prevent spam and prompt injection).",
+  "description": "Public contributor identity, allowlisted links, and an optional plain-text bio.",
   "type": "object",
   "additionalProperties": false,
   "required": ["handle", "display_name", "links"],
@@ -20,6 +20,12 @@
       "type": "string",
       "minLength": 2,
       "maxLength": 80
+    },
+    "bio": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[^\\r\\n]+$"
     },
     "links": {
       "type": "object",

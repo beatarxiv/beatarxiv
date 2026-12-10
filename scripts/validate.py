@@ -35,14 +35,14 @@ def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
     }
 
 
-def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pattern[str], dict[str, re.Pattern[str]]]:
+def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pattern[str], dict[str, re.Pattern[str]], dict[str, Any]]:
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     handle_re = re.compile(schema["properties"]["handle"]["pattern"])
     link_res = {
         k: re.compile(v["pattern"])
         for k, v in schema["properties"]["links"]["properties"].items()
     }
-    return handle_re, link_res
+    return handle_re, link_res, schema["properties"]["bio"]
 
 
 _ENUMS = _load_schema_enums()
@@ -50,7 +50,7 @@ VALID_STATUSES = _ENUMS["statuses"]
 VALID_DIFFICULTIES = _ENUMS["difficulties"]
 VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
-PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS = _load_profile_rules()
+PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS, PROFILE_BIO_RULE = _load_profile_rules()
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 ARXIV_ID_RE = re.compile(r"^[0-9]{4}\.[0-9]{4,5}(v[0-9]+)?$")
@@ -747,7 +747,7 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
     if not isinstance(data, dict):
         return ["profile root must be a JSON object"]
     required = {"handle", "display_name", "links"}
-    allowed = required | {"affiliation"}
+    allowed = required | {"affiliation", "bio"}
     errors: list[str] = []
     missing = sorted(required - set(data.keys()))
     extra = sorted(set(data.keys()) - allowed)
@@ -768,6 +768,12 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
             continue
         if not isinstance(val, str) or not (2 <= len(val) <= 80) or "\n" in val or "\r" in val:
             errors.append(f"{field} must be a single-line string (2..80 chars)")
+
+    if "bio" in data:
+        bio = data["bio"]
+        max_length = PROFILE_BIO_RULE["maxLength"]
+        if not isinstance(bio, str) or not bio.strip() or len(bio) > max_length or not re.fullmatch(PROFILE_BIO_RULE["pattern"], bio):
+            errors.append(f"bio must be a nonempty single-line string (at most {max_length} chars)")
 
     links = data.get("links")
     if not isinstance(links, dict):
