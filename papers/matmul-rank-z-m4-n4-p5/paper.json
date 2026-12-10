@@ -1,0 +1,87 @@
+{
+  "id": "matmul-rank-z-m4-n4-p5",
+  "problem": {
+    "family": "matmul-rank-z",
+    "params": {
+      "m": 4,
+      "n": 4,
+      "p": 5
+    }
+  },
+  "arxiv_id": "2506.13131",
+  "arxiv_url": "https://arxiv.org/abs/2506.13131",
+  "title": "AlphaEvolve: A coding agent for scientific and algorithmic discovery",
+  "authors": [
+    "Alexander Novikov",
+    "Ngân Vũ",
+    "Marvin Eisenberger",
+    "et al. (18 authors)"
+  ],
+  "published_date": "2025-06-16",
+  "category": "cs.AI",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Beat the rank-61 scheme for multiplying a 4x4 matrix by a 4x5 matrix reported in Table 2 of the AlphaEvolve paper (arXiv:2506.13131; previous best 62) by exhibiting an exact integer bilinear decomposition of <4,4,5> of rank at most 60.",
+  "bound": {
+    "metric_name": "4x4 by 4x5 matrix multiplication bilinear rank over Z",
+    "direction": "minimize",
+    "paper_baseline": 61,
+    "best_verified": 61,
+    "next_target": 60,
+    "baseline_label": "AlphaEvolve (arXiv:2506.13131, Table 2): rank of <4,4,5> <= 61 (previous best 62)",
+    "target_description": "Exhibit an exact integer bilinear decomposition of the product of a 4x4 and a 4x5 matrix of rank <= 60."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"format\": [4, 4, 5], \"ring\": \"Z\", \"rank\": <optional int>, \"terms\": [{\"u\": [16 ints], \"v\": [20 ints], \"w\": [20 ints]}, ...]} with A[i][j] at u[4i+j], B[k][l] at v[5k+l] and C[i][l] at w[5i+l]. metric_value is the number of terms.",
+    "witness_example": "data/alphaevolve_rank61.json"
+  },
+  "non_claims": [
+    "This benchmark tests exact bilinear rank over the integers Z; decompositions over F_2, over the rationals with non-integer coefficients, or approximate (border-rank) schemes do not qualify.",
+    "The paper's table does not say over which ring its <4,4,5> scheme holds; the pinned scheme has coefficients in {-1, 0, 1} and is checked here exactly over Z.",
+    "No lower bound on the rank is recorded here. A verified witness certifies an upper bound only and is not journal peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "matrix-multiplication",
+    "tensor-rank",
+    "bilinear-complexity",
+    "flip-graph",
+    "frontier"
+  ],
+  "source_attribution": {
+    "origin": "A. Novikov et al., AlphaEvolve (arXiv:2506.13131, Jun 2025), Table 2; scheme file from A. Perminov's FastMatrixMultiplication catalogue (commit 17eeaf7)",
+    "license": "MIT (catalogue copy of the scheme); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2506.13131"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Novikov et al., AlphaEvolve: A coding agent for scientific and algorithmic discovery (arXiv:2506.13131)",
+      "url": "https://arxiv.org/abs/2506.13131",
+      "arxiv_id": "2506.13131"
+    },
+    {
+      "kind": "other",
+      "label": "Perminov, FastMatrixMultiplication scheme catalogue (MIT), schemes/known/alpha_evolve/4x4x5_m61_mod0.json",
+      "url": "https://github.com/dronperminov/FastMatrixMultiplication"
+    },
+    {
+      "kind": "other",
+      "label": "Google DeepMind, alphaevolve_results (original publication of the scheme)",
+      "url": "https://github.com/google-deepmind/alphaevolve_results"
+    }
+  ],
+  "verified_improvements": []
+}

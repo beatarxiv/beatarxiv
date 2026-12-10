@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned exact integer rank-61 bilinear decomposition of <4,4,5> matrix multiplication (AlphaEvolve scheme, arXiv:2506.13131 Table 2; MIT-licensed catalogue copy).",
+  "files": {
+    "data/alphaevolve_rank61.json": "40bff4f37d732f927f51a257a63ea07c1460fdee045132d04bd7e2f072599548"
+  }
+}
