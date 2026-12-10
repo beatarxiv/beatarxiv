@@ -22,8 +22,8 @@
     "metric_name": "W(11, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 1194,
-    "best_verified": 1210,
-    "next_target": 1211,
+    "best_verified": 1211,
+    "next_target": 1212,
     "baseline_label": "arXiv:2611.22205 Table 2: W(11, 3) > 1193 (coloring of length 1193)",
     "target_description": "Exhibit an explicit 11-coloring of {1, ..., n} with n >= 1194 containing no monochromatic 3-term arithmetic progression, certifying W(11, 3) >= n + 1 >= 1195."
   },
@@ -82,6 +82,17 @@
       "metric_value": 1210,
       "summary": "Constructed an explicit 3-AP-free 11-coloring of {1, ..., 1209}, certifying W(11, 3) >= 1210 (+16 over arXiv:2611.22205 Table 2 baseline 1194).",
       "artifact": "submissions/queelius_2026_w11_3_1209.json",
+      "doi": null,
+      "pr_url": null
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ bidirectional insertion/reversal tabu search",
+      "date": "2026-12-10",
+      "metric_value": 1211,
+      "summary": "Constructed an explicit 3-AP-free 11-coloring of {1, ..., 1210} via bidirectional insertion/reversal incremental tabu search, raising W(11, 3) >= 1211 (+1 over 1210 and +17 over baseline 1194).",
+      "artifact": "submissions/queelius_2026_w11_3_1210.json",
       "doi": null,
       "pr_url": null
     }
