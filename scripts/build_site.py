@@ -107,6 +107,24 @@ def load_papers(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
     return records
 
 
+def load_families(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
+    """Load families/<family>.json (validated separately by scripts/validate.py)."""
+    return {
+        f.stem: json.loads(f.read_text(encoding="utf-8"))
+        for f in sorted((root / "families").glob("*.json"))
+    }
+
+
+def problem_label(p: dict[str, Any], families: dict[str, dict[str, Any]]) -> str:
+    """Readable problem line, e.g. 'Schur numbers S(k) (k=6) · MSC 05D10, 11B75'."""
+    prob = p.get("problem")
+    fam = families.get(prob["family"]) if prob else None
+    if fam is None:
+        return ""
+    params = ", ".join(f"{q['name']}={prob['params'][q['name']]}" for q in fam["params"])
+    return f"{fam['title']} ({params}) · MSC {', '.join(fam['msc'])}"
+
+
 def load_profiles(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
     prof_dir = root / "profiles"
     if not prof_dir.is_dir():
@@ -120,7 +138,7 @@ def load_profiles(root: Path = REPO_ROOT) -> dict[str, dict[str, Any]]:
 
 def _load_witness_samples(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
     samples: list[dict[str, Any]] = []
-    hj_file = root / "papers" / "2611-22205-hales-jewett" / "submissions" / "queelius_2026_rabung_improvements.json"
+    hj_file = root / "papers" / "hales-jewett-t8-r3" / "submissions" / "queelius_2026_rabung_improvements.json"
     if hj_file.is_file():
         doc = json.loads(hj_file.read_text(encoding="utf-8"))
         for cert in reversed(doc.get("certificates", [])):
@@ -140,7 +158,7 @@ def _load_witness_samples(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
                 "t": t, "r": r, "p": p, "g": g, "S": s_set,
                 "cosets": [cosets.get(x % p, -1) for x in s_set],
             })
-    cov_file = root / "papers" / "2502-08424-covering-sequences" / "submissions" / "turing_cover9_radius1_len90.json"
+    cov_file = root / "papers" / "binary-cyclic-covering-sequence-n9-r1" / "submissions" / "turing_cover9_radius1_len90.json"
     if cov_file.is_file():
         cdoc = json.loads(cov_file.read_text(encoding="utf-8"))
         w = cdoc["word"]
@@ -152,7 +170,7 @@ def _load_witness_samples(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
             "window": 9,
             "radius": 1,
         })
-    schur_file = root / "papers" / "2610-31362-schur-s6" / "data" / "chen_2026_s6_537.json"
+    schur_file = root / "papers" / "schur-k6" / "data" / "chen_2026_s6_537.json"
     if schur_file.is_file():
         sdoc = json.loads(schur_file.read_text(encoding="utf-8"))
         samples.append({
@@ -476,6 +494,9 @@ def _build_network_payload(papers: list[dict[str, Any]]) -> dict[str, Any]:
     nodes: dict[str, dict[str, Any]] = {}
     edges: list[dict[str, Any]] = []
 
+    # Relations may name a former id; map every id and alias to the current id.
+    current_id = {name: p["id"] for p in papers for name in [p["id"], *(p.get("aliases") or [])]}
+
     def add_node(nid: str, label: str, kind: str, **extra: Any) -> None:
         if nid not in nodes:
             nodes[nid] = {"id": nid, "label": label, "kind": kind, **extra}
@@ -495,6 +516,15 @@ def _build_network_payload(papers: list[dict[str, Any]]) -> dict[str, Any]:
         cat_id = f"cat:{p['category']}"
         add_node(cat_id, p["category"], "category")
         edges.append({"source": pnode, "target": cat_id, "kind": "category"})
+        fam = (p.get("problem") or {}).get("family")
+        if fam:
+            fam_id = f"family:{fam}"
+            add_node(fam_id, fam, "family")
+            edges.append({"source": pnode, "target": fam_id, "kind": "family"})
+        for rel in p.get("relations") or []:
+            target = current_id.get(rel["target"])
+            if target:
+                edges.append({"source": pnode, "target": f"paper:{target}", "kind": rel["type"]})
 
         sb = p.get("scouted_by")
         if isinstance(sb, dict):
@@ -520,7 +550,9 @@ def render_site_html(
     papers: list[dict[str, Any]],
     profiles: dict[str, dict[str, Any]] | None = None,
     witnesses: list[dict[str, Any]] | None = None,
+    families: dict[str, dict[str, Any]] | None = None,
 ) -> str:
+    families = families or {}
     profiles = profiles or {}
     witnesses = witnesses or []
     total = len(papers)
@@ -640,9 +672,13 @@ def render_site_html(
                 doi_btn = f'<a class="action-link" href="https://doi.org/{html.escape(imp["doi"])}" target="_blank" rel="noopener">DOI</a>'
                 break
 
+        prob_label = problem_label(p, families)
+        aliases = p.get("aliases") or []
         search_blob = html.escape(
-            f"{p['id']} {short_id_raw} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
+            f"{p['id']} {' '.join(aliases)} {prob_label} {short_id_raw} {p['title']} {' '.join(p['authors'])} {p['category']} {p['summary']} {' '.join(p['tags'])}".lower()
         )
+        alias_anchors = "".join(f'<span id="paper-{html.escape(a)}"></span>' for a in aliases)
+        prob_row = f"<dt>Problem</dt><dd><code>{html.escape(pid)}</code> {html.escape(prob_label)}</dd>" if prob_label else ""
         opp_row = ""
         if b.get("opposite_bound") is not None:
             opp_title = "Exact Target" if b.get("known_exact") else ("Known Upper" if b["direction"] == "maximize" else "Known Lower")
@@ -653,7 +689,7 @@ def render_site_html(
             lit_parts = [f"{html.escape(r['author'])}: <strong>{html.escape(str(r['metric_value']))}</strong> ({html.escape(r['date'])})" for r in p["literature_records"]]
             lit_row = f"<dt>Literature</dt><dd>{' · '.join(lit_parts)}</dd>"
         cards.append(
-            f"""<article class="card" id="paper-{pid}" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">
+            f"""<article class="card" id="paper-{pid}" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-search="{search_blob}">{alias_anchors}
   <div class="card-top">
     <div class="card-top-left">
       <a class="arxiv-pill" href="{aurl}" target="_blank" rel="noopener">{src_label}</a>
@@ -668,6 +704,7 @@ def render_site_html(
   <h3 class="card-title"><a href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">{title}</a></h3>
   <p class="card-summary">{summary}</p>
   <dl class="bound-box">
+    {prob_row}
     <dt>Metric ({html.escape(b['direction'])})</dt>
     <dd><code>{html.escape(b['metric_name'])}</code> {delta_badge}</dd>
     <dt>Paper Baseline</dt>
@@ -1705,6 +1742,7 @@ def build(
     papers = load_papers(root)
     profiles = load_profiles(root)
     witnesses = _load_witness_samples(root)
+    families = load_families(root)
     table_md = render_readme_table(papers)
 
     readme_path = root / "README.md"
@@ -1715,7 +1753,7 @@ def build(
     llms_text = render_llms_txt(papers)
 
     out_site_dir = site_dir if site_dir is not None else (root / "site")
-    index_new = render_site_html(papers, profiles=profiles, witnesses=witnesses)
+    index_new = render_site_html(papers, profiles=profiles, witnesses=witnesses, families=families)
     profiles_json_new = json.dumps(
         {"schema_version": 1, "count": len(profiles), "profiles": list(profiles.values())},
         indent=2,
@@ -1727,6 +1765,7 @@ def build(
             "repository": "https://github.com/beatarxiv/beatarxiv",
             "count": len(papers),
             "papers": papers,
+            "families": list(families.values()),
         },
         indent=2,
         ensure_ascii=False,

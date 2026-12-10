@@ -21,11 +21,11 @@
 
 | Paper | arXiv | Cat | Status | Paper Baseline | Best Verified | Next Target |
 |---|---|---|---|---:|---:|---:|
-| [`2611-22205-hales-jewett`](papers/2611-22205-hales-jewett/README.md) | [`2611.22205`](https://arxiv.org/abs/2611.22205) | `math.CO` | `beaten` | 62402 | **73328** | 73330 |
-| [`2502-08424-covering-sequences`](papers/2502-08424-covering-sequences/README.md) | [`2502.08424v2`](https://arxiv.org/abs/2502.08424v2) | `math.CO` | `beaten` | 93 | **90** | 89 |
-| [`2511-10786-structured-matmul`](papers/2511-10786-structured-matmul/README.md) | [`2511.10786`](https://arxiv.org/abs/2511.10786) | `cs.SC` | `open` | 47 | **47** | 46 |
-| [`2610-24025-constant-weight-codes`](papers/2610-24025-constant-weight-codes/README.md) | [`2610.24025`](https://arxiv.org/abs/2610.24025) | `math.CO` | `open` | 390 | **390** | 391 |
-| [`2610-31362-schur-s6`](papers/2610-31362-schur-s6/README.md) | [`2610.31362`](https://arxiv.org/abs/2610.31362) | `math.CO` | `open` | 537 | **537** | 538 |
+| [`hales-jewett-t8-r3`](papers/hales-jewett-t8-r3/README.md) | [`2611.22205`](https://arxiv.org/abs/2611.22205) | `math.CO` | `beaten` | 62402 | **73328** | 73330 |
+| [`binary-cyclic-covering-sequence-n9-r1`](papers/binary-cyclic-covering-sequence-n9-r1/README.md) | [`2502.08424v2`](https://arxiv.org/abs/2502.08424v2) | `math.CO` | `beaten` | 93 | **90** | 89 |
+| [`constant-weight-code-n28-d10-w12`](papers/constant-weight-code-n28-d10-w12/README.md) | [`2610.24025`](https://arxiv.org/abs/2610.24025) | `math.CO` | `open` | 390 | **390** | 391 |
+| [`schur-k6`](papers/schur-k6/README.md) | [`2610.31362`](https://arxiv.org/abs/2610.31362) | `math.CO` | `open` | 537 | **537** | 538 |
+| [`upper-lower-matmul-rank-n5`](papers/upper-lower-matmul-rank-n5/README.md) | [`2511.10786`](https://arxiv.org/abs/2511.10786) | `cs.SC` | `open` | 47 | **47** | 46 |
 
 <!-- AUTOGEN:papers END -->
 

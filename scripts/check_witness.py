@@ -24,12 +24,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from validate import REPO_ROOT, ID_RE, check_witness  # noqa: E402
+from validate import REPO_ROOT, ID_RE, check_witness, resolve_paper_id  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("paper", help="Benchmark id (the folder name under papers/).")
+    parser.add_argument("paper", help="Benchmark id (the folder name under papers/) or a former id.")
     parser.add_argument("witness", type=Path, help="Path to the witness JSON file.")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--valid-only", action="store_true", help="Exit 0 for any valid witness.")
@@ -38,9 +38,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if not ID_RE.match(args.paper):
         parser.error(f"invalid paper id {args.paper!r}")
-    pdir = args.root / "papers" / args.paper
-    if not (pdir / "paper.json").is_file():
-        parser.error(f"no benchmark at papers/{args.paper}/")
+    folder = resolve_paper_id(args.root, args.paper)
+    if folder is None:
+        parser.error(f"no benchmark with id or former id {args.paper!r}")
+    pdir = args.root / "papers" / folder
     if not args.witness.is_file():
         parser.error(f"witness file not found: {args.witness}")
 

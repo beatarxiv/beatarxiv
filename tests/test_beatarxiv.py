@@ -72,7 +72,7 @@ def test_verifiers_pass_self_test_under_python_O(verifier_path: Path) -> None:
 
 def test_pins_tampering_and_path_traversal_rejected(tmp_path: Path) -> None:
     pdir = tmp_path / "demo"
-    shutil.copytree(REPO_ROOT / "papers" / "2610-31362-schur-s6", pdir)
+    shutil.copytree(REPO_ROOT / "papers" / "schur-k6", pdir)
     assert validate.check_pins_file(pdir, "data/pins.json") == []
 
     base = pdir / "data" / "chen_2026_s6_537.json"
@@ -185,7 +185,7 @@ def test_validate_paper_rejects_invalid_scouted_by() -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import validate
 
-    paper_path = REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json"
     data = json.loads(paper_path.read_text(encoding="utf-8"))
     data["scouted_by"] = {"contributor": "Alice", "handle": "alice", "date": "not-a-date"}
     errors = validate.validate_paper_data(data, paper_path)
@@ -197,12 +197,12 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
     import build_site
     import validate
 
-    paper_path = REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json"
     data = json.loads(paper_path.read_text(encoding="utf-8"))
     data["bound"]["opposite_bound"] = 80000
     data["bound"]["opposite_bound_label"] = "Known upper bound"
     data["bound"]["known_exact"] = False
-    assert validate.validate_paper_data(data, "2611-22205-hales-jewett") == []
+    assert validate.validate_paper_data(data, "hales-jewett-t8-r3") == []
 
     spark = build_site._render_sparkline_svg(data)
     assert "<rect " in spark
@@ -214,7 +214,7 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
 
     # Inconsistent opposite_bound (< best_verified on maximize) must fail validation
     data["bound"]["opposite_bound"] = 100
-    errors = validate.validate_paper_data(data, "2611-22205-hales-jewett")
+    errors = validate.validate_paper_data(data, "hales-jewett-t8-r3")
     assert any("opposite_bound" in err for err in errors)
 
 
@@ -369,7 +369,7 @@ def test_pr_guard_with_dummy_branches(tmp_path: Path) -> None:
 def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
     import shutil
 
-    src = REPO_ROOT / "papers" / "2610-31362-schur-s6"
+    src = REPO_ROOT / "papers" / "schur-k6"
     pdir = tmp_path / "schur"
     shutil.copytree(src, pdir)
     (pdir / "json.py").write_text(
@@ -385,9 +385,9 @@ def test_verifiers_run_isolated_from_shadow_modules(tmp_path: Path) -> None:
 
 
 def test_frontier_must_follow_from_witnesses() -> None:
-    paper_path = REPO_ROOT / "papers" / "2511-10786-structured-matmul" / "paper.json"
+    paper_path = REPO_ROOT / "papers" / "upper-lower-matmul-rank-n5" / "paper.json"
     base = json.loads(paper_path.read_text(encoding="utf-8"))
-    pid = "2511-10786-structured-matmul"
+    pid = "upper-lower-matmul-rank-n5"
 
     # Claimed rank 40 without any witness
     d = json.loads(json.dumps(base))
@@ -431,6 +431,7 @@ def test_problem_first_doi_sources_and_literature_lane() -> None:
     # Non-arXiv problem anchored solely by Zenodo DOI + multiple sources + Lane 2 literature record
     prob = {
         "id": "demo-zenodo-bound",
+        "problem": {"family": "demo-zenodo-bound", "params": {}},
         "primary_doi": "10.5281/zenodo.1234567",
         "title": "Demo Zenodo Bound Problem",
         "authors": ["Ada Lovelace"],
@@ -543,7 +544,7 @@ def test_scout_arxiv_atom_parser_and_issue_templates() -> None:
 
 # --- Record-aware witness checks, derived frontier, witness formats, doc drift ---
 
-COVERING = "2502-08424-covering-sequences"
+COVERING = "binary-cyclic-covering-sequence-n9-r1"
 
 
 def _covering_word_without(*positions: int) -> str:
@@ -590,7 +591,7 @@ def test_check_witness_compares_with_live_record_not_baseline(tmp_path: Path) ->
 
 
 def test_check_witness_uses_metric_args_and_beats_record(tmp_path: Path) -> None:
-    pid = "2611-22205-hales-jewett"
+    pid = "hales-jewett-t8-r3"
     pdir = REPO_ROOT / "papers" / pid
     sub = pdir / "submissions" / "queelius_2026_rabung_improvements.json"
     verdict = validate.check_witness(pdir, sub)
@@ -607,7 +608,7 @@ def test_check_witness_uses_metric_args_and_beats_record(tmp_path: Path) -> None
 
 
 def test_derive_frontier_and_target_step() -> None:
-    hj = json.loads((REPO_ROOT / "papers" / "2611-22205-hales-jewett" / "paper.json").read_text(encoding="utf-8"))
+    hj = json.loads((REPO_ROOT / "papers" / "hales-jewett-t8-r3" / "paper.json").read_text(encoding="utf-8"))
     assert validate.derive_frontier(hj) == {"best_verified": 73328, "next_target": 73330, "status": "beaten"}
 
     d = json.loads(json.dumps(hj))
@@ -726,8 +727,10 @@ def test_locked_fields_are_documented_everywhere() -> None:
 
     for doc in ("docs/join.txt", "docs/VALIDATION.md", "AGENTS.md"):
         text = (REPO_ROOT / doc).read_text(encoding="utf-8")
+        # The locked-field list must sit in a paragraph that says "locked".
+        locked = " ".join(par for par in text.split("\n\n") if "locked" in par.lower())
         for field in check_pr_guard.PROTECTED_PAPER_FIELDS:
-            assert field in text, f"{doc} does not list locked field {field}"
+            assert field in locked, f"{doc} does not list locked field {field}"
 
 
 def test_agent_guides_are_one_file() -> None:
@@ -759,3 +762,198 @@ def test_check_witness_cli_in_process(tmp_path: Path, capsys: pytest.CaptureFixt
     for bad_args in (["Bad_ID", str(w90)], ["no-such-paper", str(w90)], [COVERING, str(tmp_path / "missing.json")]):
         with pytest.raises(SystemExit):
             check_witness.main(bad_args)
+
+
+# --- Problem identity (RFC 0002) ---
+
+
+def _identity_fixture() -> tuple[dict[str, dict], dict[str, dict]]:
+    papers = {
+        p.name: json.loads((p / "paper.json").read_text(encoding="utf-8"))
+        for p in sorted((REPO_ROOT / "papers").iterdir()) if p.is_dir()
+    }
+    families, errors = validate.load_families(REPO_ROOT)
+    assert errors == []
+    return papers, families
+
+
+def test_ids_are_derived_from_family_and_params() -> None:
+    papers, families = _identity_fixture()
+    assert validate.check_identity(papers, families) == []
+    for folder, data in papers.items():
+        assert validate.derive_problem_id(data["problem"], families[data["problem"]["family"]]) == folder
+    assert set(papers) >= {"schur-k6", "hales-jewett-t8-r3", "constant-weight-code-n28-d10-w12"}
+
+
+def test_identity_rejects_wrong_ids_params_and_families() -> None:
+    papers, families = _identity_fixture()
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["params"]["k"] = 7
+    assert any("derived problem id 'schur-k7'" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["params"] = {"k": 6, "extra": 1}
+    assert any("must be exactly ['k']" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["params"]["k"] = 0
+    assert any("below its minimum" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["problem"]["family"] = "no-such-family"
+    assert any("unknown problem family" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    del bad["schur-k6"]["problem"]
+    assert any("missing problem" in e for e in validate.validate_paper_data(bad["schur-k6"], "schur-k6"))
+
+
+def test_identity_rejects_duplicates_via_aliases_and_xrefs() -> None:
+    papers, families = _identity_fixture()
+
+    bad = json.loads(json.dumps(papers))
+    bad["hales-jewett-t8-r3"]["aliases"].append("schur-k6")
+    assert any("already used by" in e for e in validate.check_identity(bad, families))
+
+    bad = json.loads(json.dumps(papers))
+    bad["hales-jewett-t8-r3"]["xrefs"] = {"computational_frontier": "schur-number-s6"}
+    assert any("one outside id, one benchmark" in e for e in validate.check_identity(bad, families))
+
+
+def test_relations_must_be_sourced_and_resolve() -> None:
+    papers, families = _identity_fixture()
+    who = {"contributor": "A", "handle": "a", "date": "2026-12-09"}
+    good = {"type": "implies_bound_on", "target": "2610-31362-schur-s6",  # an alias resolves
+            "source_url": "https://example.org/proof", "reported_by": who}
+
+    ok = json.loads(json.dumps(papers))
+    ok["hales-jewett-t8-r3"]["relations"] = [good]
+    assert validate.check_identity(ok, families) == []
+    assert validate.validate_identity_fields(ok["hales-jewett-t8-r3"]) == []
+
+    unsourced = {k: v for k, v in good.items() if k != "source_url"}
+    assert any("allowed form" in e for e in validate.validate_identity_fields({**papers["schur-k6"], "relations": [unsourced]}))
+    wrong_type = {**good, "type": "generalizes"}
+    assert any("not one of" in e for e in validate.validate_identity_fields({**papers["schur-k6"], "relations": [wrong_type]}))
+
+    bad = json.loads(json.dumps(papers))
+    bad["schur-k6"]["relations"] = [{**good, "target": "no-such-benchmark"}]
+    assert any("not a known benchmark" in e for e in validate.check_identity(bad, families))
+    bad["schur-k6"]["relations"] = [{**good, "target": "schur-k6"}]
+    assert any("points at itself" in e for e in validate.check_identity(bad, families))
+
+
+def test_xref_and_provenance_patterns_come_from_the_schema() -> None:
+    base = json.loads((REPO_ROOT / "papers" / "schur-k6" / "paper.json").read_text(encoding="utf-8"))
+    assert validate.validate_identity_fields({**base, "xrefs": {"oeis": "A030126", "wikidata": "Q42"}}) == []
+    errs = validate.validate_identity_fields({**base, "xrefs": {"oeis": "30126", "myspace": "x"}})
+    assert any("xrefs.oeis" in e for e in errs) and any("unexpected key 'myspace'" in e for e in errs)
+    prov = {"citation": "Someone, Some paper (1900).", "year": 1900,
+            "reported_by": {"contributor": "A", "handle": "a", "date": "2026-12-09"}}
+    assert validate.validate_identity_fields({**base, "first_stated_in": prov}) == []
+    assert validate.validate_identity_fields({**base, "first_stated_in": {**prov, "year": True}})
+
+
+def test_family_files_validate_and_msc_hierarchy_is_derived(tmp_path: Path) -> None:
+    assert validate.msc_ancestors("05D10") == ["05Dxx", "05-XX"]
+    assert validate.msc_ancestors("05Dxx") == ["05-XX"]
+    assert validate.msc_ancestors("05-01") == ["05-XX"]
+    assert validate.msc_ancestors("05-XX") == []
+
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    shutil.copytree(REPO_ROOT / "families", root / "families")
+    fam = json.loads((root / "families" / "schur.json").read_text(encoding="utf-8"))
+    (root / "families" / "renamed.json").write_text(json.dumps(fam), encoding="utf-8")
+    (root / "families" / "bad-msc.json").write_text(
+        json.dumps({**fam, "family": "bad-msc", "msc": ["5D10"]}), encoding="utf-8")
+    families, errors = validate.load_families(root)
+    assert "schur" in families and "renamed" not in families and "bad-msc" not in families
+    assert any("does not match file name" in e for e in errors)
+    assert any("msc[0]" in e for e in errors)
+
+
+def test_former_ids_still_resolve(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import check_witness
+
+    assert validate.resolve_paper_id(REPO_ROOT, "2610-31362-schur-s6") == "schur-k6"
+    assert validate.resolve_paper_id(REPO_ROOT, "schur-k6") == "schur-k6"
+    assert validate.resolve_paper_id(REPO_ROOT, "never-existed") is None
+    witness = REPO_ROOT / "papers" / "schur-k6" / "data" / "chen_2026_s6_537.json"
+    assert check_witness.main(["--valid-only", "2610-31362-schur-s6", str(witness)]) == 0
+    assert json.loads(capsys.readouterr().out)["paper"] == "schur-k6"
+
+
+def test_site_shows_problem_identity_and_keeps_alias_anchors(built_site: Path) -> None:
+    html_text = (built_site / "index.html").read_text(encoding="utf-8")
+    assert 'id="paper-schur-k6"' in html_text and 'id="paper-2610-31362-schur-s6"' in html_text
+    assert "Schur numbers S(k) (k=6) · MSC 05D10" in html_text
+    payload = json.loads((built_site / "papers.json").read_text(encoding="utf-8"))
+    assert {f["family"] for f in payload["families"]} >= {"schur", "hales-jewett"}
+    net = build_site._build_network_payload(payload["papers"])
+    assert any(e["kind"] == "family" and e["target"] == "family:schur" for e in net["edges"])
+
+
+def test_schema_lite_core_keywords() -> None:
+    import schema_lite
+
+    schema = {
+        "type": "object", "required": ["a"], "additionalProperties": False,
+        "properties": {
+            "a": {"type": "integer", "minimum": 1, "maximum": 3},
+            "b": {"type": "array", "items": {"type": "string", "enum": ["x", "y"]}, "uniqueItems": True, "maxItems": 2},
+            "c": {"type": ["string", "null"], "minLength": 2, "maxLength": 3, "pattern": "^[a-z]+$"},
+            "d": {"type": "number", "exclusiveMinimum": 0},
+            "e": {"$ref": "#/$defs/e"},
+        },
+        "$defs": {"e": {"const": 7}},
+    }
+    assert schema_lite.validate({"a": 2, "b": ["x"], "c": None, "d": 0.5, "e": 7}, schema) == []
+    errs = schema_lite.validate({"a": True, "b": ["x", "x", "z"], "c": "A", "d": 0, "e": 8, "f": 1}, schema)
+    for needle in ("a: expected integer", "items must be unique", "more than 2 items", "not one of",
+                   "does not match", "shorter than", "must be > 0", "must equal 7", "unexpected key 'f'"):
+        assert any(needle in e for e in errs), needle
+    assert any("missing required key 'a'" in e for e in schema_lite.validate({}, schema))
+    assert any("> maximum" in e for e in schema_lite.validate({"a": 4}, schema))
+    assert any("longer than" in e for e in schema_lite.validate({"a": 1, "c": "abcd"}, schema))
+
+
+def test_pr_guard_allows_new_families_only(tmp_path: Path) -> None:
+    import check_pr_guard
+
+    repo = tmp_path / "g"
+    repo.mkdir()
+    run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    run("init", "-q")
+    run("config", "user.email", "t@example.org")
+    run("config", "user.name", "t")
+    (repo / "families").mkdir()
+    (repo / "families" / "schur.json").write_text("{}\n", encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "base")
+    base = run("rev-parse", "HEAD")
+
+    (repo / "families" / "new-family.json").write_text("{}\n", encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "add family")
+    assert check_pr_guard.check_protected_paths(repo, base, run("rev-parse", "HEAD")) == []
+
+    (repo / "families" / "schur.json").write_text('{"changed": true}\n', encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "edit family")
+    errors = check_pr_guard.check_protected_paths(repo, base, run("rev-parse", "HEAD"))
+    assert any("families/schur.json" in e for e in errors)
+
+
+def test_network_relation_edges_resolve_aliases() -> None:
+    papers = build_site.load_papers(REPO_ROOT)
+    papers = json.loads(json.dumps(papers))
+    hj = next(p for p in papers if p["id"] == "hales-jewett-t8-r3")
+    hj["relations"] = [
+        {"type": "implies_bound_on", "target": "2610-31362-schur-s6"},
+        {"type": "equivalent_to", "target": "no-such-benchmark"},
+    ]
+    edges = build_site._build_network_payload(papers)["edges"]
+    rel = [e for e in edges if e["kind"] in ("implies_bound_on", "equivalent_to")]
+    assert rel == [{"source": "paper:hales-jewett-t8-r3", "target": "paper:schur-k6", "kind": "implies_bound_on"}]

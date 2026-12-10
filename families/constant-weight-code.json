@@ -1,0 +1,26 @@
+{
+  "family": "constant-weight-code",
+  "title": "Binary constant-weight codes A(n, d, w)",
+  "definition": "A(n, d, w) is the largest number of binary words of length n and Hamming weight exactly w such that any two distinct words are at Hamming distance at least d.",
+  "params": [
+    {
+      "name": "n",
+      "description": "word length",
+      "minimum": 1
+    },
+    {
+      "name": "d",
+      "description": "minimum Hamming distance",
+      "minimum": 1
+    },
+    {
+      "name": "w",
+      "description": "Hamming weight of every word",
+      "minimum": 0
+    }
+  ],
+  "msc": [
+    "94B25",
+    "94B65"
+  ]
+}

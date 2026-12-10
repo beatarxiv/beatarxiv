@@ -1,5 +1,17 @@
 {
-  "id": "2511-10786-structured-matmul",
+  "id": "upper-lower-matmul-rank-n5",
+  "problem": {
+    "family": "upper-lower-matmul-rank",
+    "params": {
+      "n": 5
+    }
+  },
+  "aliases": [
+    "2511-10786-structured-matmul"
+  ],
+  "xrefs": {
+    "computational_frontier": "mm-structured-ul-5x5"
+  },
   "arxiv_id": "2511.10786",
   "arxiv_url": "https://arxiv.org/abs/2511.10786",
   "title": "Faster Algorithms for Structured Matrix Multiplication via Flip Graph Search",

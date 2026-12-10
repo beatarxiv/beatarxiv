@@ -1,0 +1,16 @@
+{
+  "family": "upper-lower-matmul-rank",
+  "title": "Rank of upper-triangular times lower-triangular matrix multiplication",
+  "definition": "The bilinear rank of the map (U, L) -> U L, where U is an n x n upper-triangular matrix and L is an n x n lower-triangular matrix: the smallest number of products in an exact bilinear algorithm. Benchmarks state the coefficient ring they accept.",
+  "params": [
+    {
+      "name": "n",
+      "description": "matrix size",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "15A69",
+    "68Q25"
+  ]
+}

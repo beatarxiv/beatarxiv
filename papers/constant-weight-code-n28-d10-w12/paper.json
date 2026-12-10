@@ -1,5 +1,19 @@
 {
-  "id": "2610-24025-constant-weight-codes",
+  "id": "constant-weight-code-n28-d10-w12",
+  "problem": {
+    "family": "constant-weight-code",
+    "params": {
+      "n": 28,
+      "d": 10,
+      "w": 12
+    }
+  },
+  "aliases": [
+    "2610-24025-constant-weight-codes"
+  ],
+  "xrefs": {
+    "computational_frontier": "cw-code-a28-10-12"
+  },
   "arxiv_id": "2610.24025",
   "arxiv_url": "https://arxiv.org/abs/2610.24025",
   "title": "New lower bounds for binary constant-weight codes from prescribed-automorphism search",

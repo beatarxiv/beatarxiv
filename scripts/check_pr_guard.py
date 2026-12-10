@@ -31,6 +31,10 @@ ALLOW_NEW_PAPER = [
     re.compile(rf"^papers/{SLUG}/verify\.py$"),
     re.compile(rf"^papers/{SLUG}/data/{FILE}\.json$"),
 ]
+# Files an outside PR may add but never modify (append-only registries).
+ALLOW_NEW_FILE = [
+    re.compile(rf"^families/{SLUG}\.json$"),
+]
 
 # Fields of an existing paper.json that outside PRs must not change (dotted paths).
 PROTECTED_PAPER_FIELDS = (
@@ -45,6 +49,8 @@ PROTECTED_PAPER_FIELDS = (
     "bound.paper_baseline",
     "bound.direction",
     "bound.metric_name",
+    "problem",
+    "aliases",
 )
 REGULAR_FILE_MODE = "100644"
 
@@ -116,6 +122,8 @@ def check_protected_paths(
         if own_profile and path == own_profile:
             continue
         if any(r.match(path) for r in ALLOW_NEW_PAPER) and path.split("/")[1] not in base_papers:
+            continue
+        if status == "A" and any(r.match(path) for r in ALLOW_NEW_FILE):
             continue
         errors.append(f"{path}: outside the paths an outside PR may touch")
 

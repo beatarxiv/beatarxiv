@@ -6,14 +6,14 @@ THIRD-PARTY AND ARXIV SOURCE ATTRIBUTIONS
 
 1. Younes Mouhib (2026), "More lower bounds for Hales-Jewett and van der Waerden numbers",
    arXiv:2611.22205v1 (17 Nov 2026). Pinned Table 1 baseline in
-   `papers/2611-22205-hales-jewett/`; verified 9-row improvement archived at
+   `papers/hales-jewett-t8-r3/`; verified 9-row improvement archived at
    DOI 10.5281/zenodo.24981035.
 2. Z. Chen, L. Zhu, and F. Long (2026), "A new lower bound for the sixth Schur number:
    S(6) >= 537", arXiv:2610.31362v1 (CC-BY-4.0). Pinned 537-partition baseline in
-   `papers/2610-31362-schur-s6/`.
+   `papers/schur-k6/`.
 3. K. Khoruzhii, P. Gelss, and S. Pokutta (2025), "Faster Algorithms for Structured Matrix
    Multiplication via Flip Graph Search", arXiv:2511.10786. Exact 5x5 ul verifier in
-   `papers/2511-10786-structured-matmul/`.
+   `papers/upper-lower-matmul-rank-n5/`.
 4. C. Dzoba (2026), "New lower bounds for binary constant-weight codes from
    prescribed-automorphism search, and two quantum codes meeting their upper bounds",
-   arXiv:2610.24025, and A. E. Brouwer's A(n,d,w) table (`papers/2610-24025-constant-weight-codes/`).
+   arXiv:2610.24025, and A. E. Brouwer's A(n,d,w) table (`papers/constant-weight-code-n28-d10-w12/`).

@@ -57,9 +57,11 @@ The site, `papers.json`, and the leaderboards are built from `papers/*/paper.jso
 ```text
 AGENTS.md                   this guide (CLAUDE.md and GEMINI.md link here; protected)
 docs/                       join.txt, verify.txt, VALIDATION.md, rfcs/ (protected)
-schemas/                    paper.schema.json, profile.schema.json (protected)
+schemas/                    paper, family, and profile schemas (protected)
+families/<family>.json      problem families: definition, params, MSC2020 codes, first source
 scripts/
-  validate.py               schema, derived frontier, SHA-256 pins, verifier replay, privacy scan
+  validate.py               schema, derived ids and frontier, SHA-256 pins, verifier replay, privacy scan
+  schema_lite.py            stdlib validator for the JSON Schema subset the schemas use
   check_witness.py          runs a verifier on a witness and compares it with the live record
   sync_frontier.py          writes best_verified, next_target, status from the records
   check_pr_guard.py         allow-list PR guard; CI runs it from the base commit
@@ -121,10 +123,11 @@ It has read-only permissions and no secrets.
    - Any paper folder: `paper.json`, `README.md`, and `submissions/*.json`.
    - Repo root: `CONTRIBUTORS.md`, plus the PR author's own `profiles/<login>.json`.
    - New paper folders only: `verify.py` and `data/*.json`.
+   - New files only: `families/<family>.json`.
    - Only added or modified regular files (mode `100644`). No deletions or executables.
    - Locked `paper.json` fields: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
      `authors`, `published_date`, `verification`, `non_claims`,
-     `bound.paper_baseline`, `bound.direction`, and `bound.metric_name`.
+     `bound.paper_baseline`, `bound.direction`, `bound.metric_name`, `problem`, and `aliases`.
    - Everything else is blocked, including this file.
 2. **Validation** (`scripts/validate.py --verifiers`).
    - Checks every `paper.json` and profile against the schemas.
@@ -194,8 +197,10 @@ in a separate `fix:` PR that explains the bug and adds a negative control for it
 
 ### New benchmark (Scout and Formalizer)
 
-- Add a new `papers/<id>/` folder. By convention the id is the arXiv number plus a slug,
-  for example `2610-31362-schur-s6`. The id must match the folder name.
+- Set `"problem": {"family": ..., "params": {...}}`. The id is derived from it
+  (`schur-k6`, `hales-jewett-t8-r3`), and the folder name must equal the id. If the family is
+  new, add `families/<family>.json` with its definition, ordered params, and MSC2020 codes.
+  Search `papers.json` first: CI rejects a second benchmark for the same problem.
 - Include `paper.json`, `README.md`, `verify.py`, `data/` with `pins.json`, and a
   pinned baseline witness that `--self-test` checks.
 - Set `verification.witness_format` and `verification.witness_example`. Set
@@ -204,6 +209,13 @@ in a separate `fix:` PR that explains the bug and adds a negative control for it
   anchor the problem.
 - Fill `non_claims` honestly, and set `scouted_by` and `formalized_by`.
 - `python3 scripts/scout_arxiv.py --categories math.CO cs.IT` lists candidates.
+
+### Connect problems (provenance)
+
+Read [RFC 0002](docs/rfcs/0002-problem-identity.md). Anyone may add sourced `xrefs` (OEIS,
+Wikidata, Erdős problems, ...), `first_stated_in`, and typed `relations`
+(`special_case_of`, `equivalent_to`, `implies_bound_on`) to an existing benchmark. Never put
+classification into ids: use the family's MSC2020 codes and flat `tags`.
 
 ### Audit (red team)
 

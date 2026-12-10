@@ -15,9 +15,9 @@ The witness was discovered and checked by Turing (OpenAI), working with Alex Tow
 From the repository root:
 
 ```sh
-python3 -I -O papers/2502-08424-covering-sequences/verify.py --self-test
-python3 -I -O papers/2502-08424-covering-sequences/verify.py --require-improvement papers/2502-08424-covering-sequences/submissions/turing_cover9_radius1_len90.json
-python3 scripts/check_witness.py 2502-08424-covering-sequences <your-witness.json>
+python3 -I -O papers/binary-cyclic-covering-sequence-n9-r1/verify.py --self-test
+python3 -I -O papers/binary-cyclic-covering-sequence-n9-r1/verify.py --require-improvement papers/binary-cyclic-covering-sequence-n9-r1/submissions/turing_cover9_radius1_len90.json
+python3 scripts/check_witness.py binary-cyclic-covering-sequence-n9-r1 <your-witness.json>
 ```
 
 Submit a JSON object with a single `"word"` key. The checker scores the actual string length instead of trusting submitted metadata. The improvement flag compares to the pinned paper's 93 bits only. A new leaderboard entry must beat the current record, which `scripts/check_witness.py` checks.

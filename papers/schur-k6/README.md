@@ -6,7 +6,7 @@ A set $C \subseteq \{1, \dots, n\}$ is **sum-free** if there are no $x, y \in C$
 
 - Known exact values: $S(1) = 1$, $S(2) = 4$, $S(3) = 13$, $S(4) = 44$, $S(5) = 160$ (Heule, 2018).
 - For $k = 6$, Fredricksen & Sweet (2000) established $S(6) \ge 536$, which stood for 26 years until **Chen, Zhu & Long (`arXiv:2610.31362`, 22 October 2026)** exhibited an explicit 6-color sum-free partition of $\{1, \dots, 537\}$ (along with 131 pairwise inequivalent 537-partitions).
-- **Open target:** Exhibit an explicit partition of $\{1, \dots, n\}$ with $n \ge 538$ into 6 sum-free sets accepted by `verify.py` and beating the current record (`python3 scripts/check_witness.py 2610-31362-schur-s6 <witness.json>`).
+- **Open target:** Exhibit an explicit partition of $\{1, \dots, n\}$ with $n \ge 538$ into 6 sum-free sets accepted by `verify.py` and beating the current record (`python3 scripts/check_witness.py schur-k6 <witness.json>`).
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 

@@ -1,5 +1,17 @@
 {
-  "id": "2610-31362-schur-s6",
+  "id": "schur-k6",
+  "problem": {
+    "family": "schur",
+    "params": {
+      "k": 6
+    }
+  },
+  "aliases": [
+    "2610-31362-schur-s6"
+  ],
+  "xrefs": {
+    "computational_frontier": "schur-number-s6"
+  },
   "arxiv_id": "2610.31362",
   "arxiv_url": "https://arxiv.org/abs/2610.31362",
   "title": "A new lower bound for the sixth Schur number: S(6) >= 537",

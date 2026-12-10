@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import schema_lite
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = REPO_ROOT / "schemas" / "paper.schema.json"
 PROFILE_SCHEMA_PATH = REPO_ROOT / "schemas" / "profile.schema.json"
@@ -103,7 +105,7 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
     allowed = required | {
         "arxiv_id", "arxiv_url", "primary_doi", "sources",
         "literature_records", "non_claims", "scouted_by",
-        "formalized_by", "audited_by",
+        "formalized_by", "audited_by", *IDENTITY_FIELDS,
     }
     errors: list[str] = []
 
@@ -300,9 +302,129 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
             if not isinstance(item.get("artifact"), str):
                 errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
 
+    errors.extend(validate_identity_fields(data))
+
     if not errors and check_frontier_fields:
         errors.extend(check_frontier(data))
     return errors
+
+
+# --- Problem identity (RFC 0002) -------------------------------------------------
+
+# Fields checked against their paper.schema.json subschemas by schema_lite.
+IDENTITY_FIELDS = ("problem", "aliases", "xrefs", "first_stated_in", "relations")
+
+
+def validate_identity_fields(data: dict[str, Any], schema_dir: Path = SCHEMA_PATH.parent) -> list[str]:
+    """Validate the identity fields of one paper record against the paper schema."""
+    schema = schema_lite.load_schema("paper.schema.json", str(schema_dir))
+    errors: list[str] = []
+    if "problem" not in data:
+        errors.append("missing problem (family + params); see docs/rfcs/0002-problem-identity.md")
+    for field in IDENTITY_FIELDS:
+        if field in data:
+            errors.extend(schema_lite.validate(data[field], schema["properties"][field], field, schema, str(schema_dir)))
+    return errors
+
+
+def derive_problem_id(problem: dict[str, Any], family: dict[str, Any]) -> str:
+    """<family>-<name><value>-... in the family's declared parameter order."""
+    parts = [family["family"], *(f"{p['name']}{problem['params'][p['name']]}" for p in family["params"])]
+    return "-".join(parts)
+
+
+def msc_ancestors(code: str) -> list[str]:
+    """MSC2020 hierarchy is positional: 05D10 -> 05Dxx -> 05-XX."""
+    if code.endswith("-XX"):
+        return []
+    top = f"{code[:2]}-XX"
+    if code[2] == "-" or code.endswith("xx"):
+        return [top]
+    return [f"{code[:3]}xx", top]
+
+
+def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Load and validate families/<family>.json files."""
+    schema_dir = str(root / "schemas")
+    schema = schema_lite.load_schema("family.schema.json", schema_dir)
+    families: dict[str, dict[str, Any]] = {}
+    errors: list[str] = []
+    for path in sorted((root / "families").glob("*.json")):
+        rel = path.relative_to(root)
+        try:
+            fam = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: invalid JSON ({exc})")
+            continue
+        errs = schema_lite.validate(fam, schema, "", schema, schema_dir)
+        if not errs and fam["family"] != path.stem:
+            errs.append(f"family {fam['family']!r} does not match file name")
+        errors.extend(f"{rel}: {e}" for e in errs)
+        if not errs:
+            families[fam["family"]] = fam
+    return families, errors
+
+
+def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[str, Any]]) -> list[str]:
+    """Cross-benchmark identity checks.
+
+    papers maps folder name to paper record. Checks that each id is derived from its
+    problem, that ids and aliases are globally unique, that each outside identifier names
+    at most one benchmark, and that relations point at existing benchmarks.
+    """
+    errors: list[str] = []
+    owner: dict[str, str] = {}  # id or alias -> folder
+    for folder, data in papers.items():
+        prob = data.get("problem")
+        if not isinstance(prob, dict):
+            continue
+        fam = families.get(prob.get("family"))
+        if fam is None:
+            errors.append(f"{folder}: unknown problem family {prob.get('family')!r} (add families/<family>.json)")
+            continue
+        want = [p["name"] for p in fam["params"]]
+        params = prob.get("params", {})
+        if sorted(params) != sorted(want):
+            errors.append(f"{folder}: params {sorted(params)} must be exactly {want} for family {fam['family']!r}")
+            continue
+        for p in fam["params"]:
+            if params[p["name"]] < p["minimum"]:
+                errors.append(f"{folder}: param {p['name']}={params[p['name']]} is below its minimum {p['minimum']}")
+        derived = derive_problem_id(prob, fam)
+        if data.get("id") != derived:
+            errors.append(f"{folder}: id {data.get('id')!r} must be the derived problem id {derived!r}")
+        for name in [data.get("id"), *data.get("aliases", [])]:
+            if name in owner and owner[name] != folder:
+                errors.append(f"{folder}: id or alias {name!r} is already used by {owner[name]}")
+            owner.setdefault(name, folder)
+
+    seen_xref: dict[tuple[str, str], str] = {}
+    for folder, data in papers.items():
+        for key, value in (data.get("xrefs") or {}).items():
+            other = seen_xref.setdefault((key, value), folder)
+            if other != folder:
+                errors.append(f"{folder}: xrefs.{key}={value!r} already names {other}; one outside id, one benchmark")
+        for idx, rel in enumerate(data.get("relations") or []):
+            target = owner.get(rel.get("target"))
+            if target is None:
+                errors.append(f"{folder}: relations[{idx}].target {rel.get('target')!r} is not a known benchmark")
+            elif target == folder:
+                errors.append(f"{folder}: relations[{idx}] points at itself")
+    return errors
+
+
+def resolve_paper_id(root: Path, name: str) -> str | None:
+    """Map a benchmark id or a former id (alias) to the current folder name."""
+    if ID_RE.match(name) and (root / "papers" / name / "paper.json").is_file():
+        return name
+    for pjson in sorted((root / "papers").glob("*/paper.json")):
+        try:
+            data = json.loads(pjson.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if name in (data.get("aliases") or []):
+            return pjson.parent.name
+    return None
 
 
 def _better(direction: str, a: float, b: float) -> bool:
@@ -570,6 +692,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
         errors.append("no paper directories found under papers/")
 
     seen_ids: set[str] = set()
+    loaded: dict[str, dict[str, Any]] = {}
     for pdir in paper_dirs:
         pjson = pdir / "paper.json"
         readme = pdir / "README.md"
@@ -586,6 +709,8 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
         for err in validate_paper_data(data, pdir.name):
             errors.append(f"{pjson.relative_to(root)}: {err}")
+        if isinstance(data, dict):
+            loaded[pdir.name] = data
 
         pid = data.get("id")
         if isinstance(pid, str):
@@ -647,6 +772,10 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                 errors.append(
                     f"{pdir.relative_to(root)}: artifact {art} verified {verified_value} != claimed {item.get('metric_value')}"
                 )
+
+    families, fam_errors = load_families(root)
+    errors.extend(fam_errors)
+    errors.extend(check_identity(loaded, families))
 
     profiles_dir = root / "profiles"
     if profiles_dir.is_dir():

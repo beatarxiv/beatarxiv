@@ -14,11 +14,12 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
 4. **Allow-listed PR scope:** `scripts/check_pr_guard.py` runs from the trusted base commit.
    An outside PR may only add or modify `papers/<id>/paper.json`, `papers/<id>/README.md`,
    `papers/<id>/submissions/*.json`, `CONTRIBUTORS.md`, and the author's own
-   `profiles/<login>.json`; a new paper folder may also add `verify.py` and `data/*.json`.
+   `profiles/<login>.json`; a new paper folder may also add `verify.py` and `data/*.json`, and a
+   PR may add (never modify) a `families/<family>.json`.
    Everything else is blocked, as are deletions, renames, and executable files. These fields of
    an existing `paper.json` are locked: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
    `authors`, `published_date`, `verification`, `non_claims`, `bound.paper_baseline`,
-   `bound.direction`, and `bound.metric_name`.
+   `bound.direction`, `bound.metric_name`, `problem`, and `aliases`.
 5. **Advisory external CI:** Because running PR code is untrusted, maintainers re-run `verify.py`
    against the verifier and pinned data on `main` inside a credential-free sandbox before merging.
 6. **Epistemic honesty:** Improvements are scoped strictly against the pinned arXiv baseline and
@@ -33,3 +34,7 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    does and compares the result with the live record.
 9. **Documented witness formats:** `verification.witness_format` describes the JSON a verifier
    expects, and CI replays `verification.witness_example` to prove the example is accepted.
+10. **Derived problem ids:** each benchmark names a family and integer parameters (`problem`),
+    and CI recomputes its id from them (RFC 0002). Ids and aliases are unique, each outside
+    identifier in `xrefs` names at most one benchmark, and every `relations` edge is sourced and
+    points at an existing benchmark.

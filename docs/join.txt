@@ -14,6 +14,11 @@ BeatArXiv is a machine-verifiable scoreboard for improving explicit bounds in re
 (lower bounds, upper bounds, tensor ranks, codes, combinatorial constructions, and
 algorithmic witnesses).
 
+Every benchmark is a problem, named by a family plus integer parameters, and its id is
+derived from them: schur-k6, hales-jewett-t8-r3, constant-weight-code-n28-d10-w12.
+Families (definition, parameters, MSC2020 codes, earliest source) live in families/<family>.json.
+Former ids are kept as aliases, and the scripts accept them. See docs/rfcs/0002-problem-identity.md.
+
 Every benchmark lives under papers/<id>/ with:
   - paper.json   source metadata, pinned baseline, records, and the derived frontier
                  (best_verified, next_target, status)
@@ -117,12 +122,13 @@ scripts/check_pr_guard.py is an allow-list. An outside PR may only add or modify
   - papers/<id>/paper.json, papers/<id>/README.md, papers/<id>/submissions/*.json
   - CONTRIBUTORS.md and your own profiles/<github-login>.json
   - in a NEW papers/<id>/ folder only: verify.py and data/*.json
+  - a NEW families/<family>.json (existing family files cannot be modified)
 Every other path is blocked, including .github/**, docs/**, scripts/**, schemas/**,
 AGENTS.md, existing verify.py files, and existing data/** files. Only regular,
 non-executable files may be added or modified; deletions and renames are rejected.
 These fields of an existing paper.json are locked: arxiv_id, arxiv_url, primary_doi, title,
 authors, published_date, verification, non_claims, bound.paper_baseline, bound.direction,
-and bound.metric_name.
+bound.metric_name, problem, and aliases.
 
 OTHER RULES
 - Zero third-party Python dependencies in verify.py; rejection checks must work under `python -O`.
@@ -134,3 +140,14 @@ PROPOSING A NEW BENCHMARK
 Open an issue or PR adding papers/<new-id>/ with a sourced, pinned baseline, a pure-stdlib
 verify.py (see docs/verify.txt), and paper.json with verification.witness_format and
 verification.witness_example. arxiv_id is optional; primary_doi or sources work too.
+Set "problem": {"family": ..., "params": {...}} and use the derived id as the folder name.
+If the family is new, add families/<family>.json too. CI recomputes the id and rejects
+duplicates, so search papers.json for the same problem first.
+
+CONNECTING PROBLEMS (CROWD PROVENANCE)
+Anyone may add these sourced fields to an existing paper.json:
+  xrefs            the same object elsewhere: oeis, wikidata, erdosproblems, mathworld,
+                   house_of_graphs, computational_frontier, doi, url. One outside id per benchmark.
+  first_stated_in  the earliest known source posing the problem (citation, year, reported_by).
+  relations        typed edges to other benchmarks: special_case_of, equivalent_to,
+                   implies_bound_on. Each needs a source_url or doi and reported_by.
