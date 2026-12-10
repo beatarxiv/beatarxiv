@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-10",
+  "interpretation": "Open-problem scouting; a pinned witness is not novel labor or an optimality claim. Exact targets and current checked sources are per row.",
+  "entries": [
+    {
+      "id": "binary-code-25-11",
+      "title": "Binary A₂(25,11)",
+      "dir": "maximize",
+      "baseline": 65,
+      "target": 66,
+      "opposite": 96,
+      "source": {
+        "url": "https://arxiv.org/html/2610.11609v1",
+        "authors": "Kazuki Ota, Takayuki Osa and Tatsuya Harada",
+        "locator": "Proposition 3.1 and §4"
+      },
+      "frontier_checks": [
+        "https://aeb.win.tue.nl/codes/binary-1.html (row A(26,12), equal to A(25,11) by parity extension/puncturing)"
+      ],
+      "evidence": "Replayed all 2,080 pairwise distances; A(26,12) table shows 65–96.",
+      "checker": "Distinct 25-bit words; every pair has Hamming distance at least 11.",
+      "state": "scout_issue_open",
+      "checked_on": "2026-12-10",
+      "issue_url": "https://github.com/beatarxiv/beatarxiv/issues/2"
+    },
+    {
+      "id": "sidon-ramsey-9",
+      "title": "Sidon–Ramsey SR(9)",
+      "dir": "maximize",
+      "baseline": 103,
+      "target": 104,
+      "opposite": 109,
+      "source": {
+        "url": "https://arxiv.org/html/2611.41715v1",
+        "authors": "Edgardo Roldán-Pensado, Miguel Raggi and Tania Garibay",
+        "locator": "Theorem 1.1, Table 1, §5"
+      },
+      "witness": "https://github.com/mraggi/sidon-ramsey-verification/blob/6f2607208a3315d1db6bd29762575250f7f7c230/lower_partitions.json",
+      "frontier_checks": [
+        "https://arxiv.org/abs/2611.41715 (later versions and same-parameter bounds search)"
+      ],
+      "evidence": "Replayed the partition of [102]. The paper’s upper bound 109 was not independently replayed.",
+      "checker": "Partition [N] into nine Sidon sets, include doubles in pair sums, score N+1.",
+      "state": "scout_issue_open",
+      "checked_on": "2026-12-10",
+      "issue_url": "https://github.com/beatarxiv/beatarxiv/issues/3"
+    },
+    {
+      "id": "cycle-power-15-3",
+      "title": "Independent set in the strong cube of C15",
+      "dir": "maximize",
+      "baseline": 383,
+      "target": 384,
+      "source": {
+        "url": "https://arxiv.org/html/2607.21517",
+        "authors": "Nathaniel Itty, Christopher D. Rosin, Chase Carstensen and Daniel Reichman",
+        "locator": "Appendix B, finite strong-power bounds and witness"
+      },
+      "witness": "https://github.com/nathanielitty/lower-bounds-for-shannon-capacity/blob/fe8966079013abaac21d1c08441500100f8e3b86/CC_3_15_383.txt",
+      "frontier_checks": [
+        "https://arxiv.org/html/2607.29681 (later capacity bound != fixed-power independence)"
+      ],
+      "evidence": "9,958 nontrivial adjacency probes checked. No larger same-power witness surfaced; do not score asymptotic capacity here.",
+      "checker": "Distinct triples modulo 15; each pair differs by cyclic distance >1 in at least one position.",
+      "state": "scout_issue_open",
+      "checked_on": "2026-12-10",
+      "issue_url": "https://github.com/beatarxiv/beatarxiv/issues/4"
+    },
+    {
+      "id": "steiner-2-6-51",
+      "title": "Steiner S(2,6,51)",
+      "dir": "existence",
+      "target": 85,
+      "source": {
+        "url": "https://lemmata.iol.berlin/steiner-six-spectrum",
+        "authors": "Kirill Khoruzhii",
+        "locator": "Theorem 1, unresolved orders 51, 61 and 81"
+      },
+      "frontier_checks": [
+        "https://arxiv.org/abs/2511.05191v3 (related resolved orders 226 and 441)",
+        "https://web.math.pmf.unizg.hr/~krcko/results/steiner.html (construction catalogue)"
+      ],
+      "evidence": "Source lists order 51 as open; no complete witness found. 85 is required by pair counting, not a known baseline.",
+      "checker": "85 distinct six-subsets of a 51-point set; all 1,275 pairs occur exactly once.",
+      "state": "scout_issue_open",
+      "checked_on": "2026-12-10",
+      "issue_url": "https://github.com/beatarxiv/beatarxiv/issues/5"
+    },
+    {
+      "id": "well-ve-covered-min-degree-3-girth",
+      "title": "Well-ve-covered graph of minimum degree 3 and girth 7",
+      "dir": "maximize",
+      "baseline": 5,
+      "target": 7,
+      "opposite": 7,
+      "source": {
+        "url": "https://arxiv.org/html/2612.08962v1",
+        "authors": "Yasemin Büyükçolak and Kirsti Kuenzel",
+        "locator": "Table 1 and Conjecture 5.6"
+      },
+      "frontier_checks": [
+        "https://arxiv.org/abs/2612.08962 (latest version and sharpness search)"
+      ],
+      "evidence": "Petersen graph replayed; all 30 minimal independent ve-dominating sets have cardinality 3. This is a verified starting specimen, not a best-known girth-5 claim. The paper leaves girth 7 open.",
+      "checker": "Check graph, degree and girth. Exhaust all minimal independent vertex-edge dominating sets or supply a complete checked proof of uniform cardinality.",
+      "state": "scout_issue_open",
+      "checked_on": "2026-12-10",
+      "issue_url": "https://github.com/beatarxiv/beatarxiv/issues/6"
+    },
+    {
+      "id": "binary-linear-cover-10-2",
+      "title": "Cover all 1,024 ten-bit syndromes",
+      "dir": "minimize",
+      "baseline": 50,
+      "target": 49,
+      "opposite": 45,
+      "source": {
+        "url": "https://arxiv.org/abs/2608.27494",
+        "authors": "Stephen Wu",
+        "locator": "Explicit [50,40] covering code"
+      },
+      "witness": "https://github.com/wustep/maths/blob/b98424fa6dfbf3a780ab7f609f7d335020aebb9f/problems/covering/share/2026-08-24/compute/witness_r10_n50.json",
+      "frontier_checks": [
+        "https://arxiv.org/html/2609.16078v2#S5.Thmtheorem2",
+        "https://maths.wustep.me/ (49-column near misses, not witnesses)"
+      ],
+      "evidence": "Replayed 50 columns, all 1,024 covered. Deleting column 381 leaves nine holes. Counting gives 1+44+C(44,2)=991<1024.",
+      "checker": "Cover all ten-bit values by zero, singleton columns and unordered pair XORs.",
+      "state": "scout_issue_open",
+      "checked_on": "2026-12-10",
+      "issue_url": "https://github.com/beatarxiv/beatarxiv/issues/7"
+    },
+    {
+      "id": "qary-cover-6-8-4",
+      "title": "Shortest 6-ary radius-4 covering code of length 8",
+      "dir": "minimize",
+      "baseline": 166,
+      "target": 165,
+      "opposite": 46,
+      "source": {
+        "url": "https://arxiv.org/html/2608.19872v3",
+        "authors": "Márk Marosi",
+        "locator": "Table 1 and Appendix C; ancillary file K6_8_4_M166.txt"
+      },
+      "frontier_checks": [
+        "https://arxiv.org/abs/2608.19872 (version check and exact-parameter 165-or-less search)"
+      ],
+      "evidence": "Independently replayed all 1,679,616 covered words. The paper quotes prior opposite bound 46. Newer search did not surface a comparable code below 166.",
+      "checker": "Distinct 8-symbol words over {0,...,5}; mark radius-4 Hamming balls and require full coverage.",
+      "state": "vetted_candidate",
+      "checked_on": "2026-12-10"
+    }
+  ]
+}
