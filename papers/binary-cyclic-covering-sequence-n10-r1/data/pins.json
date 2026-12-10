@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for a 175-bit (10,1) covering sequence rebuilt from the codewords of arXiv:2502.08424v2, Appendix B.",
+  "files": {
+    "data/chee_et_al_v2_cover10_radius1.json": "28cb66e936cfe02f061e858e4387f23d509d861314f1b19da62acfb6c2a61aab"
+  }
+}
