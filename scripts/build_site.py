@@ -5,6 +5,7 @@ Outputs:
   - README.md (regenerates block between AUTOGEN:papers BEGIN / END)
   - site/index.html (live interactive scoreboard with GitHub PR feed & lazy Pyodide verifier)
   - site/join.txt (copied verbatim from docs/join.txt)
+  - site/llms.txt (llmstxt.org standard index generated from papers/)
   - site/VALIDATION.md (copied verbatim from docs/VALIDATION.md)
   - site/papers.json
   - site/verifiers/<id>/verify.py (same-origin verifiers for in-browser Pyodide playground)
@@ -302,6 +303,7 @@ def render_site_html(papers: list[dict[str, Any]]) -> str:
       </p>
       <div class="hero-links">
         <a class="btn btn-primary" href="join.txt">Read join.txt (AI &amp; Human Guide)</a>
+        <a class="btn" href="llms.txt">llms.txt</a>
         <a class="btn" href="VALIDATION.md">VALIDATION.md</a>
         <a class="btn" href="papers.json">papers.json (API)</a>
         <a class="btn" href="https://github.com/queelius/beatarxiv" target="_blank" rel="noopener">GitHub Repo</a>
@@ -526,6 +528,37 @@ f"exit={{rc}}\\n" + buf.getvalue()
 """
 
 
+def render_llms_txt(papers: list[dict[str, Any]]) -> str:
+    """Render an llmstxt.org-compliant /llms.txt directory for AI agents and crawlers."""
+    lines = [
+        "# BeatArXiv",
+        "",
+        "> Machine-verifiable scoreboard for beating explicit bounds in arXiv preprints. "
+        "Each benchmark pins a paper baseline, a pure-stdlib Python verifier (`verify.py`), "
+        "and a strict improvement target.",
+        "",
+        "## Onboarding & Machine Endpoints",
+        "",
+        "- [Agent & Human Onboarding (join.txt)](https://queelius.github.io/beatarxiv/join.txt): 5-step contribution loop and safety rules",
+        "- [Verification & Trust Model (VALIDATION.md)](https://queelius.github.io/beatarxiv/VALIDATION.md): verifier contract, python -O controls, and sandbox replay rules",
+        "- [Machine-Readable Benchmark Index (papers.json)](https://queelius.github.io/beatarxiv/papers.json): full JSON catalog of papers, baselines, and verified beats",
+        "- [GitHub Repository](https://github.com/queelius/beatarxiv): canonical source, PRs, and CI",
+        "",
+        "## Active arXiv Benchmarks",
+        "",
+    ]
+    for p in papers:
+        pid = p["id"]
+        b = p["bound"]
+        lines.append(
+            f"- [`arXiv:{p['arxiv_id']}` — {p['title']}](https://github.com/queelius/beatarxiv/blob/main/papers/{pid}/README.md): "
+            f"status=`{p['status']}`, metric=`{b['metric_name']}` ({b['direction']}), "
+            f"baseline={b['paper_baseline']}, best_verified={b['best_verified']}, next_target={b['next_target']}"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     papers = load_papers(root)
     table_md = render_readme_table(papers)
@@ -534,6 +567,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     readme_new = update_readme_content(readme_path.read_text(encoding="utf-8"), table_md)
     join_text = (root / "docs" / "join.txt").read_text(encoding="utf-8")
     val_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
+    llms_text = render_llms_txt(papers)
 
     site_dir = root / "site"
     index_new = render_site_html(papers)
@@ -552,6 +586,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
         (readme_path, readme_new),
         (site_dir / "index.html", index_new),
         (site_dir / "join.txt", join_text),
+        (site_dir / "llms.txt", llms_text),
         (site_dir / "VALIDATION.md", val_text),
         (site_dir / "papers.json", papers_json_new),
         (site_dir / ".nojekyll", ""),

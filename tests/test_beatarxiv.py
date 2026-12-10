@@ -38,6 +38,8 @@ def test_site_and_readme_are_in_sync() -> None:
     assert (REPO_ROOT / "site" / "VALIDATION.md").read_text(encoding="utf-8") == (
         REPO_ROOT / "docs" / "VALIDATION.md"
     ).read_text(encoding="utf-8")
+    llms_txt = (REPO_ROOT / "site" / "llms.txt").read_text(encoding="utf-8")
+    assert "# BeatArXiv" in llms_txt and "join.txt" in llms_txt and "papers.json" in llms_txt
     payload = json.loads((REPO_ROOT / "site" / "papers.json").read_text(encoding="utf-8"))
     assert payload["count"] == len(payload["papers"]) >= 4
 
