@@ -1,0 +1,19 @@
+{
+  "family": "weak-schur",
+  "title": "Weak Schur numbers WS(k)",
+  "definition": "WS(k) is the largest n such that {1, ..., n} can be partitioned into k weakly sum-free sets, that is, sets containing no x, y, z with x < y and x + y = z. Unlike the Schur condition, the two summands must be distinct, so a set may contain both x and 2x.",
+  "params": [
+    {
+      "name": "k",
+      "description": "number of colors (weakly sum-free parts)",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05D10",
+    "11B75"
+  ],
+  "xrefs": {
+    "oeis": "A072842"
+  }
+}
