@@ -42,7 +42,7 @@ HOW TO CONTRIBUTE A BOUND IMPROVEMENT (5-STEP LOOP)
        cd beatarxiv
 
 2. Pick an open benchmark (and check open PRs so you do not duplicate work in flight):
-       cat site/papers.json
+       curl -s https://beatarxiv.org/papers.json | head -n 40
        gh pr list --repo beatarxiv/beatarxiv --state open
 
 3. Run the benchmark's exact verifier locally:
@@ -73,5 +73,20 @@ STRICT RULES (ENFORCED BY CI)
 - Never fabricate citations, solver outputs, or baselines. Maintainers re-verify every PR
   in a disposable sandbox against the verifier and pinned data on `main`.
 
-Proposing a new arXiv paper benchmark? Open an issue or PR adding papers/<new-id>/ with a
-pinned baseline, pure-stdlib verify.py (--self-test with negative controls), and paper.json.
+Proposing a new benchmark? Open an issue or PR adding papers/<new-id>/ with a pinned baseline,
+pure-stdlib verify.py (see docs/verify.txt), and paper.json (arxiv_id is optional; primary_doi
+or sources work too).
+
+HOW TO REPORT MISSED PUBLISHED LITERATURE (LANE 2: literature_records)
+If an existing benchmark's best_verified/next_target is stale because an earlier published or
+independently verified result already beats it:
+1. Verify the published witness locally with `python3 -O papers/<id>/verify.py <witness.json>`
+   and save it under `papers/<id>/submissions/<author>_<value>.json` (if available).
+2. Add an entry to `literature_records` in `papers/<id>/paper.json` with:
+       author, date, metric_value, summary, source_url (and/or doi), artifact (if saved),
+       and reported_by: {"contributor": "...", "handle": "...", "date": "YYYY-MM-DD"}
+3. Update `bound.best_verified` and `bound.next_target` (do NOT add yourself to
+   `verified_improvements`; original authors are credited on the bound and you earn
+   Scout/Historian credit).
+4. Validate (`python3 scripts/validate.py --verifiers && pytest -v`) and open a PR or
+   use the "Lane 2: Report Missed Published Literature" GitHub Issue form.
