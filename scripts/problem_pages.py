@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import quote
 
 from contributor_pages import PAGE_CSS, PAPERS_URL, SITE_URL, contributor_handle, http_url, result_links
+from site_theme import THEME_HEAD
 
 
 def _person(credit: dict[str, Any]) -> str:
@@ -184,6 +185,7 @@ def render_problem_page(paper: dict[str, Any], *, has_exhibit: bool = False) -> 
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{metric} · BeatArXiv"><meta name="description" content="{summary}">
 <meta property="og:description" content="{summary}">
+{THEME_HEAD}
 <style>{PAGE_CSS}
 .hero h1 {{ font-size:clamp(1.8rem, 5vw, 3rem); }}
 .hero p, details {{ margin-top:.75rem; }}
@@ -194,7 +196,7 @@ def render_problem_page(paper: dict[str, Any], *, has_exhibit: bool = False) -> 
 #watch-status {{ margin-top:1.25rem; color:var(--muted); }}
 @media (prefers-reduced-motion:no-preference) {{
   .arrived {{ animation:record-arrived 3s ease-out; }}
-  @keyframes record-arrived {{ from {{ background:var(--tint); }} to {{ background:var(--panel); }} }}
+  @keyframes record-arrived {{ from {{ background:var(--bg-grad); }} to {{ background:var(--panel); }} }}
 }}
 </style></head>
 <body><main><a class="back" href="../../#paper-{pid}">← BeatArXiv scoreboard</a>

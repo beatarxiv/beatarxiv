@@ -1,10 +1,13 @@
 """Browser regressions for catalog navigation and the two interactive visualizers."""
 
+from functools import partial
 from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+from threading import Thread
 
 import pytest
 
@@ -99,12 +102,65 @@ def test_catalog_roles_and_visualizers_in_chromium(tmp_path: Path, width: int):
     # The UI under test works offline. Stub the unrelated GitHub activity feed.
     source = page.read_text().replace("<head>", "<head><script>window.fetch = async () => Response.json([]);</script>", 1)
     page.write_text(source.replace("</body>", CHECK_UI + "</body>"))
+    assert_browser_passes(chrome, tmp_path, page.as_uri(), width)
+
+
+def assert_browser_passes(chrome, tmp_path, url, width=900):
     browser = subprocess.run(
         [chrome, "--headless", "--no-sandbox", "--disable-gpu", "--disable-background-networking",
          "--window-size=" + str(width) + ",850", "--user-data-dir=" + str(tmp_path / "chrome"),
-         "--virtual-time-budget=2000", "--dump-dom", page.as_uri()],
+         "--virtual-time-budget=2000", "--dump-dom", url],
         capture_output=True, text=True, check=True, timeout=30,
     )
     parsed = BrowserResult()
     parsed.feed(browser.stdout)
     assert parsed.result == "passed", parsed.result
+
+
+def test_saved_theme_on_contributor_navigation(tmp_path: Path):
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        pytest.skip("Chromium browser unavailable")
+    out = tmp_path / "site"
+    build_site.build(ROOT, site_dir=out, update_readme=False)
+    (out / "theme-trip.html").write_text("""
+<body><iframe></iframe><script>
+const frame = document.querySelector('iframe');
+function navigate(action) {
+  return new Promise(resolve => { frame.onload = resolve; action(); });
+}
+function doc() { return frame.contentDocument; }
+(async () => {
+  await navigate(() => frame.src = './');
+  for (const theme of ['tokyo-night', 'solarized-light']) {
+    const picker = doc().querySelector('#theme-select');
+    doc().body.style.transition = 'none';
+    picker.value = theme;
+    picker.dispatchEvent(new Event('change'));
+    const expected = getComputedStyle(doc().body).color;
+    for (const destination of ['contributors/', 'queelius/', null, '../../problems/', '../../#paper-', null]) {
+      if (destination === null) {
+        await navigate(() => frame.contentWindow.location.reload());
+      } else {
+        const link = doc().querySelector('a[href^="' + destination + '"]');
+        await navigate(() => link.click());
+      }
+      if (doc().documentElement.dataset.theme !== theme || getComputedStyle(doc().body).color !== expected) {
+        throw Error(theme + ' lost at ' + doc().location.pathname);
+      }
+    }
+    if (doc().querySelector('#theme-select').value !== theme) throw Error('picker reset on return');
+  }
+  document.body.dataset.testResult = 'passed';
+})().catch(e => document.body.dataset.testResult = e.message);
+</script></body>""")
+    # localStorage needs one real origin for these distinct documents.
+    handler = partial(SimpleHTTPRequestHandler, directory=out)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            assert_browser_passes(chrome, tmp_path, f"http://127.0.0.1:{server.server_port}/theme-trip.html")
+        finally:
+            server.shutdown()
+            thread.join()
