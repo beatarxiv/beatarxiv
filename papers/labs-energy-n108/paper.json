@@ -1,5 +1,11 @@
 {
-  "id": "2504-00987-labs-n108",
+  "id": "labs-energy-n108",
+  "problem": {
+    "family": "labs-energy",
+    "params": {
+      "n": 108
+    }
+  },
   "arxiv_id": "2504.00987",
   "arxiv_url": "https://arxiv.org/abs/2504.00987",
   "title": "New Improvements in Solving Large LABS Instances Using Massively Parallelizable Memetic Tabu Search",
@@ -12,6 +18,7 @@
   "published_date": "2025-04-01",
   "category": "cs.DC",
   "status": "open",
+  "difficulty": "frontier",
   "summary": "Find a +1/-1 sequence of length 108 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 670, the value in Table II of the paper (previous best 702). Lower energy means higher merit factor N^2/(2E).",
   "bound": {
     "metric_name": "LABS energy at length N=108",
@@ -22,12 +29,15 @@
     "baseline_label": "arXiv:2504.00987v2 Table II: N=108, energy 670 (merit factor 8.70), previous best 702",
     "target_description": "Exhibit a +1/-1 sequence of length 108 with energy below 670. Energies at this length are always 2 mod 4, so the next possible value is 666.",
     "opposite_bound": 54,
-    "opposite_bound_label": "Trivial parity bound N/2 = 54 (each odd autocorrelation contributes at least 1); optimal energies are proven only for N <= 66"
+    "opposite_bound_label": "Trivial parity bound N/2 = 54 (each odd autocorrelation contributes at least 1); optimal energies are proven only for N <= 66",
+    "target_step": 4
   },
   "verification": {
     "kind": "executable-verifier",
     "verifier": "verify.py",
-    "pins": "data/pins.json"
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"sequence\": \"<string of exactly 108 characters, each 0 or 1>\"} where 1 means +1 and 0 means -1; optional string keys source, url and notes. metric_value is the energy, the sum of the squared aperiodic autocorrelations.",
+    "witness_example": "data/example_n108.json"
   },
   "tags": [
     "labs",
