@@ -13,6 +13,7 @@ Zero third-party dependencies (Python 3.10+ standard library only).
 from __future__ import annotations
 
 import json
+import math
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -44,7 +45,49 @@ def _compile(pattern: str) -> re.Pattern[str]:
 def _is_type(value: Any, name: str) -> bool:
     if name in ("integer", "number") and isinstance(value, bool):
         return False
+    if name == "number" and isinstance(value, float) and not math.isfinite(value):
+        return False
     return isinstance(value, _TYPES[name])
+
+
+def _json_equal(a: Any, b: Any) -> bool:
+    """JSON Schema equality: bools never equal numbers; mathematically equal numbers match."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if isinstance(a, float) and not math.isfinite(a):
+            return False
+        if isinstance(b, float) and not math.isfinite(b):
+            return False
+        return a == b
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_json_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
+    return a == b
+
+
+def _canonical_key(value: Any) -> Any:
+    """Hashable canonical key consistent with _json_equal for uniqueItems checks."""
+    if isinstance(value, bool):
+        return ("bool", value)
+    if value is None:
+        return ("null", None)
+    if isinstance(value, int):
+        return ("num", value)
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            return ("nonfinite", repr(value), id(value))
+        return ("num", int(value) if value.is_integer() else value)
+    if isinstance(value, str):
+        return ("str", value)
+    if isinstance(value, list):
+        return ("list", tuple(_canonical_key(x) for x in value))
+    if isinstance(value, dict):
+        return ("dict", tuple(sorted((k, _canonical_key(v)) for k, v in value.items())))
+    return ("other", type(value).__name__, id(value))
 
 
 def _resolve(ref: str, root: dict[str, Any], schema_dir: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -70,9 +113,9 @@ def validate(instance: Any, schema: dict[str, Any], path: str = "", root: dict[s
         names = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_is_type(instance, n) for n in names):
             return [f"{where}: expected {' or '.join(names)}, got {type(instance).__name__}"]
-    if "enum" in schema and instance not in schema["enum"]:
+    if "enum" in schema and not any(_json_equal(instance, item) for item in schema["enum"]):
         errors.append(f"{where}: {instance!r} is not one of {schema['enum']}")
-    if "const" in schema and instance != schema["const"]:
+    if "const" in schema and not _json_equal(instance, schema["const"]):
         errors.append(f"{where}: must equal {schema['const']!r}")
 
     if isinstance(instance, str):
@@ -112,8 +155,15 @@ def validate(instance: Any, schema: dict[str, Any], path: str = "", root: dict[s
         if "maxItems" in schema and len(instance) > schema["maxItems"]:
             errors.append(f"{where}: more than {schema['maxItems']} items")
         if schema.get("uniqueItems"):
-            seen = [json.dumps(x, sort_keys=True) for x in instance]
-            if len(seen) != len(set(seen)):
+            seen: set[Any] = set()
+            has_dup = False
+            for x in instance:
+                key = _canonical_key(x)
+                if key in seen:
+                    has_dup = True
+                    break
+                seen.add(key)
+            if has_dup:
                 errors.append(f"{where}: items must be unique")
         if "items" in schema:
             for idx, item in enumerate(instance):

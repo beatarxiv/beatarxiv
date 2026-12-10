@@ -128,7 +128,8 @@ It has read-only permissions and no secrets.
 
 1. **PR guard** (`scripts/check_pr_guard.py`). It runs from the trusted base commit
    and diffs from the merge base with `--no-renames -z`. It is an allow-list.
-   - Any paper folder: `paper.json`, `README.md`, and `submissions/*.json`.
+   - Any paper folder: `paper.json` and `README.md` (add or modify), plus `submissions/*.json`
+     (additions only — existing witness files cannot be modified).
    - Repo root: `CONTRIBUTORS.md`, plus the PR author's own `profiles/<login>.json`.
    - New paper folders only: `verify.py` and `data/*.json`.
    - New files only: `families/<family>.json`.
@@ -136,7 +137,10 @@ It has read-only permissions and no secrets.
    - Locked `paper.json` fields: `arxiv_id`, `arxiv_url`, `primary_doi`, `title`,
      `authors`, `published_date`, `verification`, `non_claims`,
      `bound.paper_baseline`, `bound.direction`, `bound.metric_name`, `problem`, `aliases`,
+     `scouted_by`, `formalized_by`, `audited_by`,
      `bound.opposite_bound`, `bound.opposite_bound_label`, and `bound.known_exact`.
+     `verified_improvements` and `literature_records` are append-only on existing papers
+     (existing entries must remain verbatim as an unmodified prefix).
      `status` may move between `open` and `beaten` with the records, but only a maintainer
      may set or clear `closed`.
    - Everything else is blocked, including this file.

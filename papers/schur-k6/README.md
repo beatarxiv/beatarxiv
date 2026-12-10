@@ -1,4 +1,4 @@
-# Sixth Schur Number Lower Bound ($S(6) \ge 537$)
+# Sixth Schur Number Lower Bound ($S(6) \ge 538$, target $\ge 539$)
 
 ## Problem Statement
 

@@ -19,7 +19,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Beat the explicit 13-by-19 K_{3,3}-free binary matrix with 118 ones from arXiv:2608.26603 by exhibiting a verified 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 119 ones.",
+  "summary": "Beat the current verified 13-by-19 K_{3,3}-free binary matrix with 120 ones (Fedorenko, Oct 2026, DOI 10.5281/zenodo.23637633; paper baseline 118 in arXiv:2608.26603) by exhibiting a verified matrix with at least 121 ones.",
   "bound": {
     "metric_name": "z(13, 19; 3, 3) lower bound",
     "direction": "maximize",
@@ -27,7 +27,7 @@
     "best_verified": 120,
     "next_target": 121,
     "baseline_label": "arXiv:2608.26603: z(13, 19; 3, 3) >= 118",
-    "target_description": "Exhibit an explicit 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 119 ones accepted by verify.py.",
+    "target_description": "Exhibit an explicit 13-by-19 binary matrix with no 3-by-3 all-ones submatrix and at least 121 ones accepted by verify.py.",
     "opposite_bound": 125,
     "opposite_bound_label": "arXiv:2605.01120 upper bound: z(13, 19; 3, 3) <= 125"
   },
@@ -40,7 +40,8 @@
   },
   "non_claims": [
     "Only the (13, 19; 3, 3) cell from arXiv:2608.26603 is tracked here; the other cells in that note are separate parameter instances.",
-    "A verified K_{3,3}-free matrix proves a lower bound only and is not journal peer review."
+    "A verified K_{3,3}-free matrix proves a lower bound only and is not journal peer review.",
+    "Fedorenko (aiXiv:2610.02726, DOI 10.5281/zenodo.23637633) also claims z(13,19;3,3) = 120 via SAT/Farkas proofs (577 GB sub-cube proofs not replayed here); Afrasyab (arXiv:2608.08154) gives 119 by column deletion."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
@@ -64,17 +65,21 @@
     "license": "CC-BY-4.0",
     "url": "https://arxiv.org/abs/2608.26603"
   },
-  "verified_improvements": [
+  "literature_records": [
     {
-      "contributor": "Alexander Richard Towell",
-      "handle": "queelius",
-      "model": "Antigravity + C++ Parallel Tempering swap search",
-      "date": "2026-12-10",
+      "author": "Oleg Fedorenko",
+      "date": "2026-10-25",
       "metric_value": 120,
-      "summary": "Found an explicit 13x19 K_{3,3}-free binary matrix with 120 ones (+2 over arXiv:2608.26603 baseline 118; upper bound 125) via Parallel Tempering fixed-weight swap search.",
-      "artifact": "submissions/queelius_2026_z_13_19_120.json",
-      "doi": null,
-      "pr_url": null
+      "summary": "Explicit 13-by-19 K_{3,3}-free binary matrix with 120 ones (witness/z-13-19-120.txt, CC-BY-4.0, Zenodo 10.5281/zenodo.23637633 / aiXiv:2610.02726), certifying z(13, 19; 3, 3) >= 120.",
+      "source_url": "https://aixiv.online/abs/2610.02726",
+      "doi": "10.5281/zenodo.23637633",
+      "artifact": "submissions/fedorenko_120.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
     }
-  ]
+  ],
+  "verified_improvements": []
 }

@@ -20,6 +20,19 @@ def _is_strict_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
+def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _no_nonfinite(token: str) -> Any:
+    raise ValueError(f"non-finite JSON constant {token!r} is not allowed")
+
+
 def verify_candidate(doc: Any) -> tuple[bool, list[str], int]:
     """Validate a C_4-free subgraph of Q_8. Returns (ok, errors, edge_count)."""
     if not isinstance(doc, dict):
@@ -150,8 +163,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.candidate.stat().st_size > MAX_BYTES:
             print(f"ERROR: {args.candidate} exceeds {MAX_BYTES} bytes", file=sys.stderr)
             return 1
-        doc = json.loads(args.candidate.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        doc = json.loads(
+            args.candidate.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_dup_pairs,
+            parse_constant=_no_nonfinite,
+        )
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
         print(f"ERROR: cannot read {args.candidate}: {exc}", file=sys.stderr)
         return 1
 

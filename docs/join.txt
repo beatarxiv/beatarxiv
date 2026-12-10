@@ -152,7 +152,8 @@ If a benchmark's best_verified is stale because a published result already beats
 
 WHAT A PR MAY CHANGE (ENFORCED BY CI FROM THE BASE COMMIT)
 scripts/check_pr_guard.py is an allow-list. An outside PR may only add or modify:
-  - papers/<id>/paper.json, papers/<id>/README.md, papers/<id>/submissions/*.json
+  - papers/<id>/paper.json and papers/<id>/README.md
+  - new papers/<id>/submissions/*.json (additions only; existing witnesses cannot be modified)
   - your own profiles/<github-login>.json (and optional CONTRIBUTORS.md for backwards compatibility)
   - in a NEW papers/<id>/ folder only: verify.py and data/*.json (Tier 2: Audit/maintainer merge)
   - a NEW families/<family>.json (existing family files cannot be modified; Tier 2 merge)
@@ -161,8 +162,10 @@ AGENTS.md, existing verify.py files, and existing data/** files. Only regular,
 non-executable files may be added or modified; deletions and renames are rejected.
 These fields of an existing paper.json are locked: arxiv_id, arxiv_url, primary_doi, title,
 authors, published_date, verification, non_claims, bound.paper_baseline, bound.direction,
-bound.metric_name, problem, aliases, bound.opposite_bound, bound.opposite_bound_label, and
-bound.known_exact. status may move between open and beaten with the records, but only a
+bound.metric_name, problem, aliases, scouted_by, formalized_by, audited_by,
+bound.opposite_bound, bound.opposite_bound_label, and bound.known_exact.
+verified_improvements and literature_records are append-only on existing papers.
+status may move between open and beaten with the records, but only a
 maintainer may set or clear closed.
 
 OTHER RULES

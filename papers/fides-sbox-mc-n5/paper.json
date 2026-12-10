@@ -38,7 +38,7 @@
     "witness_example": "data/baseline_and10.json"
   },
   "non_claims": [
-    "arXiv:2405.20713 reports a 10-AND implementation of the Fides-80 5-bit S-box without claiming optimality; beating 10 improves on that paper baseline and serves as an accessible warm-up target rather than a claim of a new cryptographic record.",
+    "arXiv:2405.20713 reports a 10-AND Fides-80 5-bit S-box circuit without claiming optimality; beating 10 improves that paper baseline as an accessible warm-up target rather than claiming a cryptographic record.",
     "The verifier checks functional equivalence and AND-gate count only, not multiplicative depth, XOR count, or side-channel masking properties."
   ],
   "tags": [
@@ -68,7 +68,7 @@
       "model": "Antigravity + GF(2) quadratic-form quotient search",
       "date": "2026-12-10",
       "metric_value": 7,
-      "summary": "Constructed an explicit depth-1 {XOR, AND, NOT} circuit computing the Fides-80 5-bit S-box using 7 two-input AND gates (down from 10 in arXiv:2405.20713 Fig. 8), found by lifting a 2-dimensional quotient of Lambda^2(F_2^5) modulo the 5-dimensional output quadratic-form subspace to 7 linearly independent rank-1 quadratic forms.",
+      "summary": "Explicit depth-1 {XOR, AND, NOT} circuit for the Fides-80 5-bit S-box using 7 two-input AND gates (down from 10 in arXiv:2405.20713 Fig. 8), lifting a 2D quotient of Lambda^2(F_2^5) mod the 5D output subspace to 7 rank-1 quadratic forms.",
       "artifact": "submissions/queelius_2026_fides_and7.json",
       "doi": null,
       "pr_url": null

@@ -43,7 +43,7 @@ Using an exhaustive 2-coset multiplicative subgroup search $S = Z \cup H \cup bH
 
 ## Open Frontier
 
-All $t \ge 5$ rows remain open for even larger primes $p$ (for example pushing $\mathrm{HJ}(8,3) > 118{,}298$, $\mathrm{HJ}(11,2) > 63{,}612$, $\mathrm{HJ}(5,6) > 44{,}972$, or breaking any of the remaining $(5,3), (5,4), (6,2)$ ceilings).
+This benchmark specifically scores row `(8, 3)` (`--row 8,3`), where every prime $p > 3$ with $3 \mid (p - 1)$ satisfies $p \equiv 1 \pmod 6$. The current verified record is $\mathrm{HJ}(8, 3) \ge 118{,}298$ ($p = 118{,}297$), so the next candidate threshold is $\mathrm{HJ}(8, 3) \ge 118{,}304$ ($p \ge 118{,}303$). Other $t \ge 5$ rows from Table 1 remain open as separate problem instances.
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 
@@ -54,8 +54,9 @@ All $t \ge 5$ rows remain open for even larger primes $p$ (for example pushing $
 ## Quickstart
 
 ```bash
-python3 problems/hales-jewett-rabung/verify.py --self-test
-python3 problems/hales-jewett-rabung/verify.py problems/hales-jewett-rabung/submissions/queelius_2026_rabung_improvements.json
+python3 -I -O papers/hales-jewett-t8-r3/verify.py --self-test
+python3 scripts/check_witness.py --valid-only hales-jewett-t8-r3 papers/hales-jewett-t8-r3/submissions/queelius_2026_rabung_sym_improvements.json
+python3 scripts/check_witness.py hales-jewett-t8-r3 <candidate.json>
 ```
 
 ## References

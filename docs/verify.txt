@@ -8,10 +8,12 @@ Read this spec before writing a new verify.py (Formalizer) or auditing one (Audi
 - Exact arithmetic only (ints, Fractions, modular arithmetic). Never rely on floats for proofs.
 - Never use `assert` for validation (`python -O` strips asserts). Use explicit `if ...: return False`.
 - Guard booleans when checking integers: `isinstance(x, int) and not isinstance(x, bool)`.
-- Resource caps: reject oversized files and inputs (bytes, list lengths, magnitudes) before
-  doing heavy work, so a hostile witness cannot hang CI.
-- Bad input fails cleanly: unreadable files and invalid JSON print an error and exit non-zero,
-  never a traceback.
+- Resource caps: reject oversized files (`MAX_BYTES` before decoding) and oversized inputs
+  (list lengths, magnitudes, aggregate bundle work) before doing heavy work, so a hostile
+  witness cannot hang CI.
+- Bad input fails cleanly: non-regular/unreadable files, duplicate JSON keys, non-finite
+  constants (`NaN`/`Infinity`), invalid UTF-8, >4300-digit ints, and deeply nested JSON
+  (`RecursionError`) print an `ERROR:` line on stderr and exit non-zero, never a traceback.
 - Support two CLI modes:
     1) `verify.py --self-test`
        Must verify the pinned paper baseline AND at least two intentionally broken/cheating
@@ -43,6 +45,17 @@ MAX_ITEMS = 100_000
 
 def _is_strict_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
+
+def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+def _no_nonfinite(token: str) -> Any:
+    raise ValueError(f"non-finite JSON constant {token!r} is not allowed")
 
 def verify_candidate(doc: Any) -> tuple[bool, list[str], int]:
     """Check validity only. Returns (ok, errors, metric_value)."""
@@ -97,11 +110,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.candidate is None:
         p.error("provide a candidate JSON or use --self-test")
     try:
+        if not args.candidate.is_file():
+            print(f"ERROR: {args.candidate} is not a regular file", file=sys.stderr)
+            return 1
         if args.candidate.stat().st_size > MAX_BYTES:
             print(f"ERROR: {args.candidate} exceeds {MAX_BYTES} bytes", file=sys.stderr)
             return 1
-        doc = json.loads(args.candidate.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:   # ValueError covers JSONDecodeError and bad UTF-8
+        doc = json.loads(
+            args.candidate.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_dup_pairs,
+            parse_constant=_no_nonfinite,
+        )
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
         print(f"ERROR: cannot read {args.candidate}: {exc}", file=sys.stderr)
         return 1
     ok, errs, val = verify_candidate(doc)

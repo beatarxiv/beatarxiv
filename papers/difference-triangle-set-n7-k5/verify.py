@@ -146,7 +146,7 @@ def parse_json_bytes(raw: bytes) -> tuple[Any, str]:
             parse_constant=_reject_constant,
             parse_float=_reject_float,
         )
-    except (ValueError, RecursionError) as exc:
+    except (ValueError, UnicodeDecodeError, RecursionError) as exc:
         return None, f"not valid JSON: {exc}"
     return doc, ""
 
@@ -155,6 +155,8 @@ def load_candidate(path: Path) -> tuple[Any, str]:
     try:
         if not path.is_file():
             return None, f"{path} is not a regular file"
+        if path.stat().st_size > MAX_BYTES:
+            return None, f"file is larger than {MAX_BYTES} bytes"
         with open(path, "rb") as fh:
             raw = fh.read(MAX_BYTES + 1)
     except OSError as exc:

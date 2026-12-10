@@ -29,9 +29,9 @@ def test_no_benchmark_on_the_board_repeats_its_family_xref() -> None:
         fam_xrefs = families[data["problem"]["family"]].get("xrefs") or {}
         for key, value in (data.get("xrefs") or {}).items():
             assert fam_xrefs.get(key) != value, (folder, key, value)
-    # Erdős problem 86 asks about every n, so it stays on the family.
+    # Erdős problem 86 asks about every n, so it stays on the family and must not be repeated on the instance.
     assert families["hypercube-c4-free"]["xrefs"] == {"erdosproblems": "86"}
-    assert "xrefs" not in papers["hypercube-c4-free-n8"]
+    assert (papers["hypercube-c4-free-n8"].get("xrefs") or {}).get("erdosproblems") != "86"
 
 
 def test_a_benchmark_may_not_repeat_its_family_xref() -> None:

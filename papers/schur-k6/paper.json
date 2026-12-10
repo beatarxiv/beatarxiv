@@ -24,7 +24,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Beat the explicit 6-color sum-free partition of {1, ..., 537} (which broke Fredricksen and Sweet's 26-year record of 536) by constructing a verified sum-free 6-coloring of {1, ..., n} for n >= 538.",
+  "summary": "Beat the current verified 6-color sum-free partition of {1, ..., 538} (McKenna, Nov 2026; paper baseline 537 in arXiv:2610.31362) by constructing a verified sum-free 6-coloring of {1, ..., n} for n >= 539.",
   "bound": {
     "metric_name": "S(6) lower bound",
     "direction": "maximize",
@@ -32,7 +32,7 @@
     "best_verified": 538,
     "next_target": 539,
     "baseline_label": "arXiv:2610.31362: S(6) >= 537",
-    "target_description": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 538 accepted by verify.py."
+    "target_description": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 539 accepted by verify.py."
   },
   "verification": {
     "kind": "executable-verifier",

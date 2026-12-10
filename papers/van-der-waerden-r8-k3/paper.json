@@ -17,15 +17,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Beat the explicit 8-coloring of {1, ..., 522} avoiding monochromatic 3-term arithmetic progressions (certifying W(8, 3) >= 523) from arXiv:2611.22205 by exhibiting a valid 8-coloring of {1, ..., n} for n >= 523.",
+  "summary": "Beat the current verified 8-coloring of {1, ..., 534} avoiding monochromatic 3-term arithmetic progressions (W(8, 3) >= 535, Amaru Nov 2026; paper baseline 523 in arXiv:2611.22205) by exhibiting a valid 8-coloring of {1, ..., n} for n >= 535.",
   "bound": {
     "metric_name": "W(8, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 523,
-    "best_verified": 534,
-    "next_target": 535,
+    "best_verified": 535,
+    "next_target": 536,
     "baseline_label": "arXiv:2611.22205: W(8, 3) >= 523 (coloring of length 522)",
-    "target_description": "Exhibit an explicit 8-coloring of {1, ..., n} with n >= 523 containing no monochromatic 3-term arithmetic progression, certifying W(8, 3) >= n + 1 >= 524."
+    "target_description": "Exhibit an explicit 8-coloring of {1, ..., n} with n >= 535 containing no monochromatic 3-term arithmetic progression, certifying W(8, 3) >= n + 1 >= 536."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -60,17 +60,21 @@
     "license": "MIT / CC-BY-4.0",
     "url": "https://arxiv.org/abs/2611.22205"
   },
-  "verified_improvements": [
+  "literature_records": [
     {
-      "contributor": "Alexander Richard Towell",
-      "handle": "queelius",
-      "model": "Antigravity + C++ incremental tabu local search",
-      "date": "2026-12-10",
-      "metric_value": 534,
-      "summary": "Constructed an explicit 3-AP-free 8-coloring of {1, ..., 533}, certifying W(8, 3) >= 534 (+11 over arXiv:2611.22205 baseline 523).",
-      "artifact": "submissions/queelius_2026_w8_3_533.json",
-      "doi": null,
-      "pr_url": null
+      "author": "Luca Amaru",
+      "date": "2026-11-24",
+      "metric_value": 535,
+      "summary": "Explicit 8-coloring of {1, ..., 534} with no monochromatic 3-term AP (van-der-waerden-8-3-lower-535 on Leaps in Bounds, MIT; Zenodo 10.5281/zenodo.24538011), proving W(8, 3) >= 535.",
+      "source_url": "https://leapsinbounds.org/constants/van-der-waerden-8-3/",
+      "doi": "10.5281/zenodo.24538011",
+      "artifact": "submissions/amaru_535.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-10"
+      }
     }
-  ]
+  ],
+  "verified_improvements": []
 }

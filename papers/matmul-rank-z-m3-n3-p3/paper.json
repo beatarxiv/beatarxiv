@@ -20,19 +20,20 @@
   ],
   "published_date": "2025-10-22",
   "category": "cs.SC",
-  "status": "open",
+  "status": "closed",
   "difficulty": "frontier",
-  "summary": "Improve the exact noncommutative bilinear rank upper bound of 23 over Z for multiplying two 3x3 matrices (<3, 3, 3>), first achieved by Laderman (1976) and still open fifty years later despite large-scale flip-graph exploration.",
+  "summary": "Exact noncommutative bilinear rank over Z for multiplying two 3x3 matrices (<3, 3, 3>): closed at exact rank 23, combining Laderman's (1976) rank-23 integer scheme with Tomar's (arXiv:2610.11823, Oct 2026) Lean-4 proof that R_{F_2}(<3,3,3>) = 23 (hence R_Z >= 23).",
   "bound": {
     "metric_name": "3x3 matrix multiplication bilinear rank over Z",
     "direction": "minimize",
     "paper_baseline": 23,
     "best_verified": 23,
-    "next_target": 22,
+    "next_target": 23,
     "baseline_label": "Laderman (1976) / arXiv:2510.19787: R_Z(<3,3,3>) <= 23",
-    "target_description": "Exhibit an exact integer bilinear decomposition of 3x3 matrix multiplication of rank <= 22.",
-    "opposite_bound": 19,
-    "opposite_bound_label": "Blaeser (2003): R(<3,3,3>) >= 19 over any field"
+    "target_description": "Closed at exact rank 23: Laderman (1976) achieves R_Z(<3,3,3>) <= 23 and Tomar (arXiv:2610.11823, Oct 2026) proves R_{F_2}(<3,3,3>) = 23 (hence R_Z >= 23).",
+    "opposite_bound": 23,
+    "opposite_bound_label": "Tomar (arXiv:2610.11823, Oct 2026): Lean-4 proof R_{F2}(<3,3,3>) = 23, hence R_Z >= 23",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -43,7 +44,7 @@
   },
   "non_claims": [
     "This benchmark tests exact bilinear rank over the integers Z; decompositions over F_2 or approximate border-rank schemes do not qualify.",
-    "A machine-verified finite witness certifies the upper bound R_Z(<3,3,3>) <= r but does not constitute journal peer review or establish optimality."
+    "Closed at 23: BeatArXiv replays the rank-23 integer witness locally, while the matching lower bound R_{F_2}(<3,3,3>) = 23 is cited from Tomar (arXiv:2610.11823, Lean 4) and not independently re-run by verify.py."
   ],
   "tags": [
     "matrix-multiplication",
@@ -75,6 +76,12 @@
       "label": "J. D. Laderman (1976), A noncommutative algorithm for multiplying 3x3 matrices using 23 multiplications, Bull. AMS 82(1):126-128",
       "url": "https://doi.org/10.1090/S0002-9904-1976-13988-2",
       "doi": "10.1090/S0002-9904-1976-13988-2"
+    },
+    {
+      "kind": "arxiv",
+      "label": "T. S. Tomar (2026), The rank of 3x3 matrix multiplication over F_2 is 23",
+      "url": "https://arxiv.org/abs/2610.11823",
+      "arxiv_id": "2610.11823"
     }
   ],
   "first_stated_in": {

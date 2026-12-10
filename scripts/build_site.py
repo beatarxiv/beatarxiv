@@ -3,12 +3,12 @@
 
 Outputs:
   - README.md (regenerates block between AUTOGEN:papers BEGIN / END)
-  - site/index.html (live interactive scoreboard, 8 themes, 3-tab leaderboard, GitHub PR feed, Pyodide verifier)
+  - site/index.html (live interactive scoreboard, 8 themes, 3-tab leaderboard, GitHub PR feed, local verifier modal)
   - site/join.txt (copied verbatim from docs/join.txt)
   - site/llms.txt (llmstxt.org standard index generated from papers/)
   - site/VALIDATION.md (copied verbatim from docs/VALIDATION.md)
   - site/papers.json
-  - site/verifiers/<id>/verify.py (same-origin verifiers for in-browser Pyodide playground)
+  - site/verifiers/<id>/verify.py (same-origin standalone verifiers for local/agent inspection)
   - site/.nojekyll
 """
 
@@ -164,7 +164,7 @@ def _load_witness_samples(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
         w = cdoc["word"]
         samples.append({
             "id": f"covering-9-1-{len(w)}",
-            "label": f"(9,1) Covering Sequence len={len(w)} · Turing verified beat (arXiv:2502.08424v2)",
+            "label": f"(9,1) Covering Sequence len={len(w)} · Cooper 2004 literature bound (explicit witness reproduced by Turing)",
             "kind": "covering",
             "word": w,
             "window": 9,
@@ -263,8 +263,13 @@ def compute_leaderboards(papers: list[dict[str, Any]]) -> dict[str, list[dict[st
                 scouts[scout_handle]["beaten"] += 1
                 scouts[scout_handle]["points"] += 100
 
+        first_blood_idx = (
+            min(range(len(imps)), key=lambda i: (str(imps[i].get("date") or "9999-99-99"), i))
+            if imps
+            else None
+        )
         for idx, imp in enumerate(imps):
-            is_fb = idx == 0
+            is_fb = idx == first_blood_idx
             pts = compute_beat_points(base, imp["metric_value"], is_fb)
             h = imp["handle"]
             brow = breakers.setdefault(
@@ -371,15 +376,73 @@ def _mark_frontier_points(points: list[dict[str, Any]], direction: str, baseline
     return out
 
 
+def _safe_script_json(obj: Any) -> str:
+    """Serialize JSON safely for inline <script> blocks (escape all <, >, &, line separators)."""
+    return (
+        json.dumps(obj, ensure_ascii=False, allow_nan=False)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def _single_line(text: Any) -> str:
+    """Flatten newlines and excess whitespace so contributor prose stays on a single line."""
+    return " ".join(str(text).split())
+
+
+def _sorted_history_events(p: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return baseline first, then literature and verified records sorted chronologically."""
+    b = p["bound"]
+    baseline_pt: dict[str, Any] = {
+        "date": p["published_date"],
+        "value": b["paper_baseline"],
+        "label": "Paper Baseline",
+        "spark_label": f"Paper baseline: {b['paper_baseline']} ({p['published_date']})",
+        "actor": p["authors"][0] if p["authors"] else "arXiv",
+        "kind": "baseline",
+    }
+    dated_events: list[tuple[str, int, int, dict[str, Any]]] = []
+    for idx, rec in enumerate(p.get("literature_records", [])):
+        dated_events.append((
+            str(rec["date"]),
+            0,
+            idx,
+            {
+                "date": rec["date"],
+                "value": rec["metric_value"],
+                "label": rec["author"],
+                "spark_label": f"Literature: {rec['metric_value']} by {rec['author']} ({rec['date']})",
+                "actor": "Literature record",
+                "kind": "literature",
+            },
+        ))
+    for idx, imp in enumerate(p.get("verified_improvements", [])):
+        dated_events.append((
+            str(imp["date"]),
+            1,
+            idx,
+            {
+                "date": imp["date"],
+                "value": imp["metric_value"],
+                "label": f"@{imp['handle']}",
+                "spark_label": f"Verified: {imp['metric_value']} by @{imp['handle']} ({imp['date']})",
+                "actor": imp.get("model") or imp["contributor"],
+                "kind": "verified",
+            },
+        ))
+    dated_events.sort(key=lambda item: (item[0], item[1], item[2]))
+    return [baseline_pt] + [item[3] for item in dated_events]
+
+
 def _render_sparkline_svg(p: dict[str, Any]) -> str:
     b = p["bound"]
     raw_pts: list[dict[str, Any]] = [
-        {"date": p["published_date"], "value": float(b["paper_baseline"]), "label": f"Paper baseline: {b['paper_baseline']} ({p['published_date']})"}
+        {"date": ev["date"], "value": float(ev["value"]), "label": ev["spark_label"]}
+        for ev in _sorted_history_events(p)
     ]
-    for rec in p.get("literature_records", []):
-        raw_pts.append({"date": rec["date"], "value": float(rec["metric_value"]), "label": f"Literature: {rec['metric_value']} by {rec['author']} ({rec['date']})"})
-    for imp in p.get("verified_improvements", []):
-        raw_pts.append({"date": imp["date"], "value": float(imp["metric_value"]), "label": f"Verified: {imp['metric_value']} by @{imp['handle']} ({imp['date']})"})
     pts = _mark_frontier_points(raw_pts, b["direction"], float(b["paper_baseline"]))
     target_val = float(b["next_target"])
     opp_val = float(b["opposite_bound"]) if b.get("opposite_bound") is not None else None
@@ -443,39 +506,21 @@ def _build_progression_payload(papers: list[dict[str, Any]]) -> list[dict[str, A
         b = p["bound"]
         points = [
             {
-                "date": p["published_date"],
-                "value": b["paper_baseline"],
-                "label": "Paper Baseline",
-                "actor": p["authors"][0] if p["authors"] else "arXiv",
-                "kind": "baseline",
+                "date": ev["date"],
+                "value": ev["value"],
+                "label": ev["label"],
+                "actor": ev["actor"],
+                "kind": ev["kind"],
             }
+            for ev in _sorted_history_events(p)
         ]
-        for rec in p.get("literature_records", []):
-            points.append(
-                {
-                    "date": rec["date"],
-                    "value": rec["metric_value"],
-                    "label": rec["author"],
-                    "actor": "Literature record",
-                    "kind": "literature",
-                }
-            )
-        for imp in p.get("verified_improvements", []):
-            points.append(
-                {
-                    "date": imp["date"],
-                    "value": imp["metric_value"],
-                    "label": f"@{imp['handle']}",
-                    "actor": imp.get("model") or imp["contributor"],
-                    "kind": "verified",
-                }
-            )
         _, short_id, _ = _source_ref(p)
         payload.append(
             {
                 "id": p["id"],
                 "arxiv_id": short_id,
                 "title": p["title"],
+                "status": p["status"],
                 "metric_name": b["metric_name"],
                 "direction": b["direction"],
                 "paper_baseline": b["paper_baseline"],
@@ -562,9 +607,9 @@ def render_site_html(
     cats = sorted({p["category"] for p in papers})
     lbs = compute_leaderboards(papers)
     prog_payload = _build_progression_payload(papers)
-    prog_json = json.dumps(prog_payload, ensure_ascii=False).replace("</", "<\\/")
-    net_json = json.dumps(_build_network_payload(papers), ensure_ascii=False).replace("</", "<\\/")
-    witness_json = json.dumps(witnesses, ensure_ascii=False).replace("</", "<\\/")
+    prog_json = _safe_script_json(prog_payload)
+    net_json = _safe_script_json(_build_network_payload(papers))
+    witness_json = _safe_script_json(witnesses)
     witness_options = "\n".join(
         f'<option value="{html.escape(w["id"])}">{html.escape(w["label"])}</option>'
         for w in witnesses
@@ -642,6 +687,7 @@ def render_site_html(
         '<button class="filter-btn active" data-filter-group="status" data-value="all">All Status</button>',
         '<button class="filter-btn" data-filter-group="status" data-value="beaten">Beaten</button>',
         '<button class="filter-btn" data-filter-group="status" data-value="open">Open</button>',
+        '<button class="filter-btn" data-filter-group="status" data-value="closed">Closed</button>',
     ]
 
     difficulty_buttons = [
@@ -700,6 +746,12 @@ def render_site_html(
         if p.get("literature_records"):
             lit_parts = [f"{html.escape(r['author'])}: <strong>{html.escape(str(r['metric_value']))}</strong> ({html.escape(r['date'])})" for r in p["literature_records"]]
             lit_row = f"<dt>Literature</dt><dd>{' · '.join(lit_parts)}</dd>"
+        metric_args_attr = html.escape(json.dumps(p["verification"].get("metric_args") or []))
+        best_next_html = (
+            f'<strong>{html.escape(str(b["best_verified"]))}</strong> &middot; <span class="badge status-closed">closed (exact)</span>'
+            if p["status"] == "closed"
+            else f'<strong>{html.escape(str(b["best_verified"]))}</strong> &rarr; Next target: <span class="target-text">{html.escape(str(b["next_target"]))}</span>'
+        )
         cards.append(
             f"""<article class="card" id="paper-{pid}" data-id="{pid}" data-arxiv="{aid}" data-cat="{cat}" data-status="{status}" data-difficulty="{diff}" data-search="{search_blob}">{alias_anchors}
   <div class="card-top">
@@ -723,7 +775,7 @@ def render_site_html(
     <dt>Paper Baseline</dt>
     <dd>{html.escape(b['baseline_label'])} (<strong>{html.escape(str(b['paper_baseline']))}</strong>)</dd>
     <dt>Best Verified</dt>
-    <dd><strong>{html.escape(str(b['best_verified']))}</strong> &rarr; Next target: <span class="target-text">{html.escape(str(b['next_target']))}</span></dd>
+    <dd>{best_next_html}</dd>
     <dt>Target</dt>
     <dd class="target-text">{html.escape(b['target_description'])}</dd>
     {opp_row}
@@ -735,7 +787,7 @@ def render_site_html(
     <span class="source-note">{origin} ({lic})</span>
     <div class="actions">
       <button class="action-link copy-cmd-btn" data-copy="{verify_cmd}" title="Copy self-test command">Copy Cmd</button>
-      <button class="action-link verify-local-btn" data-paper-id="{pid}" data-paper-title="{title}" data-arxiv="{aid}" data-verifier="{html.escape(p['verification']['verifier'])}">Verify Locally</button>
+      <button class="action-link verify-local-btn" data-paper-id="{pid}" data-paper-title="{title}" data-arxiv="{aid}" data-verifier="{html.escape(p['verification']['verifier'])}" data-metric-args="{metric_args_attr}">Verify Locally</button>
       {doi_btn}
       {code_btn}
       <a class="action-link" href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">README</a>
@@ -1047,7 +1099,7 @@ def render_site_html(
     <textarea id="vm-json" placeholder='{{"t": 8, "r": 3, "p": 73327, "g": 3, "S": [...]}}'></textarea>
     <div style="display:flex;gap:0.6rem;margin:0.75rem 0;align-items:center;flex-wrap:wrap;">
       <button class="btn btn-primary" id="vm-copy-cmd" type="button">Copy Verify Command</button>
-      <button class="btn" id="vm-download" type="button">Download candidate.json</button>
+      <button class="btn" id="vm-download" type="button">Download witness JSON</button>
       <span class="pub-meta" id="vm-status">Ready</span>
     </div>
     <pre class="verify-out" id="vm-output">Select a benchmark to inspect its local verification command.</pre>
@@ -1198,18 +1250,21 @@ def render_site_html(
           progSvg.appendChild(el('text', {{ x: c.x, y: H - 14, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--mono)' }}, c.pt.date));
         }});
 
-        const tDot = el('circle', {{ cx: tx, cy: ty, r: 5.5, fill: 'var(--panel)', stroke: 'var(--warn)', 'stroke-width': 2.5 }});
-        tDot.appendChild(el('title', {{}}, `Next Target: ${{item.next_target}}`));
+        const isClosed = item.status === 'closed';
+        const tDot = el('circle', {{ cx: tx, cy: ty, r: 5.5, fill: 'var(--panel)', stroke: isClosed ? 'var(--accent)' : 'var(--warn)', 'stroke-width': 2.5 }});
+        tDot.appendChild(el('title', {{}}, isClosed ? `Closed (exact): ${{item.best_verified}}` : `Next Target: ${{item.next_target}}`));
         progSvg.appendChild(tDot);
-        progSvg.appendChild(el('text', {{ x: tx, y: ty - 10, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }}, String(item.next_target)));
-        progSvg.appendChild(el('text', {{ x: tx, y: H - 14, 'text-anchor': 'middle', fill: 'var(--warn)', 'font-size': 10, 'font-family': 'var(--mono)' }}, 'next target'));
+        progSvg.appendChild(el('text', {{ x: tx, y: ty - 10, 'text-anchor': 'middle', fill: isClosed ? 'var(--accent)' : 'var(--warn)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)' }}, String(item.next_target)));
+        progSvg.appendChild(el('text', {{ x: tx, y: H - 14, 'text-anchor': 'middle', fill: isClosed ? 'var(--accent)' : 'var(--warn)', 'font-size': 10, 'font-family': 'var(--mono)' }}, isClosed ? 'closed (exact)' : 'next target'));
 
         const arrow = item.direction === 'maximize' ? '↑ higher is better' : '↓ lower is better';
         const metaEntries = [
           {{ strong: String(item.metric_name), suffix: ` (${{arrow}})` }},
           {{ prefix: 'Baseline: ', strong: String(item.paper_baseline) }},
           {{ prefix: 'Best Verified: ', strong: String(item.best_verified) }},
-          {{ prefix: 'Next Target: ', strong: String(item.next_target) }},
+          isClosed
+            ? {{ prefix: 'Status: ', strong: 'closed (exact)' }}
+            : {{ prefix: 'Next Target: ', strong: String(item.next_target) }},
         ];
         if (item.opposite_bound !== null && item.opposite_bound !== undefined) {{
           const oppLbl = item.known_exact ? 'Exact Target' : (item.direction === 'maximize' ? 'Known Upper' : 'Known Lower');
@@ -1219,7 +1274,12 @@ def render_site_html(
             suffix: ` (gap ${{Math.abs(Number(item.opposite_bound) - Number(item.best_verified))}})`,
           }});
         }}
-        metaEntries.push({{ prefix: 'Verified Beats: ', strong: String(item.points.length - 1) }});
+        const verifiedCount = item.points.filter(pt => pt.kind === 'verified').length;
+        const litCount = item.points.filter(pt => pt.kind === 'literature').length;
+        metaEntries.push({{ prefix: 'Verified Beats: ', strong: String(verifiedCount) }});
+        if (litCount > 0) {{
+          metaEntries.push({{ prefix: 'Literature Records: ', strong: String(litCount) }});
+        }}
         setMeta(progMeta, metaEntries);
       }}
 
@@ -1411,11 +1471,25 @@ def render_site_html(
         }}
         const palette = ['var(--accent)', 'var(--accent-2)', 'var(--warn)', '#f472b6', '#a78bfa', '#fb7185', '#34d399', '#fbbf24'];
 
+        const isCustom = Boolean(item._custom);
+        const customTag = isCustom ? [{{ strong: 'Unverified local preview' }}] : [];
+
         if (item.kind === 'schur' || Array.isArray(item.colors)) {{
-          const colors = item.colors || [];
+          const colors = (item.colors || []).filter(Array.isArray).slice(0, 64);
           let n = Number(item.n || 0);
           const colorOf = {{}};
-          colors.forEach((cls, ci) => cls.forEach(x => {{ colorOf[x] = ci; if (x > n) n = x; }}));
+          colors.forEach((cls, ci) => cls.slice(0, 5000).forEach(x => {{
+            const v = Number(x);
+            if (Number.isInteger(v) && v >= 1 && v <= 5000) {{
+              colorOf[v] = ci;
+              if (v > n) n = v;
+            }}
+          }}));
+          n = Math.max(0, Math.min(5000, Math.floor(n)));
+          if (n === 0) {{
+            setMeta(witMeta, [...customTag, {{ prefix: 'Schur preview: empty or out-of-range partition.' }}]);
+            return;
+          }}
           const cols = Math.min(40, Math.max(16, Math.ceil(Math.sqrt(n * 1.9))));
           const rows = Math.ceil(n / cols);
           const pad = 16;
@@ -1440,6 +1514,7 @@ def render_site_html(
             witSvg.appendChild(rect);
           }}
           setMeta(witMeta, [
+            ...customTag,
             {{ strong: 'Schur Partition', suffix: ` (k=${{colors.length}}, n=${{n}})` }},
             ...colors.map((c, idx) => ({{
               dotColor: palette[idx % palette.length],
@@ -1452,7 +1527,11 @@ def render_site_html(
 
         if (item.kind === 'rabung' || (item.p && Array.isArray(item.S))) {{
           const p = Number(item.p), t = Number(item.t || item.S.length), r = Number(item.r), g = Number(item.g || 0);
-          const S = item.S;
+          const S = (item.S || []).slice(0, 256);
+          if (!Number.isInteger(p) || p < 2 || !S.length) {{
+            setMeta(witMeta, [...customTag, {{ prefix: 'Rabung preview requires positive integer p and non-empty S.' }}]);
+            return;
+          }}
           const cosets = item.cosets || [];
           const cx = 190, cy = H / 2, rad = 104;
           witSvg.appendChild(wel('circle', {{ cx, cy, r: rad, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }}));
@@ -1475,10 +1554,12 @@ def render_site_html(
           }});
 
           // Right panel: S values + parity + coset bars
-          witSvg.appendChild(wel('text', {{ x: 380, y: 42, fill: 'var(--text)', 'font-size': 13, 'font-weight': 700, 'font-family': 'var(--mono)' }}, `Rabung Certificate (t=${{t}}, r=${{r}}, p=${{p}}, g=${{g}})`));
+          const rabTitle = isCustom ? `Unverified Preview (t=${{t}}, r=${{r}}, p=${{p}}, g=${{g}})` : `Rabung Certificate (t=${{t}}, r=${{r}}, p=${{p}}, g=${{g}})`;
+          witSvg.appendChild(wel('text', {{ x: 380, y: 42, fill: 'var(--text)', 'font-size': 13, 'font-weight': 700, 'font-family': 'var(--mono)' }}, rabTitle));
           witSvg.appendChild(wel('text', {{ x: 380, y: 66, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `S = [${{S.join(', ')}}]`));
           const evens = S.filter(x => x % 2 === 0).length, odds = S.length - evens;
-          witSvg.appendChild(wel('text', {{ x: 380, y: 88, fill: 'var(--accent-2)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `Parity: ${{evens}} even, ${{odds}} odd · HJ(${{t}},${{r}}) >= ${{p + 1}}`));
+          const boundLabel = isCustom ? `Parity: ${{evens}} even, ${{odds}} odd · preview only (run verify.py)` : `Parity: ${{evens}} even, ${{odds}} odd · HJ(${{t}},${{r}}) >= ${{p + 1}}`;
+          witSvg.appendChild(wel('text', {{ x: 380, y: 88, fill: 'var(--accent-2)', 'font-size': 11, 'font-family': 'var(--mono)' }}, boundLabel));
           for (let c = 0; c < Math.min(r, 8); c++) {{
             const cnt = pts.filter(pt => pt.c === c).length;
             const y = 114 + c * 28;
@@ -1488,7 +1569,8 @@ def render_site_html(
             witSvg.appendChild(wel('text', {{ x: 724, y: y + 11, fill: 'var(--text)', 'font-size': 11, 'font-family': 'var(--mono)' }}, String(cnt)));
           }}
           setMeta(witMeta, [
-            {{ strong: `HJ(${{t}},${{r}}) >= ${{p + 1}}` }},
+            ...customTag,
+            ...(isCustom ? [] : [{{ strong: `HJ(${{t}},${{r}}) >= ${{p + 1}}` }}]),
             {{ prefix: 'p = ', strong: String(p), suffix: `, g = ${{g}}` }},
             {{ prefix: '|S| = ', strong: String(S.length) }},
           ]);
@@ -1497,7 +1579,11 @@ def render_site_html(
 
         if (Array.isArray(item.codewords) && item.codewords.length) {{
           const words = item.codewords.slice(0, 48);
-          const nbits = words[0].length;
+          const nbits = Math.min(256, (words[0] || '').length);
+          if (!nbits) {{
+            setMeta(witMeta, [...customTag, {{ prefix: 'Constant-weight preview: empty codeword.' }}]);
+            return;
+          }}
           const pad = 20, cw = (W - 2 * pad) / nbits, ch = Math.min(8, (H - 2 * pad) / words.length);
           words.forEach((w, r) => {{
             for (let c = 0; c < nbits; c++) {{
@@ -1507,14 +1593,19 @@ def render_site_html(
             }}
           }});
           setMeta(witMeta, [
+            ...customTag,
             {{ strong: 'Constant-Weight Code', suffix: ` (${{item.codewords.length}} codewords shown: ${{words.length}} × ${{nbits}} bits)` }},
           ]);
           return;
         }}
 
         if (item.kind === 'covering' || typeof item.word === 'string') {{
-          const word = String(item.word || '');
+          const word = String(item.word || '').slice(0, 2000);
           const n = word.length;
+          if (!n) {{
+            setMeta(witMeta, [...customTag, {{ prefix: 'Covering preview: empty word.' }}]);
+            return;
+          }}
           const kwin = Number(item.window || 9);
           const cx = 190, cy = H / 2, rad = 104;
           witSvg.appendChild(wel('circle', {{ cx, cy, r: rad, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.4 }}));
@@ -1540,8 +1631,9 @@ def render_site_html(
           witSvg.appendChild(wel('text', {{ x: 365, y: 74, fill: 'var(--accent-2)', 'font-size': 12, 'font-family': 'var(--mono)' }}, `Length: ${{n}} bits · Ones: ${{ones}} · Zeros: ${{n - ones}}`));
           witSvg.appendChild(wel('text', {{ x: 365, y: 98, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, `Sample window [0..${{kwin - 1}}]: ${{word.slice(0, kwin)}} (gold ring)`));
           witSvg.appendChild(wel('text', {{ x: 365, y: 126, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(0, 45)));
-          witSvg.appendChild(wel('text', {{ x: 365, y: 146, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(45)));
+          witSvg.appendChild(wel('text', {{ x: 365, y: 146, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }}, word.slice(45, 90)));
           setMeta(witMeta, [
+            ...customTag,
             {{ strong: 'Cyclic Covering Word', suffix: ` (length=${{n}})` }},
             {{ prefix: '1s: ', strong: String(ones) }},
             {{ prefix: '0s: ', strong: String(n - ones) }},
@@ -1566,8 +1658,12 @@ def render_site_html(
         witCustomBtn.addEventListener('click', () => {{
           try {{
             const parsed = JSON.parse(witCustomInput.value);
-            renderWitness(parsed);
-            witCustomStatus.textContent = 'Rendered!';
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {{
+              witCustomStatus.textContent = 'Invalid JSON: expected an object.';
+              return;
+            }}
+            renderWitness({{ ...parsed, _custom: true }});
+            witCustomStatus.textContent = 'Rendered (unverified local preview — run verify.py to verify).';
           }} catch (e) {{
             witCustomStatus.textContent = 'Invalid JSON: ' + e.message;
           }}
@@ -1677,16 +1773,32 @@ def render_site_html(
       const vmJson = document.getElementById('vm-json');
       const vmOut = document.getElementById('vm-output');
       const vmStatus = document.getElementById('vm-status');
+      const vmDownload = document.getElementById('vm-download');
       let activePaper = null;
       let activeCmd = '';
+
+      function shellQuoteToken(tok) {{
+        const s = String(tok);
+        return /[^A-Za-z0-9_.,:=@/-]/.test(s) ? "'" + s.replace(/'/g, "'\\''") + "'" : s;
+      }}
 
       document.querySelectorAll('.verify-local-btn').forEach(btn => {{
         btn.addEventListener('click', () => {{
           activePaper = btn.dataset.paperId;
           const vrel = btn.dataset.verifier || 'verify.py';
-          activeCmd = `python3 -I -O papers/${{activePaper}}/${{vrel}} --self-test && python3 -I -O papers/${{activePaper}}/${{vrel}} candidate.json`;
+          let metricArgs = [];
+          try {{
+            const parsed = JSON.parse(btn.dataset.metricArgs || '[]');
+            if (Array.isArray(parsed)) metricArgs = parsed;
+          }} catch (_) {{}}
+          const witnessFile = `${{activePaper}}.json`;
+          const argsPart = metricArgs.length ? metricArgs.map(shellQuoteToken).join(' ') + ' ' : '';
+          const checkCmd = `python3 scripts/check_witness.py ${{activePaper}} ${{witnessFile}}`;
+          const directCmd = `python3 -I -O papers/${{activePaper}}/${{vrel}} --self-test && python3 -I -O papers/${{activePaper}}/${{vrel}} ${{argsPart}}${{witnessFile}}`;
+          activeCmd = checkCmd;
           vmTitle.textContent = `Verify Locally — ${{btn.dataset.arxiv}} (${{activePaper}})`;
-          vmOut.textContent = activeCmd;
+          if (vmDownload) vmDownload.textContent = `Download ${{witnessFile}}`;
+          vmOut.textContent = `# Recommended (passes verification.metric_args & compares with live record):\n${{checkCmd}}\n\n# Standalone verifier:\n${{directCmd}}`;
           vmStatus.textContent = 'Ready';
           modal.showModal();
         }});
@@ -1700,15 +1812,17 @@ def render_site_html(
           vmStatus.textContent = 'Copy manually above.';
         }}
       }});
-      document.getElementById('vm-download').addEventListener('click', () => {{
-        const blob = new Blob([vmJson.value || '{{}}'], {{ type: 'application/json' }});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${{activePaper || 'candidate'}}.json`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        vmStatus.textContent = 'Downloaded JSON';
-      }});
+      if (vmDownload) {{
+        vmDownload.addEventListener('click', () => {{
+          const blob = new Blob([vmJson.value || '{{}}'], {{ type: 'application/json' }});
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `${{activePaper || 'witness'}}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          vmStatus.textContent = `Downloaded ${{a.download}}`;
+        }});
+      }}
     }})();
   </script>
 </body>
@@ -1771,14 +1885,17 @@ def render_llms_txt(
     if families:
         lines.extend(["## Problem Families", ""])
         for fid, fam in sorted(families.items()):
-            param_names = ", ".join(
-                f"{q['name']} in {q['enum']}" if "enum" in q else q["name"]
-                for q in fam.get("params", [])
-            ) or "none"
-            msc = ", ".join(fam.get("msc", []))
+            param_names = _single_line(
+                ", ".join(
+                    f"{q['name']} in {q['enum']}" if "enum" in q else q["name"]
+                    for q in fam.get("params", [])
+                )
+                or "none"
+            )
+            msc = _single_line(", ".join(fam.get("msc", [])))
             xrefs = fam.get("xrefs") or {}
-            xref_str = (", xrefs=" + ", ".join(f"{k}:{v}" for k, v in sorted(xrefs.items()))) if xrefs else ""
-            lines.append(f"- `{fid}`: {fam['title']} (params: {param_names}; MSC: {msc}{xref_str})")
+            xref_str = _single_line((", xrefs=" + ", ".join(f"{k}:{v}" for k, v in sorted(xrefs.items()))) if xrefs else "")
+            lines.append(f"- `{_single_line(fid)}`: {_single_line(fam['title'])} (params: {param_names}; MSC: {msc}{xref_str})")
         lines.append("")
     lines.extend([
         "## Active arXiv Benchmarks",
@@ -1787,24 +1904,24 @@ def render_llms_txt(
     ordered = sorted(papers, key=lambda p: (0 if p.get("status") == "open" else 1, p["id"]))
     shown = ordered[:LLMS_INLINE_PAPER_CAP]
     for p in shown:
-        pid = p["id"]
-        src_label, _, _ = _source_ref(p)
+        pid = _single_line(p["id"])
+        src_label = _single_line(_source_ref(p)[0])
         b = p["bound"]
         verif = p["verification"]
-        aliases = p.get("aliases") or []
+        aliases = [_single_line(a) for a in (p.get("aliases") or [])]
         alias_str = f", aliases=[{', '.join(aliases)}]" if aliases else ""
-        diff_str = f", difficulty=`{p['difficulty']}`" if p.get("difficulty") else ""
+        diff_str = f", difficulty=`{_single_line(p['difficulty'])}`" if p.get("difficulty") else ""
         opp_parts: list[str] = []
         if b.get("opposite_bound") is not None:
             opp_parts.append(f"opposite_bound={b['opposite_bound']}")
         if b.get("known_exact") is not None:
             opp_parts.append(f"known_exact={str(b['known_exact']).lower()}")
         opp_str = (", " + ", ".join(opp_parts)) if opp_parts else ""
-        margs = verif.get("metric_args") or []
+        margs = [_single_line(a) for a in (verif.get("metric_args") or [])]
         margs_str = f", metric_args=`{' '.join(margs)}`" if margs else ""
         lines.append(
-            f"- `{pid}` ({src_label}) — {p['title']}: "
-            f"status=`{p['status']}`{diff_str}{alias_str}, metric=`{b['metric_name']}` ({b['direction']}), "
+            f"- `{pid}` ({src_label}) — {_single_line(p['title'])}: "
+            f"status=`{_single_line(p['status'])}`{diff_str}{alias_str}, metric=`{_single_line(b['metric_name'])}` ({_single_line(b['direction'])}), "
             f"baseline={b['paper_baseline']}, best_verified={b['best_verified']}, next_target={b['next_target']}"
             f"{opp_str}{margs_str} | "
             f"[README]({raw_base}/{pid}/README.md) · "
@@ -1813,8 +1930,9 @@ def render_llms_txt(
         wfmt = verif.get("witness_format")
         wex = verif.get("witness_example")
         if wfmt:
-            short_fmt = wfmt if len(wfmt) <= 180 else wfmt[:177].rstrip() + "..."
-            ex_link = f" ([example]({raw_base}/{pid}/{wex}))" if wex else ""
+            clean_fmt = _single_line(wfmt)
+            short_fmt = clean_fmt if len(clean_fmt) <= 180 else clean_fmt[:177].rstrip() + "..."
+            ex_link = f" ([example]({raw_base}/{pid}/{_single_line(wex)}))" if wex else ""
             lines.append(f"  - witness format: {short_fmt}{ex_link}")
     if len(ordered) > LLMS_INLINE_PAPER_CAP:
         lines.append(
@@ -1835,10 +1953,12 @@ def build(
     profiles = load_profiles(root)
     witnesses = _load_witness_samples(root)
     families = load_families(root)
-    table_md = render_readme_table(papers)
-
     readme_path = root / "README.md"
-    readme_new = update_readme_content(readme_path.read_text(encoding="utf-8"), table_md)
+    readme_new = (
+        update_readme_content(readme_path.read_text(encoding="utf-8"), render_readme_table(papers))
+        if update_readme
+        else ""
+    )
     join_text = (root / "docs" / "join.txt").read_text(encoding="utf-8")
     verify_spec_text = (root / "docs" / "verify.txt").read_text(encoding="utf-8")
     val_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
@@ -1850,6 +1970,7 @@ def build(
         {"schema_version": 1, "count": len(profiles), "profiles": list(profiles.values())},
         indent=2,
         ensure_ascii=False,
+        allow_nan=False,
     ) + "\n"
     papers_json_new = json.dumps(
         {
@@ -1861,6 +1982,7 @@ def build(
         },
         indent=2,
         ensure_ascii=False,
+        allow_nan=False,
     ) + "\n"
 
     targets: list[tuple[Path, str]] = [

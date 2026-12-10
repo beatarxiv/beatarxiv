@@ -36,7 +36,7 @@
     "witness_example": "data/baseline_and13.json"
   },
   "non_claims": [
-    "The verifier checks unrestricted Boolean circuits over {XOR, AND, NOT} modulo x_i^2 = x_i, where nonlinear intermediate reuse is permitted; a 12-AND witness would refute Conjecture 10.2 of arXiv:2608.30238 rather than violating the bilinear lower bound of 13.",
+    "Checks unrestricted {XOR, AND, NOT} circuits mod x_i^2 = x_i with nonlinear reuse permitted; a 12-AND witness would refute Conjecture 10.2 of arXiv:2608.30238 rather than breaking the bilinear bound of 13.",
     "A verified finite circuit establishes an upper bound on MC(Mul_5) and does not substitute for peer review."
   ],
   "tags": [
