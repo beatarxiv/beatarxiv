@@ -378,7 +378,8 @@ def load_families(root: Path = REPO_ROOT) -> tuple[dict[str, dict[str, Any]], li
         if not errs:
             int_params = {p["name"] for p in fam["params"] if not _is_string_param(p)}
             for idx, c in enumerate(fam.get("constraints") or []):
-                if c["param"] not in int_params or c["of"] not in int_params:
+                refs = [c["param"], c["of"], *c.get("when_equal", [])]
+                if any(name not in int_params for name in refs):
                     errs.append(f"constraints[{idx}] must reference integer params in {sorted(int_params)}")
         errors.extend(f"{rel}: {e}" for e in errs)
         if not errs:
@@ -429,6 +430,9 @@ def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[s
                     errors.append(f"{folder}: param {p['name']}={val} must be odd (normalized)")
         if not param_type_err:
             for c in fam.get("constraints") or []:
+                tie = c.get("when_equal")
+                if tie and params[tie[0]] != params[tie[1]]:
+                    continue
                 lhs, rhs = params[c["param"]], params[c["of"]]
                 kind = c["kind"]
                 ok = (lhs <= rhs) if kind == "lte" else (lhs < rhs) if kind == "lt" else (2 * lhs <= rhs)

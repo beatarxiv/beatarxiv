@@ -14,6 +14,14 @@
       "minimum": 2
     }
   ],
+  "constraints": [
+    {
+      "kind": "lte",
+      "param": "s",
+      "of": "t",
+      "note": "R(s, t) = R(t, s) by complementing the graph; normalize to s <= t"
+    }
+  ],
   "msc": [
     "05C55",
     "05D10"

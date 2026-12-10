@@ -53,6 +53,14 @@
           "kind": { "type": "string", "enum": ["lte", "lt", "lte_half"] },
           "param": { "type": "string", "pattern": "^[a-z]{1,8}$" },
           "of": { "type": "string", "pattern": "^[a-z]{1,8}$" },
+          "when_equal": {
+            "description": "Optional tie-break: the constraint applies only when these two integer parameters are equal (for example s <= t only when m = n).",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z]{1,8}$" }
+          },
           "note": { "type": "string", "minLength": 5, "maxLength": 200 }
         }
       }

@@ -47,7 +47,9 @@ upper-lower-matmul-rank-n5-f2
 - Families live in `families/<family>.json` (`schemas/family.schema.json`). A family holds the
   definition, the ordered parameter list (with minimum values, optional `parity`, or `enum`),
   optional declarative normalization `constraints` (such as `w <= n // 2` and even `d` for
-  `constant-weight-code`, since $A(n, d, w) = A(n, d, n - w)$ and odd $d$ rounds up),
+  `constant-weight-code`, since $A(n, d, w) = A(n, d, n - w)$ and odd $d$ rounds up; `s <= t`
+  for `ramsey`, since $R(s, t) = R(t, s)$; `m <= n <= p` for `matmul-rank-z`; and `m <= n`,
+  with `s <= t` as the tie-break when `m = n`, for `zarankiewicz`, written with `when_equal`),
   MSC2020 codes, outside identifiers, and the earliest known source.
 - Distinct rings or regimes that have different mathematical bounds (such as $\mathbb{F}_2$ vs
   $\mathbb{Z}$ tensor rank) are separated by an enum parameter (`upper-lower-matmul-rank-n5-f2`
