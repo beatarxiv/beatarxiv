@@ -1,0 +1,19 @@
+{
+  "family": "two-stamp-range",
+  "title": "Unrestricted two-stamp postage range",
+  "definition": "For k distinct positive integer denominations, maximize N such that every value in 1 through N can be made using one or two stamps. Repetition is allowed. No symmetry or restriction on the largest denomination is imposed.",
+  "params": [
+    {
+      "name": "k",
+      "minimum": 1,
+      "description": "number of positive denominations, not counting zero"
+    }
+  ],
+  "msc": [
+    "11B13",
+    "05A17"
+  ],
+  "xrefs": {
+    "oeis": "A001212"
+  }
+}
