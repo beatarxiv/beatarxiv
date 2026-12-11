@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXHIBIT = ROOT / "docs" / "exhibits" / "snake-in-the-box-n9.html"
 VERIFIER = ROOT / "papers" / "snake-in-the-box-n9" / "verify.py"
+BASELINE = ROOT / "papers" / "snake-in-the-box-n9" / "data" / "orland_appendix_e_length191.json"
 
 
 class WitnessParser(HTMLParser):
@@ -37,8 +38,12 @@ def test_appendix_e_witness_and_all_nine_obstructions(tmp_path):
     parser.feed(EXHIBIT.read_text(encoding="utf-8"))
     witness = json.loads("".join(parser.fragments))
 
-    # Appendix E of arXiv:2607.15270v3 prints this particular 191-step snake.
-    # The benchmark separately pins a different 191-step snake from the authors' CSV.
+    # Appendix E of arXiv:2607.15270v3 prints this particular 191-step snake. The benchmark
+    # pins the same snake as its baseline witness, so the exhibit must embed exactly that file.
+    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    assert {"n": witness["n"], "transitions": witness["transitions"]} == {
+        "n": baseline["n"], "transitions": baseline["transitions"],
+    }
     text = " ".join(map(str, witness["transitions"])) + "\n"
     assert hashlib.sha256(text.encode("ascii")).hexdigest() == (
         "30ea4fd67369202e920b6b2c9f531ffcc189b145e86560e073668e08f7ba050a"
