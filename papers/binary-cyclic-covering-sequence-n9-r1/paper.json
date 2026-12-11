@@ -28,8 +28,8 @@
     "metric_name": "Binary cyclic (9,1) covering-sequence length",
     "direction": "minimize",
     "paper_baseline": 93,
-    "best_verified": 77,
-    "next_target": 76,
+    "best_verified": 71,
+    "next_target": 70,
     "baseline_label": "Chee et al., arXiv:2502.08424v2, Section III and Table I: upper bound 93",
     "target_description": "Submit a cyclic binary word of at most 89 bits whose length-nine windows cover every nine-bit word within Hamming distance one.",
     "opposite_bound": 62,
@@ -67,6 +67,17 @@
       "metric_value": 77,
       "summary": "Constructed a 77-bit binary cyclic (9,1) covering sequence covering all 512 9-bit words within Hamming distance 1 (-13 bits vs prior 90-bit witness and Cooper 2004 table, -16 bits vs Chee et al. arXiv:2502.08424v2 baseline 93).",
       "artifact": "submissions/queelius_2026_cover9_r1_77.json",
+      "doi": null,
+      "pr_url": null
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ De Bruijn simulated annealing",
+      "date": "2026-12-10",
+      "metric_value": 71,
+      "summary": "Constructed a 71-bit binary cyclic (9,1) covering sequence from an independent random start via De Bruijn SA (-6 vs prior 77, -22 vs paper 93; matches Rosin's 71 in arXiv:2505.23881).",
+      "artifact": "submissions/queelius_2026_cover9_r1_71.json",
       "doi": null,
       "pr_url": null
     }

@@ -3,26 +3,60 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  discussion:
+    types: [created, edited, deleted, transferred]
+  discussion_comment:
+    types: [created, edited, deleted]
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
+  select:
+    name: Select Pages updates
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      publish: ${{ steps.filter.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: docs/research-threads.json
+          sparse-checkout-cone-mode: false
+
+      - id: filter
+        name: Check whether the discussion has a published feed
+        env:
+          DISCUSSION_NUMBER: ${{ github.event.discussion.number || 0 }}
+        run: |
+          jq -r --argjson number "$DISCUSSION_NUMBER" \
+            '"publish=\($number == 0 or any(.[]; . == $number))"' \
+            docs/research-threads.json >> "$GITHUB_OUTPUT"
+
   build:
     name: Validate and Build Static Site
+    needs: select
+    if: needs.select.outputs.publish == 'true'
+    concurrency:
+      group: pages-build
+      cancel-in-progress: false
     permissions:
       contents: read
+      discussions: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          # A queued run always publishes the current trusted default branch.
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
       - name: Set up Python
@@ -35,6 +69,14 @@ jobs:
           python3 scripts/validate.py --verifiers
           python3 scripts/build_site.py --no-readme
 
+      - name: Fetch public research notes
+        # If GitHub is unavailable, the HTML still links directly to its discussion.
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/fetch_research_notes.py --threads docs/research-threads.json --site-dir site
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -43,6 +85,9 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

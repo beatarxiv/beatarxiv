@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import quote
 
 from contributor_pages import PAGE_CSS, PAPERS_URL, SITE_URL, contributor_handle, http_url, result_links
+from research_notes_ui import render_research_notes
 from site_theme import THEME_HEAD
 
 
@@ -148,7 +149,9 @@ WATCH_SCRIPT = """
 """
 
 
-def render_problem_page(paper: dict[str, Any], *, has_exhibit: bool = False) -> str:
+def render_problem_page(
+    paper: dict[str, Any], *, has_exhibit: bool = False, discussion_number: int | None = None,
+) -> str:
     """Render the standalone page at problems/<canonical-id>/index.html."""
     pid = quote(paper["id"], safe="")
     canonical = f"{SITE_URL}/problems/{pid}/"
@@ -156,6 +159,8 @@ def render_problem_page(paper: dict[str, Any], *, has_exhibit: bool = False) -> 
     metric = escape(paper["bound"]["metric_name"])
     summary = escape(paper["summary"])
     actions = [("Contributor instructions for your agent", "../../join.txt")]
+    if discussion_number:
+        actions.append(("Research notes", "#research-notes"))
     if has_exhibit:
         actions.append(("Explore a witness", f"../../exhibits/{pid}.html"))
     state = "Closed" if paper["status"] == "closed" else "Open for improvements"
@@ -179,6 +184,7 @@ def render_problem_page(paper: dict[str, Any], *, has_exhibit: bool = False) -> 
     notes = "".join(f"<li>{escape(note)}</li>" for note in paper.get("non_claims", []))
     scope = f"<details><summary>Scope of verification</summary><ul>{notes}</ul></details>" if notes else ""
     snapshot = json.dumps(paper, ensure_ascii=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    notes_panel = render_research_notes(paper["id"], discussion_number) if discussion_number else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{metric} · BeatArXiv</title><link rel="canonical" href="{canonical}">
@@ -208,7 +214,8 @@ def render_problem_page(paper: dict[str, Any], *, has_exhibit: bool = False) -> 
 <section class="history"><h2>Paper baseline</h2><p>{escape(paper["bound"]["baseline_label"])}</p>
 <p>{title}</p>{_links(source_links)}{scope}</section>
 {credits}</div>
-<p id="watch-status" role="status" hidden></p></main>
+<p id="watch-status" role="status" hidden></p>
+{notes_panel}</main>
 <script id="paper-snapshot" type="application/json">{snapshot}</script>
 <script>{WATCH_SCRIPT}</script></body></html>
 """
