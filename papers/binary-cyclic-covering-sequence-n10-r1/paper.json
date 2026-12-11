@@ -25,8 +25,8 @@
     "metric_name": "Binary cyclic (10,1) covering-sequence length",
     "direction": "minimize",
     "paper_baseline": 175,
-    "best_verified": 138,
-    "next_target": 137,
+    "best_verified": 133,
+    "next_target": 132,
     "baseline_label": "Chee et al., arXiv:2502.08424v2, Table I and Appendix B: upper bound 175",
     "target_description": "Submit a cyclic binary word shorter than best_verified whose length-ten windows cover every ten-bit word within Hamming distance one.",
     "opposite_bound": 107,
@@ -73,7 +73,19 @@
       "arxiv_id": "2502.08424v2"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ De Bruijn simulated annealing",
+      "date": "2026-12-10",
+      "metric_value": 133,
+      "summary": "Constructed a 133-bit binary cyclic (10,1) covering sequence from an independent random start via De Bruijn SA and lossless bit deletion (-5 vs Rosin 138, -42 vs paper baseline 175).",
+      "artifact": "submissions/queelius_2026_cover10_r1_133.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ],
   "literature_records": [
     {
       "author": "Christopher D. Rosin",
