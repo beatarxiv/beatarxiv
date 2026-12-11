@@ -22,8 +22,8 @@
     "metric_name": "W(17, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 3621,
-    "best_verified": 3708,
-    "next_target": 3709,
+    "best_verified": 3719,
+    "next_target": 3720,
     "baseline_label": "arXiv:2611.22205 Table 2: W(17, 3) > 3620 (coloring of length 3620)",
     "target_description": "Exhibit an explicit 17-coloring of {1, ..., n} with n >= 3621 containing no monochromatic 3-term arithmetic progression, certifying W(17, 3) >= n + 1 >= 3622."
   },
@@ -104,6 +104,17 @@
       "metric_value": 3708,
       "summary": "Constructed an explicit 3-AP-free 17-coloring of {1, ..., 3707} via a fresh shifted 3x cyclic lift of Z_591 to Z_1773 (doubled to 3546) followed by incremental tabu extension, raising W(17, 3) >= 3708 (+20 over 3688 and +87 over baseline 3621).",
       "artifact": "submissions/queelius_2026_w17_3_3707.json",
+      "doi": null,
+      "pr_url": null
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + C++ pure-shift 3x cyclic color-lifting and incremental tabu search",
+      "date": "2026-12-10",
+      "metric_value": 3719,
+      "summary": "Constructed an explicit 3-AP-free 17-coloring of {1, ..., 3718} via a fresh pure-shift 3x cyclic lift of Z_591 to Z_1773 (doubled to 3546) followed by incremental tabu extension (+172), raising W(17, 3) >= 3719 (+11 over 3708 and +98 over baseline 3621).",
+      "artifact": "submissions/queelius_2026_w17_3_3718.json",
       "doi": null,
       "pr_url": null
     }
