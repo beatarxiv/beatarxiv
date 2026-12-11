@@ -1,0 +1,16 @@
+{
+  "family": "queen-domination",
+  "title": "Ordinary square-board queen domination",
+  "definition": "On an n by n non-wrapping chessboard minimize the number of queens so that every square is occupied or shares a row, column, or diagonal with an occupied square. Queens may attack one another.",
+  "params": [
+    {
+      "name": "n",
+      "description": "Side of the chessboard",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05C69",
+    "91A46"
+  ]
+}

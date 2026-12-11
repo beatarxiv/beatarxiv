@@ -1,0 +1,16 @@
+{
+  "family": "costas-array-partial",
+  "title": "Partial Costas arrays",
+  "definition": "On an n by n square grid place as many dots as possible, with at most one per row and column and no repeated displacement between pairs oriented by increasing column.",
+  "params": [
+    {
+      "name": "n",
+      "description": "Side of the square grid",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05B30",
+    "05A05"
+  ]
+}

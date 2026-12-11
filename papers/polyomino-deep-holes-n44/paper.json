@@ -1,0 +1,72 @@
+{
+  "id": "polyomino-deep-holes-n44",
+  "problem": {
+    "family": "polyomino-deep-holes",
+    "params": {
+      "n": 44
+    }
+  },
+  "arxiv_id": "2601.06840v1",
+  "arxiv_url": "https://arxiv.org/abs/2601.06840v1",
+  "title": "Deep holes in a 44-cell polyomino",
+  "authors": [
+    "Djordje Baralic",
+    "Shiven Uppal"
+  ],
+  "published_date": "2026-01-11",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Place 44 edge-connected cells with at least 10 deep holes.",
+  "bound": {
+    "metric_name": "number of deep holes",
+    "direction": "maximize",
+    "paper_baseline": 9,
+    "best_verified": 9,
+    "next_target": 10,
+    "baseline_label": "Baralic and Uppal, Construction 3.1 and Section 6: 9 deep holes",
+    "target_description": "Place 44 edge-connected cells with at least 10 deep holes.",
+    "opposite_bound": 10,
+    "opposite_bound_label": "10 by Corollary 6.1",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with exactly 44 distinct cells, given as [x,y] integer pairs in 0 through 43. The cells must be edge-connected. The count is of deep holes, not all bounded components.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "polyomino",
+    "grid",
+    "holes"
+  ],
+  "source_attribution": {
+    "origin": "Baralic and Uppal; independently reconstructed finite board and coordinate fixture",
+    "license": "Independently generated data CC BY 4.0; verifier Apache-2.0",
+    "url": "https://arxiv.org/abs/2601.06840v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2601.06840v1",
+      "label": "Baralic and Uppal, Construction 3.1, Corollary 6.1 and Theorem 6.8",
+      "url": "https://arxiv.org/abs/2601.06840v1"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+  ],
+  "verified_improvements": []
+}

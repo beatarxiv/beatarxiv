@@ -1,0 +1,90 @@
+{
+  "id": "interval-difference-basis-k360",
+  "problem": {
+    "family": "interval-difference-basis",
+    "params": {
+      "k": 360
+    }
+  },
+  "arxiv_id": "2511.02864v3",
+  "arxiv_url": "https://arxiv.org/abs/2511.02864v3",
+  "title": "A 360-mark interval difference basis",
+  "authors": [
+    "Bogdan Georgiev",
+    "Javier Gómez-Serrano",
+    "Terence Tao",
+    "Adam Zsolt Wagner"
+  ],
+  "published_date": "2025-12-22",
+  "category": "cs.NE",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Choose 360 marks whose differences include every integer from 1 through 49,110.",
+  "bound": {
+    "metric_name": "length of the positive difference prefix",
+    "direction": "maximize",
+    "paper_baseline": 49109,
+    "best_verified": 49109,
+    "next_target": 49110,
+    "baseline_label": "Georgiev et al., Problem 6.7 and public AlphaEvolve artifact; prefix 49,109",
+    "target_description": "Choose 360 marks whose differences include every integer from 1 through 49,110.",
+    "opposite_bound": 64620,
+    "opposite_bound_label": "64,620 from the number of unordered pairs of marks",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with marks, exactly 360 distinct nonnegative integers including zero. The maximum accepted mark is 359×64,621. Score is one less than the first missing positive difference.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "difference-basis",
+    "sparse-ruler",
+    "additive-combinatorics"
+  ],
+  "source_attribution": {
+    "origin": "Georgiev et al. AlphaEvolve; mathematical fixture recreated from the public companion notebook's parameters",
+    "license": "Apache-2.0 adapted fixture and verifier",
+    "url": "https://github.com/google-deepmind/alphaevolve_repository_of_problems/blob/main/experiments/difference_bases/difference_bases.ipynb"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2511.02864v3",
+      "label": "Georgiev et al., Problem 6.7",
+      "url": "https://arxiv.org/abs/2511.02864v3"
+    },
+    {
+      "kind": "other",
+      "label": "Google DeepMind, difference bases companion notebook, Data and verification",
+      "url": "https://github.com/google-deepmind/alphaevolve_repository_of_problems/blob/main/experiments/difference_bases/difference_bases.ipynb"
+    },
+    {
+      "kind": "other",
+      "label": "Google DeepMind companion repository Apache License 2.0",
+      "url": "https://github.com/google-deepmind/alphaevolve_repository_of_problems/blob/main/LICENSE"
+    },
+    {
+      "kind": "zenodo",
+      "doi": "10.5281/zenodo.24852178",
+      "label": "Ali Uyar's reported stronger finite inequality",
+      "url": "https://doi.org/10.5281/zenodo.24852178"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+  ],
+  "verified_improvements": []
+}

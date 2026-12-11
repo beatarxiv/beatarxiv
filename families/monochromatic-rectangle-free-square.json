@@ -1,0 +1,16 @@
+{
+  "family": "monochromatic-rectangle-free-square",
+  "title": "Monochromatic-rectangle-free squares",
+  "definition": "Maximize the side of a complete square grid colored with at most c colors, where no two distinct rows and two distinct columns form a rectangle of a single color.",
+  "params": [
+    {
+      "name": "c",
+      "description": "Available colors",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05D10",
+    "05B15"
+  ]
+}
