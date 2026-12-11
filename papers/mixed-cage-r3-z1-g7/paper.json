@@ -1,0 +1,79 @@
+{
+  "id": "mixed-cage-r3-z1-g7",
+  "problem": {
+    "family": "mixed-cage",
+    "params": {
+      "r": 3,
+      "z": 1,
+      "g": 7
+    }
+  },
+  "arxiv_id": "2207.05904",
+  "arxiv_url": "https://arxiv.org/abs/2207.05904",
+  "title": "On Mixed Cages",
+  "authors": [
+    "Geoffrey Exoo"
+  ],
+  "published_date": "2022-07-13",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Use 3 undirected edges and one incoming and one outgoing arc at each vertex, with mixed girth exactly 7.",
+  "bound": {
+    "metric_name": "number of vertices",
+    "direction": "minimize",
+    "paper_baseline": 60,
+    "baseline_label": "arXiv:2207.05904v6 Theorem 10(a), Figure 11",
+    "target_description": "Find a valid witness with score at most 58.",
+    "opposite_bound": 56,
+    "opposite_bound_label": "De la Cruz and Pizaña, Table 7, dp12: computational lower bound for separately regular mixed graphs.",
+    "target_step": 2,
+    "best_verified": 60,
+    "next_target": 58
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {n, edges, arcs}. Label n vertices 0..n-1. Each edge or arc is a two-entry list of integer endpoints; arc pairs are tail then head. This verifier caps the candidate order at 512; that does not exclude any improvement.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "graph-theory",
+    "finite-construction"
+  ],
+  "source_attribution": {
+    "origin": "Geoffrey Exoo, arXiv:2207.05904v6 Theorem 10(a), Figure 11",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2207.05904v6"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Published witness: Theorem 10(a), Figure 11",
+      "url": "https://arxiv.org/abs/2207.05904v6",
+      "arxiv_id": "2207.05904v6"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Opposite bound: Table 7, dp12",
+      "url": "https://arxiv.org/abs/2610.14110v1",
+      "arxiv_id": "2610.14110v1"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The baseline is a known published construction, not a new bound or an optimum claim.",
+    "The latest opposite bound is literature context, not a result of the witness checker."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "family": "grid-complete-set",
+  "title": "Minimum complete set on a square grid",
+  "definition": "Minimize the size of a subset of {0,…,n−1}² with no three collinear points such that every omitted grid point lies on a Euclidean line through at least two selected points. These are independent geometric dominating sets.",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of grid positions along each axis",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "52C35",
+    "05D05"
+  ],
+  "first_stated_in": {
+    "citation": "O. Aichholzer, D. Eppstein, and E.-M. Hainzl, Geometric Dominating Sets, arXiv:2203.13170, Definition 1.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2203.13170",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-10"
+    }
+  }
+}

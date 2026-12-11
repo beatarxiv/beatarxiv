@@ -1,0 +1,26 @@
+{
+  "family": "mixed-cage",
+  "title": "Minimum order of a simple regular mixed cage",
+  "definition": "Minimize the number of vertices in a simple mixed graph with r incident undirected edges, z incoming and z outgoing arcs at each vertex, and mixed girth exactly g. A mixed cycle is simple and follows arcs in their orientation, while traversing edges either way.",
+  "params": [
+    {
+      "name": "r",
+      "minimum": 1,
+      "description": "undirected degree"
+    },
+    {
+      "name": "z",
+      "minimum": 1,
+      "description": "separate in- and out-arc degree"
+    },
+    {
+      "name": "g",
+      "minimum": 3,
+      "description": "mixed girth"
+    }
+  ],
+  "msc": [
+    "05C35",
+    "05C20"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "grid-no-three-collinear-3d-n11",
+  "problem": {
+    "family": "grid-no-three-collinear-3d",
+    "params": {
+      "n": 11
+    }
+  },
+  "arxiv_id": "2609.25133",
+  "arxiv_url": "https://arxiv.org/abs/2609.25133",
+  "title": "Certified computations on no-three-in-line problems: exact values and witnesses in the cube, and the Guy-Kelly count in the plane",
+  "authors": [
+    "Aleksei Kudriashov"
+  ],
+  "published_date": "2026-09-20",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "No choice of three points may be collinear over the reals. The published construction uses 164 distinct points.",
+  "bound": {
+    "metric_name": "number of points",
+    "direction": "maximize",
+    "paper_baseline": 164,
+    "baseline_label": "arXiv:2609.25133v1: Part I, length-11 row; archived coordinates n11_164_c26_ord12_strata.txt",
+    "target_description": "Exhibit at least 165 valid points.",
+    "opposite_bound": 242,
+    "opposite_bound_label": "Each of the n² lines parallel to a coordinate axis can contain at most two chosen points.",
+    "best_verified": 164,
+    "next_target": 165
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "A JSON object with only a \"points\" array; each point is a 3-entry integer array with coordinates from 0 through 10.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "discrete-geometry",
+    "lattice",
+    "extremal"
+  ],
+  "source_attribution": {
+    "origin": "Aleksei Kudriashov, arXiv:2609.25133v1; Part I, length-11 row; archived coordinates n11_164_c26_ord12_strata.txt",
+    "license": "CC-BY-4.0 (coordinate data)",
+    "url": "https://github.com/iwasborninbali/a399138-witnesses/blob/d8b4e9f6e1734c02d4abfd3c6b498ac7e1023bcd/witnesses/n11_164_c26_ord12_strata.txt"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Published construction: Part I, length-11 row; archived coordinates n11_164_c26_ord12_strata.txt",
+      "url": "https://arxiv.org/html/2609.25133v1",
+      "arxiv_id": "2609.25133v1"
+    },
+    {
+      "kind": "oeis",
+      "label": "Current OEIS record and witness references for the cube problem",
+      "url": "https://oeis.org/A399138"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The witness gives a constructive lower bound, not a proof of optimality or a new BeatArXiv result.",
+    "No symmetry assumption constrains submissions."
+  ]
+}

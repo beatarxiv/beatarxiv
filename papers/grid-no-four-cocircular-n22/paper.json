@@ -1,0 +1,82 @@
+{
+  "id": "grid-no-four-cocircular-n22",
+  "problem": {
+    "family": "grid-no-four-cocircular",
+    "params": {
+      "n": 22
+    }
+  },
+  "arxiv_id": "2607.05255",
+  "arxiv_url": "https://arxiv.org/abs/2607.05255",
+  "title": "No-(k+1)-in-line problem for k ≥ 3",
+  "authors": [
+    "Anubhab Ghosal",
+    "Ritesh Goenka",
+    "Alexandr Grebennikov",
+    "Peter Keevash",
+    "Matthew Kwan",
+    "Huy Tuan Pham"
+  ],
+  "published_date": "2026-07-06",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "No four chosen points may lie on one circle or straight line. The published construction uses 42 distinct points.",
+  "bound": {
+    "metric_name": "number of points",
+    "direction": "maximize",
+    "paper_baseline": 42,
+    "baseline_label": "arXiv:2607.05255v1: Appendix B, n=22; ancillary lower_bounds_for_small_n.json, no_four_circle; generated with AlphaEvolve",
+    "target_description": "Exhibit at least 43 valid points.",
+    "opposite_bound": 53,
+    "opposite_bound_label": "Thiele's upper bound floor((5n−3)/2), reported in Appendix B; see doi:10.1016/0097-3165(95)90007-1.",
+    "best_verified": 42,
+    "next_target": 43
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "A JSON object with only a \"points\" array; each point is a 2-entry integer array with coordinates from 0 through 21.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "discrete-geometry",
+    "lattice",
+    "extremal"
+  ],
+  "source_attribution": {
+    "origin": "Anubhab Ghosal et al., arXiv:2607.05255v1; Appendix B, n=22; ancillary lower_bounds_for_small_n.json, no_four_circle; generated with AlphaEvolve",
+    "license": "CC-BY-4.0 (coordinate data)",
+    "url": "https://arxiv.org/src/2607.05255v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Published construction: Appendix B, n=22; ancillary lower_bounds_for_small_n.json, no_four_circle; generated with AlphaEvolve",
+      "url": "https://arxiv.org/html/2607.05255v1",
+      "arxiv_id": "2607.05255v1"
+    },
+    {
+      "kind": "doi",
+      "label": "Thiele's upper bound",
+      "url": "https://doi.org/10.1016/0097-3165(95)90007-1",
+      "doi": "10.1016/0097-3165(95)90007-1"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The witness gives a constructive lower bound, not a proof of optimality or a new BeatArXiv result.",
+    "No symmetry assumption constrains submissions."
+  ]
+}
