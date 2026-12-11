@@ -12,6 +12,7 @@ from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import quote, urlsplit
 
+from site_theme import THEME_HEAD
 from validate import DOI_RE, ID_RE, JSON_PATH_RE, PROFILE_LINK_PATTERNS
 
 SITE_URL = "https://beatarxiv.org"
@@ -202,20 +203,9 @@ def _render_contribution(
 
 
 PAGE_CSS = """
-:root {
-  color-scheme: light dark;
-  --surface: #f8fafc; --panel: #fff; --text: #0f172a; --muted: #475569;
-  --border: #cbd5e1; --accent: #1d4ed8; --tint: #eaf1ff;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #0b0f17; --panel: #121826; --text: #e6edf7; --muted: #98a6c2;
-    --border: #2d3b52; --accent: #93c5fd; --tint: #172741;
-  }
-}
 * { box-sizing: border-box; }
 body {
-  margin: 0; background: var(--surface); color: var(--text);
+  margin: 0; background: var(--bg); color: var(--text);
   font: 1rem/1.6 system-ui, sans-serif;
 }
 main { margin: 0 auto; max-width: 54rem; padding: 2rem 1rem 4rem; overflow-wrap: anywhere; }
@@ -223,7 +213,7 @@ a { color: var(--accent); text-underline-offset: .18em; }
 .back { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1rem; font-weight: 650; }
 .hero {
   padding: clamp(1.25rem, 5vw, 3rem); border: 1px solid var(--border);
-  border-radius: 1.25rem; background: linear-gradient(145deg, var(--tint), var(--panel) 70%);
+  border-radius: 1.25rem; background: linear-gradient(145deg, var(--bg-grad), var(--panel) 70%);
 }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.1; letter-spacing: -.035em; }
@@ -271,6 +261,7 @@ def _document(title: str, description: str, canonical: str, body: str, og_type: 
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{canonical}">
+  {THEME_HEAD}
   <style>{PAGE_CSS}</style>
 </head>
 <body>
