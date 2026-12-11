@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-OWNER_LOGIN = "queelius"
+# Stable GitHub account IDs for queelius and piiiico, respectively.
+MAINTAINER_IDS = frozenset({"1896674", "264682515"})
 SLUG = r"[a-z0-9][a-z0-9-]{2,63}"
 FILE = r"[A-Za-z0-9_.-]+"
 
@@ -332,27 +334,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pr-author", default="")
     args = parser.parse_args(argv)
 
-    is_owner = bool(
-        args.head_repo
-        and args.base_repo
-        and args.head_repo == args.base_repo
-        and args.pr_author == OWNER_LOGIN
+    author_id = os.environ.get("PR_AUTHOR_ID")
+    trusted = bool(
+        author_id in MAINTAINER_IDS
+        and args.head_repo and args.base_repo
+        and (args.head_repo == args.base_repo or os.environ.get("HEAD_OWNER_ID") == author_id)
     )
-    if is_owner:
-        alias_errs = check_alias_immutability(Path.cwd(), args.base_sha, args.head_sha)
-        if alias_errs:
-            for err in alias_errs:
-                print(f"::error::{err}", file=sys.stderr)
-            return 1
-        print("Owner internal PR; protected-path check bypassed (alias immutability verified).")
-        return 0
-
-    errors = check_protected_paths(Path.cwd(), args.base_sha, args.head_sha, pr_author=args.pr_author)
+    errors = check_protected_paths(
+        Path.cwd(), args.base_sha, args.head_sha,
+        is_owner_internal=trusted, pr_author=args.pr_author,
+    )
     if errors:
         for err in errors:
             print(f"::error::{err}", file=sys.stderr)
         return 1
-    print("OK: PR only touches allowed paths and keeps existing paper contracts.")
+    if trusted:
+        print("OK: maintainer PR; benchmark aliases verified.")
+    else:
+        print("OK: PR only touches allowed paths and keeps existing paper contracts.")
     return 0
 
 

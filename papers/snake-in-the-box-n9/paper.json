@@ -45,7 +45,7 @@
     "witness_example": "data/example_length114.json"
   },
   "non_claims": [
-    "The published length-191 snake has no stated licence and is not copied into this repository; only a SHA-256 of its transition list is pinned, and data/example_length114.json is a shorter snake made for this folder.",
+    "The baseline is the Appendix E snake of arXiv:2607.15270v3 (CC BY 4.0), copied with attribution. The authors' record_snakes.csv has no licence and is not copied; its first row stays pinned by hash only, as provenance.",
     "191 is the best published length, not a proven maximum: the optimum is known only up to dimension 8. The bound 255 follows from Huang's sensitivity theorem and is not claimed to be the best published upper bound.",
     "Only open paths count. An induced cycle (a coil) is a different problem with its own records and is rejected here, because its last step returns to the start.",
     "A verified witness certifies a lower bound only and is not peer review. Starting at corner 0 loses nothing: flipping a fixed set of bits moves any corner to corner 0 and keeps snakes snakes."
@@ -60,6 +60,11 @@
     "handle": "queelius",
     "date": "2026-12-10"
   },
+  "audited_by": {
+    "contributor": "Pico",
+    "handle": "piiiico",
+    "date": "2026-12-10"
+  },
   "tags": [
     "snake-in-the-box",
     "hypercube",
@@ -68,9 +73,9 @@
     "combinatorial-search"
   ],
   "source_attribution": {
-    "origin": "Orland et al., arXiv:2607.15270v3, Table 1, row n = 9; snakes in the authors' repository, which has no licence file",
-    "license": "no upstream licence (hash-only pin); Apache-2.0 verifier",
-    "url": "https://arxiv.org/abs/2607.15270"
+    "origin": "Orland et al., arXiv:2607.15270v3, Table 1 (value) and Appendix E (the length-191 snake, CC BY 4.0)",
+    "license": "CC BY 4.0 baseline snake; Apache-2.0 verifier",
+    "url": "https://arxiv.org/html/2607.15270v3#A5"
   },
   "sources": [
     {
@@ -78,6 +83,11 @@
       "label": "Orland et al., New Snake-in-the-Box Records via Snakepit Surgery and Learned Construction (arXiv:2607.15270), Table 1",
       "url": "https://arxiv.org/abs/2607.15270",
       "arxiv_id": "2607.15270"
+    },
+    {
+      "kind": "other",
+      "label": "Orland et al., arXiv:2607.15270v3 Appendix E (CC BY 4.0): the length-191 snake pinned as the baseline witness",
+      "url": "https://arxiv.org/html/2607.15270v3#A5"
     },
     {
       "kind": "other",
