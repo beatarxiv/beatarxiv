@@ -6,8 +6,10 @@ corners are adjacent when they differ in exactly one bit. A snake is a path alon
 that is induced (chordless): its corners are distinct, and two corners of the path are
 adjacent in the cube only when they are consecutive on the path. A witness lists the bit
 flipped at each step, starting from corner 0. metric_value is the number of steps (edges),
-so larger is better. Published baseline: 191 (arXiv:2607.15270, Table 1). The authors' data
-carries no licence, so only a SHA-256 of their snake is pinned here; see README.md.
+so larger is better. Published baseline: 191 (arXiv:2607.15270, Table 1). The pinned baseline
+witness is the length-191 snake printed in Appendix E of arXiv:2607.15270v3 (CC BY 4.0); the
+first row of the authors' unlicensed record_snakes.csv stays pinned by SHA-256 only, as
+provenance. See README.md.
 
 Zero third-party dependencies, integer arithmetic only. Never relies on `assert`, so the
 rejection controls stay active under `python -O`.
@@ -27,7 +29,14 @@ MAX_STEPS = (1 << DIMENSION) - 1  # a path through distinct corners has at most 
 MAX_BYTES = 100_000
 PROBLEM_DIR = Path(__file__).resolve().parent
 BASELINE_RECORD = PROBLEM_DIR / "data" / "baseline.json"
-BASELINE_SHA256 = "f95ba0e2840b1d815a2569ee496e21682f07b9dd51f7db504e3d0adf35d6666f"
+BASELINE_PATH = PROBLEM_DIR / "data" / "orland_appendix_e_length191.json"
+BASELINE_SHA256 = "30ea4fd67369202e920b6b2c9f531ffcc189b145e86560e073668e08f7ba050a"
+# First data row of record_snakes.csv at upstream commit 46c7653 (no licence, not copied here).
+CSV_ROW1_SHA256 = "f95ba0e2840b1d815a2569ee496e21682f07b9dd51f7db504e3d0adf35d6666f"
+PUBLISHED_SHA256 = {
+    BASELINE_SHA256: "arXiv:2607.15270v3 Appendix E",
+    CSV_ROW1_SHA256: "record_snakes.csv first data row",
+}
 EXAMPLE_PATH = PROBLEM_DIR / "data" / "example_length114.json"
 EXAMPLE_VALUE = 114
 # Longest snakes in dimensions 1..4 (OEIS A099155), re-derived by exhaustive search in the self-test.
@@ -134,6 +143,24 @@ def self_test() -> int:
     if err:
         return fail(err)
 
+    baseline, err = _load(BASELINE_PATH)
+    if err:
+        return fail(err)
+    ok, errs, val = verify_candidate(baseline)
+    if not ok or val != BASELINE:
+        return fail(f"baseline witness: ok={ok}, val={val}, errs={errs}")
+    if canonical_sha256(baseline) != BASELINE_SHA256:
+        return fail("baseline witness does not match BASELINE_SHA256")
+    if beats_baseline(val):
+        return fail("the baseline must not beat itself")
+    # The published snake cannot be extended at its end: every one of the nine next steps
+    # either revisits the previous corner or touches an earlier corner.
+    last = baseline["transitions"][-1]
+    for bit in range(DIMENSION):
+        why = check_snake(DIMENSION, baseline["transitions"] + [bit])
+        if not why or ("visited twice" if bit == last else "chord") not in why:
+            return fail(f"extending the baseline by bit {bit}: expected a rejection, got {why!r}")
+
     # The checker alone must reproduce the known optima in small cubes: a checker that is too
     # lax finds a longer "snake", one that is too strict finds a shorter one.
     for n, want in SMALL_MAXIMA.items():
@@ -147,7 +174,7 @@ def self_test() -> int:
     ok, errs, val = verify_candidate(example)
     if not ok or val != EXAMPLE_VALUE:
         return fail(f"example witness: ok={ok}, val={val}, errs={errs}")
-    if beats_baseline(val) or canonical_sha256(example) == BASELINE_SHA256:
+    if beats_baseline(val) or canonical_sha256(example) in PUBLISHED_SHA256:
         return fail("the example witness must be shorter than the baseline and must not be the baseline")
 
     def clone() -> Any:
@@ -221,8 +248,9 @@ def self_test() -> int:
             return fail(f"negative control '{name}' was accepted")
 
     print(
-        f"OK: example snake of length {val} verified (baseline {BASELINE} is pinned by SHA-256 only), "
-        f"optima in dimensions 1..4 reproduced, {len(negatives)} rejection controls rejected."
+        f"OK: baseline snake of length {BASELINE} (Appendix E) and example snake of length {val} verified, "
+        f"all {DIMENSION} extensions of the baseline rejected, optima in dimensions 1..4 reproduced, "
+        f"{len(negatives)} rejection controls rejected."
     )
     return 0
 
@@ -252,6 +280,11 @@ def _check_record() -> str:
         return "data/baseline.json must be a JSON object"
     if record.get("value") != BASELINE or record.get("witness_sha256") != BASELINE_SHA256:
         return "data/baseline.json disagrees with BASELINE or BASELINE_SHA256"
+    if record.get("witness") != "data/" + BASELINE_PATH.name:
+        return "data/baseline.json does not name the baseline witness file"
+    provenance = record.get("provenance")
+    if not isinstance(provenance, dict) or provenance.get("csv_row1_sha256") != CSV_ROW1_SHA256:
+        return "data/baseline.json disagrees with CSV_ROW1_SHA256"
     return ""
 
 
@@ -268,7 +301,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check-baseline",
         action="store_true",
-        help="Also require the witness to be the published baseline itself (matched by SHA-256; see README.md).",
+        help="Also require the witness to be a published length-191 snake pinned by SHA-256: the Appendix E "
+        "snake in data/, or the first data row of the authors' record_snakes.csv (see README.md).",
     )
     args = parser.parse_args(argv)
 
@@ -286,8 +320,8 @@ def main(argv: list[str] | None = None) -> int:
         for e in errs:
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
-    if args.check_baseline and (val != BASELINE or canonical_sha256(doc) != BASELINE_SHA256):
-        print("ERROR: valid witness, but it is not the published baseline pinned by SHA-256", file=sys.stderr)
+    if args.check_baseline and (val != BASELINE or canonical_sha256(doc) not in PUBLISHED_SHA256):
+        print("ERROR: valid witness, but it is not a published baseline pinned by SHA-256", file=sys.stderr)
         return 1
     if args.require_improvement and not beats_baseline(val):
         print(f"ERROR: valid witness (length {val}) does not beat the paper baseline {BASELINE}", file=sys.stderr)

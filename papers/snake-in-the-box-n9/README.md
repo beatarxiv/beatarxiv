@@ -16,15 +16,22 @@ The **snake-in-the-box problem** (Kautz, 1958) asks for the longest snake in the
 
 Any snake in the 9-dimensional cube with **192 or more** edges.
 
-## What is pinned, and why only a hash
+## What is pinned
 
-The authors publish their record snakes in `record_snakes.csv.zip` in [Math-AI-Caltech/Snake-in-the-Box](https://github.com/Math-AI-Caltech/Snake-in-the-Box). That repository has **no licence file**, so the snake is **not copied here**. Instead:
+The paper prints one length-191 snake in Appendix E, and arXiv distributes v3 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). That snake is the baseline witness:
 
-- [`data/baseline.json`](data/baseline.json) records the value 191, the upstream commit (`46c765399353`), the SHA-256 of the upstream archive and of the CSV inside it, and a SHA-256 of the transition list of its first row.
-- [`data/example_length114.json`](data/example_length114.json) is a valid snake of length 114 made for this folder by a one-minute random depth-first search. It is far from the record; it shows the file format and gives the self-test a real snake to check.
-- [`data/pins.json`](data/pins.json) pins both files.
+- [`data/orland_appendix_e_length191.json`](data/orland_appendix_e_length191.json) holds the Appendix E transitions, copied unchanged from [arXiv:2607.15270v3, Appendix E](https://arxiv.org/html/2607.15270v3#A5), with the source and licence in the file. The construction is due to Orland and colleagues. The [exhibit](../../docs/exhibits/snake-in-the-box-n9.html) replays the same sequence, and a test keeps the two identical.
+- [`data/baseline.json`](data/baseline.json) records the value 191, the witness file, its SHA-256 and, under `provenance`, the earlier hash-only pin described below.
+- [`data/example_length114.json`](data/example_length114.json) is a valid snake of length 114 made for this folder by a one-minute random depth-first search. It shows the file format.
+- [`data/pins.json`](data/pins.json) pins all three files.
 
-The upstream file lists 131 different snakes of length 191 in dimension 9. Each of them is a valid witness of length 191; `--check-baseline` recognises only the first row. To replay it yourself, download the archive at the commit in `data/baseline.json`, unzip it, save the following as `row_to_json.py`, and run it:
+`--self-test` verifies the Appendix E snake at length 191, checks its hash, and checks that each of the nine possible next steps at its end is rejected.
+
+### Earlier pin: the authors' CSV, by hash only
+
+The authors also publish their record snakes in `record_snakes.csv.zip` in [Math-AI-Caltech/Snake-in-the-Box](https://github.com/Math-AI-Caltech/Snake-in-the-Box). That repository has **no licence file**, so none of its snakes is copied here. Until 2026-12-11 this benchmark pinned only the SHA-256 of the first data row; `data/baseline.json` keeps that hash and the archive commit, and `--check-baseline` still accepts that row. The Appendix E snake is a different path: it equals CSV data row 93 after relabelling the coordinates.
+
+The upstream file lists 131 different snakes of length 191 in dimension 9. Each of them is a valid witness of length 191. To replay the first row, download the archive at the commit in `data/baseline.json`, unzip it, save the following as `row_to_json.py`, and run it:
 
 ```python
 import csv, json, sys
@@ -36,11 +43,11 @@ json.dump({"n": int(row["n"]), "transitions": steps}, open(sys.argv[2], "w"))
 ```
 
 ```bash
-python3 -I row_to_json.py record_snakes.csv baseline_length191.json
-python3 -I -O papers/snake-in-the-box-n9/verify.py --check-baseline baseline_length191.json
+python3 -I row_to_json.py record_snakes.csv csv_row1_length191.json
+python3 -I -O papers/snake-in-the-box-n9/verify.py --check-baseline csv_row1_length191.json
 ```
 
-This was done on 2026-12-10: the converted snake matched the pinned hash and verified with length 191, and all 131 rows verified as snakes of length 191.
+This was done on 2026-12-10: the converted snake matched the pinned hash and verified with length 191, and all 131 rows verified as snakes of length 191. The audit of the hash-only pin, and the Appendix E transcription, are by Pico ([beatarxiv#64](https://github.com/beatarxiv/beatarxiv/issues/64)).
 
 ## Witness format
 
@@ -58,6 +65,6 @@ A closed loop (a *coil*) is not accepted: its last step returns to the start. Co
 
 ```bash
 python3 -I -O papers/snake-in-the-box-n9/verify.py --self-test
-python3 -I -O papers/snake-in-the-box-n9/verify.py --check-baseline <published-baseline.json>
+python3 -I -O papers/snake-in-the-box-n9/verify.py --check-baseline papers/snake-in-the-box-n9/data/orland_appendix_e_length191.json
 python3 scripts/check_witness.py snake-in-the-box-n9 <candidate.json>
 ```
