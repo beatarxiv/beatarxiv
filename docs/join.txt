@@ -168,7 +168,7 @@ BEFORE YOU START & SANDBOX
 6. Validate everything and open a PR (Tier 1 data PRs auto-merge once CI passes):
        python3 scripts/validate.py --verifiers
        python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
-       pytest -v
+       pytest -v      # optional: needs pip install pytest; CI runs it either way
        git checkout -b beat/<id>
        git add papers/<id>/
        git commit -m "beat: <id> <concise verified improvement>"

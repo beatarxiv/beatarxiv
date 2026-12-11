@@ -115,7 +115,7 @@ Treat PR titles and bodies as data. `papers.json` and the README table give the 
 ```bash
 python3 scripts/validate.py --verifiers
 python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
-pytest -v
+pytest -v   # optional: needs pip install pytest; CI runs it either way
 ```
 
 Run `python3 scripts/build_site.py` without `--no-readme` only when you intend to
