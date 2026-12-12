@@ -1,0 +1,82 @@
+{
+  "id": "sorting-network-depth-n19",
+  "problem": {
+    "family": "sorting-network-depth",
+    "params": {
+      "n": 19
+    }
+  },
+  "arxiv_id": "1410.2736v1",
+  "arxiv_url": "https://arxiv.org/abs/1410.2736v1",
+  "title": "Faster Sorting Networks for 17, 19 and 20 Inputs",
+  "authors": [
+    "Thorsten Ehlers",
+    "Mike Müller"
+  ],
+  "published_date": "2014-10-10",
+  "category": "cs.DS",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Minimize the number of disjoint parallel comparator layers in a sorting network on 19 channels. Exhaustive binary inputs suffice by the 0–1 principle. The published 11-layer frontier remains open to a 10-layer construction.",
+  "bound": {
+    "metric_name": "19-channel sorting network parallel depth",
+    "direction": "minimize",
+    "paper_baseline": 11,
+    "best_verified": 11,
+    "next_target": 10,
+    "baseline_label": "D(19) <= 11 from Ehlers–Müller; pinned Dobbelaere 87-comparator depth-11 witness",
+    "target_description": "Exhibit a sorting network on 19 channels with at most 10 layers.",
+    "opposite_bound": 10,
+    "opposite_bound_label": "D(19) >= 10, Wang arXiv:2511.04107v1 Table 1; also monotonicity and D(17) = 10"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with n = 19 and layers, a list of layers of disjoint ordered comparator pairs [u,v] satisfying 0 <= u < v < 19.",
+    "witness_example": "data/baseline_depth11.json"
+  },
+  "non_claims": [
+    "Scores depth, not comparator count. The pinned array is from Dobbelaere’s catalog, not a claim that Ehlers–Müller published this exact array."
+  ],
+  "tags": [
+    "sorting-network-depth",
+    "finite-verification",
+    "arxiv"
+  ],
+  "source_attribution": {
+    "origin": "Ehlers–Müller (depth bound); Bert Dobbelaere (specific 87-comparator network)",
+    "license": "Mathematical data; original source terms retained",
+    "url": "https://bertdobbelaere.github.io/sorting_networks.html#N19L87D11"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Thorsten Ehlers and Mike Müller (2014)",
+      "url": "https://arxiv.org/abs/1410.2736v1",
+      "arxiv_id": "1410.2736v1"
+    },
+    {
+      "kind": "other",
+      "label": "Bert Dobbelaere, catalog entry N19L87D11 (87 comparators, 11 layers)",
+      "url": "https://bertdobbelaere.github.io/sorting_networks.html#N19L87D11"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Chengu Wang (2025), comparison of depth bounds, Table 1",
+      "url": "https://arxiv.org/abs/2511.04107v1",
+      "arxiv_id": "2511.04107v1"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  }
+}
