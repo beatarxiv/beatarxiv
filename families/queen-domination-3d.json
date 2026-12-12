@@ -1,0 +1,15 @@
+{
+  "family": "queen-domination-3d",
+  "title": "Dominating queens on a cubic board",
+  "definition": "Minimize the number of queen positions that cover the full n by n by n grid. Queens occupy their own cell and cover cells along all coordinate, face-diagonal, and body-diagonal lines.",
+  "params": [
+    {
+      "name": "n",
+      "description": "cube side length",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05C69"
+  ]
+}

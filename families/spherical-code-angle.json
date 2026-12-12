@@ -1,0 +1,20 @@
+{
+  "family": "spherical-code-angle",
+  "title": "Minimum maximum cosine of a spherical code",
+  "definition": "For exactly n distinct unit vectors in real Euclidean dimension d, minimize the largest inner product of any distinct pair. This is equivalent to maximizing the minimum angular separation.",
+  "params": [
+    {
+      "name": "d",
+      "description": "ambient dimension",
+      "minimum": 2
+    },
+    {
+      "name": "n",
+      "description": "number of unit vectors",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "52C17"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "sunflower-free-uniform-w4-k3",
+  "problem": {
+    "family": "sunflower-free-uniform",
+    "params": {
+      "w": 4,
+      "k": 3
+    }
+  },
+  "arxiv_id": "2609.06175",
+  "arxiv_url": "https://arxiv.org/abs/2609.06175",
+  "title": "Three-petal sunflower avoidance with four-element sets",
+  "authors": [
+    "Edward Axante",
+    "Cristian Budala",
+    "David Chitic",
+    "Bogdan Dumitru",
+    "Mihai Nacu"
+  ],
+  "published_date": "2026-09-05",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Exhibit 55 or more four-element sets containing no three-petal sunflower.",
+  "bound": {
+    "metric_name": "number of sets",
+    "direction": "maximize",
+    "paper_baseline": 54,
+    "best_verified": 54,
+    "next_target": 55,
+    "baseline_label": "Axante et al., Theorem 6.9, two disjoint 27-set Abbott–Hanson blocks.",
+    "target_description": "Exhibit 55 or more four-element sets containing no three-petal sunflower.",
+    "opposite_bound": 68,
+    "opposite_bound_label": "Babanskyy, Hexagon 2611.00552v1 (reported computer-assisted bound)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "{\"sets\":[[integer labels], ...]} with exactly w distinct labels per member. Labels may be reused across members; no member may repeat.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "extremal-set-theory"
+  ],
+  "source_attribution": {
+    "origin": "Axante et al., Theorem 6.9, two disjoint 27-set Abbott–Hanson blocks.",
+    "license": "Independently generated witness from published formulas",
+    "url": "https://arxiv.org/abs/2609.06175v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Axante et al., sunflower-free uniform families",
+      "url": "https://arxiv.org/abs/2609.06175v1",
+      "arxiv_id": "2609.06175v1"
+    },
+    {
+      "kind": "preprint",
+      "label": "Babanskyy, computer-assisted upper bound 68",
+      "url": "https://hexagonmath.org/2611.00552v1"
+    }
+  ],
+  "verified_improvements": []
+}

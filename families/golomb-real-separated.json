@@ -1,0 +1,15 @@
+{
+  "family": "golomb-real-separated",
+  "title": "Shortest 1-separated real Golomb ruler",
+  "definition": "Minimize the span of n real marks such that the positive difference for each pair of marks is at least one and differences from any two different pairs are separated by at least one. Rational witnesses are accepted.",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of marks",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "05B10"
+  ]
+}
