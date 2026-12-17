@@ -16,15 +16,15 @@
   ],
   "published_date": "2026-11-30",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "stretch",
   "summary": "Partition [1,82] into at most eight Sidon sets to certify SR(8) ≥ 83.",
   "bound": {
     "metric_name": "Sidon–Ramsey lower bound",
     "direction": "maximize",
     "paper_baseline": 82,
-    "best_verified": 82,
-    "next_target": 83,
+    "best_verified": 83,
+    "next_target": 84,
     "baseline_label": "82, from a partition of [1,81]",
     "target_description": "Partition [1,82] into at most eight Sidon sets to certify SR(8) ≥ 83.",
     "opposite_bound": 86,
@@ -80,5 +80,17 @@
   "non_claims": [
     "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "sharpbound",
+      "handle": "sharpbound",
+      "model": "Custom C reflection-folded Sidon PAWS search",
+      "date": "2026-12-17",
+      "metric_value": 83,
+      "summary": "Constructed an 8-coloring of {1..82} into 8 Sidon sets certifying SR(8) >= 83 (+1 over baseline 82, narrowing 83 <= SR(8) <= 86).",
+      "artifact": "submissions/sharpbound_2026_sr8_83.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
