@@ -22,8 +22,8 @@
     "metric_name": "W(8, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 523,
-    "best_verified": 535,
-    "next_target": 536,
+    "best_verified": 568,
+    "next_target": 569,
     "baseline_label": "arXiv:2611.22205: W(8, 3) >= 523 (coloring of length 522)",
     "target_description": "Exhibit an explicit 8-coloring of {1, ..., n} with n >= 535 containing no monochromatic 3-term arithmetic progression, certifying W(8, 3) >= n + 1 >= 536."
   },
@@ -73,6 +73,19 @@
         "contributor": "Alexander Richard Towell",
         "handle": "queelius",
         "date": "2026-12-10"
+      }
+    },
+    {
+      "author": "Gusanidas",
+      "date": "2026-12-10",
+      "metric_value": 568,
+      "summary": "Explicit 8-coloring of {1..567} with no monochromatic 3-term AP proving W(8,3) >= 568 (+33 over Amaru 535), from Leaps in Bounds certificate van-der-waerden-8-3-lower-568 (MIT license, Copyright (c) 2026 Daniel Munro), converted losslessly to JSON.",
+      "source_url": "https://github.com/daniel-munro/leaps-in-bounds/blob/main/certificates/van-der-waerden/van-der-waerden-8-3-lower-568.yml",
+      "artifact": "submissions/gusanidas_2026_w8_3_568.json",
+      "reported_by": {
+        "contributor": "sharpbound",
+        "handle": "sharpbound",
+        "date": "2026-12-17"
       }
     }
   ],
