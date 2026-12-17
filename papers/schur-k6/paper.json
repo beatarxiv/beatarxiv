@@ -29,8 +29,8 @@
     "metric_name": "S(6) lower bound",
     "direction": "maximize",
     "paper_baseline": 537,
-    "best_verified": 538,
-    "next_target": 539,
+    "best_verified": 545,
+    "next_target": 546,
     "baseline_label": "arXiv:2610.31362: S(6) >= 537",
     "target_description": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 539 accepted by verify.py."
   },
@@ -65,6 +65,19 @@
         "contributor": "Alexander Richard Towell",
         "handle": "queelius",
         "date": "2026-12-10"
+      }
+    },
+    {
+      "author": "Onur Eşer",
+      "date": "2026-12-12",
+      "metric_value": 545,
+      "summary": "Explicit 6-color sum-free partition of {1..545} proving S(6) >= 545 (+7 over McKenna 538), from Leaps in Bounds certificate schur-6-lower-545 (MIT license, Copyright (c) 2026 Daniel Munro), converted losslessly to JSON.",
+      "source_url": "https://github.com/daniel-munro/leaps-in-bounds/blob/main/certificates/schur/schur-6-lower-545.yml",
+      "artifact": "submissions/eser_2026_s6_545.json",
+      "reported_by": {
+        "contributor": "sharpbound",
+        "handle": "sharpbound",
+        "date": "2026-12-17"
       }
     }
   ],
