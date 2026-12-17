@@ -15,15 +15,15 @@
   ],
   "published_date": "2026-11-07",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Find at most 42 points whose full unit-distance graph has girth five and chromatic number four.",
   "bound": {
     "metric_name": "Order of a 4-chromatic induced unit-distance graph of girth 5",
     "direction": "minimize",
     "paper_baseline": 43,
-    "best_verified": 43,
-    "next_target": 42,
+    "best_verified": 27,
+    "next_target": 26,
     "baseline_label": "Chandan Shukla, Theorem 1 and the exact author supplement",
     "target_description": "Find at most 42 points whose full unit-distance graph has girth five and chromatic number four.",
     "opposite_bound": 21,
@@ -70,5 +70,21 @@
       "url": "https://doi.org/10.5281/zenodo.24036368"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [],
+  "literature_records": [
+    {
+      "author": "Wanli Yang",
+      "date": "2026-11-26",
+      "metric_value": 27,
+      "summary": "Explicit 27-vertex, 51-edge, 4-chromatic girth-5 induced planar unit-distance graph with exact rational Banach contraction certificate (-16 vertices vs Shukla 43), converted losslessly from Wanli Yang's CC-BY-4.0 Zenodo deposit (DOI 10.5281/zenodo.24552277).",
+      "source_url": "https://zenodo.org/records/24552277",
+      "doi": "10.5281/zenodo.24552277",
+      "artifact": "submissions/yang_2026_g27_order27.json",
+      "reported_by": {
+        "contributor": "sharpbound",
+        "handle": "sharpbound",
+        "date": "2026-12-17"
+      }
+    }
+  ]
 }
