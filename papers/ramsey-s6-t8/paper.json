@@ -15,15 +15,15 @@
   ],
   "published_date": "2026-10-08",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Beat the 134-vertex graph of Cremer (arXiv:2610.12122, Theorem 1) with no 6-clique and no independent set of size 8, which certifies R(6, 8) >= 135 (previous bound 134, Exoo-Tatarevic 2015), by exhibiting a verified simple graph on n >= 135 vertices with the same two properties.",
   "bound": {
     "metric_name": "R(6, 8) lower bound",
     "direction": "maximize",
     "paper_baseline": 135,
-    "best_verified": 135,
-    "next_target": 136,
+    "best_verified": 136,
+    "next_target": 137,
     "baseline_label": "Cremer (arXiv:2610.12122, Theorem 1): R(6, 8) >= 135 (134-vertex witness)",
     "target_description": "Exhibit an explicit simple graph on n >= 135 vertices containing no K_6 and no independent set of size 8, certifying R(6, 8) >= n + 1 >= 136.",
     "opposite_bound": 423,
@@ -75,5 +75,17 @@
       "url": "https://github.com/fritzcremer/ramsey-lower-bounds"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "sharpbound",
+      "handle": "sharpbound",
+      "model": "Weighted conflict repair and pairwise link-exchange tabu search",
+      "date": "2026-12-17",
+      "metric_value": 136,
+      "summary": "Constructed a 135-vertex, 3,910-edge simple graph with zero 6-cliques and zero 8-independent sets, certifying R(6, 8) >= 136 (+1 over Cremer arXiv:2610.12122 baseline 135, CC BY 4.0 adaptation).",
+      "artifact": "submissions/sharpbound_2026_r68_n135.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
