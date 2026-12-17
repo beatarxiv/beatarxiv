@@ -17,15 +17,15 @@
   ],
   "published_date": "2025-04-01",
   "category": "cs.DC",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Find a +1/-1 sequence of length 114 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 777, the value in Table II of arXiv:2504.00987v2 (previous best 817). Lower energy means higher merit factor N^2/(2E).",
   "bound": {
     "metric_name": "LABS energy at length N=114",
     "direction": "minimize",
     "paper_baseline": 777,
-    "best_verified": 777,
-    "next_target": 773,
+    "best_verified": 761,
+    "next_target": 757,
     "baseline_label": "arXiv:2504.00987v2 Table II: N=114, energy 777 (merit factor 8.36), previous best 817",
     "target_description": "Exhibit a +1/-1 sequence of length 114 with energy below 777. Energies at this length are always 1 mod 4, so the next possible value is 773.",
     "opposite_bound": 57,
@@ -70,7 +70,19 @@
       "arxiv_id": "1512.02475"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "sharpbound",
+      "handle": "sharpbound",
+      "model": "Custom C skew-symmetric memetic tabu LABS solver",
+      "date": "2026-12-17",
+      "metric_value": 761,
+      "summary": "Found an N=114 binary sequence with sidelobe energy E=761 (merit factor F = 6498/761 = 8.53876..., -16 energy vs baseline 777).",
+      "artifact": "submissions/sharpbound_2026_labs_n114_761.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
