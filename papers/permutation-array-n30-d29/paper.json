@@ -17,15 +17,15 @@
   ],
   "published_date": "2026-12-04",
   "category": "cs.IT",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Improve the lower bound M(30, 29) >= 176 on the maximum size of a permutation array of length 30 with minimum Hamming distance 29, newly established in Table 1 of arXiv:2612.06826 via partition-and-extension on AGL(1, 29).",
   "bound": {
     "metric_name": "number of permutations in (30, 29)-PA",
     "direction": "maximize",
     "paper_baseline": 176,
-    "best_verified": 176,
-    "next_target": 177,
+    "best_verified": 179,
+    "next_target": 180,
     "baseline_label": "arXiv:2612.06826 Table 1: M(30, 29) >= 176",
     "target_description": "Exhibit a set of at least 177 permutations of {0, ..., 29} with pairwise Hamming distance at least 29.",
     "opposite_bound": 870,
@@ -62,7 +62,19 @@
       "arxiv_id": "2612.06826"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "sharpbound",
+      "handle": "sharpbound",
+      "model": "Mixed-slope F_29 coset construction and tabu search",
+      "date": "2026-12-17",
+      "metric_value": 179,
+      "summary": "Constructed 179 permutations on 30 symbols with pairwise Hamming distance >= 29, certifying M(30, 29) >= 179 (+3 over baseline 176) via 5 extended affine F_29 blocks (145 rows) plus 34 mixed-slope coset rows.",
+      "artifact": "submissions/sharpbound_2026_pa_30_29_179.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
