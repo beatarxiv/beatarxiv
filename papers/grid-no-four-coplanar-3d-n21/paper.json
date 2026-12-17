@@ -14,15 +14,15 @@
   ],
   "published_date": "2026-09-20",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Place at least 48 points in the 21 × 21 × 21 integer cube with no four coplanar.",
   "bound": {
     "metric_name": "Points with no coplanar quadruple in a 21 × 21 × 21 cube",
     "direction": "maximize",
     "paper_baseline": 47,
-    "best_verified": 47,
-    "next_target": 48,
+    "best_verified": 48,
+    "next_target": 49,
     "baseline_label": "Aleksei Kudriashov, Section 4 and the tagged original construction data",
     "target_description": "Place at least 48 points in the 21 × 21 × 21 integer cube with no four coplanar.",
     "opposite_bound": 63,
@@ -69,5 +69,17 @@
       "url": "https://github.com/iwasborninbali/oeis-A280537/blob/oeis-approved-2026-11-14/witnesses/A280537_no4coplanar_cube.txt"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "sharpbound",
+      "handle": "sharpbound",
+      "model": "Custom C exact-plane-hash local search",
+      "date": "2026-12-17",
+      "metric_value": 48,
+      "summary": "Constructed a 48-point subset of [0..20]^3 with no four coplanar points (+1 over baseline 47), verified via exact integer 3x3 determinants over all 194,580 quadruples.",
+      "artifact": "submissions/sharpbound_2026_grid3d_n21_48.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
