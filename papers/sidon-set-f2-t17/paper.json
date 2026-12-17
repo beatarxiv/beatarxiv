@@ -14,15 +14,15 @@
   ],
   "published_date": "2025-01-19",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Find a Sidon set in F_2^17 with more than 279 elements: vectors whose pairwise sums are all different. Theorem 5.6 of arXiv:2501.11184 gives size 279 for dimension 17 (previous 278 in arXiv:2411.12911); the best upper bound listed there is 510.",
   "bound": {
     "metric_name": "size of a Sidon set in F_2^17",
     "direction": "maximize",
     "paper_baseline": 279,
-    "best_verified": 279,
-    "next_target": 280,
+    "best_verified": 287,
+    "next_target": 288,
     "baseline_label": "arXiv:2501.11184 Theorem 5.6 with n = 9: a Sidon set of size 279 in F_2^17 (previous 278)",
     "target_description": "Exhibit at least 280 distinct vectors of F_2^17 whose pairwise sums (XORs of two distinct vectors) are all different.",
     "opposite_bound": 510,
@@ -76,5 +76,17 @@
       "arxiv_id": "2411.12911v3"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Pranav Bijwe",
+      "handle": "pranavbijwe",
+      "model": "Google Antigravity (Gemini / Neon) + DeepSeek v4.1 Flash + Lean 4.37.0",
+      "date": "2026-12-17",
+      "metric_value": 287,
+      "summary": "Maximal 287-element Sidon set in F_2^17 (+8 vs arXiv:2501.11184's 279, +9 vs 278): Gold APN graph {(0,x,x^3)} (256 pts) plus 31-pt trace-1 coset extension T_1; Lean 4.37.0 proof at github.com/pranavbijwe/sidon-f2-17-record.",
+      "artifact": "submissions/pranavbijwe_2026_sidon_f2_17_287.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }
