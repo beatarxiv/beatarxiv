@@ -1,0 +1,16 @@
+{
+  "family": "interval-difference-basis",
+  "title": "Interval difference bases with a fixed number of marks",
+  "definition": "For a set of k distinct integer marks maximize the largest N for which each integer from 1 to N occurs as a difference of two marks, with no bound on the diameter and no modular wrap.",
+  "params": [
+    {
+      "name": "k",
+      "description": "Number of integer marks",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "11B13",
+    "05B10"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "monochromatic-rectangle-free-square-c5",
+  "problem": {
+    "family": "monochromatic-rectangle-free-square",
+    "params": {
+      "c": 5
+    }
+  },
+  "arxiv_id": "1005.3750v2",
+  "arxiv_url": "https://arxiv.org/abs/1005.3750v2",
+  "title": "Five colors without a monochromatic rectangle",
+  "authors": [
+    "Stephen Fenner",
+    "William Gasarch",
+    "Charles Glover",
+    "Semmy Purewal"
+  ],
+  "published_date": "2012-11-13",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Color a square of side at least 26 with at most five colors and no monochromatic rectangle.",
+  "bound": {
+    "metric_name": "square side",
+    "direction": "maximize",
+    "paper_baseline": 25,
+    "best_verified": 25,
+    "next_target": 26,
+    "baseline_label": "Fenner, Gasarch, Glover and Purewal, crop of the 25×30 construction",
+    "target_description": "Color a square of side at least 26 with at most five colors and no monochromatic rectangle.",
+    "opposite_bound": 29,
+    "opposite_bound_label": "29 by the row-pair capacity argument",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with a grid array of n rows of n integer colors in 0 through 4. The metric is n.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "coloring",
+    "grid",
+    "rectangles"
+  ],
+  "source_attribution": {
+    "origin": "Fenner, Gasarch, Glover and Purewal, construction instantiated over F5 and cropped to 25 columns",
+    "license": "Independently generated data CC BY 4.0; verifier Apache-2.0",
+    "url": "https://arxiv.org/abs/1005.3750v2"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1005.3750v2",
+      "label": "Fenner et al., Theorems 3.15 and 4.1",
+      "url": "https://arxiv.org/abs/1005.3750v2"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2012.12582v1",
+      "label": "Liu, Chew and Heule, §5.1 (restricted searches for 26)",
+      "url": "https://arxiv.org/abs/2012.12582v1"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+  ],
+  "verified_improvements": []
+}
