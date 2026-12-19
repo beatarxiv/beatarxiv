@@ -1,0 +1,76 @@
+{
+  "id": "two-stamp-range-k25",
+  "problem": {
+    "family": "two-stamp-range",
+    "params": {
+      "k": 25
+    }
+  },
+  "arxiv_id": "1403.5945v1",
+  "arxiv_url": "https://arxiv.org/abs/1403.5945v1",
+  "title": "Unrestricted two-stamp range with 25 denominations",
+  "authors": [
+    "Jukka Kohonen"
+  ],
+  "published_date": "2014-03-24",
+  "category": "math.NT",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Cover every value from 1 through at least 229 with at most two stamps chosen from 25 positive denominations, allowing repetitions.",
+  "bound": {
+    "metric_name": "Largest consecutively covered value",
+    "direction": "maximize",
+    "paper_baseline": 228,
+    "best_verified": 228,
+    "next_target": 229,
+    "baseline_label": "Kohonen, Table 3 (k=25): range 228",
+    "target_description": "Give 25 denominations that cover every value through at least 229.",
+    "opposite_bound": 350,
+    "opposite_bound_label": "Counting bound: 351 unordered pairs with repetition after including zero; one sum is zero."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with denominations, an array of exactly 25 distinct positive integers, each at most 375. Zero is added internally.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The witness is the published range-228 construction, not a novel construction or a BeatArXiv improvement.",
+    "The cited optimum for restricted bases does not establish an unrestricted optimum.",
+    "The score is the final consecutive covered value, not the largest sum or the first missing value."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "additive-combinatorics",
+    "postage-stamps"
+  ],
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Jukka Kohonen, A meet-in-the-middle algorithm for finding extremal restricted additive 2-bases",
+      "url": "https://arxiv.org/abs/1403.5945v1",
+      "arxiv_id": "1403.5945v1"
+    },
+    {
+      "kind": "other",
+      "label": "Journal of Integer Sequences, Table 3, k=25",
+      "url": "https://cs.uwaterloo.ca/journals/JIS/VOL17/Kohonen2/kohonen5.pdf#page=9"
+    }
+  ],
+  "verified_improvements": [],
+  "source_attribution": {
+    "origin": "Jukka Kohonen, Table 3 (numerical witness only)",
+    "license": "Numerical facts transcribed into original JSON; no source prose or code copied",
+    "url": "https://arxiv.org/abs/1403.5945v1"
+  }
+}

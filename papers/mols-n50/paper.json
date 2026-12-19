@@ -1,0 +1,76 @@
+{
+  "id": "mols-n50",
+  "problem": {
+    "family": "mols",
+    "params": {
+      "n": 50
+    }
+  },
+  "arxiv_id": "2611.16299v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.16299v1",
+  "title": "Mutually orthogonal Latin squares of order 50",
+  "authors": [
+    "Christopher D. Rosin"
+  ],
+  "published_date": "2026-11-12",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Construct eight or more mutually orthogonal Latin squares of order 50, improving the seven-square construction published by Christopher D. Rosin.",
+  "bound": {
+    "metric_name": "Number of mutually orthogonal Latin squares",
+    "direction": "maximize",
+    "paper_baseline": 7,
+    "best_verified": 7,
+    "next_target": 8,
+    "baseline_label": "Rosin, arXiv:2611.16299v1, Table 1: seven MOLS of order 50",
+    "target_description": "Construct at least eight pairwise orthogonal Latin squares of order 50.",
+    "opposite_bound": 49,
+    "opposite_bound_label": "General upper bound of order minus one for mutually orthogonal Latin squares."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"squares\": [...]} containing 1 to 49 pairwise-orthogonal Latin squares. Each square has 50 rows of 50 integers in 0..49.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The witness reproduces a published result. It is not a new construction, improvement, or optimality claim.",
+    "The verifier checks constructive witnesses only."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (OpenAI) / Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "latin-squares",
+    "combinatorial-designs",
+    "mols"
+  ],
+  "source_attribution": {
+    "origin": "Christopher D. Rosin (construction credited to GPT-6 Astra)",
+    "license": "MIT (upstream witness data)",
+    "url": "https://github.com/Constructive-Codes/MOLS/blob/8fd0ea0f22c29b60b9c7c7a694bc9ae594e0af05/mols/mols_050_07.txt.gz"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Rosin, Revised record for order 50, Table 1, §7.1",
+      "url": "https://arxiv.org/abs/2611.16299v1",
+      "arxiv_id": "2611.16299v1"
+    },
+    {
+      "kind": "other",
+      "label": "Pinned author-supplied arrays",
+      "url": "https://github.com/Constructive-Codes/MOLS/blob/8fd0ea0f22c29b60b9c7c7a694bc9ae594e0af05/mols/mols_050_07.txt.gz"
+    }
+  ],
+  "verified_improvements": []
+}
