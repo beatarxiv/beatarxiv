@@ -1,0 +1,81 @@
+{
+  "id": "golomb-real-separated-n15",
+  "problem": {
+    "family": "golomb-real-separated",
+    "params": {
+      "n": 15
+    }
+  },
+  "arxiv_id": "2611.22656",
+  "arxiv_url": "https://arxiv.org/abs/2611.22656",
+  "title": "Shortest 15-mark 1-separated real Golomb ruler",
+  "authors": [
+    "J. B. Shearer",
+    "Esther Notik"
+  ],
+  "published_date": "2026-12-07",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Exhibit a real 1-separated ruler with certified span at most 150.999999999.",
+  "bound": {
+    "metric_name": "mark span (10^-9 ticks, rounded up)",
+    "direction": "minimize",
+    "paper_baseline": 151000000000,
+    "best_verified": 151000000000,
+    "next_target": 150999999999,
+    "baseline_label": "Shearer’s integer ruler of span 151, feasible for Notik’s real problem.",
+    "target_description": "Exhibit a real 1-separated ruler with certified span at most 150.999999999.",
+    "opposite_bound": 129000000000,
+    "opposite_bound_label": "Derived from Kyzlasov’s reported 14-real-mark optimum 127"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "{\"denominator\": positive integer, \"marks\":[15 scaled integers beginning at 0]}. Divide by denominator to recover the exact marks; the verifier checks distances using integer numerators.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "golomb-rulers"
+  ],
+  "source_attribution": {
+    "origin": "Shearer’s integer ruler of span 151, feasible for Notik’s real problem.",
+    "license": "Mathematical coordinate data; original attribution retained",
+    "url": "https://doi.org/10.1109/18.50388"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Notik, real 1-separated definition and later small values",
+      "url": "https://arxiv.org/abs/2611.22656v3",
+      "arxiv_id": "2611.22656v3"
+    },
+    {
+      "kind": "doi",
+      "label": "Shearer, Some new optimum Golomb rulers",
+      "url": "https://doi.org/10.1109/18.50388",
+      "doi": "10.1109/18.50388"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Kyzlasov, 14 real marks",
+      "url": "https://doi.org/10.5281/zenodo.24817798",
+      "doi": "10.5281/zenodo.24817798"
+    }
+  ],
+  "verified_improvements": []
+}

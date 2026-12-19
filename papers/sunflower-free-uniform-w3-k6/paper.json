@@ -1,0 +1,73 @@
+{
+  "id": "sunflower-free-uniform-w3-k6",
+  "problem": {
+    "family": "sunflower-free-uniform",
+    "params": {
+      "w": 3,
+      "k": 6
+    }
+  },
+  "arxiv_id": "2609.06175",
+  "arxiv_url": "https://arxiv.org/abs/2609.06175",
+  "title": "Six-petal sunflower avoidance with triples",
+  "authors": [
+    "Edward Axante",
+    "Cristian Budala",
+    "David Chitic",
+    "Bogdan Dumitru",
+    "Mihai Nacu"
+  ],
+  "published_date": "2026-09-05",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Exhibit 154 or more distinct triples containing no six-petal sunflower.",
+  "bound": {
+    "metric_name": "number of sets",
+    "direction": "maximize",
+    "paper_baseline": 153,
+    "best_verified": 153,
+    "next_target": 154,
+    "baseline_label": "Axante et al., Theorem 7.3: 126 cyclic triples and a disjoint 27-triple cone.",
+    "target_description": "Exhibit 154 or more distinct triples containing no six-petal sunflower.",
+    "opposite_bound": 255,
+    "opposite_bound_label": "Axante et al., Corollary 4.3"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "{\"sets\":[[integer labels], ...]} with exactly w distinct labels per member. Labels may be reused across members; no member may repeat.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "extremal-set-theory"
+  ],
+  "source_attribution": {
+    "origin": "Axante et al., Theorem 7.3: 126 cyclic triples and a disjoint 27-triple cone.",
+    "license": "Independently generated witness from published formulas",
+    "url": "https://arxiv.org/abs/2609.06175v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Axante et al., sunflower-free uniform families",
+      "url": "https://arxiv.org/abs/2609.06175v1",
+      "arxiv_id": "2609.06175v1"
+    }
+  ],
+  "verified_improvements": []
+}

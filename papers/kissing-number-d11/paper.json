@@ -1,0 +1,76 @@
+{
+  "id": "kissing-number-d11",
+  "problem": {
+    "family": "kissing-number",
+    "params": {
+      "d": 11
+    }
+  },
+  "arxiv_id": "2606.10402",
+  "arxiv_url": "https://arxiv.org/abs/2606.10402",
+  "title": "Kissing number in 11 dimensions",
+  "authors": [
+    "Federico Bianchi",
+    "Yongchan Kwon",
+    "Aneesh Pappu",
+    "James Zou"
+  ],
+  "published_date": "2026-08-26",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Exhibit at least 605 unit directions with pairwise inner product at most 1/2.",
+  "bound": {
+    "metric_name": "number of kissing directions",
+    "direction": "maximize",
+    "paper_baseline": 604,
+    "best_verified": 604,
+    "next_target": 605,
+    "baseline_label": "EinsteinArena's 604-point construction, Appendix B; exact reconstruction by Karl Baker.",
+    "target_description": "Exhibit at least 605 unit directions with pairwise inner product at most 1/2.",
+    "opposite_bound": 867,
+    "opposite_bound_label": "Nyam-Osor, November 2026, reported (not replayed here)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "Use integer direction arrays under \"vectors\" (optional positive per-axis integer \"weights\"), or arrays of [a,b] coefficient pairs for a+b√2 under \"coordinates\". Directions are normalized implicitly. Do not combine formats.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "discrete-geometry"
+  ],
+  "source_attribution": {
+    "origin": "EinsteinArena's 604-point construction, Appendix B; exact reconstruction by Karl Baker.",
+    "license": "MIT (exact reconstruction; see README)",
+    "url": "https://github.com/karlbaker75/kissing-number-k11-604-exact-certificate/blob/f5f0f3d525b43bd3e74d2905abafea2116c7dae7/einstein604-d11-N604.json"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Bianchi, Kwon, Pappu and Zou, Appendix B",
+      "url": "https://arxiv.org/abs/2606.10402v2",
+      "arxiv_id": "2606.10402v2"
+    },
+    {
+      "kind": "other",
+      "label": "Karl Baker's MIT-licensed exact reconstruction",
+      "url": "https://github.com/karlbaker75/kissing-number-k11-604-exact-certificate/blob/f5f0f3d525b43bd3e74d2905abafea2116c7dae7/einstein604-d11-N604.json"
+    }
+  ],
+  "verified_improvements": []
+}
