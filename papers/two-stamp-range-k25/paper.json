@@ -70,7 +70,7 @@
   "verified_improvements": [],
   "source_attribution": {
     "origin": "Jukka Kohonen, Table 3 (numerical witness only)",
-    "license": "Numerical facts transcribed into original JSON; no source prose or code copied",
+    "license": "Numerical facts transcribed to JSON; Apache-2.0 verifier",
     "url": "https://arxiv.org/abs/1403.5945v1"
   }
 }
