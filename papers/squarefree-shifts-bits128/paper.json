@@ -24,8 +24,8 @@
     "target_description": "Supply a longer run beginning at exponent 1 for a single odd integer below 2^128. Give a square divisor for every positive remainder.",
     "opposite_bound": 127,
     "opposite_bound_label": "The last power must be smaller than n, so r < 128.",
-    "best_verified": 25,
-    "next_target": 26
+    "best_verified": 26,
+    "next_target": 27
   },
   "verification": {
     "kind": "executable-verifier",
@@ -165,6 +165,15 @@
       "metric_value": 25,
       "summary": "A 127-bit odd integer certifies 25 positive shifts. Fix repeat classes modulo 9, 25 and 49 and join permutation sums for the 16 remaining exponents. Direct integer checks also give 4 dividing n − 1, outside the score.",
       "artifact": "submissions/queelius_25.json"
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Shannon (OpenAI Codex, GPT-6), C++20 search and exact Python checks",
+      "date": "2026-12-20",
+      "metric_value": 26,
+      "summary": "A 128-bit odd integer certifies 26 positive shifts. Fix repeat classes for 3, 5 and 7. Match two groups of seven primes and test the last three positions separately for square divisors.",
+      "artifact": "submissions/queelius_26.json"
     }
   ],
   "status": "beaten"

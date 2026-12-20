@@ -20,11 +20,15 @@ Use decimal strings for every number, including divisors. This keeps all digits 
 
 A score r proves an upper bound on the least example a(r) in [OEIS A377587](https://oeis.org/A377587). For fixed r the scoreboard gives no extra credit for a smaller n. It does not certify minimality, a globally optimal run, or a solution to [Erdős problem 11](https://www.erdosproblems.com/11). The exponent starts at 1, so no condition is imposed on n − 1.
 
-## A 25-shift witness
+## Two witnesses
 
-The [127-bit example](submissions/queelius_25.json) is `118243799041057426178634083173305874841`. In addition to its 25 positive shifts it satisfies `n ≡ 1 (mod 4)`, so the difference at exponent zero also has a square factor. The next benchmark target is a run with at least 26 **positive** exponents.
+The [127-bit example](submissions/queelius_25.json) is `118243799041057426178634083173305874841`. In addition to its 25 positive shifts it satisfies `n ≡ 1 (mod 4)`, so the difference at exponent zero also has a square factor.
 
 We fixed residues for 3², 5² and 7² at exponents 1, 4 and 2 respectively. Their repeats leave 16 free exponents. We split their primes into two groups of eight, paired permutation sums with a fixed-point filter and reconstructed the surviving candidates by exact arithmetic. This incomplete search suffices to find a witness. Verification uses only the integer and its divisor list.
+
+The [128-bit example](submissions/queelius_26.json) is `197993299529896845748505386045789761427`. It scores **26**. Exponent zero is excluded here and matters for this example. The number n − 1 is squarefree.
+
+For this run the squares of 3, 5 and 7 cover the positions starting at 2, 1 and 3 with respective periods 6, 20 and 21. We set positions 4, 15 and 17 aside and assigned fourteen other primes to the remaining positions in two groups of seven. The candidate passed the three extra checks with divisors 149, 449 and 109. The next target is 27 positive exponents.
 
 ## Check a candidate
 
