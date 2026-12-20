@@ -10,6 +10,10 @@ Files
 - runs.md: dated log of each run (searched, added, rejected, access limits).
 - worker-brief.md: the vetting bar and record format every run follows.
 - routine-prompt.md: the prompt for the hourly scouting routine.
+- worker-brief-run5.md: run 5 additions (witness replayed and holder named for every vetted record; network notes).
+- board-snapshot.json: the benchmarks on the board's main branch when the ledger was last rebuilt (2026-12-20: 90). Ledger records whose problem_id equals a board id carry an `on_board` field.
+- board-audit.md: literature check of the board's benchmarks (2026-12-20). Findings for a maintainer, not ledger problems.
+- run5-new-vetted.md: the 103 problems that reached the vetted bar on 2026-12-20, with holder and source.
 
 Problem identity
 Each record has `problem` = {family, params} and a `problem_id` built from it (e.g. constant-weight-code-n29-d6-w5-q2, ramsey-s6-t8), plus `xrefs` (arxiv, OEIS, Brouwer cell, codetables URL, survey) and `symmetry` notes (A(n,d,w)=A(n,d,n-w); R(s,t)=R(t,s); <n,m,p> permutations). Lower and upper bounds of one problem are one record with `sides.lower` / `sides.upper`. Duplicates found by two runs are merged and the other id kept in `aliases`. This follows the problem-identity direction under discussion for the BeatArXiv repo; the family names are a first draft.
