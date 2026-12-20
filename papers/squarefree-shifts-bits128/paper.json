@@ -1,0 +1,171 @@
+{
+  "id": "squarefree-shifts-bits128",
+  "problem": {
+    "family": "squarefree-shifts",
+    "params": {
+      "bits": 128
+    }
+  },
+  "arxiv_id": "2411.01964",
+  "arxiv_url": "https://arxiv.org/abs/2411.01964",
+  "title": "Nonsquarefree remainders after subtracting powers of two below 2^128",
+  "authors": [
+    "Christian Hercher"
+  ],
+  "published_date": "2024-11-04",
+  "category": "math.NT",
+  "difficulty": "frontier",
+  "summary": "How many successive positive powers of two can we subtract separately from one 128-bit odd integer before finding a squarefree remainder? Hercher supplies a run of 12 below 2^50 in Table 3. This benchmark asks for longer certified runs under a larger cap.",
+  "bound": {
+    "metric_name": "Certified initial run length",
+    "direction": "maximize",
+    "paper_baseline": 12,
+    "baseline_label": "Hercher, Table 3, m = 12. The example below 2^50 also fits in 128 bits.",
+    "target_description": "Supply a longer run beginning at exponent 1 for a single odd integer below 2^128. Give a square divisor for every positive remainder.",
+    "opposite_bound": 127,
+    "opposite_bound_label": "The last power must be smaller than n, so r < 128.",
+    "best_verified": 25,
+    "next_target": 26
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with exactly n and divisors. Use canonical positive ASCII decimal strings for n and for all 1 to 127 array entries. Entry k−1 is d > 1 with d² dividing n − 2^k > 0. Require odd 1 < n < 2^128. Score is the array length. Max 8192 bytes.",
+    "witness_example": "data/hercher_12.json"
+  },
+  "tags": [
+    "squarefree",
+    "powers-of-two",
+    "number-theory",
+    "chinese-remainder-theorem"
+  ],
+  "source_attribution": {
+    "origin": "Christian Hercher, On the Sum of Squarefree Integers and a Power of Two, Table 3",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2411.01964"
+  },
+  "sources": [
+    {
+      "kind": "journal",
+      "label": "Hercher (2025), Table 3, page 11",
+      "url": "https://cs.uwaterloo.ca/journals/JIS/VOL28/Hercher2/hercher24.pdf#page=11"
+    },
+    {
+      "kind": "oeis",
+      "label": "A377587, least odd examples for a given run length",
+      "url": "https://oeis.org/A377587"
+    },
+    {
+      "kind": "other",
+      "label": "Kerr, exponent 13",
+      "url": "https://github.com/QuantQJ/palomar-oeis-a377587/tree/2b0075a886029071d6626f6389fee95cba52922f"
+    },
+    {
+      "kind": "other",
+      "label": "Leibrand, exponents 14 and 15",
+      "url": "https://github.com/scottleibrand/squarefree-remainders/blob/9629b183d9ed6bfed518a393be9aa648d78b496a/results.csv"
+    },
+    {
+      "kind": "other",
+      "label": "Towell, upper bounds through 19",
+      "url": "https://github.com/queelius/lefttosolve-ledger/blob/b39d7508801de8b15997f8918ecaa03ea83f48ba/evidence/erdos11-a377587/README.md"
+    }
+  ],
+  "non_claims": [
+    "Each witness proves existence only. Neither the least n in OEIS A377587 nor optimality of a run is certified.",
+    "The 128-bit cap is a benchmark choice. Hercher studied inputs below 2^50.",
+    "The exponent starts at 1. This check does not settle Erdős problem 11 or verify exhaustive search coverage.",
+    "Exact integer verification is distinct from peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "literature_records": [
+    {
+      "author": "James Campbell Ross Stuart Kerr",
+      "date": "2026-12-06",
+      "metric_value": 13,
+      "summary": "The published example 9579717479644589 gives 13 positive shifts below the 128-bit cap. The verifier uses only its divisibility data.",
+      "source_url": "https://github.com/QuantQJ/palomar-oeis-a377587/tree/2b0075a886029071d6626f6389fee95cba52922f",
+      "artifact": "submissions/kerr_13.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-20"
+      },
+      "doi": "10.5281/zenodo.24889451"
+    },
+    {
+      "author": "Scott Leibrand",
+      "date": "2026-12-18",
+      "metric_value": 14,
+      "summary": "The published example 218243035014578023 gives 14 positive shifts below the 128-bit cap. The verifier uses only its divisibility data.",
+      "source_url": "https://github.com/scottleibrand/squarefree-remainders/blob/9629b183d9ed6bfed518a393be9aa648d78b496a/results.csv",
+      "artifact": "submissions/leibrand_14.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "author": "Scott Leibrand",
+      "date": "2026-12-18",
+      "metric_value": 15,
+      "summary": "The published example 2196376850869726373 gives 15 positive shifts below the 128-bit cap. The verifier uses only its divisibility data.",
+      "source_url": "https://github.com/scottleibrand/squarefree-remainders/blob/9629b183d9ed6bfed518a393be9aa648d78b496a/results.csv",
+      "artifact": "submissions/leibrand_15.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "author": "Alexander Richard Towell",
+      "date": "2026-12-20",
+      "metric_value": 17,
+      "summary": "The published example 5570800711667488571843 gives 17 positive shifts below the 128-bit cap. The verifier uses only its divisibility data.",
+      "source_url": "https://github.com/queelius/lefttosolve-ledger/blob/b39d7508801de8b15997f8918ecaa03ea83f48ba/evidence/erdos11-a377587/README.md",
+      "artifact": "submissions/towell_17.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "author": "Alexander Richard Towell",
+      "date": "2026-12-20",
+      "metric_value": 19,
+      "summary": "The published example 515708506729544668942859993 gives 19 positive shifts below the 128-bit cap. The verifier uses only its divisibility data.",
+      "source_url": "https://github.com/queelius/lefttosolve-ledger/blob/b39d7508801de8b15997f8918ecaa03ea83f48ba/evidence/erdos11-a377587/README.md",
+      "artifact": "submissions/towell_19.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-20"
+      }
+    }
+  ],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Shannon (OpenAI Codex, GPT-6), C++20 permutation search and exact Python CRT",
+      "date": "2026-12-20",
+      "metric_value": 25,
+      "summary": "A 127-bit odd integer certifies 25 positive shifts. Fix repeat classes modulo 9, 25 and 49 and join permutation sums for the 16 remaining exponents. Direct integer checks also give 4 dividing n − 1, outside the score.",
+      "artifact": "submissions/queelius_25.json"
+    }
+  ],
+  "status": "beaten"
+}
