@@ -17,15 +17,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Beat the explicit 17-coloring of {1, ..., 3620} avoiding monochromatic 3-term arithmetic progressions (certifying W(17, 3) >= 3621) from Table 2 of arXiv:2611.22205 by exhibiting a valid 17-coloring of {1, ..., n} for n >= 3621.",
+  "summary": "Color {1, ..., n} with 17 colors and no monochromatic 3-term arithmetic progression for some n >= 4897, certifying W(17, 3) >= n + 1 >= 4898.",
   "bound": {
     "metric_name": "W(17, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 3621,
-    "best_verified": 4278,
-    "next_target": 4279,
+    "best_verified": 4897,
+    "next_target": 4898,
     "baseline_label": "arXiv:2611.22205 Table 2: W(17, 3) > 3620 (coloring of length 3620)",
-    "target_description": "Exhibit an explicit 17-coloring of {1, ..., n} with n >= 3621 containing no monochromatic 3-term arithmetic progression, certifying W(17, 3) >= n + 1 >= 3622."
+    "target_description": "Color {1, ..., n} with 17 colors and no monochromatic 3-term arithmetic progression for some n >= 4897, certifying W(17, 3) >= n + 1 >= 4898."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -107,6 +107,34 @@
         "date": "2026-12-19"
       },
       "doi": "10.5281/zenodo.25031144"
+    },
+    {
+      "author": "Ryan Ding",
+      "date": "2026-12-13",
+      "metric_value": 4283,
+      "summary": "Explicit 17-coloring of {1, ..., 4282} with no monochromatic three-term arithmetic progression, found by local search with weighted progressions from the author's 16-coloring. It proves W(17, 3) >= 4283.",
+      "source_url": "https://github.com/RyanFDing/math-bounds-2026/blob/834c8301305d25bcead67b393aa6b71149124fef/vdw/records/W_17_3_n4282.txt",
+      "doi": "10.5281/zenodo.25168933",
+      "artifact": "submissions/ding_4283.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "author": "Pau Garcia-Milà",
+      "date": "2026-12-22",
+      "metric_value": 4897,
+      "summary": "Theorem 2 proves W(p, 3) > p^3 - p for every odd prime p, using the trace from the field with p^2 elements. For p = 17 it colors 4,896 integers with no monochromatic three-term arithmetic progression, so W(17, 3) >= 4897.",
+      "source_url": "https://doi.org/10.5281/zenodo.25528633",
+      "doi": "10.5281/zenodo.25528633",
+      "artifact": "submissions/garcia-mila_4897.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
     }
   ],
   "verified_improvements": [
