@@ -17,17 +17,17 @@
   ],
   "published_date": "2025-04-01",
   "category": "cs.DC",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Find a +1/-1 sequence of length 108 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 670, the value in Table II of arXiv:2504.00987v2 (previous best 702). Lower energy means higher merit factor N^2/(2E).",
   "bound": {
     "metric_name": "LABS energy at length N=108",
     "direction": "minimize",
     "paper_baseline": 670,
-    "best_verified": 670,
-    "next_target": 666,
+    "best_verified": 666,
+    "next_target": 662,
     "baseline_label": "arXiv:2504.00987v2 Table II: N=108, energy 670 (merit factor 8.70), previous best 702",
-    "target_description": "Exhibit a +1/-1 sequence of length 108 with energy below 670. Energies at this length are always 2 mod 4, so the next possible value is 666.",
+    "target_description": "Exhibit a +1/-1 sequence of length 108 with energy below 666. Energies at this length are always 2 mod 4, so the next possible value is 662.",
     "opposite_bound": 54,
     "opposite_bound_label": "Trivial parity bound N/2 = 54 (each odd-length autocorrelation contributes at least 1); optimal energies are proven only for N <= 66",
     "target_step": 4
@@ -85,5 +85,20 @@
     "Energy 670 is the best published value found on 2026-12-10, not a proven optimum; optimal energies are proven only for N <= 66.",
     "A verified finite certificate establishes an upper bound on minimum LABS energy for this length; it is not journal peer review.",
     "Only length 108 is scored here; the other lengths in the paper's Table II are separate problems."
+  ],
+  "literature_records": [
+    {
+      "author": "Discovery@Home LABS pilot (Douglas R. Colkitt)",
+      "date": "2026-10-20",
+      "metric_value": 666,
+      "summary": "Length-108 sequence with energy 666: Zhang et al.'s published N=109 witness (arXiv:2504.00987v2, E=658) with its first bit deleted. Published in discoveryathome/labs.",
+      "source_url": "https://github.com/discoveryathome/labs/blob/073ad8a9f415180c340dc9903f13f6de81047348/research/donor-60m-20261020/candidates/108.json",
+      "artifact": "submissions/discoveryathome_666.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    }
   ]
 }
