@@ -1,0 +1,115 @@
+{
+  "id": "difference-triangle-set-n13-k5",
+  "problem": {
+    "family": "difference-triangle-set",
+    "params": {
+      "n": 13,
+      "k": 5
+    }
+  },
+  "title": "Ten upper bounds for difference triangle sets",
+  "authors": [
+    "Pengfei Lian (project organizer)",
+    "GPT-6.3 Astra Persistent (research)"
+  ],
+  "published_date": "2026-12-19",
+  "category": "math.CO",
+  "status": "beaten",
+  "difficulty": "frontier",
+  "summary": "Pack 13 six-mark rulers into scope 207 or less. The 195 positive differences within the rulers must be distinct across the whole family.",
+  "bound": {
+    "metric_name": "scope of a (13,5) difference triangle set",
+    "direction": "minimize",
+    "paper_baseline": 211,
+    "best_verified": 208,
+    "next_target": 207,
+    "baseline_label": "Table 1 and Appendix A of the December 2026 release give scope 211.",
+    "target_description": "Find 13 rulers with 195 distinct distances and maximum mark at most 207.",
+    "opposite_bound": 201,
+    "opposite_bound_label": "The trigonometric bound in the README excludes 200, applying Ma and Yi’s inequality to five missing distances."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_example": "data/fly_ctrl_n13_k5_s211.json",
+    "witness_format": "JSON object {\"rows\": [[...], ...]} with 13 rows of five strictly increasing positive integers each. Leave out the leading zero of each ruler. Optional string fields are source, url and notes. The score is the largest mark."
+  },
+  "tags": [
+    "difference-triangle-sets",
+    "golomb-rulers",
+    "combinatorial-designs",
+    "convolutional-codes"
+  ],
+  "source_attribution": {
+    "origin": "Pengfei Lian (organizer), GPT-6.3 Astra Persistent (research), Ten upper bounds for difference triangle sets, v1.0.0, Appendix A.",
+    "license": "CC0 1.0 data, CC BY 4.0 paper, Apache-2.0 verifier",
+    "url": "https://github.com/fly-ctrl/difference-triangle-bounds/blob/v1.0.0/finite/rulers/n13-k5.txt"
+  },
+  "sources": [
+    {
+      "kind": "preprint",
+      "url": "https://aixiv.online/abs/2612.07819",
+      "label": "aiXiv 2612.07819v1, Table 1 and Appendix A. The (13,5) construction has scope 211."
+    },
+    {
+      "kind": "other",
+      "url": "https://github.com/fly-ctrl/difference-triangle-bounds/blob/v1.0.0/finite/rulers/n13-k5.txt",
+      "label": "Integer construction in the 19 December 2026 release v1.0.0 of fly-ctrl/difference-triangle-bounds."
+    },
+    {
+      "kind": "other",
+      "url": "https://github.com/fly-ctrl/difference-triangle-bounds/blob/v1.0.0/DISCLOSURE.md",
+      "label": "Contributions and verification limits of the original project."
+    },
+    {
+      "kind": "zenodo",
+      "url": "https://doi.org/10.5281/zenodo.25544649",
+      "doi": "10.5281/zenodo.25544649",
+      "label": "Pau Garcia-Milà, §§2–4, gives a lower bound for six-mark rulers and a search method."
+    },
+    {
+      "kind": "arxiv",
+      "label": "Ma and Yi, equations (3)–(5), for the trigonometric inequality.",
+      "url": "https://arxiv.org/abs/2608.13739v1",
+      "arxiv_id": "2608.13739v1"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Yuhao Liu, page 6. The partition of a ruler into classes of differences underlies the search in §4 of Garcia-Milà.",
+      "doi": "10.5281/zenodo.22079671",
+      "url": "https://doi.org/10.5281/zenodo.22079671"
+    },
+    {
+      "kind": "arxiv",
+      "url": "https://arxiv.org/abs/2502.19517v2",
+      "arxiv_id": "2502.19517v2",
+      "label": "Shehadeh, Kingsford and Kschischang, Table I and Appendix A, previous constructions."
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "non_claims": [
+    "Each witness proves an upper bound. The verifier checks the construction only.",
+    "The search restricted the four exterior marks of each ruler. Other placements may have smaller scope."
+  ],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-26",
+      "model": "Shannon (OpenAI Codex) with C++20 and Python",
+      "metric_value": 208,
+      "artifact": "submissions/queelius_n13_k5.json",
+      "summary": "A weighted exact cover search found 13 six-mark rulers with 195 distinct distances and total length 2563. Their four longest exterior distances per ruler cover 157 through 208."
+    }
+  ]
+}

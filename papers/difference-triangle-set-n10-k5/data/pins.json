@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 for the scope-161 construction in n10-k5.txt from release v1.0.0.",
+  "files": {
+    "data/fly_ctrl_n10_k5_s161.json": "a107b73ae560e20bc23c58aecb6b3d9d984970d8e35c3b2f23e6e1a3349e5887"
+  }
+}

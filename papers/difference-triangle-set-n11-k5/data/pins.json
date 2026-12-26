@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 for the scope-178 construction in n11-k5.txt from release v1.0.0.",
+  "files": {
+    "data/fly_ctrl_n11_k5_s178.json": "836abed1b1d7baa5a4c2b8066beff2e4487fe44a88f78158d4bcf0390b46076a"
+  }
+}
