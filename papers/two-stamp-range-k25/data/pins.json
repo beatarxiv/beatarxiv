@@ -1,0 +1,6 @@
+{
+  "description": "Kohonen Table 3, k=25 row, with zero implicit.",
+  "files": {
+    "data/baseline.json": "98276bb76afdbe55e5a78bab6276eba7d459494319f3aaebda53f4b11f44572f"
+  }
+}
