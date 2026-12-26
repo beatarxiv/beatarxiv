@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 of the instance of Theorem 3.6.",
+  "files": {
+    "data/baseline.json": "5b9bca72bb2838706ec29fd06407c0c462841266ca01a494ffd426591131bfa9"
+  }
+}
