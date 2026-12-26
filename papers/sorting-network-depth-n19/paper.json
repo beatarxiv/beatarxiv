@@ -37,7 +37,7 @@
     "witness_example": "data/baseline_depth11.json"
   },
   "non_claims": [
-    "Scores depth, not comparator count. The pinned array is from Dobbelaere’s catalog, not a claim that Ehlers–Müller published this exact array."
+    "This benchmark scores depth. Both the pinned 87-comparator network and Eldenk’s 86-comparator network use 11 layers."
   ],
   "tags": [
     "sorting-network-depth",
@@ -47,7 +47,7 @@
   "source_attribution": {
     "origin": "Ehlers–Müller (depth bound); Bert Dobbelaere (specific 87-comparator network)",
     "license": "Mathematical data; original source terms retained",
-    "url": "https://bertdobbelaere.github.io/sorting_networks.html#N19L87D11"
+    "url": "https://github.com/bertdobbelaere/bertdobbelaere.github.io/blob/83bfa9a0a631743757cc5cabe385c946eb0efa91/sorting_networks.html#L394-L406"
   },
   "sources": [
     {
@@ -58,14 +58,19 @@
     },
     {
       "kind": "other",
-      "label": "Bert Dobbelaere, catalog entry N19L87D11 (87 comparators, 11 layers)",
-      "url": "https://bertdobbelaere.github.io/sorting_networks.html#N19L87D11"
+      "label": "Bert Dobbelaere, N19L87D11 in the 19 December 2026 catalog",
+      "url": "https://github.com/bertdobbelaere/bertdobbelaere.github.io/blob/83bfa9a0a631743757cc5cabe385c946eb0efa91/sorting_networks.html#L394-L406"
     },
     {
       "kind": "arxiv",
       "label": "Chengu Wang (2025), comparison of depth bounds, Table 1",
       "url": "https://arxiv.org/abs/2511.04107v1",
       "arxiv_id": "2511.04107v1"
+    },
+    {
+      "kind": "other",
+      "url": "https://bertdobbelaere.github.io/sorting_networks.html#N19L86D11",
+      "label": "Doğaç Eldenk, N19L86D11 in Dobbelaere’s catalog on 24 December 2026"
     }
   ],
   "verified_improvements": [],

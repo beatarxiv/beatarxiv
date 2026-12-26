@@ -1,17 +1,19 @@
-# 19-channel sorting network parallel depth
+# Sorting 19 inputs in ten layers
 
-Minimize the number of disjoint parallel comparator layers in a sorting network on 19 channels. Exhaustive binary inputs suffice by the 0–1 principle. The published 11-layer frontier remains open to a 10-layer construction.
+[Ehlers and Müller](https://arxiv.org/abs/1410.2736v1) established an upper
+bound of 11 layers. [Wang, Table 1](https://arxiv.org/abs/2511.04107v1)
+gives the lower bound of 10. A ten-layer network would settle the depth.
 
-**Published baseline:** D(19) <= 11 from Ehlers–Müller; pinned Dobbelaere 87-comparator depth-11 witness. **Opposite bound:** D(19) >= 10, Wang arXiv:2511.04107v1 Table 1; also monotonicity and D(17) = 10. **Challenge:** Exhibit a sorting network on 19 channels with at most 10 layers.
+The pinned network is [N19L87D11 in Bert Dobbelaere’s 19 December
+catalog](https://github.com/bertdobbelaere/bertdobbelaere.github.io/blob/83bfa9a0a631743757cc5cabe385c946eb0efa91/sorting_networks.html#L394-L406). The [24 December entry from Doğaç Eldenk](https://bertdobbelaere.github.io/sorting_networks.html#N19L86D11)
+uses 86 comparators, one fewer. Both sort all 524,288 binary inputs
+in 11 layers. Comparator count does not affect this score.
 
-**Witness.** JSON object with n = 19 and layers, a list of layers of disjoint ordered comparator pairs [u,v] satisfying 0 <= u < v < 19.
-
-The pinned fixture is independently checked by `python3 -I -O verify.py --self-test`. Scores depth, not comparator count. The pinned array is from Dobbelaere’s catalog, not a claim that Ehlers–Müller published this exact array.
-
-## Sources
-
-- [Thorsten Ehlers and Mike Müller (2014)](https://arxiv.org/abs/1410.2736v1)
-- [Bert Dobbelaere, catalog entry N19L87D11 (87 comparators, 11 layers)](https://bertdobbelaere.github.io/sorting_networks.html#N19L87D11)
-- [Chengu Wang (2025), comparison of depth bounds, Table 1](https://arxiv.org/abs/2511.04107v1)
+Provide a JSON object with `n` equal to 19 and `layers` a list of nonempty
+layers. Each layer lists pairs `[u,v]` with `0 <= u < v < 19` and uses
+each channel at most once. A comparator places the smaller value on u.
+By the zero–one principle a failure on any ordered inputs would also
+occur after thresholding them to binary values. The verifier checks every
+binary input. Run `python3 -I -O verify.py --self-test` to test the fixture.
 
 Scouted and packaged with Turing (OpenAI) assistance. Original authors retain credit for the published mathematical results.

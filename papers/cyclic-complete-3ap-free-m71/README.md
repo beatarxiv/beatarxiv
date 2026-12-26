@@ -1,12 +1,26 @@
-# Minimum size of a complete 3-AP-free set modulo 71
+# The smallest complete 3-AP-free set modulo 71 has ten elements
 
-Minimize the cardinality of an inclusion-maximal 3-term-progression-free subset of Z/71Z. The pinned 10-element set is 3-AP-free, and each of its 61 missing residues completes a progression with two members.
+[Csajbók and Nagy, §2.1](https://arxiv.org/pdf/2606.30186v1#page=4)
+give **exact minima** through modulus 80. The entry f(71) is 10.
+The first witness column in Appendix A gives the attaining set
+`{0, 1, 7, 15, 21, 25, 33, 34, 44, 62}`. This case is closed.
 
-**Published baseline:** Csajbók–Nagy arXiv:2606.30186v1 Appendix A: complete 3-AP-free set of size 10. **Opposite bound:** 7 + 3 binom(7,2) = 70 < 71, since a pair blocks at most three outsiders. **Challenge:** Supply an inclusion-maximal 3-AP-free set of nine or fewer residues.
+The verifier accepts a JSON object with a `points` list of distinct
+integers between 0 and 70. It enumerates each progression up to reversal.
+All three terms must be distinct. Every progression must omit at least one
+term, and every outside residue must be the unique missing term of some
+progression. The missing term may be the middle one. The paper studies the
+stronger endpoint condition separately in its g column.
 
-**Witness.** JSON object with points: a list of distinct integers from 0 through 70.
-
-The pinned fixture is independently checked by `python3 -I -O verify.py --self-test`. Completeness means maximal by inclusion, not maximum size, and this is not the stronger R-complete variant in the other appendix column.
+Run `python3 -I -O verify.py --self-test` to check the pinned example.
+The exhaustive lower bound is a separate calculation. Each selected pair
+blocks at most three outsiders, so seven elements cover at most 70 residues.
+For a small independent replay, try both cardinalities eight and nine.
+Translate and scale a pair to 0 and 1, possible since 71 is prime.
+Append larger residues in increasing order, skipping those that complete a
+progression. At the last position each uncovered residue must either be chosen
+or be blocked by the final point together with an existing point. Intersecting
+these options leaves no solution at either cardinality.
 
 ## Sources
 

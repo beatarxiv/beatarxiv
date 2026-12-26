@@ -8,12 +8,41 @@ from pathlib import Path
 MAX_BYTES = 200_000
 BASELINE_PATH = Path(__file__).resolve().parent / "data" / "baseline.json"
 
+
+def no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def no_constants(token):
+    raise ValueError(f"nonfinite number {token}")
+
+
+def small_integer(token):
+    if len(token) > 3:
+        raise ValueError("integer token exceeds size limit")
+    return int(token)
+
+
+def no_floats(token):
+    raise ValueError("floating-point values are not accepted")
+
+
 def load(path):
-    with path.open("rb") as f:
-        data = f.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise ValueError("file too large")
-    return json.loads(data)
+    if not path.is_file() or path.stat().st_size > MAX_BYTES:
+        raise ValueError("expected a regular JSON file within the size limit")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("input exceeds byte limit")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicate_keys,
+                      parse_constant=no_constants, parse_int=small_integer,
+                      parse_float=no_floats)
+
 
 def check(doc):
     if not isinstance(doc, dict) or not isinstance(doc.get("points"), list):
@@ -67,7 +96,7 @@ def main():
                 raise ValueError("does not beat the pinned baseline")
             print(json.dumps({"verified": True, "metric_value": score}))
     except (OSError, ValueError, RecursionError) as ex:
-        print(str(ex), file=sys.stderr)
+        print(f"ERROR: {ex}", file=sys.stderr)
         return 1
     return 0
 

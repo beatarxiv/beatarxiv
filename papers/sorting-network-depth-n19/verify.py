@@ -19,6 +19,41 @@ MAX_LAYERS = 200
 BASELINE_PATH = Path(__file__).resolve().parent / "data" / "baseline_depth11.json"
 
 
+def no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def no_constants(token):
+    raise ValueError(f"nonfinite number {token}")
+
+
+def small_integer(token):
+    if len(token) > 3:
+        raise ValueError("integer token exceeds size limit")
+    return int(token)
+
+
+def no_floats(token):
+    raise ValueError("floating-point values are not accepted")
+
+
+def load(path):
+    if not path.is_file() or path.stat().st_size > MAX_BYTES:
+        raise ValueError("expected a regular JSON file within the size limit")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("input exceeds byte limit")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicate_keys,
+                      parse_constant=no_constants, parse_int=small_integer,
+                      parse_float=no_floats)
+
+
 def _is_strict_int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
@@ -170,11 +205,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.candidate is None:
         p.error("provide a candidate JSON or use --self-test")
     try:
-        if args.candidate.stat().st_size > MAX_BYTES:
-            print(f"ERROR: {args.candidate} exceeds {MAX_BYTES} bytes", file=sys.stderr)
-            return 1
-        doc = json.loads(args.candidate.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        doc = load(args.candidate)
+    except (OSError, ValueError, RecursionError) as exc:
         print(f"ERROR: cannot read {args.candidate}: {exc}", file=sys.stderr)
         return 1
 
