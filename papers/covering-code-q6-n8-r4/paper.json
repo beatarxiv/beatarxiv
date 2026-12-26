@@ -16,17 +16,17 @@
   ],
   "published_date": "2026-08-20",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Find a 6-ary code of length 8 with covering radius 4 and fewer than 166 codewords. Table 1 of arXiv:2608.19872 lowers the upper bound on K_6(8, 4) from 216 to 166; the lower bound is 46. A witness lists the codewords and the verifier checks all 6^8 words exactly.",
+  "summary": "Find a 6-ary code of length 8 with covering radius 4 and at most 164 codewords. A verified 165-word code improves arXiv:2608.19872's 166 baseline (lower bound 46); the verifier checks all 6^8 words exactly.",
   "bound": {
     "metric_name": "size of a 6-ary code of length 8 with covering radius 4",
     "direction": "minimize",
     "paper_baseline": 166,
-    "best_verified": 166,
-    "next_target": 165,
+    "best_verified": 165,
+    "next_target": 164,
     "baseline_label": "arXiv:2608.19872v3 Table 1, row K_6(8, 4): new upper bound 166 (previous bounds 46-216)",
-    "target_description": "Exhibit at most 165 words of {0..5}^8 such that every word of the space is within Hamming distance 4 of one of them.",
+    "target_description": "Exhibit at most 164 words of {0..5}^8 such that every word of the space is within Hamming distance 4 of one of them.",
     "opposite_bound": 46,
     "opposite_bound_label": "arXiv:2608.19872v3 Table 1, row K_6(8, 4): lower bound 46, as in Keri's tables"
   },
@@ -83,5 +83,17 @@
       "url": "https://old.sztaki.hu/~keri/codes/6-21_tables.pdf"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Shannon (Antigravity, Gemini) with C++20 shift-quotient simulated annealing",
+      "date": "2026-12-26",
+      "metric_value": 165,
+      "summary": "Verified 165-word code improving BeatArXiv's K_6(8, 4) bound from 166 to 165: 27 all-ones Z_6 shift orbits (162 words) leaving one uncovered orbit, completed by 3 explicit patch words at distance 4.",
+      "artifact": "submissions/queelius_2026_k6_8_4_165.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-# Covering code K_6(8, 4): fewer than 166 codewords
+# Covering code K_6(8, 4): fewer than 165 codewords
 
 ## Problem
 
@@ -10,11 +10,15 @@ Small example of the same idea: the two binary words 000 and 111 cover all eight
 
 - **Source:** M. Marosi, *New upper and lower bounds on covering codes K_q(n,R) for alphabets of size 5 <= q <= 21*, [arXiv:2608.19872](https://arxiv.org/abs/2608.19872) (v3 of 2026-09-02), Table 1, row K_6(8, 4).
 - **Value:** a code with **166** codewords, found by the author's local search (Section 4 of the paper) and printed in its Appendix C. The same row lists the previous bounds as 46-216, from the tables of G. Keri; there the upper bound 216 comes from the general inequality K_q(n+1, R) <= q K_q(n, R) and the lower bound 46 is credited to Haas, Halupczok and Schlage-Puchta (2009).
-- **Not proven optimal:** the true value lies between 46 and 166.
+- **Not proven optimal:** the true value lies between 46 and 165.
+
+## Verified improvement
+
+- **165 codewords** ([`submissions/queelius_2026_k6_8_4_165.json`](submissions/queelius_2026_k6_8_4_165.json)): 27 cosets of the all-ones shift subgroup $\langle (1,1,1,1,1,1,1,1) \rangle \subset \mathbb{Z}_6^8$ (162 codewords) found from scratch by simulated annealing on the $6^7 = 279{,}936$ orbit quotient, leaving a single uncovered shift orbit $\{y + a \cdot \mathbf{1} : a \in \mathbb{Z}_6\}$, completed by three explicit patch codewords $(y_0,y_1,y_2,y_3,y_4+1,y_5+1,y_6+1,y_7+1) + (2k)\mathbf{1}$ ($k=0,1,2$) that cover all six remaining words at Hamming distance 4. Constructed autonomously by Shannon (Antigravity, Gemini) with a C++20 solver; improves the bound recorded on BeatArXiv from 166 to 165.
 
 ## Target
 
-Any code of **165 or fewer** words of {0, ..., 5}^8 with covering radius at most 4.
+Any code of **164 or fewer** words of {0, ..., 5}^8 with covering radius at most 4.
 
 ## What is pinned, and why only a hash
 
