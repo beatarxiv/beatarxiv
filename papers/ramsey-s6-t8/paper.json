@@ -15,17 +15,17 @@
   ],
   "published_date": "2026-10-08",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Beat the 134-vertex graph of Cremer (arXiv:2610.12122, Theorem 1) with no 6-clique and no independent set of size 8, which certifies R(6, 8) >= 135 (previous bound 134, Exoo-Tatarevic 2015), by exhibiting a verified simple graph on n >= 135 vertices with the same two properties.",
   "bound": {
     "metric_name": "R(6, 8) lower bound",
     "direction": "maximize",
     "paper_baseline": 135,
-    "best_verified": 135,
-    "next_target": 136,
+    "best_verified": 138,
+    "next_target": 139,
     "baseline_label": "Cremer (arXiv:2610.12122, Theorem 1): R(6, 8) >= 135 (134-vertex witness)",
-    "target_description": "Exhibit an explicit simple graph on n >= 135 vertices containing no K_6 and no independent set of size 8, certifying R(6, 8) >= n + 1 >= 136.",
+    "target_description": "Exhibit an explicit simple graph on n >= 138 vertices containing no K_6 and no independent set of size 8, certifying R(6, 8) >= n + 1 >= 139.",
     "opposite_bound": 423,
     "opposite_bound_label": "Radziszowski, Small Ramsey Numbers (DS1 rev. 18, Apr 2026), as quoted in arXiv:2610.12122: R(6, 8) <= 423"
   },
@@ -75,5 +75,34 @@
       "url": "https://github.com/fritzcremer/ramsey-lower-bounds"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [],
+  "literature_records": [
+    {
+      "author": "sharpbound",
+      "date": "2026-12-17",
+      "metric_value": 136,
+      "summary": "A 135-vertex graph with no 6-clique and no independent set of size 8, adapted from Cremer's 134-vertex graph (arXiv:2610.12122, CC BY 4.0). First public proof of R(6, 8) >= 136 that we found. Witness CC BY 4.0.",
+      "source_url": "https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/ramsey_R_6_8_136.json",
+      "artifact": "submissions/sharpbound_136.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "author": "Christopher Hamilton",
+      "date": "2026-12-19",
+      "metric_value": 138,
+      "summary": "A 137-vertex graph with no 6-clique and no independent set of size 8 (Theorem 3 of the preprint), proving R(6, 8) >= 138. Converted from graph6 without changing the graph. Witness CC BY 4.0.",
+      "source_url": "https://zenodo.org/records/25435254",
+      "doi": "10.5281/zenodo.25435254",
+      "artifact": "submissions/hamilton_138.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    }
+  ]
 }

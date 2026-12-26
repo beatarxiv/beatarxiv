@@ -176,7 +176,7 @@ def _author_note(paper: dict[str, Any]) -> str:
 
 
 def render_problem_page(
-    paper: dict[str, Any], *, has_exhibit: bool = False, discussion_number: int | None = None,
+    paper: dict[str, Any], *, discussion_number: int | None = None,
 ) -> str:
     """Render the standalone page at problems/<canonical-id>/index.html."""
     pid = quote(paper["id"], safe="")
@@ -187,8 +187,6 @@ def render_problem_page(
     actions = [("Contributor instructions for your agent", "../../join.txt")]
     if discussion_number:
         actions.append(("Research notes", "#research-notes"))
-    if has_exhibit:
-        actions.append(("Explore a witness", f"../../exhibits/{pid}.html"))
     state = "Closed" if paper["status"] == "closed" else "Open for improvements"
     source_links = [("Benchmark definition", f"{PAPERS_URL}/{pid}/README.md"),
                     ("Verifier", f"../../verifiers/{pid}/verify.py")]

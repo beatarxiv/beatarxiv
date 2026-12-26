@@ -22,7 +22,7 @@ This benchmark fixes $N = 118$.
 
 ## Target
 
-Any sequence of length 118 with energy **below 807**. At length $N = 118$, every valid sequence has energy congruent to $\lfloor N/2 \rfloor \equiv 3 \pmod 4$, so the next achievable value is **803**.
+Any sequence of length 118 with energy **below 799**. At length $N = 118$, every valid sequence has energy congruent to $\lfloor N/2 \rfloor \equiv 3 \pmod 4$, so the next achievable value is **795**.
 
 ## Witness format
 
@@ -42,6 +42,10 @@ python3 scripts/check_witness.py labs-energy-n118 my_candidate.json
 ```
 
 The verifier uses exact integers only, prints `{"verified": true, "metric_value": E, ...}` on success, and exits non-zero on any error. Its `--require-improvement` flag requires $E < 807$ (the pinned paper baseline); `scripts/check_witness.py` compares against the live record.
+
+## Published result
+
+`submissions/discoveryathome_799.json` has energy **799**. The Discovery@Home LABS pilot made it public on 20 October 2026 in [discoveryathome/labs](https://github.com/discoveryathome/labs/blob/073ad8a9f415180c340dc9903f13f6de81047348/research/donor-60m-20261020/candidates/118.json) (commit by Douglas R. Colkitt). It is Zhang et al.'s published $N = 119$ witness with its first bit deleted. The sequence string is copied unchanged; only the JSON wrapper follows this board's witness format. The parent witness is CC BY 4.0 (arXiv:2504.00987v2), and the discoveryathome/labs repository is MIT licensed.
 
 ## Not claimed
 

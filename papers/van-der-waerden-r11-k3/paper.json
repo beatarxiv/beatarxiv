@@ -17,15 +17,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Beat the explicit 11-coloring of {1, ..., 1193} avoiding monochromatic 3-term arithmetic progressions (certifying W(11, 3) >= 1194) from Table 2 of arXiv:2611.22205 by exhibiting a valid 11-coloring of {1, ..., n} for n >= 1194.",
+  "summary": "Color {1, ..., n} with 11 colors and no monochromatic 3-term arithmetic progression for some n >= 1321, certifying W(11, 3) >= n + 1 >= 1322.",
   "bound": {
     "metric_name": "W(11, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 1194,
-    "best_verified": 1220,
-    "next_target": 1221,
+    "best_verified": 1321,
+    "next_target": 1322,
     "baseline_label": "arXiv:2611.22205 Table 2: W(11, 3) > 1193 (coloring of length 1193)",
-    "target_description": "Exhibit an explicit 11-coloring of {1, ..., n} with n >= 1194 containing no monochromatic 3-term arithmetic progression, certifying W(11, 3) >= n + 1 >= 1195."
+    "target_description": "Color {1, ..., n} with 11 colors and no monochromatic 3-term arithmetic progression for some n >= 1321, certifying W(11, 3) >= n + 1 >= 1322."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -95,6 +95,35 @@
       "artifact": "submissions/queelius_2026_w11_3_1219.json",
       "doi": null,
       "pr_url": null
+    }
+  ],
+  "literature_records": [
+    {
+      "author": "Arihant Lodha",
+      "date": "2026-12-11",
+      "metric_value": 1299,
+      "summary": "Lodha extended a periodic 11-coloring based on Z/633Z to 1,298 positions with no monochromatic three-term arithmetic progression. The resulting certificate proves W(11, 3) >= 1299.",
+      "source_url": "https://github.com/arihantlodha-cmd/vdw-3ap-bounds/blob/5a5aeb82e390b95ceb063c7563084c2455c7250b/certificates/W_11_3_1298.txt",
+      "artifact": "submissions/lodha_1299.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-19"
+      }
+    },
+    {
+      "author": "Pau Garcia-Milà",
+      "date": "2026-12-22",
+      "metric_value": 1321,
+      "summary": "Theorem 2 proves W(p, 3) > p^3 - p for every odd prime p, using the trace from the field with p^2 elements. For p = 11 it colors 1,320 integers with no monochromatic three-term arithmetic progression, so W(11, 3) >= 1321.",
+      "source_url": "https://doi.org/10.5281/zenodo.25528633",
+      "doi": "10.5281/zenodo.25528633",
+      "artifact": "submissions/garcia-mila_1321.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
     }
   ]
 }
