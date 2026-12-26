@@ -14,17 +14,17 @@
   ],
   "published_date": "2026-09-20",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Place at least 57 points in the 27 × 27 × 27 integer cube with no four coplanar.",
+  "summary": "Place at least 61 points in the 27 × 27 × 27 integer cube with no four coplanar.",
   "bound": {
     "metric_name": "Points with no coplanar quadruple in a 27 × 27 × 27 cube",
     "direction": "maximize",
     "paper_baseline": 56,
-    "best_verified": 56,
-    "next_target": 57,
+    "best_verified": 60,
+    "next_target": 61,
     "baseline_label": "Aleksei Kudriashov, Section 4 and the tagged original construction data",
-    "target_description": "Place at least 57 points in the 27 × 27 × 27 integer cube with no four coplanar.",
+    "target_description": "Place at least 61 points in the 27 × 27 × 27 integer cube with no four coplanar.",
     "opposite_bound": 81,
     "opposite_bound_label": "At most three points in each of the 27 planes x = constant"
   },
@@ -69,5 +69,20 @@
       "url": "https://github.com/iwasborninbali/oeis-A280537/blob/oeis-approved-2026-11-14/witnesses/A280537_no4coplanar_cube.txt"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [],
+  "literature_records": [
+    {
+      "author": "sharpbound",
+      "date": "2026-12-17",
+      "metric_value": 60,
+      "summary": "60 points in the 27 × 27 × 27 cube with no four coplanar, up from 56 in arXiv:2609.25133v1. Witness CC BY 4.0.",
+      "source_url": "https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/grid3d_no4coplanar_n27_60.json",
+      "artifact": "submissions/sharpbound_60.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    }
+  ]
 }

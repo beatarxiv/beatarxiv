@@ -14,17 +14,17 @@
   ],
   "published_date": "2026-09-20",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Place at least 48 points in the 21 × 21 × 21 integer cube with no four coplanar.",
+  "summary": "Place at least 49 points in the 21 × 21 × 21 integer cube with no four coplanar.",
   "bound": {
     "metric_name": "Points with no coplanar quadruple in a 21 × 21 × 21 cube",
     "direction": "maximize",
     "paper_baseline": 47,
-    "best_verified": 47,
-    "next_target": 48,
+    "best_verified": 48,
+    "next_target": 49,
     "baseline_label": "Aleksei Kudriashov, Section 4 and the tagged original construction data",
-    "target_description": "Place at least 48 points in the 21 × 21 × 21 integer cube with no four coplanar.",
+    "target_description": "Place at least 49 points in the 21 × 21 × 21 integer cube with no four coplanar.",
     "opposite_bound": 63,
     "opposite_bound_label": "At most three points in each of the 21 planes x = constant"
   },
@@ -69,5 +69,20 @@
       "url": "https://github.com/iwasborninbali/oeis-A280537/blob/oeis-approved-2026-11-14/witnesses/A280537_no4coplanar_cube.txt"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [],
+  "literature_records": [
+    {
+      "author": "sharpbound",
+      "date": "2026-12-17",
+      "metric_value": 48,
+      "summary": "48 points in the 21 × 21 × 21 cube with no four coplanar, up from 47 in arXiv:2609.25133v1. Witness CC BY 4.0.",
+      "source_url": "https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/grid3d_no4coplanar_n21_48.json",
+      "artifact": "submissions/sharpbound_48.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    }
+  ]
 }
