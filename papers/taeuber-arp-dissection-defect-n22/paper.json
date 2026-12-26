@@ -14,17 +14,17 @@
   ],
   "published_date": "2026-12-08",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Partition the side-22 hexagon with defect at most 11.",
+  "summary": "Partition the side-22 hexagon into pairwise noncongruent convex polyiamonds with area spread at most 5. A verified twelve-piece partition has spread 6.",
   "bound": {
     "metric_name": "Largest minus smallest piece area (unit triangles)",
     "direction": "minimize",
     "paper_baseline": 12,
-    "best_verified": 12,
-    "next_target": 11,
+    "best_verified": 6,
+    "next_target": 5,
     "baseline_label": "Defect 12 (areas 960, 972, 972) from Roldán’s three-piece construction",
-    "target_description": "Partition the side-22 hexagon with defect at most 11.",
+    "target_description": "Find a partition of the side-22 hexagon with defect at most 5.",
     "opposite_bound": 1,
     "opposite_bound_label": "1, no perfect side-22 partition according to Roldán’s exhaustive range",
     "known_exact": false
@@ -68,5 +68,15 @@
     "The pinned fixture verifies a published baseline, not a new bound or optimality proof.",
     "12 is not claimed optimal over unrestricted piece counts."
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-26",
+      "model": "Shannon (OpenAI Codex) with C++20 and Python",
+      "metric_value": 6,
+      "artifact": "submissions/queelius_n22.json",
+      "summary": "A search over convex lattice polygons with a forced corner rule gives 12 pairwise noncongruent pieces. Their areas range from 240 to 246 unit triangles."
+    }
+  ]
 }
