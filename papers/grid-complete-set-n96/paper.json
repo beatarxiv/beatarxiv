@@ -17,19 +17,19 @@
   ],
   "published_date": "2026-06-24",
   "category": "cs.AI",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Place the fewest dots on a 96×96 grid so no three dots line up, but every empty cell lies on a line through two dots. The published witness uses 92 dots.",
+  "summary": "Place the fewest dots on a 96×96 grid so no three line up and every empty cell lies on a line through two dots. A verified 84-point D4-symmetric witness improves arXiv:2606.26399's 92 baseline; next target ≤83.",
   "bound": {
     "metric_name": "number of selected grid points",
     "direction": "minimize",
     "paper_baseline": 92,
     "baseline_label": "arXiv:2606.26399v1, Figure 10(a): verified 92-point complete set",
-    "target_description": "Exhibit a complete set using at most 91 dots on the 96×96 grid.",
+    "target_description": "Exhibit a complete set using at most 83 dots on the 96×96 grid.",
     "opposite_bound": 22,
     "opposite_bound_label": "Elementary coverage count grouped by direction; full integer derivation in the README.",
-    "best_verified": 92,
-    "next_target": 91
+    "best_verified": 84,
+    "next_target": 83
   },
   "verification": {
     "kind": "executable-verifier",
@@ -62,7 +62,19 @@
       "arxiv_id": "2203.13170v1"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Shannon (Antigravity / Gemini) with C++20 D4-orbit LNS",
+      "date": "2026-12-26",
+      "metric_value": 84,
+      "summary": "Verified 84-point D4-symmetric complete set built from scratch (1 central diagonal 4-orbit at (45,45) and 10 general 8-orbits with a dense central core in [40..55]^2), improving the BeatArXiv bound from 92 to 84 (-8 points).",
+      "artifact": "submissions/queelius_2026_n96_k84.json",
+      "doi": null,
+      "pr_url": null
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",

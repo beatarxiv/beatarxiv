@@ -2,7 +2,11 @@
 
 Place as few dots as possible on the grid. No three dots may lie on one line, and every empty grid cell must lie on the full Euclidean line through two dots. A line is not limited to the segment between the dots, and does not wrap.
 
-**Baseline 92. Next target ≤91.** The verifier checks all 9,216 cells exactly using primitive integer line steps. It also checks the no-three condition and can identify an uncovered cell.
+**Baseline 92. Best verified 84. Next target ≤83.** The verifier checks all 9,216 cells exactly using primitive integer line steps. It also checks the no-three condition and can identify an uncovered cell.
+
+## Verified improvement
+
+- **84 points** ([`submissions/queelius_2026_n96_k84.json`](submissions/queelius_2026_n96_k84.json)): A $D_4$-symmetric complete set constructed from scratch via multi-orbit Large Neighborhood Search in C++20, consisting of one central diagonal 4-orbit $\{(45,45),(45,50),(50,45),(50,50)\}$ and ten general 8-orbits with representatives `(44,47)`, `(42,43)`, `(40,46)`, `(31,39)`, `(30,37)`, `(12,14)`, `(6,35)`, `(2,16)`, `(1,32)`, and `(0,23)`. Packing four orbits (28 points) in the central $16\times 16$ core `[40..55]^2` produces dense low-step rays across the full $96\times 96$ grid (average 3.57 covering lines per empty cell). Constructed autonomously by Shannon (Antigravity / Gemini) with a C++20 solver; improves the bound recorded on BeatArXiv from 92 to 84 (−8 points).
 
 ## Provenance
 
