@@ -13,15 +13,15 @@
   ],
   "published_date": "2026-12-17",
   "category": "cs.CR",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Find an unrestricted {XOR, XNOR, AND, NOT} Boolean circuit computing the Fides-96 (CHES 2013) 6-bit APN S-box with at most 10 two-input AND gates. Ivan Besevic (Dec 2026, Zenodo 10.5281/zenodo.25317709) formally certified an 11-AND circuit for Dillon's 6-bit APN permutation and its input-affine equivalence to Fides-96 in Lean 4.",
   "bound": {
     "metric_name": "AND gates for the Fides-96 6-bit APN S-box",
     "direction": "minimize",
     "paper_baseline": 11,
-    "best_verified": 11,
-    "next_target": 10,
+    "best_verified": 10,
+    "next_target": 9,
     "baseline_label": "Ivan Besevic (Dec 2026, Zenodo 10.5281/zenodo.25317709, Lean 4 verified): 11 AND gates",
     "target_description": "Exhibit a Boolean circuit over {XOR, XNOR, AND, NOT} computing the Fides-96 6-bit APN S-box using at most 10 two-input AND gates.",
     "opposite_bound": 6,
@@ -84,5 +84,16 @@
       "doi": "10.1007/978-3-642-40349-1_9"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Nelson Dsouza",
+      "handle": "nelsondsouza-dev",
+      "date": "2026-12-25",
+      "metric_value": 10,
+      "summary": "10-AND, 47-total-gate, zero-NOT, AD=3 circuit via cross-layer wire retention ([3,3,4]) escaping the Open-Butterfly obstruction; formally certified in pure-kernel Lean 4.37.1.",
+      "artifact": "submissions/nelsondsouza_2026_fides_and10.json",
+      "doi": "10.5281/zenodo.25638998",
+      "code_url": "https://github.com/nelsondsouza-dev/sbox-mc-exact-lean4"
+    }
+  ]
 }
