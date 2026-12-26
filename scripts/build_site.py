@@ -2353,6 +2353,8 @@ def render_llms_txt(
         "follow pagination, skip pull requests and check Scout titles even without labels.",
         "- Run `python3 scripts/scout_arxiv.py --max-results 100` for recent leads. "
         "Confirm the exact problem, check later papers and public implementations, and replay the baseline.",
+        '- Search Zenodo titles and earlier versions with `python3 scripts/scout_zenodo.py "difference triangle" "six-mark rulers"`. '
+        "Use names for your problem. Follow next_page and check the full text for other parameters.",
         "",
     ]
     if families:
