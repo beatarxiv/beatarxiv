@@ -16,19 +16,20 @@
   ],
   "published_date": "2026-07-26",
   "category": "math.CO",
-  "status": "open",
+  "status": "closed",
   "difficulty": "frontier",
-  "summary": "Find a 77-block one-fold covering on 13 points with seven-element blocks covering every five-element subset. The known 78-block construction and proved lower bound leave a one-block gap.",
+  "summary": "The minimum is 78 blocks. Nowicki rules out 77, and the archived cyclic construction covers all 1,287 five-element subsets.",
   "bound": {
     "metric_name": "Number of seven-element blocks",
     "direction": "minimize",
     "paper_baseline": 78,
     "best_verified": 78,
-    "next_target": 77,
+    "next_target": 78,
     "baseline_label": "Krug arXiv:2607.23766v1 Table 1: upper bound 78; witness from the La Jolla Coverings Repository.",
-    "opposite_bound": 77,
-    "opposite_bound_label": "Krug arXiv:2607.23766v1 §7.2 Corollary 17, lifting C(12,6,4)=41.",
-    "target_description": "Exhibit a covering with at most 77 blocks. A 77-block witness would match the cited lower bound."
+    "opposite_bound": 78,
+    "opposite_bound_label": "Nowicki, Theorem 1.1 (2026). The integer certificates exclude a 77-block covering.",
+    "target_description": "The verified covering attains the minimum of 78 blocks.",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -38,8 +39,7 @@
     "witness_example": "data/baseline.json"
   },
   "non_claims": [
-    "The 78-block fixture is a published baseline, not a new construction.",
-    "The verifier checks explicit coverings, not the cited lower-bound proof."
+    "The fixture reproduces a published construction. The witness verifier checks coverage only. The lower bound comes from a separate proof."
   ],
   "tags": [
     "covering-designs",
@@ -71,6 +71,12 @@
       "kind": "other",
       "label": "La Jolla Coverings Repository v1.2.1: 78-block witness, CC BY 4.0.",
       "url": "https://doi.org/10.5281/zenodo.24119701"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Maciej Nowicki, Theorem 1.1 and integer certificates for C(13,7,5) = 78.",
+      "url": "https://doi.org/10.5281/zenodo.21852165",
+      "doi": "10.5281/zenodo.21852165"
     }
   ],
   "verified_improvements": []

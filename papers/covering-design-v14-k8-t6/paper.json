@@ -18,7 +18,7 @@
   "category": "math.CO",
   "status": "open",
   "difficulty": "frontier",
-  "summary": "Find a one-fold covering on 14 points with at most 150 eight-element blocks, covering every six-element subset. Jan de Heer’s 151-block baseline is verified; the cited lower bound is 135.",
+  "summary": "Cover all 3,003 six-element subsets of a 14-point set with at most 150 eight-element blocks. Jan de Heer’s construction uses 151 blocks. Counting blocks through each point gives a lower bound of 137.",
   "bound": {
     "metric_name": "Number of eight-element blocks",
     "direction": "minimize",
@@ -26,8 +26,8 @@
     "best_verified": 151,
     "next_target": 150,
     "baseline_label": "Krug arXiv:2607.23766v1 Table 1: upper bound 151; witness by Jan de Heer, archived by the La Jolla Coverings Repository.",
-    "opposite_bound": 135,
-    "opposite_bound_label": "Krug arXiv:2607.23766v1 §7.2 Corollary 17, lifting C(13,7,5) ≥ 77.",
+    "opposite_bound": 137,
+    "opposite_bound_label": "Each point lies in at least C(13,7,5) = 78 blocks by Nowicki, Theorem 1.1. Count incidences to get ⌈14 × 78 / 8⌉ = 137.",
     "target_description": "Exhibit a covering with at most 150 blocks."
   },
   "verification": {
@@ -38,8 +38,7 @@
     "witness_example": "data/baseline.json"
   },
   "non_claims": [
-    "The 151-block fixture is Jan de Heer’s archived baseline, not a new construction.",
-    "The verifier checks explicit coverings, not the cited lower-bound proof."
+    "The fixture reproduces Jan de Heer’s covering. The verifier checks coverage only. The lower bound follows by counting incidences."
   ],
   "tags": [
     "covering-designs",
@@ -71,6 +70,12 @@
       "kind": "other",
       "label": "La Jolla Coverings Repository v1.2.1: Jan de Heer’s 151-block witness, CC BY 4.0.",
       "url": "https://doi.org/10.5281/zenodo.24119701"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Maciej Nowicki, Theorem 1.1 and integer certificates for C(13,7,5) = 78.",
+      "url": "https://doi.org/10.5281/zenodo.21852165",
+      "doi": "10.5281/zenodo.21852165"
     }
   ],
   "verified_improvements": []
