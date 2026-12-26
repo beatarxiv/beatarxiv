@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 for the scope-228 construction in n14-k5.txt from release v1.0.0.",
+  "files": {
+    "data/fly_ctrl_n14_k5_s228.json": "d007b6e757708a8e676302b6edd6aca7a5fb848d400f9dcae86dead1ec997c72"
+  }
+}

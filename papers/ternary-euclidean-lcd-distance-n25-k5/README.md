@@ -1,20 +1,16 @@
 # Minimum Hamming distance of a ternary [25,5] Euclidean LCD code
 
-Find a ternary [25,5] Euclidean LCD code with minimum nonzero weight at least 15.
+**Closed at distance 14.** An, Hong, Kim and Lim give a ternary [25,5] Euclidean LCD code of this distance in [Proposition 4.1, C3,4, and Table 1](https://arxiv.org/abs/2601.20600v2). The [pinned generator](data/baseline.json) is a transcription of their matrix under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See also the [journal version](https://doi.org/10.3934/amc.2026048).
 
-The matrix rows generate the code. Nonsingularity of the Gram matrix over GF(3) forces full row rank and a trivial intersection with the Euclidean dual. The verifier checks all nonzero messages.
+## Upper bound
 
-- Baseline: **14**, [versioned paper](https://arxiv.org/abs/2601.20600v2), Proposition 4.1, C3,4, and Table 1.
-- Opposite bound: **15**. Upper bound for all linear codes in the Grassl/Brouwer table for [25,5] over GF(3).
-- [Original witness or attributed source](https://arxiv.org/abs/2601.20600v2). CC BY 4.0; published generator matrix transcribed to compact JSON and attributed to the authors.
-- [Journal version of the baseline](https://doi.org/10.3934/amc.2026048)
-- [Grassl/Brouwer ordinary-code bounds](https://www.codetables.de/BKLC/BKLC.php?q=3&n=25&k=5)
-- [November 2026 hull comparison, Appendix B](https://doi.org/10.3390/axioms15110848)
+The [Grassl/Brouwer tables](https://www.codetables.de/BKLC/BKLC.php?q=3&n=25&k=5) give 15 as the largest minimum distance for an unrestricted ternary linear [25,5] code. [Bouyuklieva and Dzhumalieva-Stoeva, Table A11](https://doi.org/10.3390/math13152491) list all 23 inequivalent ternary [25,5,15] codes. Each has a hull of dimension 5. The hull is the intersection of the code with its Euclidean dual. An LCD code requires this dimension to be zero, so its distance cannot exceed 14.
 
 ## Verification
 
-Object with key generator: k rows of n integers from 0 to 2. Score is minimum nonzero Hamming weight of the generated code. The Gram matrix must be nonsingular over GF(3).
+The witness contains a `generator` matrix with 5 rows of 25 entries in {0, 1, 2}. The verifier checks that its Gram matrix is nonsingular over GF(3) and computes the minimum Hamming weight over all 242 nonzero messages. This establishes the lower bound. The classification supplies the upper bound separately.
 
-`python3 -I -O verify.py --self-test` checks the pinned witness and rejects invalid controls.
-
-The known ordinary linear code of distance 15 is not an LCD witness: its independently replayed hull dimension is 5.
+```sh
+python3 -I -O verify.py --self-test
+python3 -I -O verify.py data/baseline.json
+```

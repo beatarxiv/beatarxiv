@@ -1,6 +1,6 @@
 # Length of a binary cyclic (12,2) covering sequence
 
-Find a cyclic word of at most 126 bits that comes within Hamming distance two of every 12-bit word.
+Find a cyclic word of at most 100 bits that comes within Hamming distance two of every 12-bit word.
 
 For each cyclic starting position take the n consecutive bits, wrapping at the end, and mark all words at Hamming distance at most two. Every n-bit word must be marked.
 
@@ -16,3 +16,7 @@ Object with one key word, holding a binary string. Read n-bit windows cyclically
 `python3 -I -O verify.py --self-test` checks the pinned witness and rejects invalid controls.
 
 This is a cyclic word, not an unrestricted covering code or a two-dimensional covering array. The existence witness does not prove optimality.
+
+## Published result
+
+`submissions/sharpbound_101.json` is a cyclic word of **101** bits. sharpbound made it public on 17 December 2026 in [#102](https://github.com/beatarxiv/beatarxiv/pull/102) and then in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/cyclic_covering_12_2_101.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)).
