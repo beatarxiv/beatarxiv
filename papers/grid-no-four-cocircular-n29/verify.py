@@ -5,7 +5,6 @@ import argparse
 import hashlib
 import itertools
 import json
-import math
 import sys
 from pathlib import Path
 

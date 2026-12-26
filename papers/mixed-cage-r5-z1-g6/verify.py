@@ -1,4 +1,4 @@
-"""Exact finite-grid witness checker; no third-party dependencies."""
+"""Exact mixed-cage witness checker; no third-party dependencies."""
 from __future__ import annotations
 
 import argparse
