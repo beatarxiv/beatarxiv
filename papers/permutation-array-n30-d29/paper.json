@@ -17,17 +17,17 @@
   ],
   "published_date": "2026-12-04",
   "category": "cs.IT",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "accessible",
   "summary": "Improve the lower bound M(30, 29) >= 176 on the maximum size of a permutation array of length 30 with minimum Hamming distance 29, newly established in Table 1 of arXiv:2612.06826 via partition-and-extension on AGL(1, 29).",
   "bound": {
     "metric_name": "number of permutations in (30, 29)-PA",
     "direction": "maximize",
     "paper_baseline": 176,
-    "best_verified": 176,
-    "next_target": 177,
+    "best_verified": 179,
+    "next_target": 180,
     "baseline_label": "arXiv:2612.06826 Table 1: M(30, 29) >= 176",
-    "target_description": "Exhibit a set of at least 177 permutations of {0, ..., 29} with pairwise Hamming distance at least 29.",
+    "target_description": "Exhibit a set of at least 180 permutations of {0, ..., 29} with pairwise Hamming distance at least 29.",
     "opposite_bound": 870,
     "opposite_bound_label": "Elementary pigeonhole upper bound: M(n, n-1) <= n(n-1) = 870"
   },
@@ -72,5 +72,20 @@
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
     "date": "2026-12-10"
-  }
+  },
+  "literature_records": [
+    {
+      "author": "sharpbound",
+      "date": "2026-12-17",
+      "metric_value": 179,
+      "summary": "179 permutations of 30 symbols at pairwise Hamming distance at least 29, up from 176 in arXiv:2612.06826, Table 1. Witness CC BY 4.0.",
+      "source_url": "https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/perm_array_M_30_29_179.json",
+      "artifact": "submissions/sharpbound_179.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    }
+  ]
 }

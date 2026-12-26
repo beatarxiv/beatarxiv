@@ -1,0 +1,16 @@
+{
+  "family": "cyclic-complete-3ap-free",
+  "title": "Minimum size of a complete 3-AP-free set in a cyclic group",
+  "definition": "The smallest cardinality of an inclusion-maximal subset of the additive cyclic group Z/mZ that contains no three distinct residues in arithmetic progression.",
+  "params": [
+    {
+      "name": "m",
+      "description": "modulus of the cyclic group",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "11B25",
+    "05D05"
+  ]
+}

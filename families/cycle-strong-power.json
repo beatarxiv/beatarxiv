@@ -1,0 +1,18 @@
+{
+  "family": "cycle-strong-power",
+  "title": "Independence number of a strong power of a cycle",
+  "definition": "Maximize the size of a subset of (Z/nZ)^d in which any two distinct points differ by cyclic distance at least two in some coordinate. This is the independence number of the d-fold strong product of the n-cycle.",
+  "params": [
+    {
+      "name": "n",
+      "description": "Number of vertices in the cycle",
+      "minimum": 3
+    },
+    {
+      "name": "d",
+      "description": "Number of factors in the strong product",
+      "minimum": 1
+    }
+  ],
+  "msc": ["05C69", "05C76"]
+}

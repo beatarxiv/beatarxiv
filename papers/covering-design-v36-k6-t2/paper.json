@@ -14,19 +14,20 @@
   ],
   "published_date": "2026-11-05",
   "category": "math.CO",
-  "status": "open",
+  "status": "closed",
   "difficulty": "accessible",
-  "summary": "Find a (36, 6, 2) covering design using at most 45 blocks of size 6 on 36 points such that every one of the 630 pairs appears in at least one block. Arhan Canli (Quantavane, Nov 2026) improved the upper bound from 47 to 46 with a Lean-4 kernel-verified design; the Schonheim bound plus non-existence of an affine plane of order 6 forces C(36, 6, 2) >= 43.",
+  "summary": "The minimum is 46 blocks. Canli’s design covers all 630 pairs of 36 points. Li, Wang, Li, Gong, Huang and Liu exclude 45 blocks.",
   "bound": {
     "metric_name": "C(36, 6, 2) covering design block count",
     "direction": "minimize",
     "paper_baseline": 46,
     "best_verified": 46,
-    "next_target": 45,
+    "next_target": 46,
     "baseline_label": "Arhan Canli / Quantavane (Nov 2026, Lean 4 verified): C(36, 6, 2) <= 46 (previous 47)",
-    "target_description": "Exhibit at most 45 distinct 6-element subsets of {1, ..., 36} such that every 2-element subset lies in at least one block.",
-    "opposite_bound": 43,
-    "opposite_bound_label": "Schonheim bound ceil(36/6 * ceil(35/5)) = 42, plus non-existence of an affine plane of order 6 (Tarry 1900) rules out 42 blocks"
+    "target_description": "The verified 46-block design attains the minimum.",
+    "opposite_bound": 46,
+    "opposite_bound_label": "J. Li, Z. Wang, G. Li, Y. Gong, S. Huang and H. Liu (2026). The pair covering number C(36,6,2) is 46. Zenodo 25445213.",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -36,9 +37,7 @@
     "witness_example": "data/baseline_b46.json"
   },
   "non_claims": [
-    "46 is the best upper bound found on 2026-12-19, not a proven minimum. A 2026 SAT/DRAT study (Yildiz & Urgen) reports C(36, 6, 2) >= 44 (not replayed here); opposite_bound gives the classical bound 43.",
-    "Only exact one-fold pair coverings (t = 2, m = 2) on 36 points with block size 6 are scored here.",
-    "A verified covering design certifies an upper bound on C(36, 6, 2) only and is not journal peer review."
+    "The witness verifier checks coverage with distinct six-element blocks. The proof of minimality is a separate result by Li, Wang, Li, Gong, Huang and Liu."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
@@ -77,6 +76,12 @@
       "kind": "other",
       "label": "Covering Repository (tracking updates beyond La Jolla Covering Repository)",
       "url": "https://coveringrepository.com/"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Li et al. (2026), verification materials for the pair covering number C(36,6,2) = 46, including the finite search and Lean proof.",
+      "url": "https://doi.org/10.5281/zenodo.25445213",
+      "doi": "10.5281/zenodo.25445213"
     }
   ],
   "verified_improvements": []

@@ -1,0 +1,77 @@
+{
+  "rows": [
+    [
+      16,
+      54,
+      77,
+      141,
+      161
+    ],
+    [
+      3,
+      40,
+      97,
+      149,
+      160
+    ],
+    [
+      15,
+      43,
+      110,
+      142,
+      159
+    ],
+    [
+      6,
+      66,
+      96,
+      140,
+      158
+    ],
+    [
+      9,
+      65,
+      111,
+      137,
+      156
+    ],
+    [
+      1,
+      36,
+      69,
+      151,
+      155
+    ],
+    [
+      10,
+      41,
+      114,
+      139,
+      153
+    ],
+    [
+      12,
+      59,
+      93,
+      135,
+      148
+    ],
+    [
+      5,
+      53,
+      80,
+      131,
+      138
+    ],
+    [
+      2,
+      24,
+      103,
+      124,
+      132
+    ]
+  ],
+  "source": "Pengfei Lian (organizer), GPT-6.3 Astra Persistent (research), Ten upper bounds for difference triangle sets, v1.0.0, Appendix A.",
+  "url": "https://github.com/fly-ctrl/difference-triangle-bounds/blob/v1.0.0/finite/rulers/n10-k5.txt",
+  "notes": "CC0 1.0. Dropped the row count and each leading zero. Converted the marks to JSON."
+}

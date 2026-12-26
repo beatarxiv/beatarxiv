@@ -1,0 +1,88 @@
+{
+  "id": "boolean-fourier-degree-n17",
+  "problem": {
+    "family": "boolean-fourier-degree",
+    "params": {
+      "n": 17
+    }
+  },
+  "title": "The square-root degree problem on seventeen signs",
+  "authors": [
+    "Alexander Richard Towell"
+  ],
+  "published_date": "2026-12-19",
+  "category": "math.CO",
+  "difficulty": "frontier",
+  "summary": "Find a Boolean truth table beating the dictator ratio L²/d = 1 on seventeen signs. Only degree seven can give a strict improvement. The first possible singleton sum is 85/32.",
+  "bound": {
+    "metric_name": "Scaled squared singleton Fourier sum / degree",
+    "direction": "maximize",
+    "paper_baseline": 3288935631421440,
+    "target_step": 26153645506560,
+    "baseline_label": "The first-coordinate dictator has L = d = 1. See Towell’s small-cube bounds, version 1.2.0.",
+    "target_description": "Reach L ≥ 85/32 at degree seven. The first arithmetically possible ratio above one is 7225/7168, with scaled score 3315089276928000.",
+    "opposite_bound": 3393550213447680,
+    "opposite_bound_label": "L ≤ 43/16 at degree seven. See Towell’s two exact calculations in Section 6 of the degree-seven supplement.",
+    "best_verified": 3288935631421440,
+    "next_target": 3315089276928000
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "One truth_table_hex field with 32768 lowercase hex digits. Bit i of the little-endian byte sequence is 1 for output −1 at mask i. Set mask bits denote input −1.",
+    "witness_example": "data/dictator.json"
+  },
+  "non_claims": [
+    "The dictator is a classical example. This benchmark re-encodes it in dimension seventeen.",
+    "The verifier computes the score of a supplied truth table. The limitations on possible degrees and the upper bound use separate written arguments and rational certificates.",
+    "The first possible numerical target need not be attainable. Large-dimensional existence does not give a seventeen-variable witness."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "tags": [
+    "boolean-functions",
+    "fourier-analysis",
+    "polynomial-degree",
+    "finite-witness"
+  ],
+  "source_attribution": {
+    "origin": "Alexander Richard Towell, with substantial OpenAI Codex assistance on the small-cube bounds and verifier. The underlying problem is from the OpenAI manuscript.",
+    "license": "MIT",
+    "url": "https://doi.org/10.5281/zenodo.25433070"
+  },
+  "sources": [
+    {
+      "kind": "doi",
+      "label": "Towell, Exact small-cube bounds for the square-root Boolean degree problem, version 1.2.0",
+      "doi": "10.5281/zenodo.25433070",
+      "url": "https://doi.org/10.5281/zenodo.25433070"
+    },
+    {
+      "kind": "other",
+      "label": "Alexander Richard Towell, Degree-seven bounds on sixteen to eighteen signs, Sections 1 and 6",
+      "url": "https://github.com/queelius/openai-math-counterexamples/blob/053a1dd7f6216fc2402e62cf31b73d05f56b8ebe/rows/192/fourier_bounds/sixteen/PROOF.md"
+    },
+    {
+      "kind": "preprint",
+      "label": "OpenAI, Unbounded Violations of the Square-Root Degree Bound",
+      "url": "https://github.com/openai/math/blob/1581d4cbdd69a0faf34b2089614fe2a814316a6a/preprints/Unbounded-Violations-of-the-Square-Root-Degree-Bound-September-26-2026/build/sections/00-introduction.tex#L23-L42"
+    },
+    {
+      "kind": "doi",
+      "label": "Yonezu, The Gopalan–Servedio Square-Root Bound Holds Through Twelve Boolean Variables",
+      "doi": "10.5281/zenodo.23825016",
+      "url": "https://doi.org/10.5281/zenodo.23825016"
+    }
+  ],
+  "verified_improvements": [],
+  "status": "open"
+}

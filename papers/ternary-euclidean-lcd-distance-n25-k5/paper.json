@@ -18,19 +18,20 @@
   ],
   "published_date": "2026-06-08",
   "category": "cs.IT",
-  "status": "open",
+  "status": "closed",
   "difficulty": "frontier",
-  "summary": "Find a ternary [25,5] Euclidean LCD code with minimum nonzero weight at least 15.",
+  "summary": "The largest minimum distance of a ternary [25,5] Euclidean LCD code is 14. All 23 classes at distance 15 have nonzero hull.",
   "bound": {
     "metric_name": "Minimum Hamming distance of a ternary [25,5] Euclidean LCD code",
     "direction": "maximize",
     "paper_baseline": 14,
     "best_verified": 14,
-    "next_target": 15,
+    "next_target": 14,
     "baseline_label": "Junmin An et al., Proposition 4.1, C3,4, and Table 1",
-    "target_description": "Find a ternary [25,5] Euclidean LCD code with minimum nonzero weight at least 15.",
-    "opposite_bound": 15,
-    "opposite_bound_label": "Upper bound for all linear codes in the Grassl/Brouwer table for [25,5] over GF(3)"
+    "target_description": "The verified construction attains the upper bound of 14.",
+    "opposite_bound": 14,
+    "opposite_bound_label": "Bouyuklieva and Dzhumalieva-Stoeva, Table A11 (2025). All 23 ternary [25,5,15] classes have hull dimension 5.",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -40,7 +41,7 @@
     "witness_example": "data/baseline.json"
   },
   "non_claims": [
-    "The known ordinary linear code of distance 15 is not an LCD witness: its independently replayed hull dimension is 5."
+    "The verifier checks the construction. The upper bound relies on the published classification of optimal linear codes."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
@@ -81,6 +82,12 @@
       "kind": "doi",
       "label": "November 2026 hull comparison, Appendix B",
       "url": "https://doi.org/10.3390/axioms15110848"
+    },
+    {
+      "kind": "doi",
+      "label": "Bouyuklieva and Dzhumalieva-Stoeva, Table A11, Optimal Linear Codes and Their Hulls",
+      "doi": "10.3390/math13152491",
+      "url": "https://doi.org/10.3390/math13152491"
     }
   ],
   "verified_improvements": []

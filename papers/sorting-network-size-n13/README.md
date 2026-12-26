@@ -1,16 +1,10 @@
-# Minimum Comparator Count for a 13-Channel Sorting Network
+# Minimum comparator count for a 13-channel sorting network
 
-- **Problem ID:** `sorting-network-size-n13`
-- **Category:** `cs.DS` | **Difficulty:** `frontier`
-- **Live SotA Baseline:** **45** comparators (Knuth TAOCP Vol. 3; Bert Dobbelaere `SorterHunter` MIT-licensed `Sort_13_45_10.json`)
-- **Next Target:** `<= 44` comparators
-- **Lower Bound:** `>= 43` comparators (Bert Dobbelaere live table, building on Harder 2020 `S(12) = 39`)
+**The minimum is 45 comparators.** [Tejasvi Singh Tomar, Theorem 1.1](https://doi.org/10.5281/zenodo.24845910) gives S(13) = 45. The count includes every compare-exchange operation. There is no restriction on parallel depth.
 
-## Problem Statement
+The [pinned example](data/baseline_size45.json) comes from [Bert Dobbelaere’s SorterHunter](https://github.com/bertdobbelaere/SorterHunter/blob/master/Networks/Sorters/Sort_13_45_10.json) under the MIT license. It uses 45 comparators and sorts all 8,192 binary inputs. The zero-one principle therefore gives a sorting network.
 
-Find an input-oblivious 13-channel sorting network using at most **44** compare-exchange gates (with no restriction on parallel depth).
-
-Minimum sorting-network size `S(n)` is proven optimal through `n = 12` (`S(11) = 35`, `S(12) = 39`; Harder 2020), making `n = 13` the first open size instance, currently bracketed in `[43, 45]`. The pinned 45-comparator baseline `data/baseline_size45.json` is from Bert Dobbelaere's MIT-licensed `SorterHunter` repository.
+The verifier checks this upper bound. The matching lower bound comes from Tomar’s computer-assisted proof. The [Lean development](https://doi.org/10.5281/zenodo.23603571) is available separately and was not rebuilt in this audit.
 
 ## Witness Format
 

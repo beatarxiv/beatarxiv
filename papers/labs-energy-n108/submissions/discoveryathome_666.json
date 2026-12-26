@@ -1,0 +1,6 @@
+{
+  "sequence": "101101001100010010100110100110011111011101100010001010010111001010010100011111010111110001110111110000111111",
+  "source": "Discovery@Home LABS pilot (Douglas R. Colkitt), first public 2026-10-20",
+  "url": "https://github.com/discoveryathome/labs/blob/073ad8a9f415180c340dc9903f13f6de81047348/research/donor-60m-20261020/candidates/108.json",
+  "notes": "Literature record. Zhang et al.'s published N=109 witness (arXiv:2504.00987v2, E=658) with its first bit deleted. Sequence string copied unchanged from the source JSON."
+}

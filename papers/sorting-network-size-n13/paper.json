@@ -13,19 +13,20 @@
   ],
   "published_date": "1998-05-04",
   "category": "cs.DS",
-  "status": "open",
+  "status": "closed",
   "difficulty": "frontier",
-  "summary": "Find a 13-channel sorting network using at most 44 compare-exchange gates (any depth), beating the long-standing upper bound S(13) <= 45 listed in Knuth's TAOCP Vol. 3 and Bert Dobbelaere's live sorting-network tables. Optimal size is proven through n = 12 (Harder 2020); for n = 13 the live bracket is 43 <= S(13) <= 45.",
+  "summary": "A 13-channel sorting network needs at least 45 comparators by Tomar’s Theorem 1.1. The pinned network uses 45 and sorts all 8,192 binary inputs.",
   "bound": {
     "metric_name": "13-channel sorting network comparator count (size)",
     "direction": "minimize",
     "paper_baseline": 45,
     "best_verified": 45,
-    "next_target": 44,
+    "next_target": 45,
     "baseline_label": "Knuth TAOCPv3 & Bert Dobbelaere SorterHunter live table: S(13) <= 45",
-    "target_description": "Exhibit a 13-channel comparator sequence of length at most 44 that sorts all 2^13 = 8,192 binary inputs.",
-    "opposite_bound": 43,
-    "opposite_bound_label": "Lower bound S(13) >= 43 from S(12) = 39 (Harder 2020) and incremental size bounds listed in Dobbelaere's live table"
+    "target_description": "The verified 45-comparator network has minimum size.",
+    "opposite_bound": 45,
+    "opposite_bound_label": "Tejasvi Singh Tomar, Theorem 1.1 (2026). S(13) = 45 comparators, with no depth restriction.",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -35,9 +36,8 @@
     "witness_example": "data/baseline_size45.json"
   },
   "non_claims": [
-    "The verifier scores total comparator count (size) only, with no constraint on parallel depth.",
-    "S(13) <= 45 is the live best known upper bound as of 2026-12-19, not a proven optimum; S(13) is currently bracketed in [43, 45].",
-    "The verifier proves correctness across all permutations via the 0-1 principle by exhaustively checking all 2^13 = 8,192 binary inputs; it is not journal peer review."
+    "This result concerns comparator count. Depth is a different objective.",
+    "The verifier checks sorting by the zero-one principle. The lower bound comes from Tomar’s computer-assisted proof."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
@@ -82,6 +82,18 @@
       "kind": "oeis",
       "label": "OEIS A003075: Minimal number of comparators for sorting n elements",
       "url": "https://oeis.org/A003075"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Tejasvi Singh Tomar, Sorting networks on 13 to 20 inputs, v7, Theorem 1.1.",
+      "doi": "10.5281/zenodo.24845910",
+      "url": "https://doi.org/10.5281/zenodo.24845910"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Tomar, Lean proof of the 13-input lower bound, version 2.",
+      "doi": "10.5281/zenodo.23603571",
+      "url": "https://doi.org/10.5281/zenodo.23603571"
     }
   ],
   "verified_improvements": []

@@ -1,0 +1,13 @@
+{
+  "family": "prime-shifts-7mod36",
+  "title": "Squarefree remainders for primes congruent to 7 modulo 36",
+  "definition": "For b ≥ 23, maximize r over primes p congruent to 7 modulo 36 with p < 2^b for which p − 2^k is positive and divisible by a nontrivial square for every k from 0 through r − 1. This counts the initial consecutive failures, including the subtraction of 1.",
+  "params": [
+    {
+      "name": "bits",
+      "description": "Number b of available binary digits for p",
+      "minimum": 23
+    }
+  ],
+  "msc": ["11A67", "11A51", "11Y11"]
+}

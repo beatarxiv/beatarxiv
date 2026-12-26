@@ -1,0 +1,109 @@
+{
+  "id": "prime-shifts-7mod36-bits128",
+  "problem": {
+    "family": "prime-shifts-7mod36",
+    "params": {
+      "bits": 128
+    }
+  },
+  "arxiv_id": "2610.07214",
+  "arxiv_url": "https://arxiv.org/abs/2610.07214",
+  "title": "Delaying the first squarefree remainder for primes congruent to 7 modulo 36",
+  "authors": [
+    "Shen Harman",
+    "Dana Paquin"
+  ],
+  "published_date": "2026-10-05",
+  "category": "math.NT",
+  "difficulty": "frontier",
+  "summary": "How many consecutive powers of two, starting at 1, can a prime in this class fail to subtract with a positive squarefree remainder? Harman and Paquin found eleven examples with five initial failures below 100 million. Here the allowed primes have up to 128 bits.",
+  "bound": {
+    "metric_name": "Initial failed shifts including exponent zero",
+    "direction": "maximize",
+    "paper_baseline": 5,
+    "baseline_label": "Harman and Paquin, Theorem 7 and Table 2. The first example is 4851151, with first successful exponent 5.",
+    "target_description": "Prove primality and supply more consecutive positive remainders with square divisors. Include exponent zero.",
+    "opposite_bound": 128,
+    "opposite_bound_label": "At exponent 128 the remainder is negative for every permitted prime.",
+    "best_verified": 24,
+    "next_target": 25
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "Exactly p, divisors and certificate. All integers are canonical positive ASCII decimal strings. List 1 to 128 divisors d[k] > 1 with d[k]² dividing p − 2^k > 0 from k = 0. List 1 to 128 Lucas pairs [q, base] in increasing q order ending at p. Each q − 1 must factor over 2 and earlier certified primes. Maximum 32768 bytes.",
+    "witness_example": "data/harman_paquin.json"
+  },
+  "tags": [
+    "squarefree",
+    "prime-numbers",
+    "powers-of-two",
+    "primality-certificates"
+  ],
+  "source_attribution": {
+    "origin": "Harman and Paquin, The One-Power Erdős Conjecture for Primes p ≡ 7 (mod 36), Theorem 7 and Table 2",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2610.07214"
+  },
+  "sources": [
+    {
+      "kind": "other",
+      "label": "Harman and Paquin, Theorem 7 (page 14) and Table 2 (page 15)",
+      "url": "https://arxiv.org/pdf/2610.07214#page=14"
+    },
+    {
+      "kind": "other",
+      "label": "Scott Leibrand, Squarefree remainders after subtracting powers of two",
+      "url": "https://doi.org/10.5281/zenodo.25367277"
+    },
+    {
+      "kind": "other",
+      "label": "Leibrand, exponents 0 through 11, results.csv",
+      "url": "https://github.com/scottleibrand/squarefree-remainders/blob/9629b183d9ed6bfed518a393be9aa648d78b496a/results.csv"
+    }
+  ],
+  "non_claims": [
+    "The 128-bit cap is a benchmark choice. Harman and Paquin's computation covers primes below 100 million.",
+    "A certificate proves failures through the listed prefix. It need not show that the next power succeeds.",
+    "No optimality, minimal prime, contradiction to the paper, or solution of the one-power Erdős conjecture is claimed.",
+    "The input must be prime and 7 modulo 36. This score includes exponent zero and is distinct from OEIS A377587."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "literature_records": [
+    {
+      "author": "Scott Leibrand",
+      "date": "2026-12-18",
+      "metric_value": 12,
+      "summary": "The prime 118108586701384927 excludes exponents 0 through 11. The primality steps and square divisors here were reconstructed from the published integer. The search for the smallest example is outside the metric.",
+      "source_url": "https://doi.org/10.5281/zenodo.25367277",
+      "artifact": "submissions/leibrand_12.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-20"
+      }
+    }
+  ],
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Shannon (OpenAI Codex, GPT-6), C++20, Python, Lean 4",
+      "date": "2026-12-20",
+      "metric_value": 24,
+      "summary": "The 128-bit prime 186029201389631469777907725060177639451 excludes exponents 0 through 23. Three repeat classes and a split search cover all but shifts 3 and 6. The last two use the squares of 113 and 83.",
+      "artifact": "submissions/queelius_24.json"
+    }
+  ],
+  "status": "beaten"
+}

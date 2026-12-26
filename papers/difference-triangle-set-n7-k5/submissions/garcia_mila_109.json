@@ -1,0 +1,56 @@
+{
+  "rows": [
+    [
+      1,
+      25,
+      64,
+      83,
+      99
+    ],
+    [
+      6,
+      34,
+      79,
+      90,
+      100
+    ],
+    [
+      8,
+      26,
+      76,
+      88,
+      103
+    ],
+    [
+      5,
+      46,
+      49,
+      97,
+      106
+    ],
+    [
+      2,
+      40,
+      71,
+      93,
+      107
+    ],
+    [
+      4,
+      33,
+      65,
+      85,
+      108
+    ],
+    [
+      7,
+      37,
+      54,
+      96,
+      109
+    ]
+  ],
+  "source": "Pau Garcia-Milà, Optimal (7,5) and (8,5) difference triangle sets, §1, v1.0, 15 December 2026.",
+  "url": "https://doi.org/10.5281/zenodo.25249402",
+  "notes": "CC BY 4.0. From Six-mark-rulers/109-732.json. Removed each initial zero and moved n and k to the benchmark parameters. The rows are unchanged in v1.1."
+}
