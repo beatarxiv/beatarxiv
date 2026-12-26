@@ -1,0 +1,15 @@
+{
+  "family": "erdos-szekeres-avoidance",
+  "title": "Largest planar set avoiding a convex polygon",
+  "definition": "Maximize the number of planar points in general position with no k of them in convex position. Other points inside the polygon are allowed; this is not a convex-hole problem.",
+  "params": [
+    {
+      "name": "k",
+      "description": "number of forbidden convex vertices",
+      "minimum": 3
+    }
+  ],
+  "msc": [
+    "52C10"
+  ]
+}
