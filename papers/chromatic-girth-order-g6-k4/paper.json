@@ -1,0 +1,85 @@
+{
+  "id": "chromatic-girth-order-g6-k4",
+  "problem": {
+    "family": "chromatic-girth-order",
+    "params": {
+      "g": 6,
+      "k": 4
+    }
+  },
+  "arxiv_id": "2608.23652v1",
+  "arxiv_url": "https://arxiv.org/abs/2608.23652v1",
+  "title": "Improved bounds for the smallest 4-chromatic graph of girth six",
+  "authors": [
+    "Glauco Rampone"
+  ],
+  "published_date": "2026-08-24",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Minimize the number of vertices of a finite simple undirected graph with girth at least six and chromatic number exactly four. The 64-vertex baseline is reconstructed from published edge orbits and a published proper four-coloring.",
+  "bound": {
+    "metric_name": "Minimum order for girth at least six and chromatic number four",
+    "direction": "minimize",
+    "paper_baseline": 64,
+    "best_verified": 64,
+    "next_target": 63,
+    "baseline_label": "Rampone arXiv:2608.23652v1, Theorem 1: 64 vertices",
+    "target_description": "Give a graph with at most 63 vertices, girth at least six and chromatic number exactly four.",
+    "opposite_bound": 29,
+    "opposite_bound_label": "Rampone arXiv:2608.23652v1, Theorem 2: no witness below order 29"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with n (vertex count), edges (distinct ascending pairs of labels 0..n-1), and colors (one integer in 0..3 per vertex).",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The checker does not certify global optimality or replay the author’s Lean proof. If the three-color search exceeds its fixed node cap it gives no verdict."
+  ],
+  "tags": [
+    "chromatic-girth-order",
+    "finite-verification",
+    "arxiv"
+  ],
+  "source_attribution": {
+    "origin": "Glauco Rampone, arXiv:2608.23652v1 Tables 1–2; independently reconstructed mathematical data",
+    "license": "Mathematical data independently reconstructed from Tables 1–2",
+    "url": "https://arxiv.org/html/2608.23652v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Glauco Rampone (2026)",
+      "url": "https://arxiv.org/abs/2608.23652v1",
+      "arxiv_id": "2608.23652v1"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Glauco Rampone, G64 verification and data archive",
+      "url": "https://doi.org/10.5281/zenodo.21861488",
+      "doi": "10.5281/zenodo.21861488"
+    },
+    {
+      "kind": "other",
+      "label": "House of Graphs 57236",
+      "url": "https://houseofgraphs.org/graphs/57236"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "xrefs": {
+    "house_of_graphs": "57236"
+  }
+}
