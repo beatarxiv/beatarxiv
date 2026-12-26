@@ -1,0 +1,21 @@
+{
+  "family": "chromatic-girth-order",
+  "title": "Minimum order of a graph with prescribed girth threshold and chromatic number",
+  "definition": "The minimum vertex count among finite simple undirected graphs of girth at least g and chromatic number exactly k. An acyclic graph has infinite girth.",
+  "params": [
+    {
+      "name": "g",
+      "description": "minimum allowed girth",
+      "minimum": 3
+    },
+    {
+      "name": "k",
+      "description": "required chromatic number",
+      "minimum": 3
+    }
+  ],
+  "msc": [
+    "05C15",
+    "05C38"
+  ]
+}

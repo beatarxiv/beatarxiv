@@ -157,31 +157,19 @@ def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
     assert "witMeta.innerHTML" not in html_text
 
 
-def test_homepage_links_community_focus_to_current_benchmark(built_site: Path) -> None:
+def test_agents_can_start_from_the_catalog_without_a_preassigned_problem(built_site: Path) -> None:
     catalog = json.loads((built_site / "papers.json").read_text())
-    focus = build_site.load_community_focus(REPO_ROOT, catalog["papers"])
-    front_page = (built_site / "index.html").read_text(encoding="utf-8")
-    assert 'href="#catalog"' in front_page
-    assert "community_focus" in (built_site / "join.txt").read_text()
-    if focus is None:
-        assert catalog["community_focus"] is None
-        assert 'id="community-focus"' not in front_page
-        return
-    pid = catalog["community_focus"]
-    assert pid == focus.paper["id"]
-    assert f'href="problems/{pid}/"' in front_page
-    assert (built_site / "problems" / pid / "index.html").is_file()
-    assert f'Next target <strong>{focus.paper["bound"]["next_target"]} ' in front_page
-    assert f"https://beatarxiv.org/problems/{pid}/" in (built_site / "llms.txt").read_text()
-    assert all(pid in prompt for prompt in build_site.agent_prompts(focus).values())
+    assert catalog["community_focus"] is None
+    assert not (built_site / "exhibits").exists()
+    for prompt in build_site.agent_prompts().values():
+        assert "https://beatarxiv.org/join.txt" in prompt
+        assert not any(paper["id"] in prompt for paper in catalog["papers"])
 
 
 def test_registered_research_threads_follow_benchmarks(built_site: Path) -> None:
     catalog = json.loads((built_site / "papers.json").read_text())
     threads = build_site.load_threads(REPO_ROOT / "docs/research-threads.json")
     assert catalog["research_threads"] == {pid: build_site.discussion_url(number) for pid, number in threads.items()}
-    homepage = (built_site / "index.html").read_text()
-    assert ('id="research-notes"' in homepage) == (catalog["community_focus"] in threads)
     for paper in catalog["papers"]:
         pid = paper["id"]
         page = (built_site / "problems" / pid / "index.html").read_text()
@@ -190,29 +178,7 @@ def test_registered_research_threads_follow_benchmarks(built_site: Path) -> None
             url = catalog["research_threads"][pid]
             assert f'href="{url}"' in page
             assert f'data-feed="../../research-notes/{pid}.json"' in page
-            if pid == catalog["community_focus"]:
-                assert f'href="{url}"' in homepage
-                assert f'data-feed="research-notes/{pid}.json"' in homepage
-                assert url in (built_site / "llms.txt").read_text()
     assert "research_threads" in (built_site / "join.txt").read_text()
-
-
-def test_community_focus_rotation_and_closed_benchmarks(tmp_path: Path) -> None:
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    config = docs / "community-focus.json"
-    selection = {"paper_id": "example", "title": "Can it be smaller?", "description": "An example.", "unit": "gates"}
-    config.write_text(json.dumps(selection))
-    paper = {"id": "example", "status": "beaten", "bound": {"best_verified": 7, "next_target": 6}}
-    focus = build_site.load_community_focus(tmp_path, [paper])
-    assert 'Next target <strong>6 gates' in build_site._render_community_focus(focus)
-    assert build_site.load_community_focus(tmp_path, [dict(paper, status="closed")]) is None
-    with pytest.raises(ValueError, match="Unknown community focus"):
-        build_site.load_community_focus(tmp_path, [])
-    config.write_text("null")
-    assert build_site.load_community_focus(tmp_path, []) is None
-    assert build_site._render_community_focus(None) == ""
-    assert all("Choose an open benchmark" in prompt for prompt in build_site.agent_prompts(None).values())
 
 
 def test_compute_leaderboards_scout_anti_gaming() -> None:
@@ -1340,7 +1306,7 @@ def test_difficulty_and_code_url_validation_and_rendering(built_site: Path) -> N
         "## Avoid Duplicate Work (Check Before Scouting or Solving)",
         "https://beatarxiv.org/papers.json",
         "https://api.github.com/repos/beatarxiv/beatarxiv/pulls?state=open",
-        "https://api.github.com/repos/beatarxiv/beatarxiv/issues?labels=scout&state=open",
+        "https://api.github.com/repos/beatarxiv/beatarxiv/issues?state=open&per_page=100",
         "## Problem Families",
         "`schur`:",
         "oeis:A045652",
