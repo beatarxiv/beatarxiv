@@ -29,7 +29,7 @@
     "next_target": 153740,
     "target_step": 6,
     "baseline_label": "arXiv:2611.22205 Table 1: HJ(8,3) >= 62402 (p=62401)",
-    "target_description": "Exhibit a valid generalized Rabung certificate (p, g, S) for row (8, 3) with prime p >= 118303 (p == 1 mod 6) pushing HJ(8, 3) >= p + 1 >= 118304."
+    "target_description": "Exhibit a generalized Rabung certificate (p, g, S) for row (8, 3) with prime p == 1 mod 6 and p + 1 strictly above best_verified."
   },
   "verification": {
     "kind": "executable-verifier",

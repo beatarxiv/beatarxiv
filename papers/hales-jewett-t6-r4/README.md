@@ -13,7 +13,12 @@ $$\mathrm{HJ}(6, 4) \ge p + 1 \qquad\text{and}\qquad \kappa_{\mathrm{ow}}(6, 4) 
 
 - **Pinned paper baseline (`arXiv:2611.22205v1` Table 1):** `p = 31469`, `g = 2` -> `HJ(6, 4) >= 31,470`.
 - **Step size:** Primes $p > 4$ with $4 \mid (p - 1)$ satisfy $p \equiv 1 \pmod{4}$, so `target_step = 4`.
-- **Current frontier:** `p = 38833`, `g = 5` -> `HJ(6, 4) >= 38,834` (`@ShmidtS`, 2026-12-19, Issue #137, 3-coset `H_2 U b H_2 U c H_2`; beats the prior Generalized Rabung record `p = 36277` -> `36,278` by Mouhib on 2026-12-07 and `queelius` on 2026-12-10). Next target: `>= 38,838`. **Scope note:** This benchmark scores single-prime Generalized Rabung certificates (`p + 1`) only. Y. Mouhib's repository (`ysmouhib/hj-vdw-reproducibility`, commit `e1d6ce3c`) separately reports a non-Rabung polychromatic blow-up lower bound `HJ(6, 4) >= 253,512` (block `R6_503`), which is outside the Generalized Rabung certificate format verified here.
+- [Svyatoslav Shmidt's certificate](submissions/shmidts_2026_hj_6_4_38834.json) in [issue #137](https://github.com/beatarxiv/beatarxiv/issues/137) scored 38,834 on 19 December 2026.
+- The [20 December 2026 certificate](submissions/queelius_2026_hj_6_4_46890.json) by @queelius uses three opposite pairs modulo 46,889 for a score of 46,890.
+
+Use [the live benchmark](https://beatarxiv.org/problems/hales-jewett-t6-r4/) or the `bound` object in [paper.json](paper.json) for the current target. A single-prime certificate needs a prime `p` with `p + 1 >= next_target`. The step size enforces the congruence only. The first eligible integer may be composite.
+
+The verifier scores single-prime generalized Rabung certificates only. [Mouhib, v2, Corollary 9](https://arxiv.org/pdf/2611.22205v2#page=7) gives 51,122 via a van der Waerden colouring. The separate [block construction](https://github.com/ysmouhib/hj-vdw-reproducibility/blob/e1d6ce3c/certificates/algebraic/polychromatic_blocks_and_blowups.json) (`R6_503`) gives 253,512. Both apply to unrestricted HJ(6, 4).
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 
