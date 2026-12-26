@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 for the scope-211 construction in n13-k5.txt from release v1.0.0.",
+  "files": {
+    "data/fly_ctrl_n13_k5_s211.json": "2683df139c5f423d6327d4872e2d2ec46e6a6748433b1ccfd3914a63c0d92cd7"
+  }
+}
