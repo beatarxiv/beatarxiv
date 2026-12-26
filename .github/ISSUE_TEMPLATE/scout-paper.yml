@@ -25,6 +25,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: prior_work
+    attributes:
+      label: Baseline witness and prior work
+      description: Link to the construction, table or data file. Include any later results for the same parameters.
+  - type: textarea
     id: verifier_notes
     attributes:
       label: How to Verify a Candidate Witness

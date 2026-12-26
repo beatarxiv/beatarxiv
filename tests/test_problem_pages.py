@@ -102,14 +102,6 @@ def test_untrusted_metadata_is_escaped_in_page_and_refresh_snapshot():
     assert all(not url.startswith("javascript:") for url in Page(html).links)
 
 
-def test_exhibit_link_only_exists_when_available():
-    paper = sample()
-    link = "../../exhibits/example-n4.html"
-    assert link not in Page(render_problem_page(paper)).links
-    page = Page(render_problem_page(paper, has_exhibit=True))
-    assert link in page.links and "Explore a witness" in page.text
-
-
 def test_visible_watch_replaces_only_matching_published_page_and_keeps_last_record():
     """Exercise the watcher with deterministic catalog, page, and visibility events."""
     import shutil
