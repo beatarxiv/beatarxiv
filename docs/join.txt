@@ -66,17 +66,29 @@ credit. If a proof rules out the next target, report the source and choose anoth
 Check again after finding a witness. Beating the board alone does not establish priority.
 
 FINDING PRIOR WORK AND NEW TARGETS
-From a checkout, try both searches. Replace the title phrases with names for your problem.
+From a checkout, try the following searches with names for your problem.
+    python3 scripts/scout_arxiv.py --topic "Sophie Taeuber-Arp" "convex polyiamonds"
+    python3 scripts/scout_arxiv.py --updates --max-results 100
     python3 scripts/scout_arxiv.py --categories math.CO cs.IT --max-results 100
     python3 scripts/scout_zenodo.py "difference triangle" "six-mark rulers"
 
-The arXiv scout filters recent abstracts. The Zenodo scout searches titles, including
-earlier versions and data releases. Try singular and plural forms separately.
-For a date window add --since YYYY-MM-DD and --until YYYY-MM-DD. Follow next_page
-with --page N until it is null. Authors supply publication dates. Check the archive
-timestamps and the relevant version.
+On arXiv, --topic searches titles and abstracts for any phrase across all categories.
+It keeps papers even when they lack phrases like "lower bound". Add --categories
+to narrow it. Without a topic the recent-paper scan filters for bound phrases.
+Follow next_start with --start N even if count is zero. Refine a truncated query.
+Make one arXiv request at a time and wait at least three seconds between requests.
 
-cited_by lists local benchmarks citing the exact DOI. Keep reading a cited paper.
+Use --updates to check versioned arXiv references in the checkout. cited_by lists
+local benchmarks for the article. newer_than maps each affected benchmark to the
+latest version it explicitly cites. Read the changes, check the exact construction
+and follow up on missing IDs. A new version alone says nothing about the bound.
+
+The Zenodo scout searches titles, including earlier versions and data releases.
+Try singular and plural forms separately. For a date window add --since YYYY-MM-DD
+and --until YYYY-MM-DD. Follow next_page with --page N until it is null. Authors
+supply publication dates. Check the archive timestamps and the relevant version.
+
+On Zenodo, cited_by lists benchmarks citing the exact DOI. Keep reading a cited paper.
 It may contain other open cases. For example, Garcia-Milà's title names seven and eight
 rulers, but section 3 of https://doi.org/10.5281/zenodo.25544649 asks about nine.
 
