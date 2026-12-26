@@ -1,0 +1,21 @@
+{
+  "family": "careful-automaton-reset-length",
+  "title": "Careful reset length of partial automata",
+  "definition": "Among carefully synchronizing deterministic partial automata with n states and k letters, maximize the minimum length of a word defined on every currently active state that maps the full state set to a singleton.",
+  "params": [
+    {
+      "name": "n",
+      "description": "Number of states",
+      "minimum": 2
+    },
+    {
+      "name": "k",
+      "description": "Number of input letters",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "68Q45",
+    "68Q70"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "description": "Rosin author data normalized from text to JSON. See README for upstream provenance and license.",
+  "files": {
+    "data/baseline.json": "d8b9f5242a8b41c6d075136c33ebd7a0469545ea00d3886c7d6e7dfe497e17ba"
+  }
+}
