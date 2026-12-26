@@ -11,6 +11,47 @@ MAX_BYTES = 16_384
 MAX_STAMP = 375
 
 
+def no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def no_constants(token):
+    raise ValueError(f"non-finite JSON constant {token}")
+
+
+def finite_float(token):
+    val = float(token)
+    if not (val == val and val != float("inf") and val != float("-inf")):
+        raise ValueError(f"non-finite JSON float {token}")
+    return val
+
+
+def load_json_bytes(raw):
+    return json.loads(
+        raw.decode("utf-8"),
+        object_pairs_hook=no_duplicate_keys,
+        parse_constant=no_constants,
+        parse_float=finite_float,
+    )
+
+
+def load_candidate(path):
+    if not path.is_file():
+        raise ValueError("candidate is not a regular file")
+    if path.stat().st_size > MAX_BYTES:
+        raise ValueError(f"candidate exceeds {MAX_BYTES} bytes")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError(f"candidate exceeds {MAX_BYTES} bytes")
+    return load_json_bytes(raw)
+
+
 def score(doc, require_improvement=False):
     if not isinstance(doc, dict):
         raise ValueError("expected an object with denominations")
@@ -54,6 +95,12 @@ def self_test():
         except ValueError:
             continue
         raise ValueError("invalid control accepted")
+    for bad_raw in (b'{"a": 1, "a": 2}', b'{"a": NaN}', b'{"a": 1e1000}'):
+        try:
+            load_json_bytes(bad_raw)
+        except ValueError:
+            continue
+        raise ValueError("parser negative control accepted")
     print("OK: baseline and negative controls")
 
 
@@ -67,11 +114,7 @@ def main():
         if args.self_test:
             self_test()
         elif args.candidate is not None:
-            with args.candidate.open("rb") as stream:
-                raw = stream.read(MAX_BYTES + 1)
-            if len(raw) > MAX_BYTES:
-                raise ValueError("candidate exceeds 16 KiB")
-            value = score(json.loads(raw), args.require_improvement)
+            value = score(load_candidate(args.candidate), args.require_improvement)
             print(json.dumps({"verified": True, "metric_value": value}))
         else:
             parser.error("expected a candidate or --self-test")
