@@ -26,8 +26,8 @@
     "paper_baseline": 22558,
     "baseline_label": "arXiv:2607.09688v1 Table 3, L=573: exact energy 22,558, merit factor 328329/45116",
     "target_description": "Exhibit a length-573 ±1 sequence with energy at most 22,554, the next possible value in the energy congruence class.",
-    "opposite_bound": 286,
-    "opposite_bound_label": "Elementary parity lower bound: 286 autocorrelations sum an odd number of signs.",
+    "opposite_bound": 342,
+    "opposite_bound_label": "Apply the odd-square constraint to the cyclic correlations of both the original and alternated strings. See the README.",
     "target_step": 4,
     "best_verified": 22558,
     "next_target": 22554
@@ -56,6 +56,12 @@
       "label": "Table 3, exact hexadecimal witness at L=573",
       "url": "https://arxiv.org/html/2607.09688v1",
       "arxiv_id": "2607.09688v1"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1512.02475v2",
+      "url": "https://arxiv.org/abs/1512.02475v2",
+      "label": "Packebusch and Mertens, §3.1.3, equation (15), the cyclic autocorrelation congruence."
     }
   ],
   "verified_improvements": [],
@@ -70,8 +76,8 @@
     "date": "2026-12-10"
   },
   "non_claims": [
-    "This is a published upper bound, not a new BeatArXiv result or a proven optimum.",
-    "The benchmark is unrestricted: it neither requires nor rules out skew symmetry.",
-    "The merit factor reported here is recomputed from exact aperiodic energy."
+    "The credited construction proves an upper bound. The optimum is unknown here.",
+    "No assumption of skew symmetry enters the score.",
+    "The merit factor is recomputed from exact aperiodic energy."
   ]
 }
