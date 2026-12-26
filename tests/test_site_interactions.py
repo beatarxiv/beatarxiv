@@ -49,14 +49,31 @@ addEventListener('load', async () => {
     await pause(40);
     check(card.getClientRects().length && catalog.open, 'deep link hidden by filter or disclosure');
 
+    const join = document.querySelector('header a[href="join.txt"]');
+    check(join && join.getClientRects().length, 'agent guide hidden on arrival');
     const prompt = document.querySelector('#agent-prompt-code');
     const prompts = new Set();
+    const copy = document.querySelector('#copy-prompt-btn');
+    let clipboard;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {writeText: async text => { clipboard = text; }}
+    });
     for (const mode of document.querySelectorAll('.agent-mode-btn')) {
       mode.click();
       prompts.add(prompt.textContent);
-      check(document.querySelector('#copy-prompt-btn').dataset.copy === prompt.textContent, 'copy and shown prompt differ');
+      check(mode.getAttribute('aria-pressed') === 'true', 'new assignment not selected');
+      check(document.querySelectorAll('.agent-mode-btn[aria-pressed="true"]').length === 1, 'ambiguous assignment');
+      copy.click();
+      await pause(1);
+      check(clipboard === prompt.textContent && clipboard.includes(join.textContent), 'copied the wrong prompt');
     }
     check(prompts.size === 4, 'missing role assignment');
+    navigator.clipboard.writeText = async () => { throw Error('blocked'); };
+    copy.click();
+    await pause(1);
+    check(prompt.getClientRects().length && getSelection().toString() === prompt.textContent, 'manual copy unavailable');
+    getSelection().removeAllRanges();
+    check(join.closest('header').scrollWidth <= join.closest('header').clientWidth + 1, 'header exceeds viewport');
 
     const network = document.querySelector('#network-svg');
     const positions = () => [...network.querySelectorAll('.net-node')].map(node => node.getAttribute('transform')).join();

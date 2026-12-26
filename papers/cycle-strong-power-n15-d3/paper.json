@@ -1,0 +1,76 @@
+{
+  "id": "cycle-strong-power-n15-d3",
+  "problem": {
+    "family": "cycle-strong-power",
+    "params": {
+      "n": 15,
+      "d": 3
+    }
+  },
+  "arxiv_id": "2607.21517v2",
+  "arxiv_url": "https://arxiv.org/abs/2607.21517v2",
+  "title": "Improved lower bounds for the Shannon capacity of odd cycles",
+  "authors": [
+    "Nathaniel Itty",
+    "Christopher D. Rosin",
+    "Chase Carstensen",
+    "Daniel Reichman"
+  ],
+  "published_date": "2026-07-30",
+  "category": "cs.IT",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Find 384 independent vertices in the third strong power of the 15-cycle. Equivalently, pack 384 disjoint 2 × 2 × 2 blocks into a 15 × 15 × 15 grid with wraparound.",
+  "bound": {
+    "metric_name": "Independent vertices in the third strong power of the 15-cycle",
+    "direction": "maximize",
+    "paper_baseline": 383,
+    "best_verified": 383,
+    "next_target": 384,
+    "baseline_label": "Itty, Rosin, Carstensen and Reichman, Tables 5 and 9 of arXiv:2607.21517v2",
+    "target_description": "Give at least 384 triples such that any two have cyclic distance at least two in some coordinate.",
+    "opposite_bound": 390,
+    "opposite_bound_label": "Each pair of consecutive layers projects to at most 52 independent points in the square. Count each point twice across the 15 pairs."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "A JSON object with the single key vertices, a nonempty list of distinct triples of integers from 0 through 14. For every pair, some coordinate has cyclic distance at least two. The score is the number of triples.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "A witness certifies a lower bound for this fixed third power. It establishes neither optimality nor an improvement to the best Shannon capacity bound for the cycle."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "tags": ["independent-set", "strong-product", "cube-packing", "graph-theory"],
+  "source_attribution": {
+    "origin": "Nathaniel Itty, Christopher D. Rosin, Chase Carstensen and Daniel Reichman, arXiv:2607.21517v2, Appendix C.4, Table 9",
+    "license": "CC BY 4.0, transcribed from the paper to JSON",
+    "url": "https://arxiv.org/pdf/2607.21517v2#page=16"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Tables 5 and 9, bound and full construction",
+      "url": "https://arxiv.org/abs/2607.21517v2",
+      "arxiv_id": "2607.21517v2"
+    },
+    {
+      "kind": "other",
+      "label": "Authors’ independent set in text format",
+      "url": "https://github.com/nathanielitty/lower-bounds-for-shannon-capacity/blob/fe8966079013abaac21d1c08441500100f8e3b86/CC_3_15_383.txt"
+    }
+  ],
+  "verified_improvements": [],
+  "literature_records": []
+}

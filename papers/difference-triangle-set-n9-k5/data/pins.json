@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 of the scope-140 construction from Garcia-Milà, v1.1 §3.",
+  "files": {
+    "data/garcia_mila_2026_n9_k5_s140.json": "a10f39fc7ac8723b05cd2c4ff0a7d57f56245a285f49bd3995088c80e18d6ecf"
+  }
+}

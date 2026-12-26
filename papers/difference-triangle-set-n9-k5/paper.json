@@ -1,0 +1,90 @@
+{
+  "id": "difference-triangle-set-n9-k5",
+  "problem": {
+    "family": "difference-triangle-set",
+    "params": {
+      "n": 9,
+      "k": 5
+    }
+  },
+  "primary_doi": "10.5281/zenodo.25544649",
+  "title": "Optimal (7,5) and (8,5) difference triangle sets",
+  "authors": [
+    "Pau Garcia-Milà"
+  ],
+  "published_date": "2026-12-22",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Can nine six-mark rulers fit in scope 139? All 135 positive differences within the rulers must be distinct across the family. Section 3 gives scope 140 and rules out 138.",
+  "bound": {
+    "metric_name": "scope of a (9,5) difference triangle set",
+    "direction": "minimize",
+    "paper_baseline": 140,
+    "best_verified": 140,
+    "next_target": 139,
+    "baseline_label": "Garcia-Milà, v1.1 §3, gives nine rulers of scope 140.",
+    "target_description": "Find nine rulers of scope 139 with 135 distinct positive differences.",
+    "opposite_bound": 139,
+    "opposite_bound_label": "Garcia-Milà, v1.1 §§2–3. The trigonometric bound gives m(n,5) ≥ 15n + 4 for n ≥ 7."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_example": "data/garcia_mila_2026_n9_k5_s140.json",
+    "witness_format": "JSON object {\"rows\": [[...], ...]} with nine rows of five strictly increasing positive integers each. Leave out the leading zero of each ruler. Optional string fields are source, url and notes. The score is the largest mark."
+  },
+  "tags": [
+    "difference-triangle-sets",
+    "golomb-rulers",
+    "combinatorial-designs",
+    "convolutional-codes"
+  ],
+  "source_attribution": {
+    "origin": "Pau Garcia-Milà, Optimal (7,5) and (8,5) difference triangle sets, v1.1, §3 (22 December 2026).",
+    "license": "CC BY 4.0 data, Apache-2.0 verifier",
+    "url": "https://doi.org/10.5281/zenodo.25544649"
+  },
+  "sources": [
+    {
+      "kind": "zenodo",
+      "label": "Garcia-Milà, v1.1, §§2–3. The nine rulers appear on page 2 and in 140-1199.txt.",
+      "doi": "10.5281/zenodo.25544649",
+      "url": "https://doi.org/10.5281/zenodo.25544649"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Ma and Yi, equations (3)–(5), for the trigonometric inequality.",
+      "url": "https://arxiv.org/abs/2608.13739v1",
+      "arxiv_id": "2608.13739v1"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Shehadeh, Kingsford and Kschischang, Table I and Appendix A. The earlier scope was 145.",
+      "url": "https://arxiv.org/abs/2502.19517v2",
+      "arxiv_id": "2502.19517v2"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Yuhao Liu, page 6. The partition of a ruler into classes of differences underlies the search in §4 of Garcia-Milà.",
+      "doi": "10.5281/zenodo.22079671",
+      "url": "https://doi.org/10.5281/zenodo.22079671"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "non_claims": [
+    "A construction proves an upper bound. Failure to find one at 139 does not establish optimality at 140.",
+    "The paper’s title refers to seven and eight rulers. This benchmark uses the separate nine-ruler result in §3."
+  ]
+}
