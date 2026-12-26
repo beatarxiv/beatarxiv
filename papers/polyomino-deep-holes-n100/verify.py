@@ -1,4 +1,4 @@
-"""Exact verifier: deep holes in an 100-cell polyomino."""
+"""Exact verifier: deep holes in a 100-cell polyomino."""
 import argparse
 import json
 import sys
