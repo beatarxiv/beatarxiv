@@ -43,19 +43,23 @@ Using an exhaustive 2-coset multiplicative subgroup search $S = Z \cup H \cup bH
 
 ## Open Frontier
 
-This benchmark specifically scores row `(8, 3)` (`--row 8,3`), where every prime $p > 3$ with $3 \mid (p - 1)$ satisfies $p \equiv 1 \pmod 6$. The current verified record is $\mathrm{HJ}(8, 3) \ge 118{,}298$ ($p = 118{,}297$), so the next candidate threshold is $\mathrm{HJ}(8, 3) \ge 118{,}304$ ($p \ge 118{,}303$). Other $t \ge 5$ rows from Table 1 remain open as separate problem instances.
+Only row `(8, 3)` scores here. The verifier requires `p ≡ 1 (mod 6)`. The [20 December 2026 certificate](submissions/queelius_2026_hj_8_3_153734.json) by @queelius uses four opposite pairs modulo 153,733 for a score of 153,734.
+
+Use [the live benchmark](https://beatarxiv.org/problems/hales-jewett-t8-r3/) or the `bound` object in [paper.json](paper.json) for the current target. A single-prime certificate needs a prime `p` with `p + 1 >= next_target`. The step size enforces the congruence only. The first eligible integer may be composite.
+
+Mouhib's [block construction](https://github.com/ysmouhib/hj-vdw-reproducibility/blob/e1d6ce3c/certificates/algebraic/polychromatic_blocks_and_blowups.json) (`C8_109`) gives a separate unrestricted lower bound of 436,218. The verifier scores single-prime generalized Rabung certificates only.
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 
 - **Pinned baseline:** [`data/mouhib_2026_table1.json`](data/mouhib_2026_table1.json) (all 19 certificates from `arXiv:2611.22205` Table 1, SHA-256 pinned in [`data/pins.json`](data/pins.json)).
-- **Verified improvements:** [`submissions/queelius_2026_rabung_improvements.json`](submissions/queelius_2026_rabung_improvements.json).
+- See [the certificates](submissions/) and their scores in [paper.json](paper.json).
 - **Verifier:** [`verify.py`](verify.py) checks exact primality of $p$, $r \mid (p-1)$, primitivity of $g$, distinctness and mixed parity of $S$, and Condition (R) across all $p$ translates.
 
 ## Quickstart
 
 ```bash
 python3 -I -O papers/hales-jewett-t8-r3/verify.py --self-test
-python3 scripts/check_witness.py --valid-only hales-jewett-t8-r3 papers/hales-jewett-t8-r3/submissions/queelius_2026_rabung_sym_improvements.json
+python3 scripts/check_witness.py --valid-only hales-jewett-t8-r3 papers/hales-jewett-t8-r3/submissions/queelius_2026_hj_8_3_153734.json
 python3 scripts/check_witness.py hales-jewett-t8-r3 <candidate.json>
 ```
 

@@ -13,7 +13,10 @@ $$\mathrm{HJ}(9, 2) \ge p + 1 \qquad\text{and}\qquad \kappa_{\mathrm{ow}}(9, 2) 
 
 - **Pinned paper baseline (`arXiv:2611.22205v1` Table 1):** `p = 7283`, `g = 2` -> `HJ(9, 2) >= 7,284`.
 - **Step size:** Primes $p > 2$ with $2 \mid (p - 1)$ satisfy $p \equiv 1 \pmod{2}$, so `target_step = 2`.
-- **Current frontier:** `p = 11887`, `g = 3` -> `HJ(9, 2) >= 11,888` (`@ShmidtS`, 2026-12-19, Issue #137, 3-coset `H_3 U b H_3 U c H_3`; beats the prior `p = 11821` -> `11,822` 2-orbit cyclotomic record by Mouhib on 2026-12-07 in `ysmouhib/hj-vdw-reproducibility@e1d6ce3c` and `queelius` on 2026-12-10 in PR #14). Next target: `>= 11,890`.
+- [Svyatoslav Shmidt's certificate](submissions/shmidts_2026_hj_9_2_11888.json) in [issue #137](https://github.com/beatarxiv/beatarxiv/issues/137) scored 11,888 on 19 December 2026.
+- The [20 December 2026 certificate](submissions/queelius_2026_hj_9_2_12764.json) by @queelius uses three cosets of the order-three subgroup modulo 12,763 for a score of 12,764.
+
+Use [the live benchmark](https://beatarxiv.org/problems/hales-jewett-t9-r2/) or the `bound` object in [paper.json](paper.json) for the current target. A single-prime certificate needs a prime `p` with `p + 1 >= next_target`. The step size enforces the congruence only. The first eligible integer may be composite.
 
 ## Verification Contract (`executable-verifier`, `tier1-machine`)
 

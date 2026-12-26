@@ -67,6 +67,12 @@
       "kind": "other",
       "label": "Y. Mouhib reproducibility repository (cyclotomic_and_2orbit_rabung.json, commit e1d6ce3c, MIT license): R6_r4_36277 (HJ >= 36,278)",
       "url": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/e1d6ce3c/certificates/algebraic/cyclotomic_and_2orbit_rabung.json"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Younes Mouhib, Corollary 9 and the discussion below it on unrestricted HJ(6, 4) bounds",
+      "url": "https://arxiv.org/abs/2611.22205v2",
+      "arxiv_id": "2611.22205v2"
     }
   ],
   "verified_improvements": [
