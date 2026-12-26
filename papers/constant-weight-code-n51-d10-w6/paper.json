@@ -1,0 +1,89 @@
+{
+  "id": "constant-weight-code-n51-d10-w6",
+  "problem": {
+    "family": "constant-weight-code",
+    "params": {
+      "n": 51,
+      "d": 10,
+      "w": 6
+    }
+  },
+  "title": "Binary constant-weight code A(51, 10, 6) and Steiner S(2, 6, 51) packing",
+  "authors": [
+    "Andries E. Brouwer",
+    "Kirill Khoruzhii"
+  ],
+  "published_date": "2026-11-21",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Raise the lower bound A(51, 10, 6) >= 79 for binary length-51 weight-6 codes with minimum Hamming distance 10, equivalently partial packing designs P(2, 6, 51) of 6-blocks covering each unordered pair of 51 points at most once. Reaching the Johnson bound 85 constructs the open Steiner system S(2, 6, 51).",
+  "bound": {
+    "metric_name": "A(51, 10, 6) code size (P(2, 6, 51) blocks)",
+    "direction": "maximize",
+    "paper_baseline": 79,
+    "best_verified": 79,
+    "next_target": 80,
+    "baseline_label": "Brouwer table (cwc/d10/a51.10.6.79H, 2026-11-21): A(51, 10, 6) >= 79",
+    "target_description": "Exhibit >= 80 distinct 51-bit weight-6 codewords with pairwise Hamming distance >= 10 (6-blocks on 51 points overlapping in <= 1 point; 85 = Steiner S(2, 6, 51)).",
+    "opposite_bound": 85,
+    "opposite_bound_label": "Johnson / Schoenheim bound floor(51/6 * floor(50/5)) = 85; equality constructs a Steiner system S(2, 6, 51)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 51, \"d\": 10, \"w\": 6, \"size\": <optional int>, \"codewords\": [...]}. Each codeword is a 51-bit integer in [0, 2^51) or a 51-character '0'/'1' string of weight 6; all pairs have Hamming distance >= 10.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The baseline 79 is transcribed and verified from A. E. Brouwer's cwc/d10/a51.10.6.79H (2026-11-21, current cell 79c-85 on Andw.html as of 2026-12-26).",
+    "Hitting 80..84 improves the partial packing number D(51, 6, 2) = A(51, 10, 6) without proving existence of S(2, 6, 51); only 85 blocks resolves the Steiner system S(2, 6, 51) existence question.",
+    "A verified finite code establishes a lower bound on A(51, 10, 6) only and is not journal peer review."
+  ],
+  "tags": [
+    "coding-theory",
+    "constant-weight-codes",
+    "packing-designs",
+    "steiner-systems"
+  ],
+  "source_attribution": {
+    "origin": "A. E. Brouwer table (cwc/d10/a51.10.6.79H, 2026-11-21) & K. Khoruzhii (lemmata:2611.00006)",
+    "license": "Numerical facts transcribed to JSON; Apache-2.0 verifier",
+    "url": "https://aeb.win.tue.nl/codes/cwc/d10/a51.10.6.79H"
+  },
+  "sources": [
+    {
+      "kind": "other",
+      "label": "A. E. Brouwer, Bounds for binary constant weight codes (table cell A(51, 10, 6): 79c-85)",
+      "url": "https://aeb.win.tue.nl/codes/Andw.html"
+    },
+    {
+      "kind": "other",
+      "label": "A. E. Brouwer, explicit 79-word code cwc/d10/a51.10.6.79H (2026-11-21)",
+      "url": "https://aeb.win.tue.nl/codes/cwc/d10/a51.10.6.79H"
+    },
+    {
+      "kind": "other",
+      "label": "Kirill Khoruzhii (Nov 2026), On the Existence Spectrum of Steiner Systems S(2,6,n) (lemmata:2611.00006; open orders 51, 61, 81)",
+      "url": "https://lemmata.iol.berlin/steiner-six-spectrum"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.37236/1175",
+      "label": "D. H. Smith, L. A. Hughes & S. Perkins (2006), A New Table of Constant Weight Codes of Length Greater than 28",
+      "url": "https://doi.org/10.37236/1175"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "verified_improvements": []
+}

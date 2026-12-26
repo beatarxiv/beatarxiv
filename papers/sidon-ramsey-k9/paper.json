@@ -1,0 +1,85 @@
+{
+  "id": "sidon-ramsey-k9",
+  "problem": {
+    "family": "sidon-ramsey",
+    "params": {
+      "k": 9
+    }
+  },
+  "arxiv_id": "2611.41715v2",
+  "arxiv_url": "https://arxiv.org/abs/2611.41715v2",
+  "title": "Sidon–Ramsey number SR(9)",
+  "authors": [
+    "Edgardo Roldán-Pensado",
+    "Miguel Raggi",
+    "Tania Garibay"
+  ],
+  "published_date": "2026-11-30",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Raise the lower bound SR(9) >= 103 by partitioning [1, N] (N >= 103) into at most nine Sidon sets. Roldán-Pensado, Raggi and Garibay (arXiv:2611.41715v2) proved 103 <= SR(9) <= 109, and Yitzchak Shmalo (Dec 2026, Zenodo 10.5281/zenodo.25183403) sharpened the upper bound to SR(9) <= 108.",
+  "bound": {
+    "metric_name": "Sidon–Ramsey lower bound",
+    "direction": "maximize",
+    "paper_baseline": 103,
+    "best_verified": 103,
+    "next_target": 104,
+    "baseline_label": "103, from a 9-Sidon partition of [1,102] (arXiv:2611.41715v2)",
+    "target_description": "Exhibit a partition of [1, N] with N >= 103 into at most nine Sidon sets (distinct unordered pair sums a + b with a <= b), proving SR(9) >= N + 1 >= 104.",
+    "opposite_bound": 108,
+    "opposite_bound_label": "108, Yitzchak Shmalo (Zenodo 10.5281/zenodo.25183403, Dec 2026; sharpens 109 in arXiv:2611.41715v2)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"parts\": [[...], ...]} with 1 to 9 nonempty integer lists partitioning [1, N] such that each list has distinct unordered pair sums a + b (a <= b). Score is N + 1.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "verify.py checks Sidon-partition lower-bound witnesses locally; the upper bounds SR(9) <= 109 (arXiv:2611.41715v2) and SR(9) <= 108 (Zenodo 10.5281/zenodo.25183403) are externally published and not replayed here.",
+    "The finite cap N <= 512 does not constrain any valid witness given the published upper bound SR(9) <= 108.",
+    "A verified lower-bound witness establishes SR(9) >= N + 1 only and is not journal peer review."
+  ],
+  "tags": [
+    "additive-combinatorics",
+    "ramsey",
+    "sidon-sets"
+  ],
+  "source_attribution": {
+    "origin": "Roldán-Pensado, Raggi and Garibay, arXiv:2611.41715v2 and lower_partitions.json key 9",
+    "license": "MIT (upstream witness); Apache-2.0 verifier",
+    "url": "https://github.com/mraggi/sidon-ramsey-verification/blob/6f2607208a3315d1db6bd29762575250f7f7c230/lower_partitions.json"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2611.41715v2",
+      "label": "Roldán-Pensado, Raggi and Garibay (Nov 2026), Bounds for Sidon-Ramsey and van der Waerden numbers",
+      "url": "https://arxiv.org/abs/2611.41715v2"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.5281/zenodo.25183403",
+      "label": "Yitzchak Shmalo (Dec 2026), Nine Sidon sets do not partition {1,...,108} (SR(9) <= 108)",
+      "url": "https://doi.org/10.5281/zenodo.25183403"
+    },
+    {
+      "kind": "other",
+      "label": "Authors' MIT-licensed partition certificate (key 9) at pinned commit 6f26072",
+      "url": "https://github.com/mraggi/sidon-ramsey-verification/blob/6f2607208a3315d1db6bd29762575250f7f7c230/lower_partitions.json"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-26"
+  },
+  "verified_improvements": []
+}
