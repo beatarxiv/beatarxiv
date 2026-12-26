@@ -1,0 +1,19 @@
+{
+  "family": "grid-no-three-collinear-3d",
+  "title": "No three collinear in a cube",
+  "definition": "Maximize the number of distinct points in {0,…,n−1}³ such that no three lie on a common Euclidean line. The selected set is unrestricted by symmetry.",
+  "msc": [
+    "52C35",
+    "05D05"
+  ],
+  "xrefs": {
+    "oeis": "A399138"
+  },
+  "params": [
+    {
+      "name": "n",
+      "description": "number of lattice positions along each axis",
+      "minimum": 2
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the published coordinate witness normalized to JSON.",
+  "files": {
+    "data/baseline.json": "e1948a6ad73a2842dafead7748bccaa2dca14733428748d4b3dbab1c5724e37e"
+  }
+}
