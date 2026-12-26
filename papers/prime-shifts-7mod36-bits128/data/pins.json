@@ -1,0 +1,6 @@
+{
+  "description": "Harman and Paquin, arXiv:2610.07214, Theorem 7 and Table 2, first row. Primality certificate reconstructed from p.",
+  "files": {
+    "data/harman_paquin.json": "35a51d9296abcebde6cfab26b9a4105da2bf33730d77b1d707bf913885f21f69"
+  }
+}
