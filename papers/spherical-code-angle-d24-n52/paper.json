@@ -1,0 +1,79 @@
+{
+  "id": "spherical-code-angle-d24-n52",
+  "problem": {
+    "family": "spherical-code-angle",
+    "params": {
+      "d": 24,
+      "n": 52
+    }
+  },
+  "arxiv_id": "2610.19988",
+  "arxiv_url": "https://arxiv.org/abs/2610.19988",
+  "title": "Angular separation of 52 points in 24 dimensions",
+  "authors": [
+    "Ilmari Vahteristo"
+  ],
+  "published_date": "2026-10-14",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Give a code with maximum cosine at most 45,454,545/1,000,000,000, below the exact published 1/22.",
+  "bound": {
+    "metric_name": "maximum cosine (10^-9 ticks, rounded up)",
+    "direction": "minimize",
+    "paper_baseline": 45454546,
+    "best_verified": 45454546,
+    "next_target": 45454545,
+    "baseline_label": "Vahteristo’s exact 1/22 cosine; upper-rounded leaderboard value 45,454,546 nanocosine ticks.",
+    "target_description": "Give a code with maximum cosine at most 45,454,545/1,000,000,000, below the exact published 1/22.",
+    "opposite_bound": 3333334,
+    "opposite_bound_label": "Ceiling of 10^9/300, analytic second-moment floor (not claimed sharp)"
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "{\"denominator\": positive integer, \"gram_lower\": 52 rows of lengths 0 through 51}. Diagonal entries are 1. Each stored off-diagonal integer is divided by denominator. Exact PSD and rank checks certify a realizable Gram matrix.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The fixture is an exact replay of a published construction, not a new result or an optimality proof."
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "tags": [
+    "spherical-codes"
+  ],
+  "source_attribution": {
+    "origin": "Vahteristo’s exact 1/22 cosine; upper-rounded leaderboard value 45,454,546 nanocosine ticks.",
+    "license": "MIT (published Gram data; see README)",
+    "url": "https://github.com/ilmari99/Spherical-code-solver/blob/faba465090df138bd9945aef7671fd1078f2132c/certificates/52x24.json"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Vahteristo, Section 7, Table 1",
+      "url": "https://arxiv.org/abs/2610.19988v1",
+      "arxiv_id": "2610.19988v1"
+    },
+    {
+      "kind": "other",
+      "label": "Vahteristo's original MIT-licensed Gram certificate",
+      "url": "https://github.com/ilmari99/Spherical-code-solver/blob/faba465090df138bd9945aef7671fd1078f2132c/certificates/52x24.json"
+    },
+    {
+      "kind": "other",
+      "label": "Henry Cohn’s current spherical-code table",
+      "url": "https://spherical-codes.org/plain"
+    }
+  ],
+  "verified_improvements": []
+}
