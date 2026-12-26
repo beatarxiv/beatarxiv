@@ -6,7 +6,7 @@ The vertices are nine-bit words. An edge connects two words differing in one bit
 
 [Wang, §1](https://arxiv.org/abs/2611.14906v1), proves the maximum among odd-square subgraphs is 1,532 and cites [Bil812's explicit edge list](https://github.com/Bil812/erdos86-q9-c4/blob/1bd61f914cac4a8f61a3e5c6d29712b13a5992c8/edges_q9_1532.txt). Wang traces the corresponding numerical energy to Marinari, Parisi and Ritort. The fixture sorts the undirected edges and stores them as JSON. Its 1,532 edges certify a lower bound for the unrestricted problem. Submit any valid edge set, with no parity requirement.
 
-[Zhou et al., Theorem 1.2](https://arxiv.org/abs/2611.27284v2), give at most 683 edges in each eight-cube. Each of the 18 eight-dimensional facets has at most that many edges, and each edge lies in eight facets. Hence the unrestricted nine-cube maximum is at most floor(18 × 683 / 8) = 1,536.
+[Zhou et al., Theorem 1.2](https://arxiv.org/abs/2611.27284v3), prove at most 682 edges in each eight-cube. Each of the 18 eight-dimensional facets has at most that many edges, and each edge lies in eight facets. Hence the unrestricted nine-cube maximum is at most floor(18 × 682 / 8) = 1,534.
 
 ## Witness
 

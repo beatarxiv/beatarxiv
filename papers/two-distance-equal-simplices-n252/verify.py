@@ -83,6 +83,22 @@ def score(doc):
 def self_test():
     if score(load(BASELINE_FILE)) != BASELINE:
         raise ValueError("baseline score mismatch")
+    # Positive n=32, s=3, weights {10,26} incidence control from complement of (16,6,2) biplane.
+    bbar = [
+        "".join("0" if (i // 4 == j // 4) ^ (i % 4 == j % 4) else "1" for j in range(16))
+        for i in range(16)
+    ]
+    rows32 = [r + "0" * 16 for r in bbar] + ["1" * 16 + r for r in bbar]
+    if incidence_dimension(rows32, 32, 3, {10, 26}) != 31:
+        raise ValueError("n=32 positive incidence control failed")
+    mutated = list(rows32)
+    mutated[0] = "0" + mutated[0][1:2] + "1" + mutated[0][3:]  # swap a 1 and 0: same weight, bad intersection
+    try:
+        incidence_dimension(mutated, 32, 3, {10, 26})
+    except ValueError:
+        pass
+    else:
+        raise ValueError("mutated n=32 incidence control was accepted")
     for bad in ({"kind":"unit-prism","n":251},
                 {"kind":"unit-prism","n":252,"height":2},
                 {"kind":"incidence","rows":["1"*91+"0"*161]*252}):
@@ -91,7 +107,7 @@ def self_test():
         except ValueError:
             continue
         raise ValueError("negative control was accepted")
-    print("OK: dimension-252 prism and three rejection controls")
+    print("OK: dimension-252 prism, n=32 incidence control, and four rejection controls")
     return 0
 
 

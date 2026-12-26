@@ -25,8 +25,8 @@
     "next_target": 1533,
     "baseline_label": "1,532 edges from the published odd-square construction",
     "target_description": "Give a square-free edge list with at least 1,533 edges.",
-    "opposite_bound": 1536,
-    "opposite_bound_label": "At most 1,536 by the Q8 bound and facet counting"
+    "opposite_bound": 1534,
+    "opposite_bound_label": "At most 1,534 by Zhou et al.'s exact Q8 bound (682) and facet counting"
   },
   "verification": {
     "kind": "executable-verifier",
@@ -49,9 +49,9 @@
     },
     {
       "kind": "arxiv",
-      "arxiv_id": "2611.27284v2",
-      "label": "Zhou et al., Theorem 1.2: upper bound of 683 for Q8",
-      "url": "https://arxiv.org/abs/2611.27284v2"
+      "arxiv_id": "2611.27284v3",
+      "label": "Zhou et al., Theorem 1.2 & Table 1: exact Q8 bound 682 and Q9 upper bound 1,534",
+      "url": "https://arxiv.org/abs/2611.27284v3"
     },
     {
       "kind": "other",
