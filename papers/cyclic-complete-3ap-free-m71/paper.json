@@ -15,7 +15,7 @@
   ],
   "published_date": "2026-06-29",
   "category": "math.CO",
-  "status": "open",
+  "status": "closed",
   "difficulty": "frontier",
   "summary": "Csajbók and Nagy found the minimum by exhaustive enumeration. Their ten residues contain no three distinct terms in arithmetic progression. Adding any other residue creates one.",
   "bound": {
@@ -23,7 +23,7 @@
     "direction": "minimize",
     "paper_baseline": 10,
     "best_verified": 10,
-    "next_target": 9,
+    "next_target": 10,
     "baseline_label": "Csajbók–Nagy arXiv:2606.30186v1 Appendix A: complete 3-AP-free set of size 10",
     "target_description": "The size-ten witness attains the minimum modulo 71.",
     "opposite_bound": 10,
