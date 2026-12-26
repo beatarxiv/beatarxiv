@@ -42,7 +42,7 @@
     "triangular-lattice"
   ],
   "source_attribution": {
-    "origin": "Kevin M. Boergens, Theorem 2.1(2), reserialized published data",
+    "origin": "Kevin M. Boergens, Proposition 1.2(2), reserialized published data",
     "license": "CC BY 4.0 witness; Apache-2.0 verifier",
     "url": "https://arxiv.org/src/2612.00238v1/anc/certificates/K40-nine-spirals.json"
   },
@@ -50,7 +50,7 @@
     {
       "kind": "arxiv",
       "arxiv_id": "2612.00238v1",
-      "label": "Boergens, Theorem 2.1(2)",
+      "label": "Boergens, Proposition 1.2(2)",
       "url": "https://arxiv.org/abs/2612.00238v1"
     },
     {

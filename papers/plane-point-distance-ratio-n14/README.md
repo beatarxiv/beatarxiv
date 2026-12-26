@@ -28,4 +28,4 @@ No new record or optimality proof is claimed. The checked fixture verifies the b
 - [Georgiev et al., Problem 6.50, §30](https://arxiv.org/abs/2511.02864v3)
 - [Audet et al., Table 1 and Figure 3](https://doi.org/10.1007/s11590-010-0185-y)
 - [Cantrell n=14 construction, Friedman archive](https://erich-friedman.github.io/packing/maxmin/)
-- [Jeong v3 Theorem 1(c) and open problems, p. 24](https://hexagonmath.org/pdf/2612.01031v3)
+- [Jeong v3 Theorem 1.1(c) and open problems, p. 24](https://hexagonmath.org/pdf/2612.01031v3)

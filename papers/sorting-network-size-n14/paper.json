@@ -10,7 +10,7 @@
   "arxiv_url": "https://arxiv.org/abs/2012.04400v3",
   "title": "Sort 14 inputs with 50 compare-exchanges",
   "authors": [
-    "Florian Harder"
+    "Jannis Harder"
   ],
   "published_date": "2022-07-24",
   "category": "cs.DS",
@@ -59,10 +59,10 @@
       "url": "https://bertdobbelaere.github.io/sorting_networks.html#N14L51D10"
     },
     {
-      "kind": "doi",
-      "doi": "10.5281/zenodo.23622888",
+      "kind": "zenodo",
+      "doi": "10.5281/zenodo.24845910",
       "label": "Tomar, Theorem 1, lower bound 50",
-      "url": "https://doi.org/10.5281/zenodo.23622888"
+      "url": "https://doi.org/10.5281/zenodo.24845910"
     }
   ],
   "scouted_by": {

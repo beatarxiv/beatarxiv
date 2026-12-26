@@ -25,5 +25,5 @@ No new record or optimality proof is claimed. The checked fixture verifies the b
 
 ## Sources
 
-- [Boergens, Theorem 2.1(2)](https://arxiv.org/abs/2612.00238v1)
+- [Boergens, Proposition 1.2(2)](https://arxiv.org/abs/2612.00238v1)
 - [CC BY 4.0 source certificate](https://arxiv.org/src/2612.00238v1/anc/certificates/K40-nine-spirals.json)

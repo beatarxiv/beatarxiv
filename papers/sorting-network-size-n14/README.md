@@ -27,7 +27,7 @@ No new record or optimality proof is claimed. The checked fixture verifies the b
 
 - [Harder, introductory upper-bound table](https://arxiv.org/abs/2012.04400v3)
 - [Dobbelaere, exact 51-gate listing](https://bertdobbelaere.github.io/sorting_networks.html#N14L51D10)
-- [Tomar, Theorem 1, lower bound 50](https://doi.org/10.5281/zenodo.23622888)
+- [Tomar, Theorem 1, lower bound 50](https://doi.org/10.5281/zenodo.24845910)
 
 ## Upstream license
 
