@@ -1,0 +1,26 @@
+{
+  "family": "binary-hamming-multiple-cover",
+  "title": "Binary multifold covering codes",
+  "definition": "Minimize the number of distinct binary length-n centers such that every length-n word lies in the closed Hamming ball of radius r of at least m centers.",
+  "params": [
+    {
+      "name": "n",
+      "description": "Word length",
+      "minimum": 1
+    },
+    {
+      "name": "r",
+      "description": "Maximum Hamming distance",
+      "minimum": 0
+    },
+    {
+      "name": "m",
+      "description": "Minimum coverage multiplicity",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "94B65",
+    "05B40"
+  ]
+}

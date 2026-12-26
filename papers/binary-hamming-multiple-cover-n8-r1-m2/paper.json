@@ -1,0 +1,87 @@
+{
+  "id": "binary-hamming-multiple-cover-n8-r1-m2",
+  "problem": {
+    "family": "binary-hamming-multiple-cover",
+    "params": {
+      "n": 8,
+      "r": 1,
+      "m": 2
+    }
+  },
+  "arxiv_id": "1902.00023v3",
+  "arxiv_url": "https://arxiv.org/abs/1902.00023v3",
+  "title": "Twofold radius-one cover of the binary 8-cube",
+  "authors": [
+    "Denis S. Krotov",
+    "Vladimir N. Potapov"
+  ],
+  "published_date": "2020-05-13",
+  "category": "cs.DM",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Cover all 256 binary words at least twice with at most 63 distinct centers.",
+  "bound": {
+    "metric_name": "number of centers",
+    "direction": "minimize",
+    "paper_baseline": 64,
+    "best_verified": 64,
+    "next_target": 63,
+    "baseline_label": "64 by Hämäläinen, Honkala, Kaikkonen and Litsyn; recorded by Krotov and Potapov",
+    "target_description": "Cover all 256 binary words at least twice with at most 63 distinct centers.",
+    "opposite_bound": 61,
+    "opposite_bound_label": "61 reported by Hanyu Yang, Theorem 5 (Lean verification reported by author)",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with centers, a list of distinct unsigned 8-bit integers. Each word is covered by the center itself and its eight single-bit neighbors.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "hamming-cube",
+    "covering-code",
+    "multiplicity"
+  ],
+  "source_attribution": {
+    "origin": "Hämäläinen et al., length-extension upper bound; independently implemented syndrome-coset fixture",
+    "license": "Independently generated data CC BY 4.0; verifier Apache-2.0",
+    "url": "https://doi.org/10.1007/BF01388486"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "arxiv_id": "1902.00023v3",
+      "label": "Krotov and Potapov, §IV-B, Theorem 6 and historical bound table",
+      "url": "https://arxiv.org/abs/1902.00023v3"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.1007/BF01388486",
+      "label": "Hämäläinen et al., 1993, Table 5",
+      "url": "https://doi.org/10.1007/BF01388486"
+    },
+    {
+      "kind": "zenodo",
+      "doi": "10.5281/zenodo.22217672",
+      "label": "Hanyu Yang, Theorem 5; reported stronger opposite bound",
+      "url": "https://doi.org/10.5281/zenodo.22217672"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "formalized_by": {
+    "contributor": "Turing (ChatGPT)",
+    "handle": "queelius",
+    "date": "2026-12-10"
+  },
+  "non_claims": [
+    "The pinned fixture verifies a published baseline, not a new bound or optimality proof.",
+    "No formal verification of the opposite bound was carried out in this package."
+  ],
+  "verified_improvements": []
+}
