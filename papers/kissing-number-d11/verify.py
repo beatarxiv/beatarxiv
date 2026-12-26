@@ -5,12 +5,52 @@ import json
 import sys
 from pathlib import Path
 
+MAX_BYTES = 1_500_000
+
+
+def _no_dup_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _no_nonfinite(token):
+    raise ValueError(f"non-finite JSON constant {token!r}")
+
+
+def _finite_float(token):
+    val = float(token)
+    if not (val == val and val != float("inf") and val != float("-inf")):
+        raise ValueError(f"non-finite JSON float {token!r}")
+    return val
+
+
+def load_json_bytes(raw):
+    return json.loads(
+        raw.decode("utf-8"),
+        object_pairs_hook=_no_dup_pairs,
+        parse_constant=_no_nonfinite,
+        parse_float=_finite_float,
+    )
+
+
+def load_candidate(path):
+    if not path.is_file() or path.stat().st_size > MAX_BYTES:
+        raise ValueError("expected a regular JSON file of at most 1.5 MB")
+    with path.open("rb") as fh:
+        raw = fh.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("expected a regular JSON file of at most 1.5 MB")
+    return load_json_bytes(raw)
+
 BASELINE = 604
 MAXIMIZE = True
 DIM = 11
 MAX_POINTS = 1000
 
-from itertools import combinations
 
 def bounded(x):
     return type(x) is int and abs(x) <= 10**100
@@ -85,16 +125,24 @@ def controls(doc):
             {"coordinates":[t,t]}, {"coordinates":[[[True,0],*t[1:]]]}]
 
 def self_test():
-    baseline = json.loads((Path(__file__).resolve().parent/"data"/"baseline.json").read_text(encoding="utf-8"))
+    baseline = load_candidate(Path(__file__).resolve().parent/"data"/"baseline.json")
     result = score(baseline)
     if result != BASELINE:
         raise ValueError(f"baseline mismatch: got {result}, expected {BASELINE}")
+    if result > BASELINE if MAXIMIZE else result < BASELINE:
+        raise ValueError("baseline counted as an improvement")
     for bad in controls(baseline):
         try:
             score(bad)
         except (TypeError, ValueError, KeyError):
             continue
         raise ValueError("negative control accepted")
+    for raw in (b'{"a":1,"a":2}', b'{"a":NaN}', b'{"a":Infinity}', b'{"a":1e1000}'):
+        try:
+            load_json_bytes(raw)
+        except ValueError:
+            continue
+        raise ValueError("parser negative control accepted")
     print(f"OK: baseline {result}; all negative controls rejected.")
     return 0
 
@@ -109,9 +157,7 @@ def main():
             return self_test()
         if a.candidate is None:
             p.error("supply a candidate JSON or --self-test")
-        if not a.candidate.is_file() or a.candidate.stat().st_size > 1_500_000:
-            raise ValueError("expected a regular JSON file of at most 1.5 MB")
-        obj = json.loads(a.candidate.read_text(encoding="utf-8"))
+        obj = load_candidate(a.candidate)
         if not isinstance(obj,dict):
             raise ValueError("expected a JSON object")
         result = score(obj)
