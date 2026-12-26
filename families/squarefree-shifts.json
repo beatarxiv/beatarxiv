@@ -1,0 +1,16 @@
+{
+  "family": "squarefree-shifts",
+  "title": "Nonsquarefree remainders after subtracting powers of two",
+  "definition": "For an integer b ≥ 4, maximize r such that some odd integer n with 1 < n < 2^b has n − 2^k positive and divisible by a square greater than one for every k from 1 to r. This is the length of the initial run of failures to leave a squarefree remainder.",
+  "params": [
+    {
+      "name": "bits",
+      "description": "Number b of available binary digits for n",
+      "minimum": 4
+    }
+  ],
+  "msc": [
+    "11A67",
+    "11Y99"
+  ]
+}

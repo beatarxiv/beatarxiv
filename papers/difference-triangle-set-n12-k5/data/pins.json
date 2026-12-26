@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 for the scope-194 construction in n12-k5.txt from release v1.0.0.",
+  "files": {
+    "data/fly_ctrl_n12_k5_s194.json": "d6d63906e379e6c862ad7bb707c2957776ae68ac182638817eb5957fecbc7c46"
+  }
+}

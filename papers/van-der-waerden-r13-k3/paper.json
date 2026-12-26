@@ -19,15 +19,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Color [1,2390] without a monochromatic 3-term progression to certify W(13,3) ≥ 2391.",
+  "summary": "Color [1,2405] without a monochromatic 3-term progression to certify W(13,3) ≥ 2406.",
   "bound": {
     "metric_name": "Van der Waerden lower bound",
     "direction": "maximize",
     "paper_baseline": 2390,
-    "best_verified": 2403,
-    "next_target": 2404,
+    "best_verified": 2405,
+    "next_target": 2406,
     "baseline_label": "2390 from a checked 2389-point coloring",
-    "target_description": "Color [1,2390] without a monochromatic 3-term progression to certify W(13,3) ≥ 2391.",
+    "target_description": "Color [1,2405] without a monochromatic 3-term progression to certify W(13,3) ≥ 2406.",
     "known_exact": false
   },
   "verification": {
@@ -84,6 +84,21 @@
       "artifact": "submissions/sc0ttbr0wn_2026_w13_3_2402.json",
       "doi": null,
       "pr_url": null
+    }
+  ],
+  "literature_records": [
+    {
+      "author": "sharpbound",
+      "date": "2026-12-17",
+      "metric_value": 2405,
+      "summary": "A 13-coloring of 2,404 consecutive integers with no monochromatic 3-term arithmetic progression, proving W(13, 3) >= 2405. Witness CC BY 4.0.",
+      "source_url": "https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/vdw_W_13_3_2405.json",
+      "artifact": "submissions/sharpbound_2405.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
     }
   ]
 }

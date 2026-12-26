@@ -15,20 +15,20 @@
   ],
   "published_date": "2021-05-22",
   "category": "math.OC",
-  "status": "open",
+  "status": "closed",
   "difficulty": "stretch",
-  "summary": "Find a strict convex equilateral 16-gon of diameter at most one with scaled perimeter at least 3,135,287,889.",
+  "summary": "Bingane and Audet’s equilateral 16-gon maximizes perimeter at diameter at most one. Its score in billionths is 3,135,287,888.",
   "bound": {
     "metric_name": "Perimeter in billionths, rounded down",
     "direction": "maximize",
     "paper_baseline": 3135287888,
     "best_verified": 3135287888,
-    "next_target": 3135287889,
+    "next_target": 3135287888,
     "baseline_label": "3,135,287,888, exact scaled floor of the A16 construction",
-    "target_description": "Find a strict convex equilateral 16-gon of diameter at most one with scaled perimeter at least 3,135,287,889.",
-    "opposite_bound": 3136548490,
-    "opposite_bound_label": "3,136,548,490, floor of 10^9 times 32 sin(π/32)",
-    "known_exact": false
+    "target_description": "The verified construction attains the upper bound of 3,135,287,888.",
+    "opposite_bound": 3135287888,
+    "opposite_bound_label": "Wang (2026), theorem on page 1. The maximum perimeter is 3.1352878880886… before scaling and rounding down.",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -65,6 +65,12 @@
       "doi": "10.1007/s00013-022-01745-x",
       "label": "Bingane and Audet, version of record",
       "url": "https://doi.org/10.1007/s00013-022-01745-x"
+    },
+    {
+      "kind": "doi",
+      "label": "Zhonghan Wang, global maximum and uniqueness, theorem on page 1",
+      "doi": "10.5281/zenodo.25440632",
+      "url": "https://doi.org/10.5281/zenodo.25440632"
     }
   ],
   "scouted_by": {
@@ -78,7 +84,7 @@
     "date": "2026-12-10"
   },
   "non_claims": [
-    "The pinned fixture verifies a published baseline, not a new bound or optimality proof."
+    "The verifier checks the construction and its score. The global upper bound comes from Wang’s theorem."
   ],
   "verified_improvements": []
 }
