@@ -22,7 +22,7 @@ This benchmark fixes $N = 114$.
 
 ## Target
 
-Any sequence of length 114 with energy **below 777**. At length $N = 114$, every valid sequence has energy congruent to $\lfloor N/2 \rfloor \equiv 1 \pmod 4$, so the next achievable value is **773**.
+Any sequence of length 114 with energy **below 761**. At length $N = 114$, every valid sequence has energy congruent to $\lfloor N/2 \rfloor \equiv 1 \pmod 4$, so the next achievable value is **757**.
 
 ## Witness format
 
@@ -42,6 +42,10 @@ python3 scripts/check_witness.py labs-energy-n114 my_candidate.json
 ```
 
 The verifier uses exact integers only, prints `{"verified": true, "metric_value": E, ...}` on success, and exits non-zero on any error. Its `--require-improvement` flag requires $E < 777$ (the pinned paper baseline); `scripts/check_witness.py` compares against the live record.
+
+## Published result
+
+`submissions/thakrarsagar_761.json` has energy **761**. thakrarsagar made it public on 22 October 2026 in [discoveryathome/labs PR 7](https://github.com/discoveryathome/labs/pull/7) ([file at the pinned commit](https://github.com/thakrarsagar/labs/blob/7e015e8accc0cdbce48695dfb4c25a4d2f98d8e5/research/two-endpoint-20261022/results/best.json)). It is Zhang et al.'s published $N = 112$ witness with the prefix `01` prepended. The sequence string is copied unchanged; only the JSON wrapper follows this board's witness format. The parent witness is CC BY 4.0 (arXiv:2504.00987v2), and the discoveryathome/labs repository is MIT licensed.
 
 ## Not claimed
 

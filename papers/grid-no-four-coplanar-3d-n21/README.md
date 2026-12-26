@@ -1,6 +1,6 @@
 # Points with no coplanar quadruple in a 21 × 21 × 21 cube
 
-Place at least 48 points in the 21 × 21 × 21 integer cube with no four coplanar.
+Place at least 49 points in the 21 × 21 × 21 integer cube with no four coplanar.
 
 Every four distinct points must have nonzero signed tetrahedron volume, tested by an integer determinant. The coordinate bounds are inclusive; cyclic coordinate symmetry is not required.
 
@@ -16,3 +16,7 @@ Object with key points, a list of distinct integer [x,y,z] triples with each coo
 `python3 -I -O verify.py --self-test` checks the pinned witness and rejects invalid controls.
 
 The baseline is a construction, not an optimality claim. Any valid integer point set is eligible.
+
+## Published result
+
+`submissions/sharpbound_48.json` holds **48** points. sharpbound made it public on 17 December 2026 in [#104](https://github.com/beatarxiv/beatarxiv/pull/104) and then in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/grid3d_no4coplanar_n21_48.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)).

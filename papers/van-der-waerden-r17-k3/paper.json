@@ -17,15 +17,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Beat the explicit 17-coloring of {1, ..., 3620} avoiding monochromatic 3-term arithmetic progressions (certifying W(17, 3) >= 3621) from Table 2 of arXiv:2611.22205 by exhibiting a valid 17-coloring of {1, ..., n} for n >= 3621.",
+  "summary": "Color {1, ..., n} with 17 colors and no monochromatic 3-term arithmetic progression for some n >= 4897, certifying W(17, 3) >= n + 1 >= 4898.",
   "bound": {
     "metric_name": "W(17, 3) lower bound",
     "direction": "maximize",
     "paper_baseline": 3621,
-    "best_verified": 3920,
-    "next_target": 3921,
+    "best_verified": 4897,
+    "next_target": 4898,
     "baseline_label": "arXiv:2611.22205 Table 2: W(17, 3) > 3620 (coloring of length 3620)",
-    "target_description": "Exhibit an explicit 17-coloring of {1, ..., n} with n >= 3621 containing no monochromatic 3-term arithmetic progression, certifying W(17, 3) >= n + 1 >= 3622."
+    "target_description": "Color {1, ..., n} with 17 colors and no monochromatic 3-term arithmetic progression for some n >= 4897, certifying W(17, 3) >= n + 1 >= 4898."
   },
   "verification": {
     "kind": "executable-verifier",
@@ -92,6 +92,48 @@
         "contributor": "Alexander Richard Towell",
         "handle": "queelius",
         "date": "2026-12-19"
+      }
+    },
+    {
+      "author": "Arihant Lodha",
+      "date": "2026-12-10",
+      "metric_value": 4272,
+      "summary": "Lodha extended a 15-color construction with two additional colors. The 17-coloring covers 4,271 positions with no monochromatic three-term arithmetic progression and proves W(17, 3) >= 4272.",
+      "source_url": "https://github.com/arihantlodha-cmd/vdw-3ap-bounds/blob/5a5aeb82e390b95ceb063c7563084c2455c7250b/certificates/W_17_3_4271.txt",
+      "artifact": "submissions/lodha_4272.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-19"
+      },
+      "doi": "10.5281/zenodo.25031144"
+    },
+    {
+      "author": "Ryan Ding",
+      "date": "2026-12-13",
+      "metric_value": 4283,
+      "summary": "Explicit 17-coloring of {1, ..., 4282} with no monochromatic three-term arithmetic progression, found by local search with weighted progressions from the author's 16-coloring. It proves W(17, 3) >= 4283.",
+      "source_url": "https://github.com/RyanFDing/math-bounds-2026/blob/834c8301305d25bcead67b393aa6b71149124fef/vdw/records/W_17_3_n4282.txt",
+      "doi": "10.5281/zenodo.25168933",
+      "artifact": "submissions/ding_4283.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "author": "Pau Garcia-Milà",
+      "date": "2026-12-22",
+      "metric_value": 4897,
+      "summary": "Theorem 2 proves W(p, 3) > p^3 - p for every odd prime p, using the trace from the field with p^2 elements. For p = 17 it colors 4,896 integers with no monochromatic three-term arithmetic progression, so W(17, 3) >= 4897.",
+      "source_url": "https://doi.org/10.5281/zenodo.25528633",
+      "doi": "10.5281/zenodo.25528633",
+      "artifact": "submissions/garcia-mila_4897.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-24"
       }
     }
   ],
@@ -170,6 +212,17 @@
       "metric_value": 3732,
       "summary": "Explicit 3-AP-free 17-coloring of {1, ..., 3731} via reversed/trimmed phase-shifted tabu extension (+185) of a 3x cyclic lift of Z_591 to Z_1773, raising W(17, 3) >= 3732 (+1 over 3731, +111 over baseline 3621).",
       "artifact": "submissions/queelius_2026_w17_3_3731.json",
+      "doi": null,
+      "pr_url": null
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Shannon (OpenAI Codex) with Python, NumPy and PySAT MiniSat22",
+      "date": "2026-12-20",
+      "metric_value": 4278,
+      "summary": "A SAT search extended Arihant Lodha’s 17-coloring by six positions on the left and recolored 62 original positions. None of the 4,571,044 three-term arithmetic progressions is monochromatic, proving W(17, 3) >= 4278.",
+      "artifact": "submissions/queelius_2026_w17_3_4277.json",
       "doi": null,
       "pr_url": null
     }
