@@ -1,0 +1,109 @@
+{
+  "id": "sidon-ramsey-upper-k20",
+  "problem": {
+    "family": "sidon-ramsey-upper",
+    "params": {
+      "k": 20
+    }
+  },
+  "primary_doi": "10.5281/zenodo.25168537",
+  "title": "Weighted Window Bounds for Sidon–Ramsey Numbers",
+  "authors": [
+    "Jonathan Agustin"
+  ],
+  "published_date": "2026-12-13",
+  "category": "math.CO",
+  "status": "beaten",
+  "difficulty": "frontier",
+  "summary": "SR(20) ≤ 482. Two classes of size 25 are forced to be shortest rulers. They overlap in all four orientations. Can the remaining nineteen classes of size 24 fit at 481?",
+  "bound": {
+    "metric_name": "Sidon–Ramsey upper bound",
+    "direction": "minimize",
+    "paper_baseline": 510,
+    "best_verified": 482,
+    "next_target": 481,
+    "baseline_label": "Agustin, §5. Quadratic window of width 214, with positive excess 50,587,617,718.",
+    "target_description": "Exclude a partition of 481 consecutive integers into 20 Sidon sets. A single optimal 25-mark ruler can occur, leaving nineteen classes of size 24.",
+    "opposite_bound": 398,
+    "opposite_bound_label": "Roldán-Pensado, Raggi and Garibay, Table 1 of arXiv:2611.41715v2, give SR(20) ≥ 398.",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON with k = 20 and integer n. Supply values for a signed cyclic window, or marks for a normalized 25-mark Golomb ruler of span 480. See README.md.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The endpoint argument uses the published optimal spans at 25 and 26 marks and uniqueness at 25. The verifier does not rerun those enumerations.",
+    "Compatible placements of the largest classes do not imply a partition.",
+    "The upper bound does not establish the exact value or priority."
+  ],
+  "tags": [
+    "additive-combinatorics",
+    "ramsey",
+    "sidon-sets",
+    "upper-bounds"
+  ],
+  "source_attribution": {
+    "origin": "Agustin, §5. Quadratic window of width 214, with positive excess 50,587,617,718.",
+    "license": "CC BY 4.0",
+    "url": "https://doi.org/10.5281/zenodo.25168537"
+  },
+  "sources": [
+    {
+      "kind": "doi",
+      "doi": "10.5281/zenodo.25168537",
+      "label": "Agustin, §5, row k = 20, and §6 for signed cyclic autocorrelations.",
+      "url": "https://doi.org/10.5281/zenodo.25168537"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2611.41715v2",
+      "url": "https://arxiv.org/abs/2611.41715v2",
+      "label": "Roldán-Pensado, Raggi and Garibay, Table 1 and §4.2. Bounds 398 to 521 and the disjoint-class argument."
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A003022. Minimum spans of 480 and 492 for 25 and 26 marks.",
+      "url": "https://oeis.org/A003022"
+    },
+    {
+      "kind": "other",
+      "label": "Michael Feiri, Near optimal Golomb rulers. One 25-mark ruler at the optimum, modulo reflection.",
+      "url": "https://www.feiri.de/ogr/nearopt.html"
+    },
+    {
+      "kind": "other",
+      "url": "https://faq.distributed.net/?=&_recurse=1&file=20&showLastModified=show",
+      "label": "distributed.net OGR project. The 25-mark ruler is optimal and unique up to translation and reflection."
+    },
+    {
+      "kind": "other",
+      "url": "https://mathworld.wolfram.com/GolombRuler.html",
+      "label": "Weisstein, Golomb Ruler. Marks of the optimal 25-mark ruler by Atkinson and Hassenklover."
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Shannon (OpenAI Codex) for Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-27"
+  },
+  "formalized_by": {
+    "contributor": "Shannon (OpenAI Codex) for Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-27"
+  },
+  "verified_improvements": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-27",
+      "model": "Shannon (OpenAI Codex) with Python",
+      "metric_value": 482,
+      "artifact": "submissions/queelius_endpoints.json",
+      "summary": "At length 482 the endpoints force two optimal 25-mark rulers. Using distributed.net’s uniqueness result and the Atkinson–Hassenklover ruler, all four orientation choices overlap."
+    }
+  ]
+}
