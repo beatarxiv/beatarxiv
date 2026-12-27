@@ -18,15 +18,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Partition consecutive integers starting at 1 into at most 12 colours with no repeated sum in any colour. Shao, Ahangar and Rao cover 156 points with disjoint Golomb rulers, giving SR(12) ≥ 157.",
+  "summary": "Zachary Frazier partitions 167 points into twelve Sidon sets, giving SR(12) ≥ 168. The next lower-bound target is a partition of 168 points.",
   "bound": {
     "metric_name": "Sidon–Ramsey lower bound",
     "direction": "maximize",
     "paper_baseline": 155,
-    "best_verified": 157,
-    "next_target": 158,
+    "best_verified": 168,
+    "next_target": 169,
     "baseline_label": "155 from a partition of [1, 154] in Table 1",
-    "target_description": "Partition [1, 157] into at most 12 Sidon sets to prove SR(12) ≥ 158. Include doubles in the pair sums. Unequal part sizes are allowed.",
+    "target_description": "Partition [1, 168] into at most 12 Sidon sets to prove SR(12) ≥ 169. Include doubles in the pair sums. Unequal part sizes are allowed.",
     "opposite_bound": 185,
     "opposite_bound_label": "185, Roldán-Pensado, Raggi and Garibay, Theorem 1.1 and Table 1.",
     "known_exact": false
@@ -66,6 +66,12 @@
       "doi": "10.5281/zenodo.25508474",
       "label": "Shao, Ahangar and Rao, rulers.txt in DGR_Zenodo.zip, H(12,13)",
       "url": "https://doi.org/10.5281/zenodo.25508474"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.5281/zenodo.25693809",
+      "label": "Zachary Frazier, partition in found_n167_k12.txt, code release v4.",
+      "url": "https://doi.org/10.5281/zenodo.25693809"
     }
   ],
   "scouted_by": {
@@ -95,6 +101,20 @@
         "contributor": "Shannon (OpenAI Codex) for Alexander Richard Towell",
         "handle": "queelius",
         "date": "2026-12-26"
+      }
+    },
+    {
+      "author": "Zachary Frazier",
+      "date": "2026-12-27",
+      "metric_value": 168,
+      "summary": "One row of size 15, nine of size 14 and two of size 13 cover [1,167]. The partition in found_n167_k12.txt gives SR(12) ≥ 168.",
+      "source_url": "https://doi.org/10.5281/zenodo.25693809",
+      "doi": "10.5281/zenodo.25693809",
+      "artifact": "submissions/frazier_168.json",
+      "reported_by": {
+        "contributor": "Shannon (OpenAI Codex) for Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-27"
       }
     }
   ],

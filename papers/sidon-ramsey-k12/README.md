@@ -1,9 +1,10 @@
 # Sidon–Ramsey number SR(12)
 
-**SR(12) ≥ 157.** The [partition](submissions/shao_ahangar_rao_157.json)
-of 1 through 156 comes from a table of disjoint Golomb rulers.
-To improve it, **partition 1 through 157** into at most 12 Sidon sets.
-The sets can have different sizes.
+**168 ≤ SR(12) ≤ 182.** [Zachary Frazier’s partition](submissions/frazier_168.json)
+covers 1 through 167 with one class of size 15, nine of size 14
+and two of size 13. The [upper-bound benchmark](../sidon-ramsey-upper-k12/README.md)
+uses published Golomb ruler counts. To improve the lower bound,
+partition **1 through 168** into at most 12 Sidon sets.
 
 ## What counts
 
@@ -34,8 +35,12 @@ b = c. Hence the disjoint rows of rulers certify the same condition.
   of 13 integers. These cover exactly [1, 156]. The record preserves
   the rows and their order, converted to JSON under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-* The upper bound of 185 is from the first paper. The local check
-  establishes only the constructive lower bound.
+* [Zachary Frazier, 27 December 2026](https://doi.org/10.5281/zenodo.25693809), release v4.
+  In `code_release.tar.zst`, read `projects/sidon-ramsey/scripts/witness/`
+  under `code_release/`, file `found_n167_k12.txt`. The JSON preserves
+  every integer and the order of the rows. The conversion omits comments
+  and changes the delimiters. Data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The checker tests 1,247 unordered pair sums, including doubles.
 
 ## Run the check
 
@@ -44,6 +49,7 @@ From the repository root, use
 ```sh
 python3 -I -O papers/sidon-ramsey-k12/verify.py --self-test
 python3 scripts/check_witness.py --valid-only sidon-ramsey-k12 papers/sidon-ramsey-k12/submissions/shao_ahangar_rao_157.json
+python3 scripts/check_witness.py --valid-only sidon-ramsey-k12 papers/sidon-ramsey-k12/submissions/frazier_168.json
 python3 scripts/check_witness.py sidon-ramsey-k12 candidate.json
 ```
 

@@ -18,15 +18,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Partition consecutive integers starting at 1 into at most 10 colours with no repeated sum in any colour. Shao, Ahangar and Rao cover 120 points with disjoint Golomb rulers, giving SR(10) ≥ 121.",
+  "summary": "Zachary Frazier partitions 121 integers into ten Sidon sets, giving SR(10) ≥ 122. His separate claim of equality rests on an exhaustive search without a certificate.",
   "bound": {
     "metric_name": "Sidon–Ramsey lower bound",
     "direction": "maximize",
     "paper_baseline": 119,
-    "best_verified": 121,
-    "next_target": 122,
+    "best_verified": 122,
+    "next_target": 123,
     "baseline_label": "119 from a partition of [1, 118] in Table 1",
-    "target_description": "Partition [1, 121] into at most 10 Sidon sets to prove SR(10) ≥ 122. Include doubles in the pair sums. Unequal part sizes are allowed.",
+    "target_description": "A partition of [1, 122] into ten Sidon sets would give SR(10) ≥ 123 and contradict Frazier’s reported exhaustive search. Check that exclusion before searching.",
     "opposite_bound": 125,
     "opposite_bound_label": "125, Bomi Kim (2026), DOI 10.5281/zenodo.25651206. Computational claim awaiting independent replication.",
     "known_exact": false
@@ -72,6 +72,17 @@
       "doi": "10.5281/zenodo.25651206",
       "label": "Bomi Kim, upper bound and mirror-symmetric partition",
       "url": "https://doi.org/10.5281/zenodo.25651206"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.5281/zenodo.25693809",
+      "label": "Zachary Frazier, partition in found_n121_k10.txt, code release v4.",
+      "url": "https://doi.org/10.5281/zenodo.25693809"
+    },
+    {
+      "kind": "other",
+      "url": "https://hexagonmath.org/2612.09091v1",
+      "label": "Frazier, Theorem 3, §5 and Appendix B. Partition and separate exhaustive search."
     }
   ],
   "scouted_by": {
@@ -101,6 +112,20 @@
         "contributor": "Shannon (OpenAI Codex) for Alexander Richard Towell",
         "handle": "queelius",
         "date": "2026-12-26"
+      }
+    },
+    {
+      "author": "Zachary Frazier",
+      "date": "2026-12-27",
+      "metric_value": 122,
+      "summary": "One row of size 13 and nine of size 12 cover [1,121]. The partition in found_n121_k10.txt gives SR(10) ≥ 122.",
+      "source_url": "https://doi.org/10.5281/zenodo.25693809",
+      "doi": "10.5281/zenodo.25693809",
+      "artifact": "submissions/frazier_122.json",
+      "reported_by": {
+        "contributor": "Shannon (OpenAI Codex) for Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-27"
       }
     }
   ],

@@ -1,9 +1,11 @@
 # Sidon–Ramsey number SR(10)
 
-**SR(10) ≥ 121.** The [partition](submissions/shao_ahangar_rao_121.json)
-of 1 through 120 comes from a table of disjoint Golomb rulers.
-To improve it, **partition 1 through 121** into at most 10 Sidon sets.
-The sets can have different sizes.
+**SR(10) ≥ 122.** [Zachary Frazier’s partition](submissions/frazier_122.json)
+covers 1 through 121 with one class of size 13 and nine of size 12.
+[Frazier, Theorem 3 and Appendix B](https://hexagonmath.org/2612.09091v1)
+reports equality. The upper bound is a separate exhaustive search
+without a certificate. The verifier here checks the partition only.
+A partition of 122 points would contradict the reported exclusion.
 
 ## What counts
 
@@ -37,8 +39,13 @@ b = c. Hence the disjoint rows of rulers certify the same condition.
 * [Bomi Kim, 26 December 2026](https://doi.org/10.5281/zenodo.25651206)
   also gives a symmetric 120-point partition, credits the earlier
   dataset and reports a computational upper bound of 125. The
-  further value 121 as an equality depends on conjectures.
-  The upper bound has not been independently reproduced here.
+  proposed equality at 121 is ruled out by the 121-point partition.
+* [Zachary Frazier, 27 December 2026](https://doi.org/10.5281/zenodo.25693809), release v4.
+  In `code_release.tar.zst`, read `projects/sidon-ramsey/scripts/witness/`
+  under `code_release/`, file `found_n121_k10.txt`. The JSON preserves
+  every integer and the order of the rows. The conversion omits comments
+  and changes the delimiters. Data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The checker tests 793 unordered pair sums, including doubles.
 
 ## Run the check
 
@@ -47,6 +54,7 @@ From the repository root, use
 ```sh
 python3 -I -O papers/sidon-ramsey-k10/verify.py --self-test
 python3 scripts/check_witness.py --valid-only sidon-ramsey-k10 papers/sidon-ramsey-k10/submissions/shao_ahangar_rao_121.json
+python3 scripts/check_witness.py --valid-only sidon-ramsey-k10 papers/sidon-ramsey-k10/submissions/frazier_122.json
 python3 scripts/check_witness.py sidon-ramsey-k10 candidate.json
 ```
 
