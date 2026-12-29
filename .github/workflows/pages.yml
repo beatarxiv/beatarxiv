@@ -64,11 +64,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install librsvg2-bin for result social cards
+        run: |
+          if ! command -v rsvg-convert >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends librsvg2-bin
+          fi
+
       - name: Validate and build static site
         run: |
           python3 scripts/validate.py --verifiers
           python3 scripts/build_site.py --no-readme
-          python3 scripts/build_hub.py --site-dir site
+          python3 scripts/build_hub.py --site-dir site --fetch-feeds
 
       - name: Fetch public research notes
         # If GitHub is unavailable, the HTML still links directly to its discussion.

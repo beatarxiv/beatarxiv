@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "projects": [
+    {
+      "project": "onebetter",
+      "project_name": "OneBetter",
+      "project_url": "https://onebetter.beatarxiv.org/",
+      "allowed_host": "onebetter.beatarxiv.org",
+      "maintainer": "queelius",
+      "local_feed": "credits.json"
+    },
+    {
+      "project": "seed42",
+      "project_name": "Seed42",
+      "project_url": "https://seed42.beatarxiv.org/",
+      "allowed_host": "seed42.beatarxiv.org",
+      "maintainer": "queelius",
+      "credits_url": "https://seed42.beatarxiv.org/credits.json"
+    }
+  ]
+}

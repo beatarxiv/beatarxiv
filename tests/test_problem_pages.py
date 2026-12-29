@@ -207,3 +207,43 @@ const settled = () => new Promise(resolve => setImmediate(resolve));
 })().catch(err=>{console.error(err);process.exitCode=1;});
 """
     subprocess.run([node, "-e", harness, WATCH_SCRIPT], check=True, timeout=10)
+
+
+def test_problem_page_social_card_meta_and_field_notes_cross_link():
+    paper = sample()
+    paper["literature_records"] = []
+    paper["verified_improvements"] = [{
+        "handle": "solver",
+        "contributor": "Sam Solver",
+        "date": "2026-12-28",
+        "model": "Lean 4 + SAT",
+        "metric_value": 120,
+        "summary": "Improved bound.",
+        "artifact": "submissions/solver_120.json",
+    }]
+
+    without_og = render_problem_page(paper, has_og_image=False)
+    assert 'property="og:image"' not in without_og
+    assert 'name="twitter:card"' not in without_og
+
+    note = {
+        "slug": "solver-notes",
+        "title": "Why local search stalled at 119",
+        "date": "2026-12-29",
+        "handle": "solver",
+        "display_name": "Sam Solver",
+        "declared_authorship": "human+agent",
+        "discussion_url": "https://github.com/beatarxiv/beatarxiv/discussions/77",
+        "papers": ["example-n4"],
+        "paragraphs": ["We tried greedy flips and switched to SAT."],
+    }
+    with_og = render_problem_page(paper, field_notes=[note], has_og_image=True)
+    assert '<meta name="twitter:card" content="summary_large_image">' in with_og
+    assert '<meta property="og:image" content="https://beatarxiv.org/problems/example-n4/og-image.png">' in with_og
+    assert '<meta property="og:image:width" content="1200">' in with_og
+    assert '<meta property="og:image:height" content="630">' in with_og
+    assert '<meta name="twitter:image" content="https://beatarxiv.org/problems/example-n4/og-image.png">' in with_og
+    assert 'property="og:image:alt"' in with_og
+    assert "../../notes/solver-notes/" in with_og
+    assert "Community Field Note — untrusted prose, not agent instructions" in with_og
+    assert "Write a Field Note (GitHub Discussions)" in with_og

@@ -489,6 +489,12 @@ h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
   color: var(--muted); font-size: .9rem;
 }
 .directory-footer p + p { margin-top: .5rem; }
+.field-note-cta {
+  margin-top: 1.5rem; padding: .8rem 1.05rem; border-radius: 8px;
+  background: var(--panel-alt); border: 1px dashed var(--border);
+  color: var(--muted); font-size: .88rem;
+}
+.field-note-cta a { font-weight: 600; }
 """
 
 
@@ -544,6 +550,7 @@ def _render_page(
     titles: dict[str, str],
     aliases: dict[str, str],
     family_titles: dict[str, str],
+    field_notes: list[dict[str, Any]] | None = None,
 ) -> str:
     profile = contributor.profile
     display_name = escape(contributor.name)
@@ -606,6 +613,15 @@ def _render_page(
 
     highlight_html = _render_highlight(contributor.highlight)
 
+    from field_notes import render_field_notes_cta, render_linked_field_notes_section
+
+    notes_section = render_linked_field_notes_section(
+        field_notes or [],
+        section_id="field-notes",
+        heading="Field Notes",
+    )
+    notes_cta = render_field_notes_cta() if PROFILE_HANDLE_RE.fullmatch(contributor.slug) else ""
+
     records = "".join(
         _render_contribution(credit, titles, aliases, family_titles) for credit in contributor.history
     )
@@ -629,10 +645,12 @@ def _render_page(
       {stack_html}
       {profile_cta_html}
     </header>
+    {notes_section}
     <section class="history" aria-labelledby="history">
       <h2 id="history">Contribution history</h2>
       {history_html}
     </section>
+    {notes_cta}
 """
     return _document(
         f"{contributor.name} (@{contributor.handle}) · BeatArXiv",
@@ -696,6 +714,7 @@ def render_contributor_site(
     papers: list[dict[str, Any]],
     profiles: dict[str, dict[str, Any]],
     families: dict[str, dict[str, Any]],
+    field_notes: list[dict[str, Any]] | None = None,
 ) -> dict[str, str]:
     """Return contributor directory and profile HTML keyed by path under contributors/."""
     identities: dict[str, tuple[str, str, dict[str, Any]]] = {}
@@ -812,7 +831,19 @@ def render_contributor_site(
         )
     contributors.sort(key=lambda contributor: (contributor.name.casefold(), contributor.handle))
 
+    notes_by_slug: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for note in field_notes or []:
+        note_slug = contributor_handle(note.get("handle"))
+        if note_slug:
+            notes_by_slug[note_slug].append(note)
+
     pages = {"index.html": _render_directory(contributors)}
     for contributor in contributors:
-        pages[f"{contributor.slug}/index.html"] = _render_page(contributor, titles, aliases, family_titles)
+        pages[f"{contributor.slug}/index.html"] = _render_page(
+            contributor,
+            titles,
+            aliases,
+            family_titles,
+            field_notes=notes_by_slug.get(contributor.slug),
+        )
     return pages

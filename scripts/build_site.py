@@ -29,9 +29,12 @@ from contributor_pages import (
     http_url,
     render_contributor_site,
 )
+from credits_feed import render_credits_json
 from fetch_research_notes import load_threads
+from field_notes import FIELD_NOTES_PATH, load_field_notes, render_field_notes_site
 from problem_pages import render_problem_page
 from research_notes_ui import discussion_url
+from result_cards import render_result_card_svg, render_svg_to_png
 from site_theme import THEMES, THEME_HEAD, THEME_STORAGE_KEY
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -1461,6 +1464,7 @@ def render_site_html(
         <div class="hero-links">
           <a class="btn btn-primary" href="#catalog">Browse benchmarks</a>
           <a class="btn" href="contributors/">Contributors</a>
+          <a class="btn" href="notes/">Field Notes</a>
         </div>
       </div>
       <details class="project-resources">
@@ -1470,6 +1474,7 @@ def render_site_html(
         <a class="btn" href="llms.txt">llms.txt</a>
         <a class="btn" href="VALIDATION.md">VALIDATION.md</a>
         <a class="btn" href="papers.json">papers.json (API)</a>
+        <a class="btn" href="credits.json">credits.json</a>
         <a class="btn" href="https://github.com/beatarxiv/beatarxiv" target="_blank" rel="noopener">GitHub Repo</a>
         <a class="btn" href="https://github.com/beatarxiv/beatarxiv/pulls" target="_blank" rel="noopener">Open PRs</a>
         </div>
@@ -2527,10 +2532,18 @@ def build(
     verify_spec_text = (root / "docs" / "verify.txt").read_text(encoding="utf-8")
     val_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
     threads = load_threads(root / "docs/research-threads.json")
-    unknown = threads.keys() - {paper["id"] for paper in papers}
+    paper_id_set = {paper["id"] for paper in papers}
+    unknown = threads.keys() - paper_id_set
     if unknown:
         raise ValueError(f"Research threads reference unknown benchmarks: {sorted(unknown)}")
+    field_notes = load_field_notes(root / FIELD_NOTES_PATH)
+    unknown_note_papers = sorted(
+        {pid for note in field_notes for pid in note["papers"] if pid not in paper_id_set}
+    )
+    if unknown_note_papers:
+        raise ValueError(f"Field notes reference unknown benchmarks: {unknown_note_papers}")
     llms_text = render_llms_txt(papers, families=families)
+    credits_json_new = render_credits_json(papers, profiles=profiles, root=root)
 
     out_site_dir = site_dir if site_dir is not None else (root / "site")
     index_new = render_site_html(papers, profiles=profiles, witnesses=witnesses, families=families)
@@ -2563,17 +2576,42 @@ def build(
         (out_site_dir / "VALIDATION.md", val_text),
         (out_site_dir / "papers.json", papers_json_new),
         (out_site_dir / "profiles.json", profiles_json_new),
+        (out_site_dir / "credits.json", credits_json_new),
         (out_site_dir / "robots.txt", "User-agent: *\nAllow: /\n"),
         (out_site_dir / "CNAME", "beatarxiv.org\n"),
         (out_site_dir / ".nojekyll", ""),
     ]
-    for relative_path, content in render_contributor_site(papers, profiles, families).items():
+    binary_targets: list[tuple[Path, bytes]] = []
+    for relative_path, content in render_contributor_site(
+        papers, profiles, families, field_notes=field_notes
+    ).items():
         targets.append((out_site_dir / "contributors" / relative_path, content))
+    for relative_path, content in render_field_notes_site(field_notes, papers).items():
+        targets.append((out_site_dir / "notes" / relative_path, content))
     if update_readme:
         targets.insert(0, (readme_path, readme_new))
+
+    notes_by_paper: dict[str, list[dict[str, Any]]] = {}
+    for note in field_notes:
+        for pid in note["papers"]:
+            notes_by_paper.setdefault(pid, []).append(note)
+
     for p in papers:
         pid = p["id"]
-        problem_page = render_problem_page(p, discussion_number=threads.get(pid))
+        has_og_image = False
+        if p.get("verified_improvements"):
+            card_svg = render_result_card_svg(p)
+            if card_svg is not None:
+                png_bytes = render_svg_to_png(card_svg)
+                if png_bytes is not None:
+                    binary_targets.append((out_site_dir / "problems" / pid / "og-image.png", png_bytes))
+                    has_og_image = True
+        problem_page = render_problem_page(
+            p,
+            discussion_number=threads.get(pid),
+            field_notes=notes_by_paper.get(pid),
+            has_og_image=has_og_image,
+        )
         targets.append((out_site_dir / "problems" / pid / "index.html", problem_page))
         vrel = p["verification"]["verifier"]
         vsrc = root / "papers" / pid / vrel
@@ -2583,6 +2621,12 @@ def build(
         stale = []
         for p, exp in targets:
             if not p.is_file() or p.read_text(encoding="utf-8") != exp:
+                try:
+                    stale.append(str(p.relative_to(root)))
+                except ValueError:
+                    stale.append(str(p))
+        for p, exp_bytes in binary_targets:
+            if not p.is_file() or p.read_bytes() != exp_bytes:
                 try:
                     stale.append(str(p.relative_to(root)))
                 except ValueError:
@@ -2597,6 +2641,9 @@ def build(
     for p, content in targets:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
+    for p, raw_bytes in binary_targets:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(raw_bytes)
     print(f"BUILT: {out_site_dir} ({len(papers)} papers).")
     return 0
 

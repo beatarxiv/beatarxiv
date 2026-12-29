@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://beatarxiv.org/schemas/credits.schema.json",
+  "title": "BeatArXiv Project Credits Feed (v1)",
+  "description": "Deterministic per-project contributor credit feed consumed by the BeatArXiv hub.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "project_name",
+    "project_url",
+    "contributions"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "project_url": {
+      "type": "string",
+      "pattern": "^https://\\S+$",
+      "maxLength": 200
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contribution"
+      }
+    }
+  },
+  "$defs": {
+    "contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "attribution",
+        "title",
+        "summary",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\s\\x00-\\x1f\\x7f]+$"
+        },
+        "result_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\s\\x00-\\x1f\\x7f]+$"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["verified", "scored", "reported", "withdrawn"]
+        },
+        "attribution": {
+          "type": "string",
+          "enum": ["authenticated", "claimed"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://\\S+$",
+          "maxLength": 500
+        },
+        "handle": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,38}$"
+        },
+        "github_user_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "active_record": {
+          "type": "boolean"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "status": {
+              "enum": ["verified", "scored"]
+            }
+          },
+          "required": ["result_id"]
+        },
+        {
+          "properties": {
+            "status": {
+              "enum": ["reported", "withdrawn"]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

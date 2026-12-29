@@ -20,7 +20,9 @@ from contributor_pages import (
     http_url,
     result_links,
 )
+from field_notes import render_field_notes_cta, render_linked_field_notes_section
 from research_notes_ui import render_research_notes
+from result_cards import CARD_HEIGHT, CARD_WIDTH, result_card_alt
 from site_theme import THEME_HEAD
 from validate import ID_RE, JSON_PATH_RE
 
@@ -364,7 +366,11 @@ def _author_note(paper: dict[str, Any]) -> str:
 
 
 def render_problem_page(
-    paper: dict[str, Any], *, discussion_number: int | None = None,
+    paper: dict[str, Any],
+    *,
+    discussion_number: int | None = None,
+    field_notes: list[dict[str, Any]] | None = None,
+    has_og_image: bool = False,
 ) -> str:
     """Render the standalone page at problems/<canonical-id>/index.html."""
     pid = quote(paper["id"], safe="")
@@ -409,12 +415,30 @@ def render_problem_page(
     scope = f"<details><summary>Scope of verification</summary><ul>{notes}</ul></details>" if notes else ""
     snapshot = json.dumps(paper, ensure_ascii=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     notes_panel = render_research_notes(paper["id"], discussion_number) if discussion_number else ""
+    field_notes_html = render_linked_field_notes_section(
+        field_notes or [],
+        section_id="field-notes",
+        heading="Field Notes",
+    )
+    field_notes_cta = render_field_notes_cta()
+    social_meta = ""
+    if has_og_image:
+        og_url = f"{SITE_URL}/problems/{pid}/og-image.png"
+        og_alt = escape(result_card_alt(paper), quote=True)
+        social_meta = (
+            f'\n<meta name="twitter:card" content="summary_large_image">'
+            f'\n<meta property="og:image" content="{og_url}">'
+            f'\n<meta property="og:image:width" content="{CARD_WIDTH}">'
+            f'\n<meta property="og:image:height" content="{CARD_HEIGHT}">'
+            f'\n<meta property="og:image:alt" content="{og_alt}">'
+            f'\n<meta name="twitter:image" content="{og_url}">'
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{metric} · BeatArXiv</title><link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{metric} · BeatArXiv"><meta name="description" content="{summary}">
-<meta property="og:description" content="{summary}">
+<meta property="og:description" content="{summary}">{social_meta}
 {THEME_HEAD}
 <style>{PAGE_CSS}
 .hero h1 {{ font-size:clamp(1.85rem, 4.4vw, 2.75rem); margin-top:.45rem; }}
@@ -494,6 +518,8 @@ details ul {{ margin:.5rem 0 0; padding-left:1.25rem; color:var(--muted); font-s
 <section class="history"><h2>Paper baseline</h2><p>{escape(paper["bound"]["baseline_label"])}</p>
 <p>{title}</p>{_links(source_links)}{scope}</section>
 {credits}</div>
+{field_notes_html}
+{field_notes_cta}
 {author_cta}
 <p id="watch-status" role="status" hidden></p>
 {notes_panel}</main>

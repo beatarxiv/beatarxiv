@@ -1054,6 +1054,53 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             for err in validate_profile_data(pdata, prof_file.stem):
                 errors.append(f"{prof_file.relative_to(root)}: {err}")
 
+    credits_schema_file = root / "schemas" / "credits.schema.json"
+    if credits_schema_file.is_file():
+        try:
+            load_json_strict(credits_schema_file.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
+            errors.append(f"schemas/credits.schema.json invalid JSON: {exc}")
+
+    field_notes_file = root / "docs" / "field-notes.json"
+    if field_notes_file.is_file():
+        try:
+            fn_data = load_json_strict(field_notes_file.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
+            errors.append(f"docs/field-notes.json: invalid JSON ({exc})")
+        else:
+            from field_notes import validate_field_notes_data
+
+            for err in validate_field_notes_data(fn_data, valid_paper_ids=set(loaded.keys())):
+                errors.append(f"docs/field-notes.json: {err}")
+
+    hub_projects_file = root / "docs" / "hub-projects.json"
+    if hub_projects_file.is_file():
+        try:
+            hp_data = load_json_strict(hub_projects_file.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
+            errors.append(f"docs/hub-projects.json: invalid JSON ({exc})")
+        else:
+            if not isinstance(hp_data, dict) or hp_data.get("schema_version") != 1 or not isinstance(hp_data.get("projects"), list):
+                errors.append("docs/hub-projects.json: must be an object with schema_version=1 and projects array")
+            else:
+                for idx, proj in enumerate(hp_data["projects"]):
+                    if not isinstance(proj, dict):
+                        errors.append(f"docs/hub-projects.json: projects[{idx}] must be an object")
+                        continue
+                    for req_key in ("project", "project_name", "project_url", "allowed_host", "maintainer"):
+                        if not isinstance(proj.get(req_key), str) or not proj[req_key].strip():
+                            errors.append(f"docs/hub-projects.json: projects[{idx}].{req_key} must be a non-empty string")
+                    if "credits_url" in proj:
+                        cu = proj["credits_url"]
+                        if not isinstance(cu, str) or not HTTPS_URL_RE.fullmatch(cu):
+                            errors.append(f"docs/hub-projects.json: projects[{idx}].credits_url must be an HTTPS URL")
+                        else:
+                            host = (urlsplit(cu).hostname or "").lower()
+                            if host != str(proj.get("allowed_host", "")).lower():
+                                errors.append(
+                                    f"docs/hub-projects.json: projects[{idx}].credits_url host {host!r} != allowed_host"
+                                )
+
     errors.extend(check_privacy_and_secrets(root))
     return errors
 

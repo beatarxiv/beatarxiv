@@ -394,3 +394,145 @@ def test_hub_interactions_in_chromium(tmp_path: Path, width: int) -> None:
     parsed = _BrowserResult()
     parsed.feed(browser.stdout)
     assert parsed.result == "passed", parsed.result
+
+
+def test_hub_cross_project_portfolio_aggregation_and_snapshot_fallback(tmp_path: Path) -> None:
+    from urllib.error import URLError
+
+    base_dir = tmp_path / "base"
+    hub_dir = tmp_path / "hub"
+    build_site.build(ROOT, site_dir=base_dir, update_readme=False)
+    shutil.copytree(base_dir, hub_dir)
+
+    # Base OneBetter build must never include Seed42 cross-project sections.
+    base_queelius = (base_dir / "contributors" / "queelius" / "index.html").read_text(encoding="utf-8")
+    assert 'id="cross-project-portfolio"' not in base_queelius
+
+    seed42_feed = {
+        "schema_version": 1,
+        "project": "seed42",
+        "project_name": "Seed42",
+        "project_url": "https://seed42.beatarxiv.org/",
+        "contributions": [
+            # Two coauthored/duplicate verified credits sharing the SAME result_id -> counts as 1 verified result!
+            {
+                "id": "challenges/submissions/open-1-a.json",
+                "result_id": "program/shared-result-1",
+                "kind": "solution",
+                "status": "verified",
+                "attribution": "authenticated",
+                "title": "open-1",
+                "summary": "Matched 56 visible and 16 withheld values.",
+                "url": "https://seed42.beatarxiv.org/datasets/abc/history.html#p1",
+                "handle": "queelius",
+                "github_user_id": 1896674,
+                "display_name": "Alexander Towell",
+            },
+            {
+                "id": "challenges/submissions/open-1-b.json",
+                "result_id": "program/shared-result-1",
+                "kind": "solution",
+                "status": "verified",
+                "attribution": "authenticated",
+                "title": "open-1 (replay)",
+                "summary": "Duplicate credit on same artifact.",
+                "url": "https://seed42.beatarxiv.org/datasets/abc/history.html#p1b",
+                "handle": "queelius",
+            },
+            # Scored entry with NO date field (tests undated entries cleanly).
+            {
+                "id": "programs/mdl-fit-2",
+                "result_id": "program/mdl-2",
+                "kind": "program",
+                "status": "scored",
+                "attribution": "authenticated",
+                "title": "Mauna Loa CO2 harmonic model",
+                "summary": "MDL score 42.1 bits.",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#p2",
+                "handle": "queelius",
+            },
+            # Claimed entry MUST be ignored.
+            {
+                "id": "programs/claimed-9",
+                "result_id": "program/claimed-9",
+                "kind": "program",
+                "status": "verified",
+                "attribution": "claimed",
+                "title": "Unverified claim",
+                "summary": "Should not attach.",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#claimed",
+                "handle": "queelius",
+            },
+            # Withdrawn entry MUST be excluded from active totals.
+            {
+                "id": "programs/retracted-3",
+                "result_id": "program/retracted-3",
+                "kind": "program",
+                "status": "withdrawn",
+                "attribution": "authenticated",
+                "title": "Retracted fit",
+                "summary": "Withdrawn after audit.",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#retracted",
+                "handle": "queelius",
+            },
+        ],
+    }
+    seed42_bytes = json.dumps(seed42_feed).encode("utf-8")
+
+    # Enforce host allowlist on external fetches before any network call.
+    with pytest.raises(ValueError):
+        build_hub.fetch_external_feed("https://evil.example/credits.json", "seed42.beatarxiv.org")
+    with pytest.raises(ValueError):
+        build_hub.fetch_external_feed("http://seed42.beatarxiv.org/credits.json", "seed42.beatarxiv.org")
+
+    def fake_fetcher(url: str, allowed_host: str) -> bytes:
+        assert url == "https://seed42.beatarxiv.org/credits.json"
+        assert allowed_host == "seed42.beatarxiv.org"
+        return seed42_bytes
+
+    build_hub.apply_hub(ROOT, site_dir=hub_dir, fetch_feeds=True, fetcher=fake_fetcher)
+
+    queelius_page = (hub_dir / "contributors" / "queelius" / "index.html").read_text(encoding="utf-8")
+    assert 'id="cross-project-portfolio"' in queelius_page
+    assert 'data-project="onebetter"' in queelius_page
+    assert 'data-project="seed42"' in queelius_page
+    # Distinct result_id counts on Seed42: 1 verified (not 2!), 1 scored, claimed & withdrawn excluded.
+    seed42_section = queelius_page.split('data-project="seed42"', 1)[1]
+    assert "<dt>Verified results</dt><dd>1</dd>" in seed42_section
+    assert "<dt>Scored results</dt><dd>1</dd>" in seed42_section
+    assert "Mauna Loa CO2 harmonic model" in seed42_section
+    assert "Unverified claim" not in seed42_section
+    assert "Retracted fit" not in seed42_section
+
+    # Single-project contributor (sc0ttbr0wn) is NOT given a cross-project section.
+    scott_page = (hub_dir / "contributors" / "sc0ttbr0wn" / "index.html").read_text(encoding="utf-8")
+    assert 'id="cross-project-portfolio"' not in scott_page
+
+    # Directory page shows per-project strips (never one combined cross-project score).
+    directory_html = (hub_dir / "contributors" / "index.html").read_text(encoding="utf-8")
+    assert "hub-projects-strip" in directory_html
+    assert "<strong>Seed42</strong> &middot; 1 verified · 1 scored" in directory_html
+
+    # Snapshot fallback on fetch error (e.g. 404/timeout): never fails build or zeroes credits.
+    snap_root = tmp_path / "snap_repo"
+    (snap_root / "docs" / "credits-snapshots").mkdir(parents=True)
+    shutil.copyfile(ROOT / "docs" / "hub-projects.json", snap_root / "docs" / "hub-projects.json")
+    shutil.copyfile(ROOT / build_hub.OG_IMAGE_PATH, snap_root / build_hub.OG_IMAGE_PATH)
+    (snap_root / build_hub.PARTITION_PATH.parent).mkdir(parents=True)
+    shutil.copyfile(ROOT / build_hub.PARTITION_PATH, snap_root / build_hub.PARTITION_PATH)
+    (snap_root / "docs" / "credits-snapshots" / "seed42.json").write_text(
+        json.dumps({"snapshot_date": "2026-12-28", "feed": seed42_feed}),
+        encoding="utf-8",
+    )
+
+    fallback_dir = tmp_path / "hub_fallback"
+    shutil.copytree(base_dir, fallback_dir)
+
+    def failing_fetcher(_url: str, _host: str) -> bytes:
+        raise URLError("timed out")
+
+    build_hub.apply_hub(snap_root, site_dir=fallback_dir, fetch_feeds=True, fetcher=failing_fetcher)
+    fb_page = (fallback_dir / "contributors" / "queelius" / "index.html").read_text(encoding="utf-8")
+    assert "Snapshot &middot; 2026-12-28" in fb_page
+    assert 'data-project="seed42"' in fb_page
+    assert "<dt>Verified results</dt><dd>1</dd>" in fb_page.split('data-project="seed42"', 1)[1]

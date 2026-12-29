@@ -9,8 +9,10 @@ Uses only the Python 3.12 standard library.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Sequence
+from collections import defaultdict
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+import datetime
 from decimal import Decimal, ROUND_HALF_EVEN
 import html
 from html.parser import HTMLParser
@@ -18,8 +20,20 @@ from itertools import combinations_with_replacement
 import json
 from pathlib import Path
 import shutil
+import sys
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+import urllib.request
+
+from credits_feed import validate_credits_feed
+from validate import DATE_RE, PROFILE_HANDLE_RE
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+HUB_PROJECTS_PATH = Path("docs/hub-projects.json")
+CREDITS_SNAPSHOTS_DIR = Path("docs/credits-snapshots")
+FEED_TIMEOUT_SECONDS = 5
+MAX_FEED_BYTES = 2 * 1024 * 1024
 ONEBETTER_URL = "https://onebetter.beatarxiv.org/"
 SEED42_URL = "https://seed42.beatarxiv.org/"
 PARTITION_PATH = Path("papers/sidon-ramsey-k10/submissions/frazier_122.json")
@@ -557,8 +571,584 @@ def transform_join_txt(source: str) -> str:
     return HUB_JOIN_HEADER + source
 
 
-def apply_hub(root: Path = REPO_ROOT, site_dir: Path | None = None) -> None:
-    """Apply the BeatArXiv hub overlay to `site_dir/index.html` and `site_dir/join.txt`."""
+HUB_PORTFOLIO_CSS = """
+.hub-portfolio { margin-top: 2.25rem; }
+.hub-portfolio-lead { color: var(--muted); font-size: .92rem; margin-top: .35rem; }
+.hub-project-card {
+  margin-top: 1rem; padding: 1.15rem 1.3rem;
+  border: 1px solid var(--border); border-top: 3px solid var(--accent);
+  border-radius: 10px; background: var(--panel);
+}
+.hub-project-card + .hub-project-card { border-top-color: var(--accent-2); }
+.hub-project-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: .4rem 1rem;
+}
+.hub-project-head h3 { font-family: var(--serif); font-size: 1.2rem; }
+.hub-project-head h3 a { color: var(--text); text-decoration: none; }
+.hub-project-head h3 a:hover { color: var(--accent); text-decoration: underline; }
+.hub-snapshot-badge {
+  display: inline-block; padding: .15rem .55rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--panel-alt); color: var(--muted);
+  font-family: var(--mono); font-size: .74rem;
+}
+.hub-project-card .stats { margin-top: .85rem; padding-top: .75rem; }
+.hub-project-card .record-list { margin-top: .95rem; }
+.hub-projects-strip {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+  margin-top: .75rem; padding-top: .65rem; border-top: 1px dashed var(--border);
+}
+.hub-project-pill {
+  display: inline-flex; align-items: center; gap: .25rem;
+  padding: .2rem .58rem; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--panel-alt); color: var(--muted);
+  font-family: var(--mono); font-size: .76rem; font-variant-numeric: tabular-nums;
+}
+.hub-project-pill strong { color: var(--text); font-weight: 650; }
+"""
+
+
+@dataclass(frozen=True)
+class HubProjectConfig:
+    project: str
+    project_name: str
+    project_url: str
+    allowed_host: str
+    maintainer: str
+    local_feed: str | None = None
+    credits_url: str | None = None
+
+
+@dataclass(frozen=True)
+class LoadedProjectFeed:
+    config: HubProjectConfig
+    contributions: tuple[dict[str, Any], ...]
+    snapshot_date: str | None = None
+
+
+@dataclass(frozen=True)
+class ProjectSummary:
+    config: HubProjectConfig
+    verified_results: int
+    scored_results: int
+    reported_credits: int
+    active_entries: tuple[dict[str, Any], ...]
+    snapshot_date: str | None = None
+
+
+class _SameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject HTTP redirects that switch away from HTTPS or the configured allowed_host."""
+
+    def __init__(self, allowed_host: str) -> None:
+        super().__init__()
+        self._allowed_host = allowed_host.lower().rstrip(".")
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        parts = urlsplit(newurl)
+        host = (parts.hostname or "").lower().rstrip(".")
+        if parts.scheme != "https" or host != self._allowed_host:
+            raise URLError(f"Redirect to disallowed URL {newurl!r} (expected https://{self._allowed_host})")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def load_hub_projects(root: Path = REPO_ROOT) -> list[HubProjectConfig]:
+    """Load the BeatArXiv hub project registry from `docs/hub-projects.json`."""
+    path = root / HUB_PROJECTS_PATH
+    if not path.is_file():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict) or raw.get("schema_version") != 1 or not isinstance(raw.get("projects"), list):
+        raise ValueError(f"Invalid hub projects config: {path}")
+    configs: list[HubProjectConfig] = []
+    for item in raw["projects"]:
+        configs.append(
+            HubProjectConfig(
+                project=str(item["project"]),
+                project_name=str(item["project_name"]),
+                project_url=str(item["project_url"]),
+                allowed_host=str(item["allowed_host"]).lower().rstrip("."),
+                maintainer=str(item["maintainer"]),
+                local_feed=str(item["local_feed"]) if item.get("local_feed") else None,
+                credits_url=str(item["credits_url"]) if item.get("credits_url") else None,
+            )
+        )
+    return configs
+
+
+def fetch_external_feed(
+    url: str,
+    allowed_host: str,
+    *,
+    timeout: float = FEED_TIMEOUT_SECONDS,
+    max_bytes: int = MAX_FEED_BYTES,
+) -> bytes:
+    """Fetch an external `credits.json` with strict host allowlist, timeout, and size cap."""
+    norm_host = allowed_host.lower().rstrip(".")
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().rstrip(".")
+    if parts.scheme != "https" or host != norm_host:
+        raise ValueError(f"Disallowed credits feed URL {url!r} for host {norm_host!r}")
+
+    opener = urllib.request.build_opener(_SameHostRedirectHandler(norm_host))
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "BeatArXiv-Hub/1.0 (+https://beatarxiv.org/)",
+            "Accept": "application/json",
+        },
+    )
+    with opener.open(req, timeout=timeout) as resp:
+        final_parts = urlsplit(resp.geturl())
+        final_host = (final_parts.hostname or "").lower().rstrip(".")
+        if final_parts.scheme != "https" or final_host != norm_host:
+            raise ValueError(f"Final response host {final_host!r} != allowed host {norm_host!r}")
+        raw = resp.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"Feed from {url!r} exceeds {max_bytes} byte cap")
+    return raw
+
+
+def _parse_and_validate_feed(
+    raw_bytes: bytes,
+    cfg: HubProjectConfig,
+    *,
+    schema_dir: Path | None = None,
+) -> tuple[dict[str, Any], str | None]:
+    """Parse raw feed bytes (or a `{snapshot_date, feed}` wrapper) and validate strictly."""
+    if len(raw_bytes) > MAX_FEED_BYTES:
+        raise ValueError(f"Feed for {cfg.project} exceeds {MAX_FEED_BYTES} byte cap")
+    doc = json.loads(raw_bytes.decode("utf-8"))
+    snapshot_date: str | None = None
+    if isinstance(doc, dict) and "feed" in doc and isinstance(doc["feed"], dict):
+        raw_sdate = doc.get("snapshot_date")
+        if isinstance(raw_sdate, str) and DATE_RE.fullmatch(raw_sdate):
+            snapshot_date = raw_sdate
+        doc = doc["feed"]
+    if not isinstance(doc, dict) or doc.get("schema_version") != 1:
+        raise ValueError(f"Unsupported credits.json schema_version for {cfg.project}")
+    errors = validate_credits_feed(
+        doc,
+        expected_host=cfg.allowed_host,
+        expected_project=cfg.project,
+        schema_dir=schema_dir,
+    )
+    if errors:
+        raise ValueError(f"Invalid credits.json for {cfg.project}: {'; '.join(errors[:5])}")
+    return doc, snapshot_date
+
+
+def _load_snapshot_feed(
+    root: Path,
+    cfg: HubProjectConfig,
+    *,
+    schema_dir: Path | None = None,
+) -> LoadedProjectFeed | None:
+    snap_path = root / CREDITS_SNAPSHOTS_DIR / f"{cfg.project}.json"
+    if not snap_path.is_file():
+        return None
+    doc, embedded_date = _parse_and_validate_feed(snap_path.read_bytes(), cfg, schema_dir=schema_dir)
+    snapshot_date = embedded_date
+    meta_path = root / CREDITS_SNAPSHOTS_DIR / f"{cfg.project}.meta.json"
+    if snapshot_date is None and meta_path.is_file():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(meta, dict) and isinstance(meta.get("snapshot_date"), str) and DATE_RE.fullmatch(meta["snapshot_date"]):
+                snapshot_date = meta["snapshot_date"]
+        except (OSError, json.JSONDecodeError):
+            pass
+    if snapshot_date is None:
+        mtime = datetime.datetime.fromtimestamp(snap_path.stat().st_mtime, tz=datetime.timezone.utc)
+        snapshot_date = mtime.date().isoformat()
+    return LoadedProjectFeed(
+        config=cfg,
+        contributions=tuple(doc["contributions"]),
+        snapshot_date=snapshot_date,
+    )
+
+
+def load_hub_feeds(
+    root: Path,
+    site_dir: Path,
+    *,
+    fetch_feeds: bool = False,
+    fetcher: Callable[[str, str], bytes] | None = None,
+) -> list[LoadedProjectFeed]:
+    """Load local OneBetter credits and, when `fetch_feeds` is set, external project feeds."""
+    schema_dir = root / "schemas"
+    if not (schema_dir / "credits.schema.json").is_file():
+        schema_dir = REPO_ROOT / "schemas"
+
+    configs = load_hub_projects(root)
+    loaded: list[LoadedProjectFeed] = []
+    fetch_fn = fetcher if fetcher is not None else fetch_external_feed
+
+    for cfg in configs:
+        if cfg.local_feed:
+            local_path = site_dir / cfg.local_feed
+            if not local_path.is_file():
+                continue
+            doc, _ = _parse_and_validate_feed(local_path.read_bytes(), cfg, schema_dir=schema_dir)
+            loaded.append(LoadedProjectFeed(config=cfg, contributions=tuple(doc["contributions"])))
+            continue
+
+        if not fetch_feeds or not cfg.credits_url:
+            continue
+
+        try:
+            parts = urlsplit(cfg.credits_url)
+            host = (parts.hostname or "").lower().rstrip(".")
+            if parts.scheme != "https" or host != cfg.allowed_host:
+                raise ValueError(
+                    f"Disallowed credits_url {cfg.credits_url!r} for allowed_host {cfg.allowed_host!r}"
+                )
+            raw_bytes = fetch_fn(cfg.credits_url, cfg.allowed_host)
+            doc, _ = _parse_and_validate_feed(raw_bytes, cfg, schema_dir=schema_dir)
+            loaded.append(LoadedProjectFeed(config=cfg, contributions=tuple(doc["contributions"])))
+        except (OSError, HTTPError, URLError, ValueError, json.JSONDecodeError) as exc:
+            print(
+                f"WARNING: Failed to fetch credits feed for {cfg.project} ({exc}); "
+                f"checking snapshot fallback.",
+                file=sys.stderr,
+            )
+            try:
+                snap = _load_snapshot_feed(root, cfg, schema_dir=schema_dir)
+            except (OSError, ValueError, json.JSONDecodeError) as snap_exc:
+                print(
+                    f"WARNING: Invalid snapshot fallback for {cfg.project} ({snap_exc}); skipping.",
+                    file=sys.stderr,
+                )
+                snap = None
+            if snap is not None:
+                loaded.append(snap)
+    return loaded
+
+
+def aggregate_portfolios(
+    feeds: Sequence[LoadedProjectFeed],
+) -> dict[str, list[ProjectSummary]]:
+    """Aggregate authenticated per-project portfolios for contributors active in >1 project.
+
+    Counts distinct `result_id`s per project (separating verified, scored, and reported),
+    ignores `claimed` attribution and `withdrawn` status from active totals, and never
+    combines counts across projects.
+    """
+    by_handle_project: dict[str, dict[str, tuple[LoadedProjectFeed, list[dict[str, Any]]]]] = defaultdict(dict)
+
+    for feed in feeds:
+        allowed_host = feed.config.allowed_host
+        for entry in feed.contributions:
+            if entry.get("attribution") != "authenticated":
+                continue
+            raw_handle = entry.get("handle")
+            if not isinstance(raw_handle, str) or not PROFILE_HANDLE_RE.fullmatch(raw_handle):
+                continue
+            entry_url = entry.get("url")
+            if not isinstance(entry_url, str):
+                continue
+            url_parts = urlsplit(entry_url)
+            if url_parts.scheme != "https" or (url_parts.hostname or "").lower().rstrip(".") != allowed_host:
+                continue
+            handle = raw_handle.lower()
+            bucket = by_handle_project[handle].setdefault(feed.config.project, (feed, []))
+            bucket[1].append(entry)
+
+    project_order = [feed.config.project for feed in feeds]
+    portfolios: dict[str, list[ProjectSummary]] = {}
+
+    for handle, project_map in by_handle_project.items():
+        summaries: list[ProjectSummary] = []
+        for proj_slug in project_order:
+            if proj_slug not in project_map:
+                continue
+            feed, entries = project_map[proj_slug]
+            active = [e for e in entries if e.get("status") != "withdrawn"]
+            if not active:
+                continue
+            active.sort(key=lambda item: str(item.get("id") or ""))
+            active.sort(key=lambda item: str(item.get("date") or ""), reverse=True)
+
+            verified_ids = {
+                str(e["result_id"])
+                for e in active
+                if e.get("status") == "verified" and e.get("result_id")
+            }
+            scored_ids = {
+                str(e["result_id"])
+                for e in active
+                if e.get("status") == "scored" and e.get("result_id")
+            }
+            reported_count = sum(1 for e in active if e.get("status") == "reported")
+            summaries.append(
+                ProjectSummary(
+                    config=feed.config,
+                    verified_results=len(verified_ids),
+                    scored_results=len(scored_ids),
+                    reported_credits=reported_count,
+                    active_entries=tuple(active),
+                    snapshot_date=feed.snapshot_date,
+                )
+            )
+        if len(summaries) > 1:
+            portfolios[handle] = summaries
+    return portfolios
+
+
+class _ContributorPageScanner(HTMLParser):
+    """Locate insertion points in `site/contributors/<slug>/index.html`."""
+
+    def __init__(self, source: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.source = source
+        self._line_starts = _BoardHTMLScanner._build_line_starts(source)
+        self._stack: list[tuple[str, str | None]] = []
+        self.head_close_pos: int | None = None
+        self.hero_close_pos: int | None = None
+        self.has_existing_portfolio = False
+
+    def _pos(self) -> int:
+        lineno, offset = self.getpos()
+        return self._line_starts[lineno - 1] + offset
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag == "section" and attr_map.get("id") == "cross-project-portfolio":
+            self.has_existing_portfolio = True
+        if tag in VOID_ELEMENTS:
+            return
+        marker = "hero" if (tag == "header" and "hero" in (attr_map.get("class") or "").split()) else None
+        self._stack.append((tag, marker))
+
+    def handle_endtag(self, tag: str) -> None:
+        end_start = self._pos()
+        gt = self.source.find(">", end_start)
+        if gt == -1:
+            return
+        end_end = gt + 1
+        for idx in range(len(self._stack) - 1, -1, -1):
+            if self._stack[idx][0] == tag:
+                _, marker = self._stack[idx]
+                del self._stack[idx:]
+                if tag == "head" and self.head_close_pos is None:
+                    self.head_close_pos = end_start
+                elif marker == "hero" and self.hero_close_pos is None:
+                    self.hero_close_pos = end_end
+                break
+
+
+class _DirectoryScanner(HTMLParser):
+    """Locate `</head>` and contributor card `</li>` boundaries in `site/contributors/index.html`."""
+
+    def __init__(self, source: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.source = source
+        self._line_starts = _BoardHTMLScanner._build_line_starts(source)
+        self._stack: list[tuple[str, bool]] = []
+        self._in_grid = False
+        self._current_slug: str | None = None
+        self.head_close_pos: int | None = None
+        self.card_close_positions: dict[str, int] = {}
+        self.has_existing_strips = False
+
+    def _pos(self) -> int:
+        lineno, offset = self.getpos()
+        return self._line_starts[lineno - 1] + offset
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        classes = (attr_map.get("class") or "").split()
+        if tag == "div" and "hub-projects-strip" in classes:
+            self.has_existing_strips = True
+        if tag in VOID_ELEMENTS:
+            return
+        is_grid = tag == "ul" and "directory-grid" in classes
+        if is_grid:
+            self._in_grid = True
+        if self._in_grid and tag == "li":
+            self._current_slug = None
+        if self._in_grid and tag == "a" and self._current_slug is None:
+            href = attr_map.get("href") or ""
+            if href.endswith("/") and "/" not in href[:-1]:
+                self._current_slug = href[:-1].lower()
+        self._stack.append((tag, is_grid))
+
+    def handle_endtag(self, tag: str) -> None:
+        end_start = self._pos()
+        for idx in range(len(self._stack) - 1, -1, -1):
+            if self._stack[idx][0] == tag:
+                _, is_grid = self._stack[idx]
+                del self._stack[idx:]
+                if tag == "head" and self.head_close_pos is None:
+                    self.head_close_pos = end_start
+                elif self._in_grid and tag == "li" and self._current_slug:
+                    self.card_close_positions.setdefault(self._current_slug, end_start)
+                    self._current_slug = None
+                if is_grid:
+                    self._in_grid = False
+                break
+
+
+def _format_project_pill_metrics(summary: ProjectSummary) -> str:
+    parts: list[str] = []
+    if summary.verified_results:
+        parts.append(f"{summary.verified_results} verified")
+    if summary.scored_results:
+        parts.append(f"{summary.scored_results} scored")
+    if summary.reported_credits:
+        parts.append(f"{summary.reported_credits} reported")
+    metric_text = " · ".join(parts) if parts else "active"
+    if summary.snapshot_date:
+        metric_text += f" (snapshot {summary.snapshot_date})"
+    return metric_text
+
+
+def _render_portfolio_section(summaries: Sequence[ProjectSummary]) -> str:
+    cards: list[str] = []
+    for summary in summaries:
+        cfg = summary.config
+        snap_badge = (
+            f'<span class="hub-snapshot-badge">Snapshot &middot; {html.escape(summary.snapshot_date)}</span>'
+            if summary.snapshot_date
+            else ""
+        )
+        stat_items: list[tuple[str, int]] = [("Verified results", summary.verified_results)]
+        if summary.scored_results:
+            stat_items.append(("Scored results", summary.scored_results))
+        if summary.reported_credits:
+            stat_items.append(("Reported credits", summary.reported_credits))
+        stats_html = (
+            '<dl class="stats">'
+            + "".join(f"<div><dt>{label}</dt><dd>{count}</dd></div>" for label, count in stat_items)
+            + "</dl>"
+        )
+
+        entries_html = ""
+        if not cfg.local_feed and summary.active_entries:
+            rows: list[str] = []
+            for entry in summary.active_entries:
+                kind_label = str(entry.get("kind") or "credit").replace("_", " ").capitalize()
+                status_label = str(entry.get("status") or "").capitalize()
+                meta_label = f"{kind_label} · {status_label}" if status_label else kind_label
+                date_val = entry.get("date")
+                time_html = (
+                    f'<time datetime="{html.escape(date_val, quote=True)}">{html.escape(date_val)}</time>'
+                    if isinstance(date_val, str) and date_val
+                    else ""
+                )
+                model_val = entry.get("model")
+                model_html = f"<p>Toolchain: {html.escape(model_val)}</p>" if isinstance(model_val, str) and model_val else ""
+                entry_cls = "entry entry-beat" if entry.get("status") == "verified" else "entry"
+                rows.append(
+                    f'<li class="{entry_cls}">'
+                    f'<div class="entry-meta"><span>{html.escape(meta_label)}</span>{time_html}</div>'
+                    f'<h3><a href="{html.escape(entry["url"], quote=True)}" rel="noopener noreferrer">'
+                    f'{html.escape(entry["title"])}</a></h3>'
+                    f'<p>{html.escape(entry["summary"])}</p>'
+                    f"{model_html}"
+                    "</li>"
+                )
+            entries_html = f'<ol class="record-list" role="list">{"".join(rows)}</ol>'
+
+        cards.append(
+            f'<div class="hub-project-card" data-project="{html.escape(cfg.project, quote=True)}">'
+            '<div class="hub-project-head">'
+            f'<h3><a href="{html.escape(cfg.project_url, quote=True)}" rel="noopener noreferrer">'
+            f"{html.escape(cfg.project_name)}</a></h3>"
+            f"{snap_badge}"
+            "</div>"
+            f"{stats_html}"
+            f"{entries_html}"
+            "</div>"
+        )
+
+    return (
+        '\n    <section class="history hub-portfolio" id="cross-project-portfolio" '
+        'aria-labelledby="hub-portfolio-title">'
+        '\n      <h2 id="hub-portfolio-title">BeatArXiv portfolio across projects</h2>'
+        '\n      <p class="hub-portfolio-lead">Authenticated contributions tracked per project '
+        "(distinct verified and scored results per project; never combined into a single score).</p>"
+        f'\n      {"".join(cards)}'
+        "\n    </section>"
+    )
+
+
+def enrich_contributor_page(source: str, summaries: Sequence[ProjectSummary]) -> str:
+    """Inject per-project portfolio sections into `site/contributors/<slug>/index.html`."""
+    scanner = _ContributorPageScanner(source)
+    scanner.feed(source)
+    scanner.close()
+    if scanner.has_existing_portfolio or scanner.head_close_pos is None or scanner.hero_close_pos is None:
+        return source
+    edits = [
+        (scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"),
+        (scanner.hero_close_pos, scanner.hero_close_pos, _render_portfolio_section(summaries)),
+    ]
+    return _apply_replacements(source, edits)
+
+
+def enrich_contributor_directory(
+    source: str,
+    portfolios: dict[str, list[ProjectSummary]],
+) -> str:
+    """Inject per-project total strips into `site/contributors/index.html` for multi-project contributors."""
+    scanner = _DirectoryScanner(source)
+    scanner.feed(source)
+    scanner.close()
+    if scanner.has_existing_strips or scanner.head_close_pos is None:
+        return source
+    edits: list[tuple[int, int, str]] = []
+    for slug, summaries in portfolios.items():
+        pos = scanner.card_close_positions.get(slug)
+        if pos is None:
+            continue
+        pills = "".join(
+            f'<span class="hub-project-pill"><strong>{html.escape(s.config.project_name)}</strong> '
+            f"&middot; {html.escape(_format_project_pill_metrics(s))}</span>"
+            for s in summaries
+        )
+        strip = f'<div class="hub-projects-strip" aria-label="Per-project totals">{pills}</div>'
+        edits.append((pos, pos, strip))
+    if not edits:
+        return source
+    edits.append((scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"))
+    return _apply_replacements(source, edits)
+
+
+def apply_cross_project_portfolios(
+    root: Path,
+    site_dir: Path,
+    *,
+    fetch_feeds: bool = False,
+    fetcher: Callable[[str, str], bytes] | None = None,
+) -> dict[str, list[ProjectSummary]]:
+    """Enrich hub contributor pages when authenticated credits span >1 project."""
+    feeds = load_hub_feeds(root, site_dir, fetch_feeds=fetch_feeds, fetcher=fetcher)
+    portfolios = aggregate_portfolios(feeds)
+    if not portfolios:
+        return {}
+
+    contributors_dir = site_dir / "contributors"
+    for slug, summaries in portfolios.items():
+        page_path = contributors_dir / slug / "index.html"
+        if page_path.is_file():
+            updated = enrich_contributor_page(page_path.read_text(encoding="utf-8"), summaries)
+            page_path.write_text(updated, encoding="utf-8")
+
+    dir_index = contributors_dir / "index.html"
+    if dir_index.is_file():
+        updated_dir = enrich_contributor_directory(dir_index.read_text(encoding="utf-8"), portfolios)
+        dir_index.write_text(updated_dir, encoding="utf-8")
+    return portfolios
+
+
+def apply_hub(
+    root: Path = REPO_ROOT,
+    site_dir: Path | None = None,
+    *,
+    fetch_feeds: bool = False,
+    fetcher: Callable[[str, str], bytes] | None = None,
+) -> None:
+    """Apply the BeatArXiv hub overlay to `site_dir/index.html`, `site_dir/join.txt`, and hub portfolios."""
     out_site_dir = site_dir if site_dir is not None else (root / "site")
     index_path = out_site_dir / "index.html"
     join_path = out_site_dir / "join.txt"
@@ -583,6 +1173,7 @@ def apply_hub(root: Path = REPO_ROOT, site_dir: Path | None = None) -> None:
     index_path.write_text(overlaid_html, encoding="utf-8")
     join_path.write_text(overlaid_join, encoding="utf-8")
     shutil.copyfile(og_image_src, out_site_dir / OG_IMAGE_FILENAME)
+    apply_cross_project_portfolios(root, out_site_dir, fetch_feeds=fetch_feeds, fetcher=fetcher)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -599,8 +1190,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Built static site directory containing index.html (default: <root>/site)",
     )
+    parser.add_argument(
+        "--fetch-feeds",
+        action="store_true",
+        help="Fetch external project credits.json feeds (with snapshot fallback) to enrich hub contributor portfolios.",
+    )
     args = parser.parse_args(argv)
-    apply_hub(root=args.root.resolve(), site_dir=args.site_dir.resolve() if args.site_dir else None)
+    apply_hub(
+        root=args.root.resolve(),
+        site_dir=args.site_dir.resolve() if args.site_dir else None,
+        fetch_feeds=args.fetch_feeds,
+    )
     return 0
 
 
