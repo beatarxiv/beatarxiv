@@ -32,6 +32,11 @@
       "additionalProperties": false,
       "properties": {
         "github": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9-]+/?$" },
+        "website": {
+          "type": "string",
+          "pattern": "^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(?:/[^\\s<>\"']*)?$",
+          "maxLength": 200
+        },
         "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" },
         "x": { "type": "string", "pattern": "^https://(x|twitter)\\.com/[A-Za-z0-9_]+/?$" },
         "bluesky": { "type": "string", "pattern": "^https://bsky\\.app/profile/[A-Za-z0-9._-]+/?$" },

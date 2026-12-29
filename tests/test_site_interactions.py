@@ -88,10 +88,18 @@ addEventListener('load', async () => {
     const witnessSelect = document.querySelector('#witness-select');
     pick(witnessSelect, [...witnessSelect.options].find(item => item.value.startsWith('schur-')).value);
     check(document.querySelector('#witness-summary').hidden && witness.querySelector('rect'), 'stale witness summary');
-    for (const id of ['network', 'witness-viz']) {
+    for (const id of ['recent-beats-spotlight', 'network', 'witness-viz']) {
       const section = document.getElementById(id);
+      check(section, 'missing #' + id);
       check(section.scrollWidth <= section.clientWidth + 1, id + ' exceeds available width');
     }
+    const spotlightCards = document.querySelectorAll('#recent-beats-spotlight .spotlight-card');
+    check(spotlightCards.length === 5, 'expected 5 recent spotlight cards, got ' + spotlightCards.length);
+    for (const sc of spotlightCards) {
+      check(sc.querySelector('a[href^="contributors/"]'), 'spotlight card missing contributor link');
+      check(sc.querySelector('a[href^="problems/"]'), 'spotlight card missing problem link');
+    }
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1, 'page overflows viewport');
     document.body.dataset.testResult = 'passed';
   } catch (error) {
     document.body.dataset.testResult = error.message;
@@ -174,3 +182,57 @@ function doc() { return frame.contentDocument; }
         finally:
             server.shutdown()
             thread.join()
+
+
+CHECK_BIBTEX_UI = """
+<script>
+addEventListener('load', async () => {
+  const check = (ok, why) => { if (!ok) throw new Error(why); };
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  try {
+    const btn = document.querySelector('button[data-copy-target]');
+    check(btn, 'missing Copy BibTeX button');
+    const code = document.getElementById(btn.dataset.copyTarget);
+    check(code && code.textContent.includes('@misc{'), 'missing BibTeX content');
+    let clipboard;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {writeText: async text => { clipboard = text; }}
+    });
+    btn.click();
+    await pause(5);
+    check(clipboard === code.textContent, 'BibTeX clipboard copy mismatch');
+    navigator.clipboard.writeText = async () => { throw Error('blocked'); };
+    btn.click();
+    await pause(5);
+    const details = btn.closest('.cite-box').querySelector('details');
+    check(details.open && getSelection().toString() === code.textContent, 'BibTeX manual selection fallback failed');
+    getSelection().removeAllRanges();
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1,
+          'overflow: ' + document.documentElement.scrollWidth + ' > ' + window.innerWidth);
+    document.body.dataset.testResult = 'passed';
+  } catch (error) {
+    document.body.dataset.testResult = error.message;
+  }
+});
+</script>
+"""
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize(
+    "rel_path",
+    [
+        "contributors/queelius/index.html",
+        "problems/turan-3graph-pattern-excess-k5-l26/index.html",
+    ],
+)
+def test_bibtex_copy_and_layout_in_chromium(tmp_path: Path, width: int, rel_path: str):
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        pytest.skip("Chromium browser unavailable")
+    out = tmp_path / "site"
+    build_site.build(ROOT, site_dir=out, update_readme=False)
+    page = out / rel_path
+    source = page.read_text(encoding="utf-8")
+    page.write_text(source.replace("</body>", CHECK_BIBTEX_UI + "</body>", 1), encoding="utf-8")
+    assert_browser_passes(chrome, tmp_path, page.as_uri(), width)

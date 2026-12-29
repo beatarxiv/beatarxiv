@@ -127,6 +127,12 @@ def test_auto_merge_workflow_security_invariants() -> None:
     assert '"workflow", "run", "pages.yml"' in am_text
     assert "verify.py" not in am_text, "Tier 1 auto-merge must never allow executable verify.py files"
     assert "families/" not in am_text, "Tier 1 auto-merge must not allow new family files"
+    # Post-merge thank-you comment links live OneBetter pages + Seed42 and stays non-fatal.
+    assert '"gh", "pr", "comment"' in am_text
+    assert "https://onebetter.beatarxiv.org/problems/" in am_text
+    assert "https://onebetter.beatarxiv.org/contributors/" in am_text
+    assert "https://seed42.beatarxiv.org/" in am_text
+    assert "::warning::Post-merge thank-you comment" in am_text
     assert "contents/papers/{slug}/paper.json?ref=main" in am_text
 
 
@@ -409,11 +415,31 @@ def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
 
     prof = json.loads((REPO_ROOT / "profiles" / "queelius.json").read_text(encoding="utf-8"))
     assert validate.validate_profile_data(prof, "queelius") == []
+    scott = json.loads((REPO_ROOT / "profiles" / "sc0ttbr0wn.json").read_text(encoding="utf-8"))
+    assert validate.validate_profile_data(scott, "sc0ttbr0wn") == []
+    assert scott["links"]["website"] == "https://presencis.dev"
+    assert "https://presencis.dev" not in scott["bio"]
 
     # Accept a short, single-line bio while keeping the rest of the allowlist.
     assert validate.validate_profile_data(dict(prof, bio="I work on exact computation."), "queelius") == []
     for bio in ("x" * 241, "two\nlines", 123):
         assert any("bio" in err for err in validate.validate_profile_data(dict(prof, bio=bio), "queelius"))
+
+    # Website link validation: strict HTTPS, no unsafe chars, max 200 chars.
+    for good_site in ("https://metafunctor.com", "https://presencis.dev/research?v=1#top"):
+        assert validate.validate_profile_data(dict(prof, links={"website": good_site}), "queelius") == []
+    for bad_site in (
+        "http://metafunctor.com",
+        "javascript:alert(1)",
+        "https://localhost/test",
+        "https://example.org/<script>",
+        "https://example.org/with space",
+        "https://example.org/" + "a" * 185,
+    ):
+        assert any(
+            "links.website" in err
+            for err in validate.validate_profile_data(dict(prof, links={"website": bad_site}), "queelius")
+        )
 
     bad_links = dict(prof, links={"orcid": "not-an-orcid", "github": "https://evil.example/queelius"})
     errs = validate.validate_profile_data(bad_links, "queelius")
@@ -422,9 +448,14 @@ def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
 
     assert (built_site / "profiles.json").is_file()
     html_text = (built_site / "index.html").read_text(encoding="utf-8")
+    assert 'id="recent-beats-spotlight"' in html_text
+    assert html_text.index('id="recent-beats-spotlight"') < html_text.index('id="catalog"')
     assert 'href="contributors/queelius/"' in html_text
     profile_page = (built_site / "contributors" / "queelius" / "index.html").read_text(encoding="utf-8")
     assert prof["display_name"] in profile_page
+    assert "Website · metafunctor.com" in profile_page
+    scott_page = (built_site / "contributors" / "sc0ttbr0wn" / "index.html").read_text(encoding="utf-8")
+    assert "Website · presencis.dev" in scott_page
     assert 'href="contributors/"' in html_text
     directory = (built_site / "contributors" / "index.html").read_text(encoding="utf-8")
     assert 'href="queelius/"' in directory

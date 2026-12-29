@@ -5,12 +5,27 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable
 from html import escape
+from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import quote
 
-from contributor_pages import PAGE_CSS, PAPERS_URL, SITE_URL, contributor_handle, http_url, result_links
+from contributor_pages import (
+    COPY_BIBTEX_SCRIPT,
+    ONEBETTER_URL,
+    PAGE_CSS,
+    PAPERS_URL,
+    SITE_URL,
+    active_record_index,
+    bibtex_escape,
+    bibtex_key,
+    contributor_handle,
+    http_url,
+    render_bibtex_widget,
+    result_links,
+)
 from research_notes_ui import render_research_notes
 from site_theme import THEME_HEAD
+from validate import ID_RE, JSON_PATH_RE
 
 
 def _person(credit: dict[str, Any]) -> str:
@@ -150,6 +165,113 @@ WATCH_SCRIPT = """
 """
 
 
+def _safe_artifact_path(paper_id: str, artifact: Any) -> str | None:
+    if not (isinstance(artifact, str) and ID_RE.fullmatch(paper_id) and JSON_PATH_RE.fullmatch(artifact)):
+        return None
+    path = PurePosixPath(artifact)
+    if path.is_absolute() or ".." in path.parts:
+        return None
+    return f"papers/{paper_id}/{path}"
+
+
+def _format_metric_delta(base: Any, val: Any) -> str:
+    if isinstance(base, bool) or isinstance(val, bool):
+        return ""
+    if not isinstance(base, (int, float)) or not isinstance(val, (int, float)) or val == base:
+        return ""
+    diff = val - base
+    if isinstance(diff, float) and diff.is_integer():
+        diff = int(diff)
+    if isinstance(diff, int):
+        return f"{diff:+d}"
+    return f"{diff:+.6g}"
+
+
+def _problem_bibtex(paper: dict[str, Any]) -> str:
+    pid = paper["id"]
+    bound = paper["bound"]
+    metric = bound.get("metric_name", pid)
+    base = bound.get("paper_baseline")
+    best = bound.get("best_verified", base)
+    url = f"{ONEBETTER_URL}/problems/{quote(pid, safe='')}/"
+
+    imps = paper.get("verified_improvements") or []
+    lits = paper.get("literature_records") or []
+    rec_idx = active_record_index(paper)
+
+    record_kind = "baseline"
+    record: dict[str, Any] | None = None
+    if rec_idx is not None:
+        record_kind = "verified"
+        record = imps[rec_idx]
+    else:
+        lit_matches = [
+            (str(rec.get("date") or "9999-99-99"), i, rec)
+            for i, rec in enumerate(lits)
+            if rec.get("metric_value") == best
+        ]
+        if lit_matches:
+            lit_matches.sort(key=lambda item: (item[0], item[1]))
+            record_kind = "literature"
+            record = lit_matches[0][2]
+        elif imps:
+            record_kind = "verified"
+            record = max(
+                enumerate(imps),
+                key=lambda item: (str(item[1].get("date") or ""), item[0]),
+            )[1]
+
+    if record_kind == "verified" and record is not None:
+        author = str(record.get("contributor") or record.get("handle") or "BeatArXiv Contributors")
+        date = str(record.get("date") or paper.get("published_date") or "")
+        val = record.get("metric_value", best)
+        delta = _format_metric_delta(base, val)
+        delta_note = f" ({delta})" if delta else ""
+        note_parts = [f"Verified improvement on {pid}: {base} -> {val}{delta_note}"]
+        if date:
+            note_parts.append(f"date {date}")
+        if model := record.get("model"):
+            note_parts.append(f"toolchain: {model}")
+        if artifact := _safe_artifact_path(pid, record.get("artifact")):
+            note_parts.append(f"artifact: {artifact}")
+        title = f"{metric}: Verified bound {val} (baseline {base}) on OneBetter / BeatArXiv"
+    elif record_kind == "literature" and record is not None:
+        author = str(record.get("author") or "Published Literature")
+        date = str(record.get("date") or paper.get("published_date") or "")
+        val = record.get("metric_value", best)
+        delta = _format_metric_delta(base, val)
+        delta_note = f" ({delta})" if delta else ""
+        note_parts = [f"Published record on {pid}: {base} -> {val}{delta_note}"]
+        if date:
+            note_parts.append(f"date {date}")
+        if artifact := _safe_artifact_path(pid, record.get("artifact")):
+            note_parts.append(f"artifact: {artifact}")
+        title = f"{metric}: Verified literature bound {val} (baseline {base}) on OneBetter / BeatArXiv"
+    else:
+        authors = paper.get("authors") or []
+        author = " and ".join(str(a) for a in authors) if authors else "BeatArXiv Contributors"
+        date = str(paper.get("published_date") or "")
+        note_parts = [f"Benchmark {pid}: baseline {base}"]
+        if date:
+            note_parts.append(f"published {date}")
+        if artifact := _safe_artifact_path(pid, (paper.get("verification") or {}).get("witness_example")):
+            note_parts.append(f"artifact: {artifact}")
+        title = f"{metric}: Baseline bound {base} on OneBetter / BeatArXiv"
+
+    year = date[:4] if len(date) >= 4 and date[:4].isdigit() else "2026"
+    key = bibtex_key("onebetter", pid, year)
+    return "\n".join([
+        f"@misc{{{key},",
+        f"  author = {{{bibtex_escape(author)}}},",
+        f"  title = {{{{{bibtex_escape(title)}}}}},",
+        f"  year = {{{year}}},",
+        "  howpublished = {OneBetter / BeatArXiv},",
+        f"  url = {{{url}}},",
+        f"  note = {{{bibtex_escape('; '.join(note_parts))}}}",
+        "}",
+    ])
+
+
 def _author_note(paper: dict[str, Any]) -> str:
     note = paper.get("author_note")
     if not isinstance(note, dict):
@@ -211,6 +333,11 @@ def render_problem_page(
         f'<p class="author-note-cta">Author of this paper? '
         f'<a href="{author_note_issue_url}" rel="noopener noreferrer">Open an issue</a> '
         f"to add an Author&#x27;s Note (up to 500 characters + optional link).</p>"
+    )
+    cite_html = render_bibtex_widget(
+        _problem_bibtex(paper),
+        element_id="problem-bibtex",
+        summary_label="Show BibTeX citation",
     )
     notes = "".join(f"<li>{escape(note)}</li>" for note in paper.get("non_claims", []))
     scope = f"<details><summary>Scope of verification</summary><ul>{notes}</ul></details>" if notes else ""
@@ -275,7 +402,7 @@ details ul {{ margin:.5rem 0 0; padding-left:1.25rem; color:var(--muted); font-s
 <div id="published-problem">
 <header class="hero"><p class="state{' state-closed' if paper['status'] == 'closed' else ''}">{state}</p><h1>{metric}</h1><p>{summary}</p>
 {_frontier(paper)}
-{_links(actions)}</header>
+{_links(actions)}{cite_html}</header>
 {author_note_html}
 <section class="history"><h2>Published results</h2>{_history(paper)}</section>
 <section class="history"><h2>Paper baseline</h2><p>{escape(paper["bound"]["baseline_label"])}</p>
@@ -285,5 +412,6 @@ details ul {{ margin:.5rem 0 0; padding-left:1.25rem; color:var(--muted); font-s
 <p id="watch-status" role="status" hidden></p>
 {notes_panel}</main>
 <script id="paper-snapshot" type="application/json">{snapshot}</script>
-<script>{WATCH_SCRIPT}</script></body></html>
+<script>{WATCH_SCRIPT}</script>
+<script>{COPY_BIBTEX_SCRIPT}</script></body></html>
 """

@@ -45,12 +45,22 @@ def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pat
     return handle_re, link_res, schema["properties"]["bio"]
 
 
+def _load_profile_link_max_lengths(schema_path: Path = PROFILE_SCHEMA_PATH) -> dict[str, int]:
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    return {
+        k: int(v["maxLength"])
+        for k, v in schema["properties"]["links"]["properties"].items()
+        if "maxLength" in v
+    }
+
+
 _ENUMS = _load_schema_enums()
 VALID_STATUSES = _ENUMS["statuses"]
 VALID_DIFFICULTIES = _ENUMS["difficulties"]
 VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
 PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS, PROFILE_BIO_RULE = _load_profile_rules()
+PROFILE_LINK_MAX_LENGTHS = _load_profile_link_max_lengths()
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 ARXIV_ID_RE = re.compile(r"^[0-9]{4}\.[0-9]{4,5}(v[0-9]+)?$")
@@ -804,7 +814,12 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
         for k, pat in PROFILE_LINK_PATTERNS.items():
             if k in links:
                 val = links[k]
-                if not isinstance(val, str) or not pat.match(val):
+                max_len = PROFILE_LINK_MAX_LENGTHS.get(k)
+                if (
+                    not isinstance(val, str)
+                    or not pat.fullmatch(val)
+                    or (max_len is not None and len(val) > max_len)
+                ):
                     errors.append(f"links.{k} invalid: {val!r}")
     return errors
 

@@ -39,6 +39,7 @@ jobs:
           import re
           import subprocess
           import sys
+          import urllib.parse
 
           repo = os.environ["REPO"]
           head_sha = os.environ["HEAD_SHA"]
@@ -191,4 +192,69 @@ jobs:
               print(f"::error::Failed to dispatch pages.yml: {deploy.stderr.strip()}", file=sys.stderr)
               sys.exit(deploy.returncode)
           print("Dispatched pages.yml on main.")
+
+          # 7. Post a non-fatal thank-you comment with live record & contributor links.
+          try:
+              author_slug = author.lower() if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,38}", author) else ""
+              safe_mention = f"@{author}" if author_slug else "there"
+              lines = [
+                  f"Thanks {safe_mention}! Your PR passed CI verification and has been auto-merged.",
+                  "",
+                  "Once Pages finishes rebuilding (~1–2 minutes), your contribution will be live here:",
+              ]
+              for slug in sorted(touched_papers):
+                  lines.append(f"- Record page: https://onebetter.beatarxiv.org/problems/{slug}/")
+              if author_slug:
+                  lines.append(
+                      f"- Contributor portfolio: https://onebetter.beatarxiv.org/contributors/{author_slug}/"
+                  )
+                  touched_paths = {f.get("filename", "") for f in files}
+                  has_profile = bool(author_profile and author_profile in touched_paths)
+                  if not has_profile:
+                      prof_obj, _ = gh_api(f"repos/{repo}/contents/profiles/{author_slug}.json?ref=main")
+                      has_profile = prof_obj is not None
+                  if not has_profile:
+                      template = {
+                          "handle": author_slug,
+                          "display_name": author,
+                          "affiliation": "Your Organization (optional — remove if unused)",
+                          "bio": "One-line bio up to 240 chars (optional — remove if unused)",
+                          "links": {
+                              "github": f"https://github.com/{author_slug}",
+                              "website": "https://example.org",
+                              "orcid": "0000-0000-0000-0000",
+                          },
+                      }
+                      payload = json.dumps(template, indent=2) + "\n"
+                      claim_url = (
+                          f"https://github.com/{repo}/new/main"
+                          f"?filename=profiles/{urllib.parse.quote(author_slug, safe='')}.json"
+                          f"&value={urllib.parse.quote(payload, safe='')}"
+                      )
+                      lines.extend([
+                          "",
+                          f"Want to personalize your contributor card? [Add your bio, website, and ORCID]({claim_url}) "
+                          f"(`profiles/{author_slug}.json`, auto-merged via Tier 1) to be credited in periodic citable "
+                          "Zenodo DOI milestone rollups.",
+                      ])
+              lines.extend([
+                  "",
+                  "Also interested in empirical science? Check out sister project [Seed42](https://seed42.beatarxiv.org/) "
+                  "(empirical data-generating processes, same `join.txt` model) or the [BeatArXiv hub](https://beatarxiv.org/).",
+              ])
+              comment = subprocess.run(
+                  ["gh", "pr", "comment", str(pr_num), "--repo", repo, "--body-file", "-"],
+                  input="\n".join(lines) + "\n",
+                  capture_output=True,
+                  text=True,
+              )
+              if comment.returncode != 0:
+                  print(
+                      f"::warning::Post-merge thank-you comment failed for PR #{pr_num}: {comment.stderr.strip()}",
+                      file=sys.stderr,
+                  )
+              else:
+                  print(f"Posted post-merge thank-you comment on PR #{pr_num}.")
+          except Exception as exc:
+              print(f"::warning::Post-merge thank-you comment skipped due to error: {exc}", file=sys.stderr)
           PY

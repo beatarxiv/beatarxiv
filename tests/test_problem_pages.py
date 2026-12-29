@@ -102,6 +102,43 @@ def test_untrusted_metadata_is_escaped_in_page_and_refresh_snapshot():
     assert all(not url.startswith("javascript:") for url in Page(html).links)
 
 
+def test_problem_page_includes_copy_bibtex_for_active_record_and_baseline():
+    # Active verified improvement
+    paper = sample()
+    paper["literature_records"] = []
+    paper["bound"].update(direction="maximize", paper_baseline=100, best_verified=115, next_target=116)
+    paper["verified_improvements"] = [{
+        "handle": "solver",
+        "contributor": "Sam {Solver}",
+        "date": "2026-12-28",
+        "model": "Lean 4 + SAT",
+        "metric_value": 115,
+        "summary": "Improved bound.",
+        "artifact": "submissions/solver_115.json",
+    }]
+    html = render_problem_page(paper)
+    assert "Copy BibTeX" in html
+    assert 'id="problem-bibtex"' in html
+    assert "https://onebetter.beatarxiv.org/problems/example-n4/" in html
+    assert r"Sam \{Solver\}" in html
+    assert "100 -&gt; 115 (+15)" in html
+    assert "date 2026-12-28" in html
+    assert "toolchain: Lean 4 + SAT" in html
+    assert "artifact: papers/example-n4/submissions/solver_115.json" in html
+
+    # Baseline-only paper
+    baseline_paper = sample()
+    baseline_paper["literature_records"] = []
+    baseline_paper["verified_improvements"] = []
+    baseline_paper["authors"] = ["A. Author", "B. Author"]
+    baseline_paper["published_date"] = "2025-06-01"
+    baseline_paper["verification"] = {"witness_example": "data/base.json"}
+    baseline_html = render_problem_page(baseline_paper)
+    assert "A. Author and B. Author" in baseline_html
+    assert "year = {2025}" in baseline_html
+    assert "artifact: papers/example-n4/data/base.json" in baseline_html
+
+
 def test_visible_watch_replaces_only_matching_published_page_and_keeps_last_record():
     """Exercise the watcher with deterministic catalog, page, and visibility events."""
     import shutil

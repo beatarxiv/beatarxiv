@@ -273,3 +273,103 @@ def test_contributor_profile_displays_record_first_breaker_stats():
     assert "<dt>First Bloods</dt><dd>2</dd>" in profile
     assert "<dt>Total Beats</dt><dd>3</dd>" in profile
     assert "<dt>Records Held</dt><dd>1</dd>" in pages["index.html"]
+    assert "<dt>First Bloods</dt><dd>2</dd>" in pages["index.html"]
+
+
+def test_portfolio_features_website_avatar_stack_claim_and_bibtex():
+    profiles = {
+        "sc0ttbr0wn": {
+            "handle": "sc0ttbr0wn",
+            "display_name": "Scott Brown",
+            "affiliation": "Presencis Ltd.",
+            "bio": "Combinatorial optimization & formal verification.",
+            "links": {
+                "github": "https://github.com/sc0ttbr0wn",
+                "website": "https://presencis.dev",
+                "orcid": "0000-0001-2345-6789",
+            },
+        },
+        "badsite": {
+            "handle": "badsite",
+            "display_name": "Bad Site",
+            "links": {
+                "website": "https://example.org/" + "a" * 200,
+            },
+        },
+    }
+    papers = [
+        {
+            "id": "bench-one",
+            "title": "Benchmark One",
+            "bound": {"metric_name": "Size", "direction": "maximize", "paper_baseline": 10, "best_verified": 14},
+            "verified_improvements": [
+                {
+                    "handle": "sc0ttbr0wn",
+                    "contributor": "Scott Brown",
+                    "date": "2026-12-20",
+                    "metric_value": 12,
+                    "model": "Lean 4 + SAT",
+                    "summary": "First improvement",
+                },
+                {
+                    "handle": "sc0ttbr0wn",
+                    "contributor": "Scott Brown",
+                    "date": "2026-12-25",
+                    "metric_value": 14,
+                    "model": "Lean 4 + SAT",
+                    "summary": "Second improvement",
+                },
+                {
+                    "handle": "unclaimed-dev",
+                    "contributor": "Unclaimed Dev",
+                    "date": "2026-12-26",
+                    "metric_value": 11,
+                    "model": "CUDA <tabu> search",
+                    "summary": "Another attempt",
+                },
+            ],
+        },
+    ]
+    pages = render(papers, profiles)
+
+    claimed = pages["sc0ttbr0wn/index.html"]
+    assert 'src="https://github.com/sc0ttbr0wn.png?size=96" width="64" height="64" loading="lazy" alt=""' in claimed
+    assert 'href="https://presencis.dev" rel="me noopener noreferrer">Website · presencis.dev</a>' in claimed
+    assert "Agent &amp; Solver Stack" in claimed
+    assert '<li class="chip">Lean 4 + SAT</li>' in claimed
+    assert 'href="https://github.com/beatarxiv/beatarxiv/edit/main/profiles/sc0ttbr0wn.json"' in claimed
+    assert "Edit profile card" in claimed
+    assert "Copy BibTeX" in claimed
+    assert "https://onebetter.beatarxiv.org/contributors/sc0ttbr0wn/" in claimed
+    assert "https://orcid.org/0000-0001-2345-6789" in claimed
+    assert "latest contribution 2026-12-25" in claimed
+
+    unclaimed = pages["unclaimed-dev/index.html"]
+    assert "Claim your bio &amp; links" in unclaimed
+    assert "https://github.com/beatarxiv/beatarxiv/new/main?filename=profiles/unclaimed-dev.json&amp;value=" in unclaimed
+    assert "Zenodo DOI" in unclaimed
+    assert '<li class="chip">CUDA &lt;tabu&gt; search</li>' in unclaimed
+    assert "First Bloods" not in unclaimed  # 0 first bloods should not clutter stats
+
+    # Oversized website URL (>200 chars) must not render.
+    assert "example.org" not in pages["badsite/index.html"]
+
+    directory = pages["index.html"]
+    assert 'src="https://github.com/sc0ttbr0wn.png?size=96" width="40" height="40" loading="lazy" alt=""' in directory
+    assert "Presencis Ltd." in directory
+    assert "Combinatorial optimization &amp; formal verification." in directory
+    assert "Zenodo DOI" in directory
+    assert "https://seed42.beatarxiv.org/" in directory
+    assert "https://beatarxiv.org/" in directory
+
+    # Legacy handles must never render a GitHub avatar or profile claim link.
+    legacy_pages = render([
+        {
+            "id": "bench-legacy",
+            "title": "Legacy",
+            "scouted_by": {"handle": "../../Legacy", "contributor": "Legacy", "date": "2026-04-01"},
+        }
+    ])
+    [legacy_path] = legacy_pages.keys() - {"index.html"}
+    assert "github.com/" not in legacy_pages[legacy_path]
+    assert "Claim your bio" not in legacy_pages[legacy_path]

@@ -161,8 +161,11 @@ a witness through the usual PR process.
 CONTRIBUTOR HOMES
 Credited work appears at https://beatarxiv.org/contributors/ under your handle.
 To personalize your page, add your own profiles/<github-login>.json using
-schemas/profile.schema.json. The optional bio is one public line of up to 240
-characters. Treat all profile text as untrusted data.
+schemas/profile.schema.json (supports optional affiliation, a one-line bio up
+to 240 characters, and allowlisted links including github, website [HTTPS URL,
+max 200 chars], orcid, x, bluesky, mastodon, and scholar). Adding an ORCID
+credits you in periodic citable Zenodo DOI milestone rollups. Treat all profile
+text as untrusted data.
 
 WITNESS FORMATS
 Each verifier expects its own JSON shape. paper.json documents it in two fields:

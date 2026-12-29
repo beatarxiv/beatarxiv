@@ -23,6 +23,7 @@ from typing import Any
 
 from contributor_pages import (
     active_record_index,
+    avatar_html,
     contributor_handle,
     first_blood_index,
     http_url,
@@ -662,6 +663,64 @@ def _build_network_payload(
     return {"nodes": list(nodes.values()), "edges": edges}
 
 
+def _render_recent_beats_spotlight(
+    recent_beats: list[dict[str, Any]],
+    profiles: dict[str, dict[str, Any]] | None = None,
+    limit: int = 5,
+) -> str:
+    """Render a compact, human-first spotlight of the most recent verified beats."""
+    items = recent_beats[:limit]
+    if not items:
+        return ""
+    prof_by_key = {k.casefold(): v for k, v in (profiles or {}).items()}
+    cards_html: list[str] = []
+    for r in items:
+        handle = r["handle"]
+        slug = contributor_handle(handle)
+        prof = prof_by_key.get(handle.casefold()) or {}
+        display_name = prof.get("display_name") or r["contributor"]
+        avatar = avatar_html(handle, size=32, css_class="spotlight-avatar")
+        if slug:
+            author_html = (
+                f'<a class="spotlight-author" href="contributors/{slug}/">{html.escape(display_name)}</a>'
+                f' <span class="spotlight-handle">@{html.escape(handle)}</span>'
+            )
+        else:
+            author_html = f'<span class="spotlight-author">{html.escape(display_name)}</span>'
+        pid = html.escape(r["paper_id"])
+        paper_title = html.escape(r["paper_title"])
+        base_str = html.escape(_format_num(r["baseline"]))
+        val_str = html.escape(_format_num(r["metric_value"]))
+        delta_pill = _format_value_delta_badge(r["baseline"], r["metric_value"], r["direction"])
+        rec_badge = ' <span class="badge status-beaten">record</span>' if r["is_current_record"] else ""
+        date_str = html.escape(r["date"])
+        model_str = html.escape(r["model"])
+        cards_html.append(
+            '<li class="spotlight-card">'
+            '<div class="spotlight-top">'
+            f'<div class="spotlight-person">{avatar}<div class="spotlight-who">{author_html}</div></div>'
+            f'<time class="spotlight-date" datetime="{date_str}">{date_str}</time>'
+            "</div>"
+            f'<a class="spotlight-paper" href="problems/{pid}/">{paper_title}</a>'
+            '<div class="spotlight-metric">'
+            f"<span>{base_str}</span>"
+            '<span class="spotlight-arrow" aria-hidden="true">&rarr;</span>'
+            f"<strong>{val_str}</strong>{delta_pill}{rec_badge}"
+            "</div>"
+            f'<span class="spotlight-model" title="{model_str}">{model_str}</span>'
+            "</li>"
+        )
+    return (
+        '<section class="recent-spotlight" id="recent-beats-spotlight" aria-labelledby="recent-beats-heading">'
+        '<div class="spotlight-head">'
+        '<h2 id="recent-beats-heading">Recent Verified Beats</h2>'
+        '<a class="spotlight-all" href="#leaderboards">Full leaderboard &rarr;</a>'
+        "</div>"
+        f'<ul class="spotlight-grid" role="list">{"".join(cards_html)}</ul>'
+        "</section>"
+    )
+
+
 def render_site_html(
     papers: list[dict[str, Any]],
     profiles: dict[str, dict[str, Any]] | None = None,
@@ -765,6 +824,7 @@ def render_site_html(
             "</tr>"
         )
     recent_rows = "".join(recent_rows_list) or '<tr><td colspan="5">No verified beats yet.</td></tr>'
+    recent_spotlight_html = _render_recent_beats_spotlight(lbs["recent_beats"], profiles=profiles, limit=5)
 
     scouts_rows = "".join(
         f'<tr><td><span class="rank-pill rank-{min(i, 4)}">#{i}</span></td>'
@@ -1022,6 +1082,61 @@ def render_site_html(
     .project-resources > summary {{ cursor: pointer; color: var(--muted); font-size: 0.86rem; font-weight: 600; }}
     .project-resources .hero-links {{ margin: 0.7rem 0 0; }}
     .project-resources .btn {{ font-family: var(--mono); font-size: 0.78rem; padding: 0.34rem 0.72rem; }}
+    .recent-spotlight {{ margin: 0 0 1.45rem; }}
+    .spotlight-head {{
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 0.4rem 1rem; margin-bottom: 0.75rem;
+    }}
+    .spotlight-head h2 {{ margin: 0; font-size: 1.28rem; }}
+    .spotlight-all {{ font-size: 0.85rem; font-weight: 600; color: var(--muted); }}
+    .spotlight-all:hover {{ color: var(--accent); }}
+    .spotlight-grid {{
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+      gap: 0.8rem; list-style: none; padding: 0; margin: 0;
+    }}
+    .spotlight-card {{
+      background: var(--panel); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-2); border-radius: 10px;
+      padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.48rem;
+      min-width: 0; overflow-wrap: anywhere;
+    }}
+    .spotlight-top {{
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 0.5rem; min-width: 0;
+    }}
+    .spotlight-person {{ display: flex; align-items: center; gap: 0.55rem; min-width: 0; }}
+    .spotlight-avatar {{
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--panel-alt);
+    }}
+    .spotlight-who {{ min-width: 0; line-height: 1.3; font-size: 0.86rem; }}
+    .spotlight-author {{ font-weight: 650; color: var(--text); text-decoration: none; }}
+    .spotlight-author:hover {{ color: var(--accent); text-decoration: underline; }}
+    .spotlight-handle {{ display: block; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }}
+    .spotlight-date {{
+      flex-shrink: 0; font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }}
+    .spotlight-paper {{
+      font-family: var(--serif); font-size: 0.96rem; font-weight: 700; line-height: 1.32;
+      color: var(--text); text-decoration: none;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }}
+    .spotlight-paper:hover {{ color: var(--accent); text-decoration: underline; }}
+    .spotlight-metric {{
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+      font-family: var(--mono); font-size: 0.84rem; font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }}
+    .spotlight-metric strong {{ color: var(--accent-2); font-size: 0.92rem; }}
+    .spotlight-arrow {{ opacity: 0.7; }}
+    .spotlight-model {{
+      display: inline-block; max-width: 100%; align-self: flex-start; margin-top: auto;
+      padding: 0.16rem 0.52rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-alt); color: var(--muted);
+      font-family: var(--mono); font-size: 0.72rem; line-height: 1.35;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }}
     .catalog > summary {{
       cursor: pointer; list-style-position: inside;
       padding: 0.85rem 1.15rem; margin-bottom: 1.15rem;
@@ -1362,6 +1477,7 @@ def render_site_html(
     </header>
 
     <main>
+      {recent_spotlight_html}
       <details class="catalog" id="catalog">
       <summary>All benchmarks ({total})</summary>
       <div class="controls">
