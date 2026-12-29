@@ -219,14 +219,40 @@ addEventListener('load', async () => {
 
 
 @pytest.mark.parametrize("width", [390, 1280])
-@pytest.mark.parametrize(
-    "rel_path",
-    [
-        "contributors/queelius/index.html",
-        "problems/turan-3graph-pattern-excess-k5-l26/index.html",
-    ],
-)
-def test_bibtex_copy_and_layout_in_chromium(tmp_path: Path, width: int, rel_path: str):
+def test_problem_bibtex_copy_and_layout_in_chromium(tmp_path: Path, width: int):
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        pytest.skip("Chromium browser unavailable")
+    out = tmp_path / "site"
+    build_site.build(ROOT, site_dir=out, update_readme=False)
+    page = out / "problems/turan-3graph-pattern-excess-k5-l26/index.html"
+    source = page.read_text(encoding="utf-8")
+    page.write_text(source.replace("</body>", CHECK_BIBTEX_UI + "</body>", 1), encoding="utf-8")
+    assert_browser_passes(chrome, tmp_path, page.as_uri(), width)
+
+
+CHECK_CONTRIBUTOR_UI = """
+<script>
+addEventListener('load', () => {
+  const check = (ok, why) => { if (!ok) throw new Error(why); };
+  try {
+    check(!document.querySelector('button[data-copy-target]'), 'unexpected Copy BibTeX on contributor page');
+    const chips = document.querySelectorAll('.chip:not(.chip-more)');
+    check(chips.length <= 5, 'toolchain chips exceeded cap of 5: ' + chips.length);
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1,
+          'overflow: ' + document.documentElement.scrollWidth + ' > ' + window.innerWidth);
+    document.body.dataset.testResult = 'passed';
+  } catch (error) {
+    document.body.dataset.testResult = error.message;
+  }
+});
+</script>
+"""
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("rel_path", ["contributors/index.html", "contributors/queelius/index.html"])
+def test_contributor_pages_layout_in_chromium(tmp_path: Path, width: int, rel_path: str):
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         pytest.skip("Chromium browser unavailable")
@@ -234,5 +260,5 @@ def test_bibtex_copy_and_layout_in_chromium(tmp_path: Path, width: int, rel_path
     build_site.build(ROOT, site_dir=out, update_readme=False)
     page = out / rel_path
     source = page.read_text(encoding="utf-8")
-    page.write_text(source.replace("</body>", CHECK_BIBTEX_UI + "</body>", 1), encoding="utf-8")
+    page.write_text(source.replace("</body>", CHECK_CONTRIBUTOR_UI + "</body>", 1), encoding="utf-8")
     assert_browser_passes(chrome, tmp_path, page.as_uri(), width)

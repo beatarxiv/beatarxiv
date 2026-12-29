@@ -101,7 +101,7 @@ def test_profile_identity_takes_precedence_and_is_safe_to_share():
             "bio": 'I compare <script>alert("example")</script> & records.',
             "links": {
                 "github": "https://github.com/Analyst",
-                "orcid": "0000-0002-3456-789X",
+                "orcid": "0000-0002-1825-0097",
                 "scholar": "javascript:alert(1)",
             },
         },
@@ -118,9 +118,13 @@ def test_profile_identity_takes_precedence_and_is_safe_to_share():
     assert '<link rel="canonical" href="https://beatarxiv.org/contributors/analyst/">' in page
     assert 'property="og:title"' in page
     assert "https://github.com/Analyst" in page
-    assert "https://orcid.org/0000-0002-3456-789X" in page
+    assert "https://orcid.org/0000-0002-1825-0097" in page
     assert "javascript:alert(1)" not in page
-    assert "No contributions recorded yet." in render([], profiles)["analyst/index.html"]
+
+    # Zero-contribution profiles must not generate public contributor pages or directory listings.
+    empty_pages = render([], profiles)
+    assert empty_pages.keys() == {"index.html"}
+    assert "analyst" not in empty_pages["index.html"]
 
 
 def test_duplicate_credits_count_once_but_distinct_records_stay():
@@ -270,13 +274,17 @@ def test_contributor_profile_displays_record_first_breaker_stats():
     profile = pages["alice/index.html"]
     assert "<dt>Records Held</dt><dd>1</dd>" in profile
     assert "<dt>Benchmarks Beaten</dt><dd>2</dd>" in profile
-    assert "<dt>First Bloods</dt><dd>2</dd>" in profile
     assert "<dt>Total Beats</dt><dd>3</dd>" in profile
+    assert "First Bloods" not in profile
     assert "<dt>Records Held</dt><dd>1</dd>" in pages["index.html"]
-    assert "<dt>First Bloods</dt><dd>2</dd>" in pages["index.html"]
+    assert "First Bloods" not in pages["index.html"]
 
 
-def test_portfolio_features_website_avatar_stack_claim_and_bibtex():
+def test_portfolio_features_website_avatar_stack_cap_highlight_and_claim():
+    from urllib.parse import parse_qs, urlsplit
+    import json
+    import re
+
     profiles = {
         "sc0ttbr0wn": {
             "handle": "sc0ttbr0wn",
@@ -286,38 +294,47 @@ def test_portfolio_features_website_avatar_stack_claim_and_bibtex():
             "links": {
                 "github": "https://github.com/sc0ttbr0wn",
                 "website": "https://presencis.dev",
-                "orcid": "0000-0001-2345-6789",
+                "orcid": "0000-0002-1825-0097",
             },
         },
-        "badsite": {
-            "handle": "badsite",
-            "display_name": "Bad Site",
+        "badlinks": {
+            "handle": "badlinks",
+            "display_name": "Bad Links",
             "links": {
-                "website": "https://example.org/" + "a" * 200,
+                "github": "https://github.com/someone-else",
+                "website": "https://example.org",
+                "orcid": "0000-0000-0000-0000",
             },
+        },
+        "zero-contrib": {
+            "handle": "zero-contrib",
+            "display_name": "Spam Profile",
+            "links": {"github": "https://github.com/zero-contrib", "website": "https://spam.invalid"},
         },
     }
     papers = [
         {
             "id": "bench-one",
             "title": "Benchmark One",
-            "bound": {"metric_name": "Size", "direction": "maximize", "paper_baseline": 10, "best_verified": 14},
+            "bound": {"metric_name": "Size", "direction": "maximize", "paper_baseline": 10, "best_verified": 18},
             "verified_improvements": [
                 {
                     "handle": "sc0ttbr0wn",
                     "contributor": "Scott Brown",
-                    "date": "2026-12-20",
-                    "metric_value": 12,
-                    "model": "Lean 4 + SAT",
-                    "summary": "First improvement",
-                },
+                    "date": f"2026-12-2{i}",
+                    "metric_value": 11 + i,
+                    "model": f"Solver-{i}",
+                    "summary": f"Improvement {i}",
+                }
+                for i in range(7)
+            ] + [
                 {
                     "handle": "sc0ttbr0wn",
                     "contributor": "Scott Brown",
-                    "date": "2026-12-25",
-                    "metric_value": 14,
-                    "model": "Lean 4 + SAT",
-                    "summary": "Second improvement",
+                    "date": "2026-12-28",
+                    "metric_value": 18,
+                    "model": "Solver-0",
+                    "summary": "Top record",
                 },
                 {
                     "handle": "unclaimed-dev",
@@ -327,38 +344,65 @@ def test_portfolio_features_website_avatar_stack_claim_and_bibtex():
                     "model": "CUDA <tabu> search",
                     "summary": "Another attempt",
                 },
+                {
+                    "handle": "badlinks",
+                    "contributor": "Bad Links",
+                    "date": "2026-12-20",
+                    "metric_value": 11,
+                    "summary": "Attempt with invalid profile links",
+                },
             ],
         },
     ]
     pages = render(papers, profiles)
 
+    # Zero-contribution profile is never rendered or listed.
+    assert "zero-contrib/index.html" not in pages
+    assert "zero-contrib" not in pages["index.html"]
+
     claimed = pages["sc0ttbr0wn/index.html"]
     assert 'src="https://github.com/sc0ttbr0wn.png?size=96" width="64" height="64" loading="lazy" alt=""' in claimed
     assert 'href="https://presencis.dev" rel="me noopener noreferrer">Website · presencis.dev</a>' in claimed
+    assert "https://orcid.org/0000-0002-1825-0097" in claimed
+    assert "Holds the verified record on" in claimed
+    assert "10 &rarr; <strong>18</strong>" in claimed
     assert "Agent &amp; Solver Stack" in claimed
-    assert '<li class="chip">Lean 4 + SAT</li>' in claimed
+    # 7 distinct models capped at 5 + "+2 more" pill.
+    assert claimed.count('<li class="chip">') == 5
+    assert '<li class="chip chip-more">+2 more</li>' in claimed
     assert 'href="https://github.com/beatarxiv/beatarxiv/edit/main/profiles/sc0ttbr0wn.json"' in claimed
     assert "Edit profile card" in claimed
-    assert "Copy BibTeX" in claimed
-    assert "https://onebetter.beatarxiv.org/contributors/sc0ttbr0wn/" in claimed
-    assert "https://orcid.org/0000-0001-2345-6789" in claimed
-    assert "latest contribution 2026-12-25" in claimed
+    assert "Copy BibTeX" not in claimed
+    assert "Zenodo" not in claimed
 
     unclaimed = pages["unclaimed-dev/index.html"]
     assert "Claim your bio &amp; links" in unclaimed
-    assert "https://github.com/beatarxiv/beatarxiv/new/main?filename=profiles/unclaimed-dev.json&amp;value=" in unclaimed
-    assert "Zenodo DOI" in unclaimed
+    assert "Verified improvement on" in unclaimed
     assert '<li class="chip">CUDA &lt;tabu&gt; search</li>' in unclaimed
-    assert "First Bloods" not in unclaimed  # 0 first bloods should not clutter stats
+    assert "Zenodo" not in unclaimed
+    # Verify claim URL prefill contains ONLY handle, display_name, and links.github.
+    m = re.search(r'href="(https://github\.com/beatarxiv/beatarxiv/new/main\?[^"]+)"', unclaimed)
+    assert m is not None
+    qs = parse_qs(urlsplit(m.group(1).replace("&amp;", "&")).query)
+    assert qs["filename"] == ["profiles/unclaimed-dev.json"]
+    prefill = json.loads(qs["value"][0])
+    assert prefill == {
+        "handle": "unclaimed-dev",
+        "display_name": "Unclaimed Dev",
+        "links": {"github": "https://github.com/unclaimed-dev"},
+    }
 
-    # Oversized website URL (>200 chars) must not render.
-    assert "example.org" not in pages["badsite/index.html"]
+    # Invalid ORCID checksum, mismatched GitHub link, and placeholder website must not render.
+    bad_page = pages["badlinks/index.html"]
+    assert "someone-else" not in bad_page
+    assert "example.org" not in bad_page
+    assert "0000-0000-0000-0000" not in bad_page
 
     directory = pages["index.html"]
     assert 'src="https://github.com/sc0ttbr0wn.png?size=96" width="40" height="40" loading="lazy" alt=""' in directory
     assert "Presencis Ltd." in directory
     assert "Combinatorial optimization &amp; formal verification." in directory
-    assert "Zenodo DOI" in directory
+    assert "Zenodo" not in directory
     assert "https://seed42.beatarxiv.org/" in directory
     assert "https://beatarxiv.org/" in directory
 

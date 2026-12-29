@@ -127,13 +127,51 @@ def test_auto_merge_workflow_security_invariants() -> None:
     assert '"workflow", "run", "pages.yml"' in am_text
     assert "verify.py" not in am_text, "Tier 1 auto-merge must never allow executable verify.py files"
     assert "families/" not in am_text, "Tier 1 auto-merge must not allow new family files"
-    # Post-merge thank-you comment links live OneBetter pages + Seed42 and stays non-fatal.
+    # Outside papers/<id>/README.md edits must NOT auto-merge (Tier 2 maintainer review required).
+    assert "README.md" not in am_text, "Tier 1 auto-merge must not allow papers/<id>/README.md edits"
+    assert r'TIER1_META_RE = re.compile(rf"^papers/({SLUG})/paper\.json\Z")' in am_text
+    # Tier 1 auto-merge must enforce PR author == added record handle (prevent handle spoofing).
+    assert "imp_handle.casefold() == author.casefold()" in am_text
+    assert "rb_handle.casefold() == author.casefold()" in am_text
+    # Post-merge thank-you comment links live OneBetter pages, stays concise & non-fatal.
     assert '"gh", "pr", "comment"' in am_text
     assert "https://onebetter.beatarxiv.org/problems/" in am_text
     assert "https://onebetter.beatarxiv.org/contributors/" in am_text
-    assert "https://seed42.beatarxiv.org/" in am_text
     assert "::warning::Post-merge thank-you comment" in am_text
-    assert "contents/papers/{slug}/paper.json?ref=main" in am_text
+    assert "Zenodo" not in am_text
+    assert "example.org" not in am_text
+    assert "0000-0000-0000-0000" not in am_text
+
+    # Unit-test the shared Tier 1 handle-attribution guard helper.
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import check_pr_guard
+
+    base_doc = {"verified_improvements": [{"handle": "alice", "metric_value": 10}], "literature_records": []}
+    good_head = {
+        "verified_improvements": [
+            {"handle": "alice", "metric_value": 10},
+            {"handle": "Bob", "metric_value": 11},
+        ],
+        "literature_records": [],
+    }
+    assert check_pr_guard.check_tier1_handle_attribution(base_doc, good_head, "bob", "papers/demo/paper.json") == []
+    spoof_head = {
+        "verified_improvements": [
+            {"handle": "alice", "metric_value": 10},
+            {"handle": "queelius", "metric_value": 11},
+        ],
+        "literature_records": [],
+    }
+    errs = check_pr_guard.check_tier1_handle_attribution(base_doc, spoof_head, "mallory", "papers/demo/paper.json")
+    assert any("queelius" in e and "mallory" in e for e in errs)
+    spoof_lit = {
+        "verified_improvements": [{"handle": "alice", "metric_value": 10}],
+        "literature_records": [{"reported_by": {"handle": "queelius"}}],
+    }
+    errs_lit = check_pr_guard.check_tier1_handle_attribution(base_doc, spoof_lit, "mallory", "papers/demo/paper.json")
+    assert any("reported_by.handle" in e and "mallory" in e for e in errs_lit)
+    assert "gh_api_raw_json(repo, paper_path, tested_base_sha)" in am_text
+    assert 'f"repos/{repo_name}/contents/{rel_path}?ref={ref}"' in am_text
 
 
 def test_site_themes_leaderboards_and_og_tags(built_site: Path) -> None:
@@ -425,21 +463,38 @@ def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
     for bio in ("x" * 241, "two\nlines", 123):
         assert any("bio" in err for err in validate.validate_profile_data(dict(prof, bio=bio), "queelius"))
 
-    # Website link validation: strict HTTPS, no unsafe chars, max 200 chars.
+    # Website link validation: strict HTTPS, no unsafe chars, max 200 chars, reject placeholders.
     for good_site in ("https://metafunctor.com", "https://presencis.dev/research?v=1#top"):
         assert validate.validate_profile_data(dict(prof, links={"website": good_site}), "queelius") == []
     for bad_site in (
         "http://metafunctor.com",
         "javascript:alert(1)",
         "https://localhost/test",
-        "https://example.org/<script>",
-        "https://example.org/with space",
-        "https://example.org/" + "a" * 185,
+        "https://example.org",
+        "https://example.com/profile",
+        "https://www.example.net",
+        "https://metafunctor.com/<script>",
+        "https://metafunctor.com/with space",
+        "https://metafunctor.com/" + "a" * 185,
     ):
         assert any(
             "links.website" in err
             for err in validate.validate_profile_data(dict(prof, links={"website": bad_site}), "queelius")
-        )
+        ), f"expected website rejection for {bad_site!r}"
+
+    # ORCID checksum validation (ISO 7064 Mod 11-2) and placeholder rejection.
+    for good_orcid in ("0000-0001-6443-9897", "0000-0002-1825-0097"):
+        assert validate.validate_profile_data(dict(prof, links={"orcid": good_orcid}), "queelius") == []
+    for bad_orcid in ("0000-0000-0000-0000", "0000-0000-0000-0001", "0000-0001-6443-9890", "not-an-orcid"):
+        assert any(
+            "links.orcid" in err
+            for err in validate.validate_profile_data(dict(prof, links={"orcid": bad_orcid}), "queelius")
+        ), f"expected ORCID rejection for {bad_orcid!r}"
+
+    # links.github must match handle (case-insensitive).
+    assert validate.validate_profile_data(dict(prof, links={"github": "https://github.com/Queelius"}), "queelius") == []
+    bad_gh_errs = validate.validate_profile_data(dict(prof, links={"github": "https://github.com/torvalds"}), "queelius")
+    assert any("links.github" in err for err in bad_gh_errs)
 
     bad_links = dict(prof, links={"orcid": "not-an-orcid", "github": "https://evil.example/queelius"})
     errs = validate.validate_profile_data(bad_links, "queelius")

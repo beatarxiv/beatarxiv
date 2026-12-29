@@ -177,6 +177,54 @@ def _check_append_only_records(base_doc: object, head_doc: object, rel_path: str
     return errs
 
 
+def check_tier1_handle_attribution(
+    base_doc: object, head_doc: object, pr_author: str, rel_path: str,
+) -> list[str]:
+    """Verify newly added record handles match pr_author (case-insensitive) for Tier 1 auto-merge.
+
+    PRs attributing a different handle (e.g., co-authored or third-party beats) may still pass
+    Tier 2 CI for manual maintainer review, but must never be auto-merged as Tier 1.
+    """
+    if not pr_author:
+        return [f"{rel_path}: missing PR author for Tier 1 handle attribution check"]
+    if not isinstance(base_doc, dict) or base_doc.get("__invalid_json__"):
+        return [f"{rel_path}: invalid base JSON"]
+    if not isinstance(head_doc, dict) or head_doc.get("__invalid_json__"):
+        return [f"{rel_path}: invalid head JSON"]
+
+    errs: list[str] = []
+    author_folded = pr_author.casefold()
+
+    base_imps = base_doc.get("verified_improvements") or []
+    head_imps = head_doc.get("verified_improvements") or []
+    if not isinstance(base_imps, list) or not isinstance(head_imps, list) or len(head_imps) < len(base_imps):
+        errs.append(f"{rel_path}: verified_improvements must be an append-only list")
+    else:
+        for idx, imp in enumerate(head_imps[len(base_imps):], start=len(base_imps)):
+            handle = imp.get("handle") if isinstance(imp, dict) else None
+            if not isinstance(handle, str) or handle.casefold() != author_folded:
+                errs.append(
+                    f"{rel_path}: verified_improvements[{idx}].handle {handle!r} does not match "
+                    f"PR author {pr_author!r} (Tier 2 review required)"
+                )
+
+    base_lits = base_doc.get("literature_records") or []
+    head_lits = head_doc.get("literature_records") or []
+    if not isinstance(base_lits, list) or not isinstance(head_lits, list) or len(head_lits) < len(base_lits):
+        errs.append(f"{rel_path}: literature_records must be an append-only list")
+    else:
+        for idx, rec in enumerate(head_lits[len(base_lits):], start=len(base_lits)):
+            rb = rec.get("reported_by") if isinstance(rec, dict) else None
+            if rb is not None:
+                handle = rb.get("handle") if isinstance(rb, dict) else None
+                if not isinstance(handle, str) or handle.casefold() != author_folded:
+                    errs.append(
+                        f"{rel_path}: literature_records[{idx}].reported_by.handle {handle!r} does not match "
+                        f"PR author {pr_author!r} (Tier 2 review required)"
+                    )
+    return errs
+
+
 def changed_files(repo: Path, base_sha: str, head_sha: str) -> list[tuple[str, str]]:
     """(status, path) pairs from the merge base, with renames split and paths unquoted."""
     out = _git(repo, "diff", "--name-status", "--no-renames", "-z", f"{base_sha}...{head_sha}")

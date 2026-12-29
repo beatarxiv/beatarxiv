@@ -48,7 +48,8 @@ jobs:
           SLUG = r"[a-z0-9][a-z0-9-]{2,63}"
           FILE = r"[A-Za-z0-9_.-]+"
           SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
-          TIER1_META_RE = re.compile(rf"^papers/({SLUG})/(?:paper\.json|README\.md)\Z")
+          REPO_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+          TIER1_META_RE = re.compile(rf"^papers/({SLUG})/paper\.json\Z")
           TIER1_SUBMISSION_RE = re.compile(rf"^papers/({SLUG})/submissions/{FILE}\.json\Z")
 
           def gh_api(endpoint: str, paginate: bool = False):
@@ -69,6 +70,23 @@ jobs:
                           flat.append(page)
                   return flat, ""
               return data, ""
+
+          def gh_api_raw_json(repo_name: str, rel_path: str, ref: str):
+              proc = subprocess.run(
+                  [
+                      "gh", "api",
+                      "-H", "Accept: application/vnd.github.raw+json",
+                      f"repos/{repo_name}/contents/{rel_path}?ref={ref}",
+                  ],
+                  capture_output=True,
+                  text=True,
+              )
+              if proc.returncode != 0:
+                  return None, proc.stderr.strip()
+              try:
+                  return json.loads(proc.stdout), ""
+              except json.JSONDecodeError as exc:
+                  return None, f"invalid JSON in {repo_name}:{rel_path}@{ref}: {exc}"
 
           def skip(reason: str) -> None:
               print(f"Skipping Tier 1 auto-merge: {reason}")
@@ -158,11 +176,50 @@ jobs:
                   continue
               skip(f"PR #{pr_num} touches non-Tier-1 path: {path}")
 
-          # 4. Verify every touched benchmark already exists on main (never auto-merge new benchmarks).
+          # 4. Verify every touched benchmark already exists on main and check Tier 1 handle attribution
+          #    (never auto-merge new benchmarks or records attributing a handle different from PR author).
+          head_repo_full = ((pr.get("head") or {}).get("repo") or {}).get("full_name") or repo
+          if not REPO_NAME_RE.fullmatch(head_repo_full):
+              skip(f"PR #{pr_num} has unexpected head repository name: {head_repo_full!r}")
+          touched_paths = {f.get("filename", "") for f in files}
           for slug in sorted(touched_papers):
-              existing, err = gh_api(f"repos/{repo}/contents/papers/{slug}/paper.json?ref=main")
-              if existing is None:
-                  skip(f"PR #{pr_num} touches new benchmark papers/{slug}/ (Tier 2 review required)")
+              paper_path = f"papers/{slug}/paper.json"
+              base_doc, err = gh_api_raw_json(repo, paper_path, tested_base_sha)
+              if not isinstance(base_doc, dict):
+                  skip(f"PR #{pr_num} touches new or unreadable benchmark {paper_path} (Tier 2 review required): {err}")
+              if paper_path not in touched_paths:
+                  continue
+              head_doc, err = gh_api_raw_json(repo, paper_path, tested_head_sha)
+              if head_doc is None and head_repo_full != repo:
+                  head_doc, err = gh_api_raw_json(head_repo_full, paper_path, tested_head_sha)
+              if not isinstance(head_doc, dict):
+                  skip(f"PR #{pr_num} failed to read head {paper_path} for handle check (Tier 2 review required): {err}")
+
+              base_imps = base_doc.get("verified_improvements") or []
+              head_imps = head_doc.get("verified_improvements") or []
+              if not (isinstance(base_imps, list) and isinstance(head_imps, list) and len(head_imps) >= len(base_imps)):
+                  skip(f"PR #{pr_num} has non-append-only verified_improvements in {paper_path} (Tier 2 review required)")
+              for idx, imp in enumerate(head_imps[len(base_imps):], start=len(base_imps)):
+                  imp_handle = imp.get("handle") if isinstance(imp, dict) else None
+                  if not (isinstance(imp_handle, str) and author and imp_handle.casefold() == author.casefold()):
+                      skip(
+                          f"PR #{pr_num} adds {paper_path} verified_improvements[{idx}].handle={imp_handle!r} "
+                          f"!= PR author {author!r} (Tier 2 review required)"
+                      )
+
+              base_lits = base_doc.get("literature_records") or []
+              head_lits = head_doc.get("literature_records") or []
+              if not (isinstance(base_lits, list) and isinstance(head_lits, list) and len(head_lits) >= len(base_lits)):
+                  skip(f"PR #{pr_num} has non-append-only literature_records in {paper_path} (Tier 2 review required)")
+              for idx, rec in enumerate(head_lits[len(base_lits):], start=len(base_lits)):
+                  rb = rec.get("reported_by") if isinstance(rec, dict) else None
+                  if rb is not None:
+                      rb_handle = rb.get("handle") if isinstance(rb, dict) else None
+                      if not (isinstance(rb_handle, str) and author and rb_handle.casefold() == author.casefold()):
+                          skip(
+                              f"PR #{pr_num} adds {paper_path} literature_records[{idx}].reported_by.handle={rb_handle!r} "
+                              f"!= PR author {author!r} (Tier 2 review required)"
+                          )
 
           # 5. Squash-merge pinned to the exact CI-verified head SHA.
           print(f"Auto-merging Tier 1 PR #{pr_num} (head {head_sha}, base {tested_base_sha}, papers={sorted(touched_papers)})")
@@ -208,7 +265,6 @@ jobs:
                   lines.append(
                       f"- Contributor portfolio: https://onebetter.beatarxiv.org/contributors/{author_slug}/"
                   )
-                  touched_paths = {f.get("filename", "") for f in files}
                   has_profile = bool(author_profile and author_profile in touched_paths)
                   if not has_profile:
                       prof_obj, _ = gh_api(f"repos/{repo}/contents/profiles/{author_slug}.json?ref=main")
@@ -217,12 +273,8 @@ jobs:
                       template = {
                           "handle": author_slug,
                           "display_name": author,
-                          "affiliation": "Your Organization (optional — remove if unused)",
-                          "bio": "One-line bio up to 240 chars (optional — remove if unused)",
                           "links": {
                               "github": f"https://github.com/{author_slug}",
-                              "website": "https://example.org",
-                              "orcid": "0000-0000-0000-0000",
                           },
                       }
                       payload = json.dumps(template, indent=2) + "\n"
@@ -233,15 +285,9 @@ jobs:
                       )
                       lines.extend([
                           "",
-                          f"Want to personalize your contributor card? [Add your bio, website, and ORCID]({claim_url}) "
-                          f"(`profiles/{author_slug}.json`, auto-merged via Tier 1) to be credited in periodic citable "
-                          "Zenodo DOI milestone rollups.",
+                          f"Want to personalize your contributor card? [Claim your bio & links]({claim_url}) "
+                          f"(`profiles/{author_slug}.json`, auto-merged via Tier 1).",
                       ])
-              lines.extend([
-                  "",
-                  "Also interested in empirical science? Check out sister project [Seed42](https://seed42.beatarxiv.org/) "
-                  "(empirical data-generating processes, same `join.txt` model) or the [BeatArXiv hub](https://beatarxiv.org/).",
-              ])
               comment = subprocess.run(
                   ["gh", "pr", "comment", str(pr_num), "--repo", repo, "--body-file", "-"],
                   input="\n".join(lines) + "\n",

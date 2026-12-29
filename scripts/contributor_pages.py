@@ -10,7 +10,6 @@ from hashlib import sha256
 from html import escape
 import json
 from pathlib import PurePosixPath
-import re
 from typing import Any
 from urllib.parse import quote, urlsplit
 
@@ -22,6 +21,9 @@ from validate import (
     PROFILE_HANDLE_RE,
     PROFILE_LINK_MAX_LENGTHS,
     PROFILE_LINK_PATTERNS,
+    github_link_matches_handle,
+    is_valid_orcid,
+    is_valid_profile_website,
 )
 
 SITE_URL = "https://beatarxiv.org"
@@ -29,6 +31,7 @@ ONEBETTER_URL = "https://onebetter.beatarxiv.org"
 SEED42_URL = "https://seed42.beatarxiv.org"
 REPO_URL = "https://github.com/beatarxiv/beatarxiv"
 PAPERS_URL = f"{REPO_URL}/blob/main/papers"
+MAX_TOOLCHAIN_CHIPS = 5
 
 
 class Kind(Enum):
@@ -58,6 +61,16 @@ class BreakerStats:
     benchmarks_beaten: int = 0
     first_bloods: int = 0
     beats: int = 0
+
+
+@dataclass(frozen=True)
+class Achievement:
+    paper_id: str
+    metric_name: str
+    baseline: Any
+    metric_value: Any
+    date: str
+    is_active_record: bool
 
 
 def _is_better_bound(direction: str, candidate: float, current: float) -> bool:
@@ -119,6 +132,7 @@ class Contributor:
     breaker: BreakerStats = BreakerStats()
     toolchains: tuple[str, ...] = ()
     profile_stem: str | None = None
+    highlight: Achievement | None = None
 
     @property
     def counts(self) -> list[tuple[str, int]]:
@@ -126,8 +140,6 @@ class Contributor:
         base = [("Contributions", len(self.history)), ("Benchmarks", len(benchmarks))]
         if self.breaker.records_held:
             base.append(("Records Held", self.breaker.records_held))
-        if self.breaker.first_bloods:
-            base.append(("First Bloods", self.breaker.first_bloods))
         return base
 
 
@@ -160,6 +172,7 @@ def profile_identity_links(profile: dict[str, Any]) -> Iterator[tuple[str, str]]
     links = profile.get("links", {})
     if not isinstance(links, dict):
         return
+    handle = profile.get("handle")
     for key, pattern in PROFILE_LINK_PATTERNS.items():
         value = links.get(key)
         max_len = PROFILE_LINK_MAX_LENGTHS.get(key)
@@ -169,13 +182,17 @@ def profile_identity_links(profile: dict[str, Any]) -> Iterator[tuple[str, str]]
             and (max_len is None or len(value) <= max_len)
         ):
             if key == "orcid":
-                yield "ORCID", f"https://orcid.org/{value}"
+                if is_valid_orcid(value):
+                    yield "ORCID", f"https://orcid.org/{value}"
             elif key == "website":
-                if safe_url := http_url(value):
+                if is_valid_profile_website(value) and (safe_url := http_url(value)):
                     host = (urlsplit(safe_url).hostname or "").removeprefix("www.")
                     yield (f"Website · {host}" if host else "Website"), safe_url
+            elif key == "github":
+                if not isinstance(handle, str) or github_link_matches_handle(value, handle):
+                    yield "GitHub", value
             else:
-                yield "GitHub" if key == "github" else key.title(), value
+                yield key.title(), value
 
 
 def http_url(raw: Any) -> str | None:
@@ -191,122 +208,13 @@ def http_url(raw: Any) -> str | None:
     return None
 
 
-def bibtex_escape(value: str) -> str:
-    """Sanitize a string for inclusion inside a BibTeX `{...}` field value."""
-    collapsed = " ".join(str(value).split())
-    return (
-        collapsed.replace("\\", r"\textbackslash{}")
-        .replace("{", r"\{")
-        .replace("}", r"\}")
-    )
-
-
-def bibtex_key(prefix: str, slug: str, year: str) -> str:
-    """Build a safe ASCII citation key for BibTeX."""
-    cleaned = re.sub(r"[^a-z0-9]+", "_", slug.lower()).strip("_") or "entry"
-    safe_year = year if re.fullmatch(r"[0-9]{4}", year) else "2026"
-    return f"{prefix}_{cleaned}_{safe_year}"
-
-
-def render_bibtex_widget(
-    bibtex: str,
-    *,
-    element_id: str = "bibtex-code",
-    summary_label: str = "Show BibTeX citation",
-) -> str:
-    """Render a zero-dependency Copy BibTeX button and collapsible BibTeX block."""
-    safe_id = escape(element_id, quote=True)
-    return (
-        '<div class="cite-box">'
-        '<div class="cite-bar">'
-        f'<button type="button" class="copy-btn" data-copy-target="{safe_id}" aria-live="polite">Copy BibTeX</button>'
-        "</div>"
-        '<details class="cite-details">'
-        f"<summary>{escape(summary_label)}</summary>"
-        f'<pre><code id="{safe_id}">{escape(bibtex)}</code></pre>'
-        "</details>"
-        "</div>"
-    )
-
-
-COPY_BIBTEX_SCRIPT = """
-(() => {
-  document.addEventListener('click', async (event) => {
-    const btn = event.target.closest('button[data-copy-target]');
-    if (!btn) return;
-    const code = document.getElementById(btn.dataset.copyTarget);
-    if (!code) return;
-    const text = code.textContent || '';
-    const label = btn.dataset.label || btn.textContent;
-    btn.dataset.label = label;
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('unavailable');
-      await navigator.clipboard.writeText(text);
-      btn.textContent = 'Copied BibTeX';
-      setTimeout(() => { btn.textContent = label; }, 2200);
-    } catch (_) {
-      const details = btn.closest('.cite-box')?.querySelector('details');
-      if (details) details.open = true;
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      btn.textContent = 'Selected — press Ctrl/Cmd+C';
-      setTimeout(() => { btn.textContent = label; }, 3200);
-    }
-  });
-})();
-"""
-
-
-def _contributor_bibtex(contributor: Contributor) -> str:
-    latest_date = contributor.history[0].date if contributor.history else ""
-    year = latest_date[:4] if len(latest_date) >= 4 and latest_date[:4].isdigit() else "2026"
-    key = bibtex_key("onebetter_contributor", contributor.slug, year)
-    url = f"{ONEBETTER_URL}/contributors/{contributor.slug}/"
-
-    summary_parts: list[str] = []
-    if contributor.breaker.beats:
-        summary_parts.append(
-            f"{contributor.breaker.records_held} active records, "
-            f"{contributor.breaker.benchmarks_beaten} benchmarks beaten, "
-            f"{contributor.breaker.beats} verified improvements"
-        )
-    else:
-        summary_parts.append(f"{len(contributor.history)} verified contributions")
-
-    orcid = (contributor.profile.get("links") or {}).get("orcid")
-    orcid_pat = PROFILE_LINK_PATTERNS.get("orcid")
-    if isinstance(orcid, str) and orcid_pat and orcid_pat.fullmatch(orcid):
-        summary_parts.append(f"ORCID: https://orcid.org/{orcid}")
-    if latest_date:
-        summary_parts.append(f"latest contribution {latest_date}")
-
-    title = f"{contributor.name} (@{contributor.handle}): Verified Mathematical Bounds Portfolio on OneBetter / BeatArXiv"
-    return "\n".join([
-        f"@misc{{{key},",
-        f"  author = {{{bibtex_escape(contributor.name)}}},",
-        f"  title = {{{{{bibtex_escape(title)}}}}},",
-        f"  year = {{{year}}},",
-        "  howpublished = {OneBetter / BeatArXiv},",
-        f"  url = {{{url}}},",
-        f"  note = {{{bibtex_escape('; '.join(summary_parts))}}}",
-        "}",
-    ])
-
-
 def _claim_profile_url(slug: str, display_name: str) -> str:
     clean_name = " ".join(display_name.split())[:80] or slug
     template = {
         "handle": slug,
         "display_name": clean_name,
-        "affiliation": "Your Organization (optional — remove if unused)",
-        "bio": "One-line bio up to 240 chars (optional — remove if unused)",
         "links": {
             "github": f"https://github.com/{slug}",
-            "website": "https://example.org",
-            "orcid": "0000-0000-0000-0000",
         },
     }
     payload = json.dumps(template, indent=2, ensure_ascii=False) + "\n"
@@ -482,6 +390,13 @@ h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
   transition: border-color .15s, color .15s, background .15s;
 }
 .links a:hover { border-color: var(--accent); color: var(--accent); background: var(--panel); }
+.highlight {
+  margin-top: 1.15rem; padding: .75rem 1rem;
+  border: 1px solid var(--border); border-left: 3px solid var(--accent-2);
+  border-radius: 8px; background: var(--panel-alt);
+  font-size: .94rem; line-height: 1.5;
+}
+.highlight strong { color: var(--accent-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .profile-cta {
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem;
   margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed var(--border);
@@ -511,26 +426,7 @@ h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
   background: var(--panel-alt); color: var(--text);
   font-family: var(--mono); font-size: .78rem; line-height: 1.35;
 }
-.cite-box {
-  margin-top: 1.1rem; padding-top: .95rem; border-top: 1px solid var(--border);
-}
-.cite-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.copy-btn {
-  display: inline-flex; align-items: center; padding: .34rem .78rem;
-  border: 1px solid var(--btn-primary); border-radius: 6px;
-  background: var(--btn-primary); color: var(--btn-primary-fg);
-  font-family: var(--sans); font-size: .82rem; font-weight: 600; cursor: pointer;
-  transition: background .15s;
-}
-.copy-btn:hover { background: var(--btn-primary-hover); }
-.cite-details { margin-top: .55rem; }
-.cite-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: .86rem; }
-.cite-details pre {
-  margin: .55rem 0 0; padding: .75rem .9rem; overflow-x: auto; max-width: 100%;
-  background: var(--code-bg); color: var(--code-fg);
-  border: 1px solid var(--border); border-radius: 8px;
-  font-family: var(--mono); font-size: .78rem; line-height: 1.5;
-}
+.chip-more { color: var(--muted); border-style: dashed; }
 .stats {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.1rem), 1fr));
   gap: .8rem .9rem; margin: 1.45rem 0 0; padding-top: 1.15rem; border-top: 1px solid var(--border);
@@ -601,18 +497,24 @@ def _render_stats(counts: list[tuple[str, int]]) -> str:
     return f'<dl class="stats">{items}</dl>'
 
 
-def _document(
-    title: str,
-    description: str,
-    canonical: str,
-    body: str,
-    og_type: str,
-    *,
-    extra_script: str = "",
-) -> str:
+def _render_highlight(highlight: Achievement | None) -> str:
+    if highlight is None:
+        return ""
+    target = _benchmark_link(highlight.paper_id, highlight.metric_name)
+    val = escape(str(highlight.metric_value))
+    date = escape(highlight.date)
+    if highlight.baseline is not None and highlight.baseline != highlight.metric_value:
+        metric_summary = f"{escape(str(highlight.baseline))} &rarr; <strong>{val}</strong>"
+    else:
+        metric_summary = f"<strong>{val}</strong>"
+    prefix = "Holds the verified record on" if highlight.is_active_record else "Verified improvement on"
+    date_part = f", {date}" if date else ""
+    return f'<p class="highlight">{prefix} {target} ({metric_summary}{date_part}).</p>'
+
+
+def _document(title: str, description: str, canonical: str, body: str, og_type: str) -> str:
     title = escape(title)
     description = escape(description)
-    script_html = f"\n  <script>{extra_script}</script>" if extra_script else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -631,7 +533,7 @@ def _document(
 <body>
   <main>
     {body}
-  </main>{script_html}
+  </main>
 </body>
 </html>
 """
@@ -660,29 +562,27 @@ def _render_page(
     profile_cta_html = ""
     if contributor.profile_stem:
         edit_url = f"{REPO_URL}/edit/main/profiles/{quote(contributor.profile_stem, safe='')}.json"
-        has_orcid = bool((profile.get("links") or {}).get("orcid"))
-        orcid_hint = (
-            ""
-            if has_orcid
-            else " <span>Add an ORCID to be credited in periodic Zenodo DOI milestone rollups.</span>"
-        )
         profile_cta_html = (
             f'<div class="profile-cta">'
             f'<a class="profile-action" href="{escape(edit_url)}" rel="noopener noreferrer">Edit profile card</a>'
-            f"{orcid_hint}</div>"
+            f"</div>"
         )
     elif PROFILE_HANDLE_RE.fullmatch(contributor.slug):
         claim_url = _claim_profile_url(contributor.slug, contributor.name)
         profile_cta_html = (
             f'<div class="profile-cta">'
             f'<a class="profile-action" href="{escape(claim_url)}" rel="noopener noreferrer">Claim your bio &amp; links</a>'
-            f"<span>Adding an ORCID includes you in periodic citable Zenodo DOI milestone rollups.</span>"
+            f"<span>Personalize this card via a quick PR (<code>profiles/{escape(contributor.slug)}.json</code>, auto-merged via Tier 1).</span>"
             f"</div>"
         )
 
     stack_html = ""
     if contributor.toolchains:
-        chips = "".join(f'<li class="chip">{escape(tool)}</li>' for tool in contributor.toolchains)
+        shown = contributor.toolchains[:MAX_TOOLCHAIN_CHIPS]
+        overflow = len(contributor.toolchains) - len(shown)
+        chips = "".join(f'<li class="chip">{escape(tool)}</li>' for tool in shown)
+        if overflow > 0:
+            chips += f'<li class="chip chip-more">+{overflow} more</li>'
         stack_html = (
             '<div class="stack" aria-label="Agent and Solver Stack">'
             '<span class="stack-label">Agent &amp; Solver Stack</span>'
@@ -700,25 +600,16 @@ def _render_page(
         stats.extend([
             ("Records Held", contributor.breaker.records_held),
             ("Benchmarks Beaten", contributor.breaker.benchmarks_beaten),
+            ("Total Beats", by_kind[Kind.BEAT]),
         ])
-        if contributor.breaker.first_bloods > 0:
-            stats.append(("First Bloods", contributor.breaker.first_bloods))
-        stats.append(("Total Beats", by_kind[Kind.BEAT]))
     stats.extend((kind.value[1], by_kind[kind]) for kind in Kind if kind != Kind.BEAT and by_kind[kind])
 
-    cite_html = render_bibtex_widget(
-        _contributor_bibtex(contributor),
-        element_id="contributor-bibtex",
-        summary_label="Show BibTeX citation",
-    )
+    highlight_html = _render_highlight(contributor.highlight)
 
     records = "".join(
         _render_contribution(credit, titles, aliases, family_titles) for credit in contributor.history
     )
-    history_html = (
-        f'<ol class="record-list" role="list">{records}</ol>'
-        if records else "<p>No contributions recorded yet.</p>"
-    )
+    history_html = f'<ol class="record-list" role="list">{records}</ol>'
     body = f"""
     <nav class="back" aria-label="Site navigation">
       <a href="../../">BeatArXiv</a>
@@ -734,8 +625,8 @@ def _render_page(
       </div>
       {affiliation_html}{bio_html}{links_html}
       {_render_stats(stats)}
+      {highlight_html}
       {stack_html}
-      {cite_html}
       {profile_cta_html}
     </header>
     <section class="history" aria-labelledby="history">
@@ -749,7 +640,6 @@ def _render_page(
         f"{SITE_URL}/contributors/{contributor.slug}/",
         body,
         "profile",
-        extra_script=COPY_BIBTEX_SCRIPT,
     )
 
 
@@ -788,7 +678,7 @@ def _render_directory(contributors: list[Contributor]) -> str:
       <p class="directory-lead">Humans and AI toolchains behind verified mathematical bounds, literature recoveries, and benchmark formalizations.</p>
       {listing}
       <aside class="directory-footer" aria-label="Profile cards and related projects">
-        <p>Want to add your bio, website, or ORCID? Open your contributor page above and click <strong>Claim your bio &amp; links</strong> to add <code>profiles/&lt;handle&gt;.json</code> (auto-merged via Tier 1). Contributors with an ORCID are credited in periodic citable <strong>Zenodo DOI milestone rollups</strong>.</p>
+        <p>Want to add your bio, website, or ORCID? Open your contributor page above and click <strong>Claim your bio &amp; links</strong> to add <code>profiles/&lt;handle&gt;.json</code> (auto-merged via Tier 1).</p>
         <p>Also exploring empirical science? Visit sister project <a href="{SEED42_URL}/" rel="noopener noreferrer">Seed42</a> (empirical data-generating processes, same <code>join.txt</code> model) or the <a href="{SITE_URL}/" rel="noopener noreferrer">BeatArXiv hub</a>.</p>
       </aside>
     </section>
@@ -834,8 +724,14 @@ def render_contributor_site(
     beaten_papers: dict[str, set[str]] = defaultdict(set)
     beat_counts: Counter[str] = Counter()
     toolchain_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    toolchain_latest: dict[str, dict[str, str]] = defaultdict(dict)
+    achievements: dict[str, list[Achievement]] = defaultdict(list)
+
     for paper in papers:
         pid = paper["id"]
+        bound = paper.get("bound") or {}
+        metric_name = bound.get("metric_name") or paper.get("title") or pid
+        baseline = bound.get("paper_baseline")
         imps = paper.get("verified_improvements") or []
         fb_idx = first_blood_index(imps)
         rec_idx = active_record_index(paper)
@@ -845,20 +741,38 @@ def render_contributor_site(
                 beaten_papers[slug].add(pid)
                 if idx == fb_idx:
                     first_bloods[slug] += 1
-                if idx == rec_idx:
+                is_rec = idx == rec_idx
+                if is_rec:
                     records_held[slug] += 1
+                date = str(imp.get("date") or "")
+                achievements[slug].append(
+                    Achievement(
+                        paper_id=pid,
+                        metric_name=metric_name,
+                        baseline=baseline,
+                        metric_value=imp.get("metric_value"),
+                        date=date,
+                        is_active_record=is_rec,
+                    )
+                )
                 raw_model = imp.get("model")
                 if isinstance(raw_model, str):
                     clean_model = " ".join(raw_model.split())
                     if clean_model:
                         toolchain_counts[slug][clean_model] += 1
+                        prev_date = toolchain_latest[slug].get(clean_model, "")
+                        if date > prev_date:
+                            toolchain_latest[slug][clean_model] = date
 
     contributors = []
-    for slug in sorted(identities.keys() | histories.keys()):
-        entries = histories.get(slug, {})
+    # Only render public contributor pages for handles with at least one recorded contribution.
+    for slug in sorted(histories.keys()):
+        entries = histories[slug]
+        if not entries:
+            continue
         history = sorted(entries, key=lambda credit: (credit.target, credit.kind.name, credit.details))
         history.sort(key=lambda credit: credit.date, reverse=True)
-        handle, fallback = entries[history[0]] if history else (slug, slug)
+        handle, fallback = entries[history[0]]
         profile_stem: str | None = None
         if slug in identities:
             profile_stem, handle, profile = identities[slug]
@@ -870,12 +784,19 @@ def render_contributor_site(
             first_bloods=first_bloods[slug],
             beats=beat_counts[slug],
         )
-        tools = tuple(
-            model for model, _ in sorted(
-                toolchain_counts.get(slug, Counter()).items(),
-                key=lambda item: (-item[1], item[0].casefold(), item[0]),
+        counts_map = toolchain_counts.get(slug, Counter())
+        latest_map = toolchain_latest.get(slug, {})
+        tool_items = sorted(counts_map.keys(), key=lambda m: (m.casefold(), m))
+        tool_items.sort(key=lambda m: latest_map.get(m, ""), reverse=True)
+        tool_items.sort(key=lambda m: counts_map[m], reverse=True)
+
+        highlight: Achievement | None = None
+        if ach_list := achievements.get(slug):
+            highlight = max(
+                ach_list,
+                key=lambda a: (a.is_active_record, a.date, a.paper_id),
             )
-        )
+
         contributors.append(
             Contributor(
                 slug,
@@ -884,8 +805,9 @@ def render_contributor_site(
                 profile,
                 history,
                 breaker,
-                toolchains=tools,
+                toolchains=tuple(tool_items),
                 profile_stem=profile_stem,
+                highlight=highlight,
             )
         )
     contributors.sort(key=lambda contributor: (contributor.name.casefold(), contributor.handle))

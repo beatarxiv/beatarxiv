@@ -16,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import schema_lite
 
@@ -61,6 +62,74 @@ VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
 PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS, PROFILE_BIO_RULE = _load_profile_rules()
 PROFILE_LINK_MAX_LENGTHS = _load_profile_link_max_lengths()
+
+PLACEHOLDER_WEBSITE_HOSTS = frozenset({
+    "example.com",
+    "example.org",
+    "example.net",
+    "localhost",
+})
+PLACEHOLDER_WEBSITE_SUFFIXES = (
+    ".example.com",
+    ".example.org",
+    ".example.net",
+    ".example",
+    ".invalid",
+    ".local",
+    ".localhost",
+    ".test",
+)
+
+
+def is_valid_orcid(orcid: Any) -> bool:
+    """Validate ORCID syntax and ISO 7064 Mod 11-2 checksum, rejecting all-zero placeholders."""
+    pat = PROFILE_LINK_PATTERNS.get("orcid")
+    if not isinstance(orcid, str) or (pat is not None and not pat.fullmatch(orcid)):
+        return False
+    digits = orcid.replace("-", "")
+    if digits[:-1] == "0" * 15:
+        return False
+    total = 0
+    for ch in digits[:-1]:
+        total = (total + int(ch)) * 2
+    result = (12 - (total % 11)) % 11
+    expected = "X" if result == 10 else str(result)
+    return digits[-1] == expected
+
+
+def is_valid_profile_website(url: Any) -> bool:
+    """Validate profile website HTTPS URL, length cap, and reject placeholder/local domains."""
+    pat = PROFILE_LINK_PATTERNS.get("website")
+    max_len = PROFILE_LINK_MAX_LENGTHS.get("website")
+    if not isinstance(url, str):
+        return False
+    if pat is not None and not pat.fullmatch(url):
+        return False
+    if max_len is not None and len(url) > max_len:
+        return False
+    try:
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    if not host or host in PLACEHOLDER_WEBSITE_HOSTS:
+        return False
+    if any(host.endswith(suffix) for suffix in PLACEHOLDER_WEBSITE_SUFFIXES):
+        return False
+    return True
+
+
+def github_link_matches_handle(url: Any, handle: Any) -> bool:
+    """Return True iff links.github matches the profile handle (case-insensitive)."""
+    pat = PROFILE_LINK_PATTERNS.get("github")
+    if not isinstance(url, str) or not isinstance(handle, str) or not handle:
+        return False
+    if pat is not None and not pat.fullmatch(url):
+        return False
+    try:
+        login = urlsplit(url).path.strip("/")
+    except ValueError:
+        return False
+    return bool(login) and login.casefold() == handle.casefold()
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 ARXIV_ID_RE = re.compile(r"^[0-9]{4}\.[0-9]{4,5}(v[0-9]+)?$")
@@ -821,6 +890,13 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
                     or (max_len is not None and len(val) > max_len)
                 ):
                     errors.append(f"links.{k} invalid: {val!r}")
+                    continue
+                if k == "orcid" and not is_valid_orcid(val):
+                    errors.append(f"links.orcid invalid checksum or placeholder: {val!r}")
+                elif k == "github" and isinstance(handle, str) and not github_link_matches_handle(val, handle):
+                    errors.append(f"links.github {val!r} must match profile handle {handle!r}")
+                elif k == "website" and not is_valid_profile_website(val):
+                    errors.append(f"links.website rejects placeholder/local host: {val!r}")
     return errors
 
 
