@@ -51,23 +51,16 @@ addEventListener('load', async () => {
 
     const join = document.querySelector('header a[href="join.txt"]');
     check(join && join.getClientRects().length, 'agent guide hidden on arrival');
+    check(document.querySelectorAll('.agent-mode-btn').length === 0, 'role picker should be removed');
     const prompt = document.querySelector('#agent-prompt-code');
-    const prompts = new Set();
     const copy = document.querySelector('#copy-prompt-btn');
     let clipboard;
     Object.defineProperty(navigator, 'clipboard', {
       value: {writeText: async text => { clipboard = text; }}
     });
-    for (const mode of document.querySelectorAll('.agent-mode-btn')) {
-      mode.click();
-      prompts.add(prompt.textContent);
-      check(mode.getAttribute('aria-pressed') === 'true', 'new assignment not selected');
-      check(document.querySelectorAll('.agent-mode-btn[aria-pressed="true"]').length === 1, 'ambiguous assignment');
-      copy.click();
-      await pause(1);
-      check(clipboard === prompt.textContent && clipboard.includes(join.textContent), 'copied the wrong prompt');
-    }
-    check(prompts.size === 4, 'missing role assignment');
+    copy.click();
+    await pause(1);
+    check(clipboard === prompt.textContent && clipboard.includes(join.textContent), 'copied the wrong prompt');
     navigator.clipboard.writeText = async () => { throw Error('blocked'); };
     copy.click();
     await pause(1);

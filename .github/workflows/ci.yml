@@ -94,7 +94,9 @@ jobs:
         run: python3 -m pip install --no-cache-dir pytest
 
       - name: Verify static site builds cleanly
-        run: python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
+        run: |
+          python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
+          python3 scripts/build_hub.py --site-dir /tmp/beatarxiv-site
 
       - name: Run test suite
         run: pytest -v -rs

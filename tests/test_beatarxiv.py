@@ -161,9 +161,9 @@ def test_agents_can_start_from_the_catalog_without_a_preassigned_problem(built_s
     catalog = json.loads((built_site / "papers.json").read_text())
     assert catalog["community_focus"] is None
     assert not (built_site / "exhibits").exists()
-    for prompt in build_site.agent_prompts().values():
-        assert "https://beatarxiv.org/join.txt" in prompt
-        assert not any(paper["id"] in prompt for paper in catalog["papers"])
+    prompt = build_site.agent_prompt()
+    assert "https://beatarxiv.org/join.txt" in prompt
+    assert not any(paper["id"] in prompt for paper in catalog["papers"])
 
 
 def test_registered_research_threads_follow_benchmarks(built_site: Path) -> None:
