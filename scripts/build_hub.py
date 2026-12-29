@@ -17,11 +17,22 @@ from html.parser import HTMLParser
 from itertools import combinations_with_replacement
 import json
 from pathlib import Path
+import shutil
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ONEBETTER_URL = "https://onebetter.beatarxiv.org/"
 SEED42_URL = "https://seed42.beatarxiv.org/"
 PARTITION_PATH = Path("papers/sidon-ramsey-k10/submissions/frazier_122.json")
+OG_IMAGE_PATH = Path("docs/og-beatarxiv.png")
+OG_IMAGE_FILENAME = "og-image.png"
+OG_IMAGE_URL = f"https://beatarxiv.org/{OG_IMAGE_FILENAME}"
+OG_IMAGE_WIDTH = "1200"
+OG_IMAGE_HEIGHT = "630"
+OG_IMAGE_ALT = (
+    "BeatArXiv — Open research with AI agents: OneBetter mathematical bounds "
+    "(Sidon-Ramsey 10-group partition) and Seed42 empirical processes "
+    "(1964 Mauna Loa CO2)."
+)
 
 HUB_TITLE = "BeatArXiv · Open research with AI agents"
 HUB_DESCRIPTION = (
@@ -170,6 +181,20 @@ TARGET_META_CONTENT: dict[tuple[str, str], str] = {
     ("name", "twitter:description"): HUB_DESCRIPTION,
     ("property", "og:title"): HUB_TITLE,
     ("name", "twitter:title"): HUB_TITLE,
+    ("name", "twitter:card"): "summary_large_image",
+}
+
+SOCIAL_IMAGE_META: tuple[tuple[str, str, str], ...] = (
+    ("property", "og:image", OG_IMAGE_URL),
+    ("property", "og:image:width", OG_IMAGE_WIDTH),
+    ("property", "og:image:height", OG_IMAGE_HEIGHT),
+    ("property", "og:image:alt", OG_IMAGE_ALT),
+    ("name", "twitter:image", OG_IMAGE_URL),
+)
+
+ALL_META_CONTENT: dict[tuple[str, str], str] = {
+    **TARGET_META_CONTENT,
+    **{(attr, name): val for attr, name, val in SOCIAL_IMAGE_META},
 }
 
 
@@ -251,7 +276,7 @@ class _BoardHTMLScanner(HTMLParser):
         if self._parent_tag() != "head":
             return
         attr_map = dict(attrs)
-        for key in TARGET_META_CONTENT:
+        for key in ALL_META_CONTENT:
             attr_name, attr_val = key
             if attr_map.get(attr_name) == attr_val:
                 self.meta_tags.append(
@@ -488,9 +513,17 @@ def transform_index_html(
         co2=co2_svg,
     )
 
+    injected_social_lines = [
+        "  "
+        + _format_start_tag("meta", [(attr, name), ("content", val)])
+        for attr, name, val in SOCIAL_IMAGE_META
+        if (attr, name) not in found_meta_keys
+    ]
+    head_injection = "".join(f"{line}\n" for line in injected_social_lines) + f"  <style>\n{HUB_CSS}\n  </style>\n"
+
     edits: list[tuple[int, int, str]] = [
         (title_span.start, title_span.end, f"<title>{html.escape(HUB_TITLE)}</title>"),
-        (scanner.head_close_pos, scanner.head_close_pos, f"  <style>\n{HUB_CSS}\n  </style>\n"),
+        (scanner.head_close_pos, scanner.head_close_pos, head_injection),
         (
             header_tag.span.start,
             header_tag.span.end,
@@ -503,7 +536,7 @@ def transform_index_html(
     ]
 
     for meta in scanner.meta_tags:
-        updated_attrs = _set_attr(meta.attrs, "content", TARGET_META_CONTENT[meta.key])
+        updated_attrs = _set_attr(meta.attrs, "content", ALL_META_CONTENT[meta.key])
         edits.append(
             (
                 meta.span.start,
@@ -530,6 +563,9 @@ def apply_hub(root: Path = REPO_ROOT, site_dir: Path | None = None) -> None:
     index_path = out_site_dir / "index.html"
     join_path = out_site_dir / "join.txt"
     partition_file = root / PARTITION_PATH
+    og_image_src = root / OG_IMAGE_PATH
+    if not og_image_src.is_file():
+        raise FileNotFoundError(f"Missing hub social card image: {og_image_src}")
 
     partition_doc = json.loads(partition_file.read_text(encoding="utf-8"))
     groups = partition_doc["parts"]
@@ -546,6 +582,7 @@ def apply_hub(root: Path = REPO_ROOT, site_dir: Path | None = None) -> None:
     overlaid_join = transform_join_txt(source_join)
     index_path.write_text(overlaid_html, encoding="utf-8")
     join_path.write_text(overlaid_join, encoding="utf-8")
+    shutil.copyfile(og_image_src, out_site_dir / OG_IMAGE_FILENAME)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

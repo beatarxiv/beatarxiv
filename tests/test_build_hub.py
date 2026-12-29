@@ -164,8 +164,16 @@ def test_hub_overlay_structure_and_non_html_preservation(tmp_path: Path) -> None
 
     assert summary.has_doctype
     assert summary.head_title == build_hub.HUB_TITLE
-    for key, expected in build_hub.TARGET_META_CONTENT.items():
+    for key, expected in build_hub.ALL_META_CONTENT.items():
         assert summary.metas.get(key) == expected
+    assert summary.metas.get(("property", "og:image")) == "https://beatarxiv.org/og-image.png"
+    assert summary.metas.get(("property", "og:image:width")) == "1200"
+    assert summary.metas.get(("property", "og:image:height")) == "630"
+    assert summary.metas.get(("name", "twitter:card")) == "summary_large_image"
+    assert summary.metas.get(("name", "twitter:image")) == "https://beatarxiv.org/og-image.png"
+    og_image_out = hub_dir / "og-image.png"
+    assert og_image_out.is_file()
+    assert og_image_out.read_bytes() == (ROOT / build_hub.OG_IMAGE_PATH).read_bytes()
 
     assert {"home", "scoreboard", "catalog", "hub-agent-assignment"}.issubset(summary.ids)
     assert summary.header_id == "scoreboard"
