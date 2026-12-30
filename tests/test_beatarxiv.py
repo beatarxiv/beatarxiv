@@ -463,6 +463,25 @@ def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:
     for bio in ("x" * 241, "two\nlines", 123):
         assert any("bio" in err for err in validate.validate_profile_data(dict(prof, bio=bio), "queelius"))
 
+    # Aliases validation: optional list of 1..3 unique single-line strings (2..80 chars).
+    for good_aliases in (["Alex Andru"], ["Alex Andru", "A. Towell", "Alex T."]):
+        assert validate.validate_profile_data(dict(prof, aliases=good_aliases), "queelius") == []
+    for bad_aliases in (
+        [],
+        ["One", "Two", "Three", "Four"],
+        ["Alex Andru", "alex andru"],
+        ["Alex Andru", "Alex   Andru"],
+        ["   "],
+        ["A"],
+        ["x" * 81],
+        ["Line1\nLine2"],
+        "NotAList",
+    ):
+        assert any(
+            "aliases" in err
+            for err in validate.validate_profile_data(dict(prof, aliases=bad_aliases), "queelius")
+        ), f"expected aliases rejection for {bad_aliases!r}"
+
     # Website link validation: strict HTTPS, no unsafe chars, max 200 chars, reject placeholders.
     for good_site in ("https://metafunctor.com", "https://presencis.dev/research?v=1#top"):
         assert validate.validate_profile_data(dict(prof, links={"website": good_site}), "queelius") == []

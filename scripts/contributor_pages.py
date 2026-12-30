@@ -167,6 +167,129 @@ def avatar_html(handle: Any, size: int = 64, css_class: str | None = None) -> st
     )
 
 
+def profile_aliases(profile: dict[str, Any]) -> tuple[str, ...]:
+    """Return validated, deduplicated display aliases from a contributor profile."""
+    raw = profile.get("aliases")
+    if not isinstance(raw, list) or not (1 <= len(raw) <= 3):
+        return ()
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        if (
+            not isinstance(item, str)
+            or "\n" in item
+            or "\r" in item
+            or len(item) > 80
+        ):
+            continue
+        cleaned = item.strip()
+        if not (2 <= len(cleaned) <= 80):
+            continue
+        key = " ".join(cleaned.split()).casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(cleaned)
+    return tuple(out)
+
+
+def safe_json_ld(obj: Any) -> str:
+    """Serialize JSON-LD safely for inline <script> blocks (escapes </, <, >, &, line seps)."""
+    return (
+        json.dumps(obj, ensure_ascii=False, allow_nan=False)
+        .replace("</", "<\\/")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def render_person_json_ld(name: str, canonical: str, profile: dict[str, Any]) -> str:
+    """Render a schema.org Person JSON-LD script tag for contributor search discoverability."""
+    person: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": name,
+        "url": canonical,
+    }
+    aliases = list(profile_aliases(profile))
+    if aliases:
+        person["alternateName"] = aliases
+    affiliation = profile.get("affiliation")
+    if isinstance(affiliation, str) and affiliation.strip():
+        person["affiliation"] = {"@type": "Organization", "name": affiliation.strip()}
+    same_as = [url for _, url in profile_identity_links(profile)]
+    if same_as:
+        person["sameAs"] = same_as
+    return f'<script type="application/ld+json">{safe_json_ld(person)}</script>'
+
+
+def authenticated_onebetter_handles(
+    papers: list[dict[str, Any]],
+    families: dict[str, dict[str, Any]] | None = None,
+) -> set[str]:
+    """Return lowercase handles with >= 1 authenticated non-withdrawn OneBetter credit."""
+    handles: set[str] = set()
+    paper_credits = (credit for paper in papers for credit, _ in _credits(paper))
+    family_credits = (
+        _provenance_credit(source, family, Kind.FAMILY_SOURCE)[0]
+        for family, record in (families or {}).items()
+        if (source := record.get("first_stated_in")) is not None
+    )
+    for credits in (paper_credits, family_credits):
+        for credit in credits:
+            if credit.get("attribution") == "claimed" or credit.get("status") == "withdrawn":
+                continue
+            raw = credit.get("handle")
+            if isinstance(raw, str) and PROFILE_HANDLE_RE.fullmatch(raw):
+                handles.add(raw.lower())
+    return handles
+
+
+def render_profiles_json(
+    profiles: dict[str, dict[str, Any]],
+    allowed_handles: set[str],
+) -> str:
+    """Serialize deterministic v1 `profiles.json` gated strictly to authenticated handles."""
+    norm_allowed = {h.lower() for h in allowed_handles}
+    by_slug: dict[str, dict[str, Any]] = {}
+    for _, profile in sorted(profiles.items()):
+        if not isinstance(profile, dict):
+            continue
+        raw_handle = profile.get("handle")
+        if not isinstance(raw_handle, str) or not PROFILE_HANDLE_RE.fullmatch(raw_handle):
+            continue
+        slug = raw_handle.lower()
+        if slug not in norm_allowed:
+            continue
+        item: dict[str, Any] = {
+            "handle": raw_handle,
+            "display_name": profile["display_name"],
+            "profile_url": f"{SITE_URL}/contributors/{slug}/",
+        }
+        affiliation = profile.get("affiliation")
+        if isinstance(affiliation, str) and affiliation.strip():
+            item["affiliation"] = affiliation
+        bio = profile.get("bio")
+        if isinstance(bio, str) and bio.strip():
+            item["bio"] = bio
+        aliases = list(profile_aliases(profile))
+        if aliases:
+            item["aliases"] = aliases
+        item["links"] = profile.get("links") if isinstance(profile.get("links"), dict) else {}
+        by_slug[slug] = item
+
+    entries = [by_slug[slug] for slug in sorted(by_slug.keys())]
+    payload = {
+        "schema_version": 1,
+        "count": len(entries),
+        "profiles": entries,
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+
+
 def profile_identity_links(profile: dict[str, Any]) -> Iterator[tuple[str, str]]:
     """Yield the labels and URLs of links allowed by the profile schema."""
     links = profile.get("links", {})
@@ -378,6 +501,7 @@ h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
   color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums;
 }
 .handle { margin-top: .35rem; font-size: .92rem; }
+.aliases { margin-top: .25rem; color: var(--muted); font-size: .88rem; }
 .affiliation, .bio { margin-top: .65rem; }
 .affiliation { color: var(--muted); font-size: .95rem; }
 .bio { max-width: 60ch; }
@@ -480,6 +604,7 @@ h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
 .directory .entry h2 a { color: var(--text); text-decoration: none; }
 .directory .entry h2 a:hover { color: var(--accent); text-decoration: underline; }
 .directory .entry .handle { margin-top: .15rem; font-size: .84rem; }
+.directory .entry .aliases { margin-top: .18rem; font-size: .82rem; }
 .directory .entry .affiliation { margin-top: .45rem; font-size: .88rem; }
 .directory .entry .bio-snippet { margin-top: .35rem; font-size: .88rem; color: var(--muted); }
 .directory .stats { border: 0; padding-top: .35rem; margin-top: .65rem; }
@@ -518,9 +643,18 @@ def _render_highlight(highlight: Achievement | None) -> str:
     return f'<p class="highlight">{prefix} {target} ({metric_summary}{date_part}).</p>'
 
 
-def _document(title: str, description: str, canonical: str, body: str, og_type: str) -> str:
+def _document(
+    title: str,
+    description: str,
+    canonical: str,
+    body: str,
+    og_type: str,
+    *,
+    extra_head: str = "",
+) -> str:
     title = escape(title)
     description = escape(description)
+    head_extra = f"\n  {extra_head}" if extra_head else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -533,7 +667,7 @@ def _document(title: str, description: str, canonical: str, body: str, og_type: 
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{canonical}">
-  {THEME_HEAD}
+  {THEME_HEAD}{head_extra}
   <style>{PAGE_CSS}</style>
 </head>
 <body>
@@ -543,6 +677,49 @@ def _document(title: str, description: str, canonical: str, body: str, og_type: 
 </body>
 </html>
 """
+
+
+def _render_aliases_html(profile: dict[str, Any]) -> str:
+    aliases = profile_aliases(profile)
+    if not aliases:
+        return ""
+    joined = ", ".join(escape(alias) for alias in aliases)
+    return f'<p class="aliases">Also known as: {joined}</p>'
+
+
+def _render_profile_cta_html(slug: str, display_name: str, profile_stem: str | None) -> str:
+    if profile_stem:
+        edit_url = f"{REPO_URL}/edit/main/profiles/{quote(profile_stem, safe='')}.json"
+        return (
+            '<div class="profile-cta">'
+            f'<a class="profile-action" href="{escape(edit_url)}" rel="noopener noreferrer">Edit profile card</a>'
+            "</div>"
+        )
+    if PROFILE_HANDLE_RE.fullmatch(slug):
+        claim_url = _claim_profile_url(slug, display_name)
+        return (
+            '<div class="profile-cta">'
+            f'<a class="profile-action" href="{escape(claim_url)}" rel="noopener noreferrer">Claim your bio &amp; links</a>'
+            f"<span>Personalize this card via a quick PR (<code>profiles/{escape(slug)}.json</code>, auto-merged via Tier 1).</span>"
+            "</div>"
+        )
+    return ""
+
+
+def _render_stack_html(toolchains: tuple[str, ...]) -> str:
+    if not toolchains:
+        return ""
+    shown = toolchains[:MAX_TOOLCHAIN_CHIPS]
+    overflow = len(toolchains) - len(shown)
+    chips = "".join(f'<li class="chip">{escape(tool)}</li>' for tool in shown)
+    if overflow > 0:
+        chips += f'<li class="chip chip-more">+{overflow} more</li>'
+    return (
+        '<div class="stack" aria-label="Agent and Solver Stack">'
+        '<span class="stack-label">Agent &amp; Solver Stack</span>'
+        f'<ul class="chip-list" role="list">{chips}</ul>'
+        "</div>"
+    )
 
 
 def _render_page(
@@ -556,6 +733,7 @@ def _render_page(
     display_name = escape(contributor.name)
     handle = escape(contributor.handle)
     avatar = avatar_html(contributor.handle, size=64)
+    aliases_html = _render_aliases_html(profile)
     bio = profile.get("bio")
     bio_html = f'<p class="bio">{escape(bio)}</p>' if bio else ""
     affiliation = profile.get("affiliation")
@@ -565,37 +743,10 @@ def _render_page(
         for label, url in profile_identity_links(profile)
     )
     links_html = f'<div class="links">{identity}</div>' if identity else ""
-
-    profile_cta_html = ""
-    if contributor.profile_stem:
-        edit_url = f"{REPO_URL}/edit/main/profiles/{quote(contributor.profile_stem, safe='')}.json"
-        profile_cta_html = (
-            f'<div class="profile-cta">'
-            f'<a class="profile-action" href="{escape(edit_url)}" rel="noopener noreferrer">Edit profile card</a>'
-            f"</div>"
-        )
-    elif PROFILE_HANDLE_RE.fullmatch(contributor.slug):
-        claim_url = _claim_profile_url(contributor.slug, contributor.name)
-        profile_cta_html = (
-            f'<div class="profile-cta">'
-            f'<a class="profile-action" href="{escape(claim_url)}" rel="noopener noreferrer">Claim your bio &amp; links</a>'
-            f"<span>Personalize this card via a quick PR (<code>profiles/{escape(contributor.slug)}.json</code>, auto-merged via Tier 1).</span>"
-            f"</div>"
-        )
-
-    stack_html = ""
-    if contributor.toolchains:
-        shown = contributor.toolchains[:MAX_TOOLCHAIN_CHIPS]
-        overflow = len(contributor.toolchains) - len(shown)
-        chips = "".join(f'<li class="chip">{escape(tool)}</li>' for tool in shown)
-        if overflow > 0:
-            chips += f'<li class="chip chip-more">+{overflow} more</li>'
-        stack_html = (
-            '<div class="stack" aria-label="Agent and Solver Stack">'
-            '<span class="stack-label">Agent &amp; Solver Stack</span>'
-            f'<ul class="chip-list" role="list">{chips}</ul>'
-            "</div>"
-        )
+    profile_cta_html = _render_profile_cta_html(
+        contributor.slug, contributor.name, contributor.profile_stem
+    )
+    stack_html = _render_stack_html(contributor.toolchains)
 
     by_kind = Counter(credit.kind for credit in contributor.history)
     benchmarks = {credit.target for credit in contributor.history if credit.kind != Kind.FAMILY_SOURCE}
@@ -626,6 +777,8 @@ def _render_page(
         _render_contribution(credit, titles, aliases, family_titles) for credit in contributor.history
     )
     history_html = f'<ol class="record-list" role="list">{records}</ol>'
+    canonical = f"{SITE_URL}/contributors/{contributor.slug}/"
+    json_ld = render_person_json_ld(contributor.name, canonical, profile)
     body = f"""
     <nav class="back" aria-label="Site navigation">
       <a href="../../">BeatArXiv</a>
@@ -637,6 +790,7 @@ def _render_page(
         <div class="hero-identity-text">
           <h1>{display_name}</h1>
           <p class="handle">@{handle}</p>
+          {aliases_html}
         </div>
       </div>
       {affiliation_html}{bio_html}{links_html}
@@ -655,14 +809,138 @@ def _render_page(
     return _document(
         f"{contributor.name} (@{contributor.handle}) · BeatArXiv",
         bio or f"BeatArXiv contribution history for @{contributor.handle}.",
-        f"{SITE_URL}/contributors/{contributor.slug}/",
+        canonical,
         body,
         "profile",
+        extra_head=json_ld,
+    )
+
+
+def render_hub_contributor_page(
+    slug: str,
+    handle: str,
+    display_name: str,
+    profile: dict[str, Any],
+    *,
+    profile_stem: str | None = None,
+    toolchains: tuple[str, ...] = (),
+    hero_strip_html: str = "",
+    portfolio_section_html: str = "",
+    extra_css: str = "",
+    field_notes: list[dict[str, Any]] | None = None,
+) -> str:
+    """Render a complete BeatArXiv hub portfolio page for an external-project-only contributor."""
+    avatar = avatar_html(handle, size=64)
+    aliases_html = _render_aliases_html(profile)
+    bio = profile.get("bio")
+    bio_html = f'<p class="bio">{escape(bio)}</p>' if isinstance(bio, str) and bio.strip() else ""
+    affiliation = profile.get("affiliation")
+    affiliation_html = (
+        f'<p class="affiliation">{escape(affiliation)}</p>'
+        if isinstance(affiliation, str) and affiliation.strip()
+        else ""
+    )
+    identity = "".join(
+        f'<a href="{escape(url)}" rel="me noopener noreferrer">{escape(label)}</a>'
+        for label, url in profile_identity_links(profile)
+    )
+    links_html = f'<div class="links">{identity}</div>' if identity else ""
+    profile_cta_html = _render_profile_cta_html(slug, display_name, profile_stem)
+    stack_html = _render_stack_html(toolchains)
+
+    from field_notes import render_field_notes_cta, render_linked_field_notes_section
+
+    notes_section = render_linked_field_notes_section(
+        field_notes or [],
+        section_id="field-notes",
+        heading="Field Notes",
+    )
+    notes_cta = render_field_notes_cta() if PROFILE_HANDLE_RE.fullmatch(slug) else ""
+
+    canonical = f"{SITE_URL}/contributors/{slug}/"
+    json_ld = render_person_json_ld(display_name, canonical, profile)
+    extra_head = json_ld
+    if extra_css:
+        extra_head += f"\n  <style>{extra_css}</style>"
+
+    body = f"""
+    <nav class="back" aria-label="Site navigation">
+      <a href="../../">BeatArXiv</a>
+      <a href="../">Contributor directory</a>
+    </nav>
+    <header class="hero">
+      <div class="hero-identity">
+        {avatar}
+        <div class="hero-identity-text">
+          <h1>{escape(display_name)}</h1>
+          <p class="handle">@{escape(handle)}</p>
+          {aliases_html}
+        </div>
+      </div>
+      {affiliation_html}{bio_html}{links_html}
+      {hero_strip_html}
+      {stack_html}
+      {profile_cta_html}
+    </header>
+    {portfolio_section_html}
+    {notes_section}
+    {notes_cta}
+"""
+    return _document(
+        f"{display_name} (@{handle}) · BeatArXiv",
+        (bio if isinstance(bio, str) and bio.strip() else None)
+        or f"BeatArXiv contribution portfolio for @{handle}.",
+        canonical,
+        body,
+        "profile",
+        extra_head=extra_head,
+    )
+
+
+def render_hub_directory_card(
+    slug: str,
+    handle: str,
+    display_name: str,
+    profile: dict[str, Any],
+    *,
+    has_verified: bool = False,
+    strip_html: str = "",
+) -> str:
+    """Render a contributor directory card for an external-project-only hub contributor."""
+    avatar = avatar_html(handle, size=40)
+    aliases_html = _render_aliases_html(profile)
+    affiliation = profile.get("affiliation")
+    affiliation_html = (
+        f'<p class="affiliation">{escape(affiliation)}</p>'
+        if isinstance(affiliation, str) and affiliation.strip()
+        else ""
+    )
+    bio = profile.get("bio")
+    bio_html = (
+        f'<p class="bio-snippet">{escape(bio)}</p>'
+        if isinstance(bio, str) and bio.strip()
+        else ""
+    )
+    card_cls = "entry entry-beat" if has_verified else "entry"
+    return (
+        f'<li class="{card_cls}">'
+        '<div class="card-head">'
+        f"{avatar}"
+        '<div class="card-head-text">'
+        f'<h2><a href="{slug}/">{escape(display_name)}</a></h2>'
+        f'<p class="handle">@{escape(handle)}</p>'
+        f"{aliases_html}"
+        "</div>"
+        "</div>"
+        f"{affiliation_html}{bio_html}"
+        f"{strip_html}"
+        "</li>"
     )
 
 
 def _render_directory_card(contributor: Contributor) -> str:
     avatar = avatar_html(contributor.handle, size=40)
+    aliases_html = _render_aliases_html(contributor.profile)
     affiliation = contributor.profile.get("affiliation")
     affiliation_html = f'<p class="affiliation">{escape(affiliation)}</p>' if affiliation else ""
     bio = contributor.profile.get("bio")
@@ -675,6 +953,7 @@ def _render_directory_card(contributor: Contributor) -> str:
         '<div class="card-head-text">'
         f'<h2><a href="{contributor.slug}/">{escape(contributor.name)}</a></h2>'
         f'<p class="handle">@{escape(contributor.handle)}</p>'
+        f"{aliases_html}"
         "</div>"
         "</div>"
         f"{affiliation_html}{bio_html}"

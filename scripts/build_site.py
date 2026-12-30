@@ -23,15 +23,22 @@ from typing import Any
 
 from contributor_pages import (
     active_record_index,
+    authenticated_onebetter_handles,
     avatar_html,
     contributor_handle,
     first_blood_index,
     http_url,
     render_contributor_site,
+    render_profiles_json,
 )
 from credits_feed import render_credits_json
 from fetch_research_notes import load_threads
-from field_notes import FIELD_NOTES_PATH, load_field_notes, render_field_notes_site
+from field_notes import (
+    FIELD_NOTES_PATH,
+    load_field_notes,
+    load_hub_project_registry,
+    render_field_notes_site,
+)
 from problem_pages import render_problem_page
 from research_notes_ui import discussion_url
 from result_cards import render_result_card_svg, render_svg_to_png
@@ -2549,9 +2556,12 @@ def build(
     unknown = threads.keys() - paper_id_set
     if unknown:
         raise ValueError(f"Research threads reference unknown benchmarks: {sorted(unknown)}")
-    field_notes = load_field_notes(root / FIELD_NOTES_PATH)
+    hub_registry = load_hub_project_registry(root)
+    hub_hosts = {proj: host for proj, (_, host) in hub_registry.items()} if hub_registry else None
+    hub_names = {proj: name for proj, (name, _) in hub_registry.items()} if hub_registry else None
+    field_notes = load_field_notes(root / FIELD_NOTES_PATH, hub_projects=hub_hosts)
     unknown_note_papers = sorted(
-        {pid for note in field_notes for pid in note["papers"] if pid not in paper_id_set}
+        {pid for note in field_notes for pid in note.get("papers", []) if pid not in paper_id_set}
     )
     if unknown_note_papers:
         raise ValueError(f"Field notes reference unknown benchmarks: {unknown_note_papers}")
@@ -2560,12 +2570,8 @@ def build(
 
     out_site_dir = site_dir if site_dir is not None else (root / "site")
     index_new = render_site_html(papers, profiles=profiles, witnesses=witnesses, families=families)
-    profiles_json_new = json.dumps(
-        {"schema_version": 1, "count": len(profiles), "profiles": list(profiles.values())},
-        indent=2,
-        ensure_ascii=False,
-        allow_nan=False,
-    ) + "\n"
+    allowed_profile_handles = authenticated_onebetter_handles(papers, families=families)
+    profiles_json_new = render_profiles_json(profiles, allowed_profile_handles)
     papers_json_new = json.dumps(
         {
             "schema_version": 1,
@@ -2599,14 +2605,16 @@ def build(
         papers, profiles, families, field_notes=field_notes
     ).items():
         targets.append((out_site_dir / "contributors" / relative_path, content))
-    for relative_path, content in render_field_notes_site(field_notes, papers).items():
+    for relative_path, content in render_field_notes_site(
+        field_notes, papers, project_names=hub_names
+    ).items():
         targets.append((out_site_dir / "notes" / relative_path, content))
     if update_readme:
         targets.insert(0, (readme_path, readme_new))
 
     notes_by_paper: dict[str, list[dict[str, Any]]] = {}
     for note in field_notes:
-        for pid in note["papers"]:
+        for pid in note.get("papers", []):
             notes_by_paper.setdefault(pid, []).append(note)
 
     for p in papers:

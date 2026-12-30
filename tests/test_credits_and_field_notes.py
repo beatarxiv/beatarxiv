@@ -288,14 +288,16 @@ def test_field_notes_excluded_from_agent_surfaces_and_cross_linked(tmp_path: Pat
 
     contrib_page = (out / "contributors" / "alice-dev" / "index.html").read_text(encoding="utf-8")
     assert "../../notes/canary-field-note/" in contrib_page
-    assert "Write a Field Note (GitHub Discussions)" in contrib_page
+    assert "https://github.com/beatarxiv/beatarxiv/discussions/new?category=general" in contrib_page
+    assert "Write a Field Note</a> with your agent or on your own." in contrib_page
 
     prob_page = (out / "problems" / "demo-bound-n5" / "index.html").read_text(encoding="utf-8")
     assert "../../notes/canary-field-note/" in prob_page
-    assert "Write a Field Note (GitHub Discussions)" in prob_page
+    assert "https://github.com/beatarxiv/beatarxiv/discussions/new?category=general" in prob_page
+    assert "Write a Field Note</a> with your agent or on your own." in prob_page
 
-    # Strictly excluded from join.txt, llms.txt, and papers.json!
-    for agent_file in ("join.txt", "llms.txt", "papers.json"):
+    # Strictly excluded from join.txt, llms.txt, papers.json, and credits.json!
+    for agent_file in ("join.txt", "llms.txt", "papers.json", "credits.json"):
         text = (out / agent_file).read_text(encoding="utf-8")
         assert canary not in text
         assert "canary-field-note" not in text
@@ -363,3 +365,105 @@ def test_result_cards_svg_and_png_generation(monkeypatch: pytest.MonkeyPatch) ->
     # Gracefully skips PNG conversion when rsvg-convert is absent.
     monkeypatch.setattr(result_cards.shutil, "which", lambda _name: None)
     assert result_cards.render_svg_to_png(svg) is None
+
+
+def test_field_notes_featured_separation_multi_project_credits_and_layout() -> None:
+    featured_note = {
+        "slug": "featured-math-note",
+        "title": "Featured subgroup discovery",
+        "date": "2026-12-30",
+        "handle": "queelius",
+        "display_name": "Alexander Richard Towell",
+        "declared_authorship": "human+agent",
+        "featured": True,
+        "discussion_url": "https://github.com/beatarxiv/beatarxiv/discussions/219",
+        "papers": ["demo-bound-n5"],
+        "paragraphs": ["First paragraph of the featured math story."],
+    }
+    seed42_personal_note = {
+        "slug": "seed42-co2-story",
+        "title": "Finding linear interpolation in Mauna Loa CO2",
+        "date": "2026-12-29",
+        "handle": "seed42-author",
+        "display_name": "Seed42 Author",
+        "declared_authorship": "human",
+        "featured": False,
+        "discussion_url": "https://github.com/beatarxiv/beatarxiv/discussions/230",
+        "credits": [
+            {
+                "project": "seed42",
+                "id": "programs/mauna-loa-1",
+                "title": "Mauna Loa CO2 harmonic model",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#p1",
+            }
+        ],
+        "paragraphs": ["First paragraph of the Seed42 personal story."],
+    }
+
+    doc = {"schema_version": 1, "notes": [featured_note, seed42_personal_note]}
+    assert field_notes.validate_field_notes_data(
+        doc,
+        valid_paper_ids={"demo-bound-n5"},
+        hub_projects={"onebetter": "onebetter.beatarxiv.org", "seed42": "seed42.beatarxiv.org"},
+    ) == []
+
+    # Rejects non-boolean featured.
+    bad_featured = json.loads(json.dumps(doc))
+    bad_featured["notes"][0]["featured"] = "yes"
+    assert any("featured" in err for err in field_notes.validate_field_notes_data(bad_featured))
+
+    # Rejects note with neither papers nor credits.
+    empty_refs = json.loads(json.dumps(doc))
+    empty_refs["notes"][1].pop("credits")
+    empty_refs["notes"][1]["papers"] = []
+    assert any("papers or project credit" in err for err in field_notes.validate_field_notes_data(empty_refs))
+
+    # Rejects unknown hub project or mismatched host on credits.
+    bad_project = json.loads(json.dumps(doc))
+    bad_project["notes"][1]["credits"][0]["project"] = "unknown-proj"
+    assert any("configured hub project" in err for err in field_notes.validate_field_notes_data(bad_project))
+
+    for bad_url in (
+        "https://evil.example/datasets/co2",
+        "https://onebetter.beatarxiv.org/datasets/co2",
+        "http://seed42.beatarxiv.org/datasets/co2",
+    ):
+        bad_host = json.loads(json.dumps(doc))
+        bad_host["notes"][1]["credits"][0]["url"] = bad_url
+        assert any(
+            "seed42.beatarxiv.org" in err
+            for err in field_notes.validate_field_notes_data(bad_host)
+        ), f"expected host rejection for {bad_url!r}"
+
+    # /notes/ separates Featured at top from Personal Field Notes below, with updated CTA copy.
+    pages = field_notes.render_field_notes_site(
+        [featured_note, seed42_personal_note],
+        [_sample_paper("demo-bound-n5")],
+    )
+    index_html = pages["index.html"]
+    assert 'id="featured-notes"' in index_html
+    assert 'id="personal-notes"' in index_html
+    assert index_html.index('id="featured-notes"') < index_html.index('id="personal-notes"')
+    featured_sec, personal_sec = index_html.split('id="personal-notes"', 1)
+    assert "Featured subgroup discovery" in featured_sec
+    assert '<span class="featured-badge">Featured</span>' in featured_sec
+    assert "Finding linear interpolation in Mauna Loa CO2" not in featured_sec
+    assert "Finding linear interpolation in Mauna Loa CO2" in personal_sec
+    assert '<span class="featured-badge">Featured</span>' not in personal_sec
+    assert "Seed42: Mauna Loa CO2 harmonic model" in personal_sec
+    assert "https://github.com/beatarxiv/beatarxiv/discussions/new?category=general" in index_html
+    assert "best notes promoted" not in index_html
+    assert "Write a Field Note</a> with your agent or on your own." in index_html
+    assert "Share a story about your work in up to 600 words." in index_html
+    assert "Reviewed posts appear on your profile and in Field Notes." in index_html
+
+    # On /notes/<slug>/, linked contributions render BELOW the article paragraphs.
+    detail_html = pages["seed42-co2-story/index.html"]
+    assert detail_html.index("First paragraph of the Seed42 personal story.") < detail_html.index(
+        "Seed42: Mauna Loa CO2 harmonic model"
+    )
+    assert '<span class="featured-badge">Featured</span>' not in detail_html
+    assert '<span class="featured-badge">Featured</span>' in pages["featured-math-note/index.html"]
+    assert pages["featured-math-note/index.html"].index(
+        "First paragraph of the featured math story."
+    ) < pages["featured-math-note/index.html"].index("../../problems/demo-bound-n5/")

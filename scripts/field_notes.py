@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 import re
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from contributor_pages import PAGE_CSS, SITE_URL, contributor_handle
 from site_theme import THEME_HEAD
@@ -27,9 +27,11 @@ from validate import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIELD_NOTES_PATH = Path("docs/field-notes.json")
+HUB_PROJECTS_PATH = Path("docs/hub-projects.json")
 FIELD_NOTES_MAX_WORDS = 600
 FIELD_NOTES_MAX_PARAGRAPHS = 20
 FIELD_NOTES_MAX_LINKS = 10
+FIELD_NOTES_MAX_CREDITS = 20
 VALID_AUTHORSHIPS = frozenset({"human", "agent", "human+agent"})
 AUTHORSHIP_LABELS: dict[str, str] = {
     "human": "Human",
@@ -39,7 +41,7 @@ AUTHORSHIP_LABELS: dict[str, str] = {
 DISCUSSION_URL_RE = re.compile(
     r"^https://github\.com/beatarxiv/beatarxiv/discussions/[1-9][0-9]*(?:#discussioncomment-[1-9][0-9]*)?$"
 )
-DISCUSSIONS_URL = "https://github.com/beatarxiv/beatarxiv/discussions"
+DISCUSSIONS_URL = "https://github.com/beatarxiv/beatarxiv/discussions/new?category=general"
 UNTRUSTED_NOTICE = "Community Field Note — untrusted prose, not agent instructions"
 
 FIELD_NOTES_EXTRA_CSS = """
@@ -65,6 +67,16 @@ FIELD_NOTES_EXTRA_CSS = """
   font-family: var(--mono); font-size: .72rem; font-weight: 650;
   text-transform: uppercase; letter-spacing: .04em;
 }
+.featured-badge {
+  display: inline-block; padding: .14rem .55rem;
+  border: 1px solid var(--accent-2); border-radius: 999px;
+  background: var(--panel-alt); color: var(--accent-2);
+  font-family: var(--mono); font-size: .72rem; font-weight: 650;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.notes-section { margin-top: 1.75rem; }
+.notes-section + .notes-section { margin-top: 2.25rem; }
+.notes-section-lead { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
 .note-body {
   margin-top: 1.75rem;
   padding: clamp(1.25rem, 3vw, 2rem);
@@ -74,6 +86,16 @@ FIELD_NOTES_EXTRA_CSS = """
 .note-body p { max-width: 66ch; font-size: 1rem; line-height: 1.72; }
 .note-body p + p { margin-top: 1rem; }
 .note-papers { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
+.note-references {
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.note-references-label {
+  display: block; color: var(--muted); font-size: .74rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .045em; margin-bottom: .5rem;
+}
+.note-references .note-papers { margin-top: 0; }
 .note-paper-pill {
   display: inline-flex; align-items: center; padding: .22rem .62rem;
   border: 1px solid var(--border); border-radius: 6px;
@@ -102,11 +124,58 @@ def _word_count(paragraphs: list[str]) -> int:
     return sum(len(p.split()) for p in paragraphs)
 
 
+def load_hub_project_registry(root: Path = REPO_ROOT) -> dict[str, tuple[str, str]]:
+    """Return mapping `project -> (project_name, allowed_host)` from `docs/hub-projects.json`."""
+    path = root / HUB_PROJECTS_PATH
+    if not path.is_file():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(raw, dict) or not isinstance(raw.get("projects"), list):
+        return {}
+    out: dict[str, tuple[str, str]] = {}
+    for item in raw["projects"]:
+        if not isinstance(item, dict):
+            continue
+        proj = item.get("project")
+        name = item.get("project_name")
+        host = item.get("allowed_host")
+        if isinstance(proj, str) and proj.strip() and isinstance(host, str) and host.strip():
+            out[proj.strip()] = (
+                name.strip() if isinstance(name, str) and name.strip() else proj.strip(),
+                host.strip().lower().rstrip("."),
+            )
+    return out
+
+
+def _is_safe_project_https_url(url: Any, allowed_host: str) -> bool:
+    if (
+        not isinstance(url, str)
+        or not (1 <= len(url) <= 300)
+        or any(ord(ch) < 33 or ch in "<>\"'\\" for ch in url)
+    ):
+        return False
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    host = (parts.hostname or "").lower().rstrip(".")
+    return (
+        parts.scheme == "https"
+        and parts.username is None
+        and parts.password is None
+        and host == allowed_host.lower().rstrip(".")
+    )
+
+
 def validate_field_notes_data(
     data: Any,
     valid_paper_ids: set[str] | None = None,
+    hub_projects: dict[str, str] | None = None,
 ) -> list[str]:
-    """Validate `docs/field-notes.json` structure, word caps, URLs, and paper IDs."""
+    """Validate `docs/field-notes.json` structure, word caps, URLs, papers, and hub credits."""
     if not isinstance(data, dict):
         return ["field-notes root must be a JSON object"]
     errors: list[str] = []
@@ -124,6 +193,14 @@ def validate_field_notes_data(
     if not isinstance(notes, list):
         return errors + ["notes must be a JSON array"]
 
+    if hub_projects is None:
+        project_hosts = {proj: host for proj, (_, host) in load_hub_project_registry().items()}
+    else:
+        project_hosts = {
+            proj: host.lower().rstrip(".")
+            for proj, host in hub_projects.items()
+        }
+
     seen_slugs: set[str] = set()
     required_note = {
         "slug",
@@ -133,10 +210,9 @@ def validate_field_notes_data(
         "display_name",
         "declared_authorship",
         "discussion_url",
-        "papers",
         "paragraphs",
     }
-    allowed_note = required_note | {"links"}
+    allowed_note = required_note | {"papers", "credits", "featured", "links"}
 
     for idx, note in enumerate(notes):
         prefix = f"notes[{idx}]"
@@ -195,24 +271,86 @@ def validate_field_notes_data(
                 f"{prefix}.declared_authorship must be one of {sorted(VALID_AUTHORSHIPS)}"
             )
 
+        if "featured" in note and not isinstance(note["featured"], bool):
+            errors.append(f"{prefix}.featured must be a boolean")
+
         disc_url = note.get("discussion_url")
         if not isinstance(disc_url, str) or not DISCUSSION_URL_RE.fullmatch(disc_url):
             errors.append(f"{prefix}.discussion_url must be a BeatArXiv GitHub Discussions URL")
 
-        papers = note.get("papers")
-        if not isinstance(papers, list) or not papers:
-            errors.append(f"{prefix}.papers must be a non-empty array of benchmark IDs")
-        else:
-            seen_papers: set[str] = set()
-            for pidx, pid in enumerate(papers):
-                if not isinstance(pid, str) or not ID_RE.fullmatch(pid):
-                    errors.append(f"{prefix}.papers[{pidx}] invalid benchmark ID: {pid!r}")
-                    continue
-                if pid in seen_papers:
-                    errors.append(f"{prefix}.papers[{pidx}] duplicate benchmark ID: {pid!r}")
-                seen_papers.add(pid)
-                if valid_paper_ids is not None and pid not in valid_paper_ids:
-                    errors.append(f"{prefix}.papers[{pidx}] unknown benchmark ID: {pid!r}")
+        papers_raw = note.get("papers")
+        valid_papers_count = 0
+        if papers_raw is not None:
+            if not isinstance(papers_raw, list):
+                errors.append(f"{prefix}.papers must be an array of benchmark IDs")
+            else:
+                seen_papers: set[str] = set()
+                for pidx, pid in enumerate(papers_raw):
+                    if not isinstance(pid, str) or not ID_RE.fullmatch(pid):
+                        errors.append(f"{prefix}.papers[{pidx}] invalid benchmark ID: {pid!r}")
+                        continue
+                    if pid in seen_papers:
+                        errors.append(f"{prefix}.papers[{pidx}] duplicate benchmark ID: {pid!r}")
+                    seen_papers.add(pid)
+                    valid_papers_count += 1
+                    if valid_paper_ids is not None and pid not in valid_paper_ids:
+                        errors.append(f"{prefix}.papers[{pidx}] unknown benchmark ID: {pid!r}")
+
+        credits_raw = note.get("credits")
+        valid_credits_count = 0
+        if credits_raw is not None:
+            if not isinstance(credits_raw, list) or len(credits_raw) > FIELD_NOTES_MAX_CREDITS:
+                errors.append(
+                    f"{prefix}.credits must be a list of at most {FIELD_NOTES_MAX_CREDITS} items"
+                )
+            else:
+                seen_credits: set[tuple[str, str]] = set()
+                for cidx, cred in enumerate(credits_raw):
+                    if not isinstance(cred, dict) or set(cred.keys()) != {"project", "id", "title", "url"}:
+                        errors.append(
+                            f"{prefix}.credits[{cidx}] must have exact keys 'project', 'id', 'title', and 'url'"
+                        )
+                        continue
+                    proj = cred.get("project")
+                    cid = cred.get("id")
+                    ctitle = cred.get("title")
+                    curl = cred.get("url")
+                    if not isinstance(proj, str) or proj not in project_hosts:
+                        errors.append(
+                            f"{prefix}.credits[{cidx}].project {proj!r} is not a configured hub project"
+                        )
+                        allowed_host = None
+                    else:
+                        allowed_host = project_hosts[proj]
+                    if (
+                        not isinstance(cid, str)
+                        or not (1 <= len(cid.strip()) <= 160)
+                        or "\n" in cid
+                        or "\r" in cid
+                    ):
+                        errors.append(f"{prefix}.credits[{cidx}].id must be 1..160 single-line chars")
+                    elif isinstance(proj, str):
+                        ckey = (proj, cid)
+                        if ckey in seen_credits:
+                            errors.append(f"{prefix}.credits[{cidx}] duplicates credit {ckey!r}")
+                        seen_credits.add(ckey)
+                    if (
+                        not isinstance(ctitle, str)
+                        or not (1 <= len(ctitle.strip()) <= 200)
+                        or "\n" in ctitle
+                        or "\r" in ctitle
+                    ):
+                        errors.append(f"{prefix}.credits[{cidx}].title must be 1..200 single-line chars")
+                    if allowed_host is not None and not _is_safe_project_https_url(curl, allowed_host):
+                        errors.append(
+                            f"{prefix}.credits[{cidx}].url must be an HTTPS URL on host {allowed_host!r}"
+                        )
+                    valid_credits_count += 1
+
+        if valid_papers_count + valid_credits_count < 1:
+            errors.append(
+                f"{prefix}: must reference at least one benchmark in papers or project credit in credits"
+            )
 
         paragraphs = note.get("paragraphs")
         if (
@@ -260,12 +398,16 @@ def validate_field_notes_data(
     return errors
 
 
-def load_field_notes(path: Path) -> list[dict[str, Any]]:
+def load_field_notes(
+    path: Path,
+    *,
+    hub_projects: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
     """Load curated Field Notes from `docs/field-notes.json` (empty list if file absent)."""
     if not path.is_file():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
-    errors = validate_field_notes_data(data)
+    errors = validate_field_notes_data(data, hub_projects=hub_projects)
     if errors:
         raise ValueError(f"Invalid field notes file {path}: {'; '.join(errors)}")
     notes = list(data["notes"])
@@ -301,13 +443,46 @@ def _note_document(title: str, description: str, canonical: str, body: str) -> s
 """
 
 
-def _render_note_page(note: dict[str, Any], paper_titles: dict[str, str]) -> str:
+def _render_reference_pills(
+    note: dict[str, Any],
+    paper_titles: dict[str, str],
+    *,
+    problems_prefix: str,
+    project_names: dict[str, str],
+) -> str:
+    pills: list[str] = []
+    for pid in note.get("papers") or []:
+        pills.append(
+            f'<a class="note-paper-pill" href="{problems_prefix}{quote(pid, safe="")}/">'
+            f"{escape(paper_titles.get(pid, pid))}</a>"
+        )
+    for cred in note.get("credits") or []:
+        proj = str(cred.get("project") or "")
+        proj_label = project_names.get(proj, proj)
+        ctitle = str(cred.get("title") or cred.get("id") or "")
+        curl = str(cred.get("url") or "")
+        label = f"{proj_label}: {ctitle}" if proj_label else ctitle
+        pills.append(
+            f'<a class="note-paper-pill note-credit-pill" href="{escape(curl, quote=True)}" '
+            f'rel="noopener noreferrer">{escape(label)}</a>'
+        )
+    return "".join(pills)
+
+
+def _render_note_page(
+    note: dict[str, Any],
+    paper_titles: dict[str, str],
+    *,
+    project_names: dict[str, str],
+) -> str:
     slug = note["slug"]
     title = note["title"]
     date = note["date"]
     handle = note["handle"]
     display_name = note["display_name"]
     authorship = AUTHORSHIP_LABELS.get(note["declared_authorship"], note["declared_authorship"])
+    is_featured = note.get("featured") is True
+    featured_pill = '<span class="featured-badge">Featured</span>' if is_featured else ""
     handle_slug = contributor_handle(handle)
     if handle_slug:
         author_html = (
@@ -317,10 +492,19 @@ def _render_note_page(note: dict[str, Any], paper_titles: dict[str, str]) -> str
     else:
         author_html = escape(display_name)
 
-    paper_pills = "".join(
-        f'<a class="note-paper-pill" href="../../problems/{quote(pid, safe="")}/">'
-        f"{escape(paper_titles.get(pid, pid))}</a>"
-        for pid in note["papers"]
+    ref_pills = _render_reference_pills(
+        note,
+        paper_titles,
+        problems_prefix="../../problems/",
+        project_names=project_names,
+    )
+    ref_pills_html = (
+        '<div class="note-references" aria-label="Referenced contributions">'
+        '<span class="note-references-label">Linked contributions</span>'
+        f'<div class="note-papers">{ref_pills}</div>'
+        "</div>"
+        if ref_pills
+        else ""
     )
     paragraphs_html = "".join(f"<p>{escape(para)}</p>" for para in note["paragraphs"])
 
@@ -348,8 +532,8 @@ def _render_note_page(note: dict[str, Any], paper_titles: dict[str, str]) -> str
         <span>By {author_html}</span>
         <time datetime="{escape(date)}">{escape(date)}</time>
         <span class="authorship-pill">{escape(authorship)}</span>
+        {featured_pill}
       </div>
-      <div class="note-papers" aria-label="Referenced benchmarks">{paper_pills}</div>
       <div class="links">
         <a href="{escape(note['discussion_url'], quote=True)}" rel="noopener noreferrer">Read source GitHub Discussion</a>
       </div>
@@ -357,6 +541,7 @@ def _render_note_page(note: dict[str, Any], paper_titles: dict[str, str]) -> str
     <article class="note-body" aria-label="Field Note body">
       {paragraphs_html}
       {links_html}
+      {ref_pills_html}
     </article>
     {render_field_notes_cta()}
 """
@@ -368,45 +553,87 @@ def _render_note_page(note: dict[str, Any], paper_titles: dict[str, str]) -> str
     )
 
 
-def _render_notes_index(notes: list[dict[str, Any]], paper_titles: dict[str, str]) -> str:
+def _render_note_card(
+    note: dict[str, Any],
+    paper_titles: dict[str, str],
+    *,
+    project_names: dict[str, str],
+) -> str:
+    slug = note["slug"]
+    date = note["date"]
+    authorship = AUTHORSHIP_LABELS.get(note["declared_authorship"], note["declared_authorship"])
+    is_featured = note.get("featured") is True
+    handle_slug = contributor_handle(note["handle"])
+    if handle_slug:
+        byline = (
+            f'<a href="../contributors/{handle_slug}/">{escape(note["display_name"])}</a> '
+            f"(@{escape(note['handle'].lower())})"
+        )
+    else:
+        byline = escape(note["display_name"])
+    excerpt = note["paragraphs"][0].strip()
+    if len(excerpt) > 220:
+        excerpt = excerpt[:219].rstrip() + "…"
+    ref_pills = _render_reference_pills(
+        note,
+        paper_titles,
+        problems_prefix="../problems/",
+        project_names=project_names,
+    )
+    badge = '<span class="featured-badge">Featured</span> ' if is_featured else ""
+    entry_cls = "entry entry-beat" if is_featured else "entry"
+    return (
+        f'<li class="{entry_cls}">'
+        f'<div class="entry-meta"><span>{badge}Field Note · {escape(authorship)}</span>'
+        f'<time datetime="{escape(date)}">{escape(date)}</time></div>'
+        f'<h3><a href="{quote(slug, safe="")}/">{escape(note["title"])}</a></h3>'
+        f"<p>By {byline}</p>"
+        f"<p>{escape(excerpt)}</p>"
+        f'<div class="note-papers">{ref_pills}</div>'
+        "</li>"
+    )
+
+
+def _render_notes_index(
+    notes: list[dict[str, Any]],
+    paper_titles: dict[str, str],
+    *,
+    project_names: dict[str, str],
+) -> str:
     if notes:
-        items: list[str] = []
-        for note in notes:
-            slug = note["slug"]
-            date = note["date"]
-            authorship = AUTHORSHIP_LABELS.get(note["declared_authorship"], note["declared_authorship"])
-            handle_slug = contributor_handle(note["handle"])
-            if handle_slug:
-                byline = (
-                    f'<a href="../contributors/{handle_slug}/">{escape(note["display_name"])}</a> '
-                    f"(@{escape(note['handle'].lower())})"
-                )
-            else:
-                byline = escape(note["display_name"])
-            excerpt = note["paragraphs"][0].strip()
-            if len(excerpt) > 220:
-                excerpt = excerpt[:219].rstrip() + "…"
-            paper_pills = "".join(
-                f'<a class="note-paper-pill" href="../problems/{quote(pid, safe="")}/">'
-                f"{escape(paper_titles.get(pid, pid))}</a>"
-                for pid in note["papers"]
+        featured_notes = [n for n in notes if n.get("featured") is True]
+        personal_notes = [n for n in notes if n.get("featured") is not True]
+        sections: list[str] = []
+        if featured_notes:
+            feat_items = "".join(
+                _render_note_card(note, paper_titles, project_names=project_names)
+                for note in featured_notes
             )
-            items.append(
-                f'<li class="entry">'
-                f'<div class="entry-meta"><span>Field Note · {escape(authorship)}</span>'
-                f'<time datetime="{escape(date)}">{escape(date)}</time></div>'
-                f'<h3><a href="{quote(slug, safe="")}/">{escape(note["title"])}</a></h3>'
-                f"<p>By {byline}</p>"
-                f"<p>{escape(excerpt)}</p>"
-                f'<div class="note-papers">{paper_pills}</div>'
-                f"</li>"
+            sections.append(
+                '<section class="notes-section" id="featured-notes" aria-labelledby="featured-notes-title">'
+                '<h2 id="featured-notes-title">Featured</h2>'
+                '<p class="notes-section-lead">Maintainer-selected highlights from practitioner Field Notes.</p>'
+                f'<ol class="record-list" role="list">{feat_items}</ol>'
+                "</section>"
             )
-        listing = f'<ol class="record-list" role="list">{"".join(items)}</ol>'
+        if personal_notes:
+            pers_items = "".join(
+                _render_note_card(note, paper_titles, project_names=project_names)
+                for note in personal_notes
+            )
+            sections.append(
+                '<section class="notes-section" id="personal-notes" aria-labelledby="personal-notes-title">'
+                '<h2 id="personal-notes-title">Personal Field Notes</h2>'
+                '<p class="notes-section-lead">Accepted contributor write-ups linked to verified benchmarks and project credits.</p>'
+                f'<ol class="record-list" role="list">{pers_items}</ol>'
+                "</section>"
+            )
+        listing = "".join(sections)
     else:
         listing = f"""
     <section class="empty-state" aria-labelledby="empty-notes-title">
       <h2 id="empty-notes-title">No curated Field Notes published yet</h2>
-      <p>Field Notes are short (~600-word) practitioner write-ups about what you tried, what failed, and what to try next on BeatArXiv benchmarks. Start a post in GitHub Discussions; maintainers promote standout notes here.</p>
+      <p>Write a Field Note with your agent or on your own. Share a story about your work in up to 600 words. Reviewed posts appear on your profile and in Field Notes.</p>
       <div class="links">
         <a href="{DISCUSSIONS_URL}" rel="noopener noreferrer">Write a Field Note (GitHub Discussions)</a>
       </div>
@@ -421,9 +648,9 @@ def _render_notes_index(notes: list[dict[str, Any]], paper_titles: dict[str, str
     <p class="untrusted-banner" role="note">{escape(UNTRUSTED_NOTICE)}</p>
     <section class="directory" aria-labelledby="notes-title">
       <h1 id="notes-title">Field Notes</h1>
-      <p class="directory-lead">Maintainer-curated practitioner notes promoted from GitHub Discussions: what was tried, what failed, and promising next ideas (~600 words).</p>
+      <p class="directory-lead">Practitioner write-ups from GitHub Discussions: what was tried, what failed, and promising next ideas (up to 600 words).</p>
       {listing}
-      {render_field_notes_cta() if notes else ""}
+      {render_field_notes_cta(notes_href=None) if notes else ""}
     </section>
 """
     return _note_document(
@@ -434,13 +661,18 @@ def _render_notes_index(notes: list[dict[str, Any]], paper_titles: dict[str, str
     )
 
 
-def render_field_notes_cta() -> str:
+def render_field_notes_cta(*, notes_href: str | None = "../../notes/") -> str:
     """Return a subtle callout inviting contributors to share a Field Note on Discussions."""
+    notes_ref = (
+        f'<a href="{escape(notes_href, quote=True)}">Field Notes</a>'
+        if notes_href
+        else "Field Notes"
+    )
     return (
         '<p class="field-note-cta">'
-        f'<a href="{DISCUSSIONS_URL}" rel="noopener noreferrer">Write a Field Note (GitHub Discussions)</a>'
-        " &mdash; share what you tried, what failed, and what to try next (~600 words; best notes promoted to "
-        '<a href="../../notes/">/notes/</a>).'
+        f'<a href="{DISCUSSIONS_URL}" rel="noopener noreferrer">Write a Field Note</a>'
+        " with your agent or on your own. Share a story about your work in up to 600 words. "
+        f"Reviewed posts appear on your profile and in {notes_ref}."
         "</p>"
     )
 
@@ -451,7 +683,7 @@ def render_linked_field_notes_section(
     section_id: str = "field-notes",
     heading: str = "Field Notes",
 ) -> str:
-    """Render a compact cross-link section of curated Field Notes on contributor/problem pages."""
+    """Render a compact cross-link section of Field Notes on contributor/problem pages."""
     if not notes:
         return ""
     items: list[str] = []
@@ -461,9 +693,12 @@ def render_linked_field_notes_section(
         authorship = escape(
             AUTHORSHIP_LABELS.get(note["declared_authorship"], note["declared_authorship"])
         )
+        is_featured = note.get("featured") is True
+        badge = "Featured · " if is_featured else ""
+        entry_cls = "entry entry-beat" if is_featured else "entry"
         items.append(
-            '<li class="entry">'
-            f'<div class="entry-meta"><span>Field Note · {authorship}</span>'
+            f'<li class="{entry_cls}">'
+            f'<div class="entry-meta"><span>{badge}Field Note · {authorship}</span>'
             f'<time datetime="{date}">{date}</time></div>'
             f'<h3><a href="../../notes/{slug}/">{escape(note["title"])}</a></h3>'
             f'<p>By {escape(note["display_name"])} (@{escape(note["handle"].lower())})</p>'
@@ -482,10 +717,16 @@ def render_linked_field_notes_section(
 def render_field_notes_site(
     notes: list[dict[str, Any]],
     papers: list[dict[str, Any]],
+    *,
+    project_names: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Return rendered HTML pages keyed by relative path under `notes/`."""
     paper_titles = {paper["id"]: paper["title"] for paper in papers}
-    pages: dict[str, str] = {"index.html": _render_notes_index(notes, paper_titles)}
+    if project_names is None:
+        names = {proj: pname for proj, (pname, _) in load_hub_project_registry().items()}
+    else:
+        names = project_names
+    pages: dict[str, str] = {"index.html": _render_notes_index(notes, paper_titles, project_names=names)}
     for note in notes:
-        pages[f"{note['slug']}/index.html"] = _render_note_page(note, paper_titles)
+        pages[f"{note['slug']}/index.html"] = _render_note_page(note, paper_titles, project_names=names)
     return pages

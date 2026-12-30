@@ -536,3 +536,213 @@ def test_hub_cross_project_portfolio_aggregation_and_snapshot_fallback(tmp_path:
     assert "Snapshot &middot; 2026-12-28" in fb_page
     assert 'data-project="seed42"' in fb_page
     assert "<dt>Verified results</dt><dd>1</dd>" in fb_page.split('data-project="seed42"', 1)[1]
+
+
+def test_hub_seed42_only_contributors_generate_pages_cards_and_profiles_json(tmp_path: Path) -> None:
+    import re
+
+    # Create a lightweight copy of repo metadata (profiles + field notes + hub config) to test
+    # Seed42-only claimed & unclaimed contributors plus zero-credit / claimed-only exclusion.
+    repo = tmp_path / "repo"
+    (repo / "docs").mkdir(parents=True)
+    (repo / "profiles").mkdir(parents=True)
+    (repo / build_hub.PARTITION_PATH.parent).mkdir(parents=True)
+    shutil.copyfile(ROOT / "docs" / "hub-projects.json", repo / "docs" / "hub-projects.json")
+    shutil.copyfile(ROOT / build_hub.OG_IMAGE_PATH, repo / build_hub.OG_IMAGE_PATH)
+    shutil.copyfile(ROOT / build_hub.PARTITION_PATH, repo / build_hub.PARTITION_PATH)
+    for prof_file in (ROOT / "profiles").glob("*.json"):
+        shutil.copyfile(prof_file, repo / "profiles" / prof_file.name)
+
+    # Add a claimed Seed42-only profile (with aliases) and a zero-credit spam profile.
+    (repo / "profiles" / "seed42-scientist.json").write_text(
+        json.dumps(
+            {
+                "handle": "seed42-scientist",
+                "display_name": "Ada Empirical",
+                "affiliation": "Empirical Lab",
+                "aliases": ["A. Empirical"],
+                "bio": "Discovering empirical data-generating processes.",
+                "links": {
+                    "github": "https://github.com/seed42-scientist",
+                    "website": "https://ada-empirical.org",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    (repo / "profiles" / "zero-credit-spam.json").write_text(
+        json.dumps(
+            {
+                "handle": "zero-credit-spam",
+                "display_name": "Zero Credit Spam",
+                "links": {"github": "https://github.com/zero-credit-spam"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    # Add a personal Field Note authored by the Seed42-only contributor.
+    (repo / "docs" / "field-notes.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "notes": [
+                    {
+                        "slug": "ada-co2-note",
+                        "title": "Seasonal residuals in atmospheric CO2",
+                        "date": "2026-12-29",
+                        "handle": "seed42-scientist",
+                        "display_name": "Ada Empirical",
+                        "declared_authorship": "human+agent",
+                        "featured": False,
+                        "discussion_url": "https://github.com/beatarxiv/beatarxiv/discussions/250",
+                        "credits": [
+                            {
+                                "project": "seed42",
+                                "id": "programs/co2-ada",
+                                "title": "CO2 harmonic model",
+                                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#ada",
+                            }
+                        ],
+                        "paragraphs": ["Harmonic fit leaves a small winter residual."],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    # First build pure OneBetter site (using real papers + our extra profiles).
+    base_dir = tmp_path / "base"
+    # Build from ROOT first, then verify build_site stays pure OneBetter even if profiles exist.
+    build_site.build(ROOT, site_dir=base_dir, update_readme=False)
+    assert not (base_dir / "contributors" / "seed42-scientist" / "index.html").exists()
+    assert not (base_dir / "contributors" / "unclaimed-seed42" / "index.html").exists()
+    base_profiles = json.loads((base_dir / "profiles.json").read_text(encoding="utf-8"))
+    base_handles = {p["handle"].lower() for p in base_profiles["profiles"]}
+    assert "seed42-scientist" not in base_handles
+    assert "zero-credit-spam" not in base_handles
+    assert "generated_at" not in base_profiles
+    assert all(p["profile_url"].startswith("https://beatarxiv.org/contributors/") for p in base_profiles["profiles"])
+
+    hub_dir = tmp_path / "hub"
+    shutil.copytree(base_dir, hub_dir)
+
+    seed42_feed = {
+        "schema_version": 1,
+        "project": "seed42",
+        "project_name": "Seed42",
+        "project_url": "https://seed42.beatarxiv.org/",
+        "contributions": [
+            {
+                "id": "programs/co2-ada",
+                "result_id": "program/co2-ada-1",
+                "kind": "solution",
+                "status": "verified",
+                "attribution": "authenticated",
+                "title": "CO2 harmonic model",
+                "summary": "Exact match on held-out series.",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#ada",
+                "handle": "seed42-scientist",
+                "model": "Codex + Python",
+                "date": "2026-12-29",
+            },
+            {
+                "id": "programs/unclaimed-fit",
+                "result_id": "program/unclaimed-1",
+                "kind": "program",
+                "status": "scored",
+                "attribution": "authenticated",
+                "title": "Synthetic pendulum recovery",
+                "summary": "MDL score 18.4 bits.",
+                "url": "https://seed42.beatarxiv.org/datasets/pendulum/history.html#u1",
+                "handle": "unclaimed-seed42",
+                "display_name": "Zed Unclaimed",
+                "date": "2026-12-28",
+            },
+            {
+                "id": "programs/claimed-only-external",
+                "result_id": "program/claimed-ext-1",
+                "kind": "program",
+                "status": "verified",
+                "attribution": "claimed",
+                "title": "Unauthenticated external entry",
+                "summary": "Must never get a page.",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#claimed",
+                "handle": "external-claimed-only",
+            },
+            {
+                "id": "programs/withdrawn-only-external",
+                "result_id": "program/withdrawn-ext-1",
+                "kind": "program",
+                "status": "withdrawn",
+                "attribution": "authenticated",
+                "title": "Withdrawn external entry",
+                "summary": "Must never get a page.",
+                "url": "https://seed42.beatarxiv.org/datasets/co2/history.html#withdrawn",
+                "handle": "zero-credit-spam",
+            },
+        ],
+    }
+    seed42_bytes = json.dumps(seed42_feed).encode("utf-8")
+
+    build_hub.apply_hub(
+        repo,
+        site_dir=hub_dir,
+        fetch_feeds=True,
+        fetcher=lambda _url, _host: seed42_bytes,
+    )
+
+    # 1. Claimed Seed42-only contributor gets a complete hub page (no 404!).
+    ada_path = hub_dir / "contributors" / "seed42-scientist" / "index.html"
+    assert ada_path.is_file()
+    ada_html = ada_path.read_text(encoding="utf-8")
+    assert "<h1>Ada Empirical</h1>" in ada_html
+    assert "Also known as: A. Empirical" in ada_html
+    assert "Empirical Lab" in ada_html
+    assert "Discovering empirical data-generating processes." in ada_html
+    assert "https://ada-empirical.org" in ada_html
+    assert 'data-project="seed42"' in ada_html
+    assert "CO2 harmonic model" in ada_html
+    assert "Codex + Python" in ada_html
+    assert "Seasonal residuals in atmospheric CO2" in ada_html
+    assert "Edit profile card" in ada_html
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', ada_html, flags=re.DOTALL)
+    assert m is not None
+    ada_ld = json.loads(m.group(1))
+    assert ada_ld["@type"] == "Person"
+    assert ada_ld["alternateName"] == ["A. Empirical"]
+
+    # 2. Unclaimed Seed42-only contributor gets a hub page with Claim your bio & links CTA.
+    unclaimed_path = hub_dir / "contributors" / "unclaimed-seed42" / "index.html"
+    assert unclaimed_path.is_file()
+    unclaimed_html = unclaimed_path.read_text(encoding="utf-8")
+    assert "<h1>Zed Unclaimed</h1>" in unclaimed_html
+    assert "Claim your bio &amp; links" in unclaimed_html
+    assert "Synthetic pendulum recovery" in unclaimed_html
+
+    # 3. External claimed-only and withdrawn-only/zero-credit handles get NO pages or cards.
+    assert not (hub_dir / "contributors" / "external-claimed-only" / "index.html").exists()
+    assert not (hub_dir / "contributors" / "zero-credit-spam" / "index.html").exists()
+
+    # 4. Directory index contains sorted cards for both new Seed42-only contributors with per-project strips.
+    dir_html = (hub_dir / "contributors" / "index.html").read_text(encoding="utf-8")
+    assert '<a href="seed42-scientist/">Ada Empirical</a>' in dir_html
+    assert "Also known as: A. Empirical" in dir_html
+    assert '<a href="unclaimed-seed42/">Zed Unclaimed</a>' in dir_html
+    assert "external-claimed-only" not in dir_html
+    assert "zero-credit-spam" not in dir_html
+    assert dir_html.index('href="seed42-scientist/"') < dir_html.index('href="unclaimed-seed42/"')
+
+    # 5. site/profiles.json includes Seed42-only claimed profile (with profile_url + aliases) and excludes zero-credit.
+    hub_profiles = json.loads((hub_dir / "profiles.json").read_text(encoding="utf-8"))
+    assert hub_profiles["schema_version"] == 1
+    assert "generated_at" not in hub_profiles
+    hub_by_handle = {p["handle"].lower(): p for p in hub_profiles["profiles"]}
+    assert "seed42-scientist" in hub_by_handle
+    assert hub_by_handle["seed42-scientist"]["profile_url"] == "https://beatarxiv.org/contributors/seed42-scientist/"
+    assert hub_by_handle["seed42-scientist"]["aliases"] == ["A. Empirical"]
+    assert "zero-credit-spam" not in hub_by_handle
+    assert "external-claimed-only" not in hub_by_handle
+    # Deterministic alphabetical sort by handle.
+    handles_order = [p["handle"].lower() for p in hub_profiles["profiles"]]
+    assert handles_order == sorted(handles_order)

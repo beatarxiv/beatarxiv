@@ -417,3 +417,93 @@ def test_portfolio_features_website_avatar_stack_cap_highlight_and_claim():
     [legacy_path] = legacy_pages.keys() - {"index.html"}
     assert "github.com/" not in legacy_pages[legacy_path]
     assert "Claim your bio" not in legacy_pages[legacy_path]
+
+
+def test_aliases_person_json_ld_and_profiles_json_gating():
+    import json
+    import re
+    import contributor_pages
+
+    profiles = {
+        "Alice-Dev": {
+            "handle": "Alice-Dev",
+            "display_name": "Alice Researcher",
+            "affiliation": "Math & </script> Lab",
+            "aliases": ["Alex Andru", "A. Researcher </script>"],
+            "bio": "Combinatorial bounds.",
+            "links": {
+                "github": "https://github.com/Alice-Dev",
+                "website": "https://alice-research.org",
+                "orcid": "0000-0002-1825-0097",
+                "scholar": "javascript:alert(1)",
+            },
+        },
+        "zero-credit": {
+            "handle": "zero-credit",
+            "display_name": "Zero Credit",
+            "aliases": ["Ghost"],
+            "links": {"github": "https://github.com/zero-credit"},
+        },
+        "claimed-only": {
+            "handle": "claimed-only",
+            "display_name": "Claimed Only",
+            "links": {"github": "https://github.com/claimed-only"},
+        },
+    }
+    papers = [
+        {
+            "id": "bench-one",
+            "title": "Benchmark One",
+            "scouted_by": {"handle": "alice-dev", "contributor": "Alice", "date": "2026-12-20"},
+            "verified_improvements": [
+                {
+                    "handle": "claimed-only",
+                    "contributor": "Claimed Only",
+                    "attribution": "claimed",
+                    "date": "2026-12-21",
+                    "metric_value": 12,
+                    "summary": "Unauthenticated claim.",
+                }
+            ],
+        },
+    ]
+    pages = render(papers, profiles)
+    page = pages["alice-dev/index.html"]
+    directory = pages["index.html"]
+
+    # Aliases render cleanly and HTML-escaped on both profile page and directory card.
+    assert "Also known as: Alex Andru, A. Researcher &lt;/script&gt;" in page
+    assert "Also known as: Alex Andru, A. Researcher &lt;/script&gt;" in directory
+
+    # Safe Person JSON-LD embedded in <head> with escaped script tags and allowlisted sameAs only.
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, flags=re.DOTALL)
+    assert m is not None
+    raw_json_ld = m.group(1)
+    assert "</script>" not in raw_json_ld
+    assert "<" not in raw_json_ld
+    ld = json.loads(raw_json_ld)
+    assert ld["@context"] == "https://schema.org"
+    assert ld["@type"] == "Person"
+    assert ld["name"] == "Alice Researcher"
+    assert ld["url"] == "https://beatarxiv.org/contributors/alice-dev/"
+    assert ld["alternateName"] == ["Alex Andru", "A. Researcher </script>"]
+    assert ld["affiliation"] == {"@type": "Organization", "name": "Math & </script> Lab"}
+    assert ld["sameAs"] == [
+        "https://github.com/Alice-Dev",
+        "https://alice-research.org",
+        "https://orcid.org/0000-0002-1825-0097",
+    ]
+
+    # profiles.json v1 is deterministic, includes profile_url + aliases, omits generated_at,
+    # and excludes zero-credit and claimed-only handles.
+    allowed = contributor_pages.authenticated_onebetter_handles(papers)
+    assert allowed == {"alice-dev"}
+    raw_profiles = contributor_pages.render_profiles_json(profiles, allowed)
+    doc = json.loads(raw_profiles)
+    assert doc["schema_version"] == 1
+    assert "generated_at" not in doc
+    assert doc["count"] == 1
+    assert [p["handle"] for p in doc["profiles"]] == ["Alice-Dev"]
+    alice_entry = doc["profiles"][0]
+    assert alice_entry["profile_url"] == "https://beatarxiv.org/contributors/alice-dev/"
+    assert alice_entry["aliases"] == ["Alex Andru", "A. Researcher </script>"]

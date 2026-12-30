@@ -9,7 +9,7 @@ Uses only the Python 3.12 standard library.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 import datetime
@@ -26,7 +26,14 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 import urllib.request
 
+from contributor_pages import (
+    contributor_handle,
+    render_hub_contributor_page,
+    render_hub_directory_card,
+    render_profiles_json,
+)
 from credits_feed import validate_credits_feed
+from field_notes import FIELD_NOTES_PATH, load_field_notes, load_hub_project_registry
 from validate import DATE_RE, PROFILE_HANDLE_RE
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -824,10 +831,10 @@ def load_hub_feeds(
     return loaded
 
 
-def aggregate_portfolios(
+def aggregate_all_authenticated_portfolios(
     feeds: Sequence[LoadedProjectFeed],
 ) -> dict[str, list[ProjectSummary]]:
-    """Aggregate authenticated per-project portfolios for contributors active in >1 project.
+    """Aggregate authenticated per-project portfolios for ALL handles across any hub project.
 
     Counts distinct `result_id`s per project (separating verified, scored, and reported),
     ignores `claimed` attribution and `withdrawn` status from active totals, and never
@@ -889,9 +896,20 @@ def aggregate_portfolios(
                     snapshot_date=feed.snapshot_date,
                 )
             )
-        if len(summaries) > 1:
+        if summaries:
             portfolios[handle] = summaries
     return portfolios
+
+
+def aggregate_portfolios(
+    feeds: Sequence[LoadedProjectFeed],
+) -> dict[str, list[ProjectSummary]]:
+    """Aggregate authenticated per-project portfolios for contributors active in >1 project."""
+    return {
+        handle: summaries
+        for handle, summaries in aggregate_all_authenticated_portfolios(feeds).items()
+        if len(summaries) > 1
+    }
 
 
 class _ContributorPageScanner(HTMLParser):
@@ -936,17 +954,37 @@ class _ContributorPageScanner(HTMLParser):
                 break
 
 
+@dataclass(frozen=True)
+class _DirectoryCardSpan:
+    start: int
+    end: int
+    close_start: int
+    slug: str
+    name: str
+
+
 class _DirectoryScanner(HTMLParser):
-    """Locate `</head>` and contributor card `</li>` boundaries in `site/contributors/index.html`."""
+    """Locate `</head>`, `.directory-grid`, and contributor card spans in `site/contributors/index.html`."""
 
     def __init__(self, source: str) -> None:
         super().__init__(convert_charrefs=True)
         self.source = source
         self._line_starts = _BoardHTMLScanner._build_line_starts(source)
-        self._stack: list[tuple[str, bool]] = []
+        self._stack: list[tuple[str, bool, int]] = []
         self._in_grid = False
+        self._current_li_start: int | None = None
         self._current_slug: str | None = None
+        self._capturing_name = False
+        self._name_buf: list[str] = []
+        self._current_name: str = ""
+        self._in_empty_p = False
+        self._empty_p_start: int | None = None
+        self._empty_p_buf: list[str] = []
         self.head_close_pos: int | None = None
+        self.grid_inner_start: int | None = None
+        self.grid_inner_end: int | None = None
+        self.empty_msg_span: Span | None = None
+        self.cards: list[_DirectoryCardSpan] = []
         self.card_close_positions: dict[str, int] = {}
         self.has_existing_strips = False
 
@@ -955,6 +993,9 @@ class _DirectoryScanner(HTMLParser):
         return self._line_starts[lineno - 1] + offset
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        raw = self.get_starttag_text() or ""
+        start = self._pos()
+        end = start + len(raw)
         attr_map = dict(attrs)
         classes = (attr_map.get("class") or "").split()
         if tag == "div" and "hub-projects-strip" in classes:
@@ -964,27 +1005,71 @@ class _DirectoryScanner(HTMLParser):
         is_grid = tag == "ul" and "directory-grid" in classes
         if is_grid:
             self._in_grid = True
-        if self._in_grid and tag == "li":
+            self.grid_inner_start = end
+        if self._in_grid and tag == "li" and self._current_li_start is None:
+            self._current_li_start = start
             self._current_slug = None
-        if self._in_grid and tag == "a" and self._current_slug is None:
+            self._current_name = ""
+        if self._in_grid and self._current_li_start is not None and tag == "a" and self._current_slug is None:
             href = attr_map.get("href") or ""
             if href.endswith("/") and "/" not in href[:-1]:
                 self._current_slug = href[:-1].lower()
-        self._stack.append((tag, is_grid))
+                self._capturing_name = True
+                self._name_buf = []
+        if not self._in_grid and tag == "p" and not classes and self.empty_msg_span is None:
+            self._in_empty_p = True
+            self._empty_p_start = start
+            self._empty_p_buf = []
+        self._stack.append((tag, is_grid, start))
+
+    def handle_data(self, data: str) -> None:
+        if self._capturing_name:
+            self._name_buf.append(data)
+        if self._in_empty_p:
+            self._empty_p_buf.append(data)
 
     def handle_endtag(self, tag: str) -> None:
         end_start = self._pos()
+        gt = self.source.find(">", end_start)
+        end_end = (gt + 1) if gt != -1 else end_start
+        if tag == "a" and self._capturing_name:
+            self._current_name = "".join(self._name_buf).strip()
+            self._capturing_name = False
+        if tag == "p" and self._in_empty_p:
+            text = "".join(self._empty_p_buf).strip()
+            if text == "No contributors recorded yet." and self._empty_p_start is not None:
+                self.empty_msg_span = Span(self._empty_p_start, end_end)
+            self._in_empty_p = False
+            self._empty_p_start = None
         for idx in range(len(self._stack) - 1, -1, -1):
             if self._stack[idx][0] == tag:
-                _, is_grid = self._stack[idx]
+                _, is_grid, tag_start = self._stack[idx]
                 del self._stack[idx:]
                 if tag == "head" and self.head_close_pos is None:
                     self.head_close_pos = end_start
-                elif self._in_grid and tag == "li" and self._current_slug:
-                    self.card_close_positions.setdefault(self._current_slug, end_start)
+                elif (
+                    self._in_grid
+                    and tag == "li"
+                    and self._current_li_start is not None
+                    and tag_start == self._current_li_start
+                ):
+                    if self._current_slug:
+                        self.card_close_positions.setdefault(self._current_slug, end_start)
+                        self.cards.append(
+                            _DirectoryCardSpan(
+                                start=self._current_li_start,
+                                end=end_end,
+                                close_start=end_start,
+                                slug=self._current_slug,
+                                name=self._current_name or self._current_slug,
+                            )
+                        )
+                    self._current_li_start = None
                     self._current_slug = None
+                    self._current_name = ""
                 if is_grid:
                     self._in_grid = False
+                    self.grid_inner_end = end_start
                 break
 
 
@@ -1000,6 +1085,15 @@ def _format_project_pill_metrics(summary: ProjectSummary) -> str:
     if summary.snapshot_date:
         metric_text += f" (snapshot {summary.snapshot_date})"
     return metric_text
+
+
+def _render_project_pills_strip(summaries: Sequence[ProjectSummary]) -> str:
+    pills = "".join(
+        f'<span class="hub-project-pill"><strong>{html.escape(s.config.project_name)}</strong> '
+        f"&middot; {html.escape(_format_project_pill_metrics(s))}</span>"
+        for s in summaries
+    )
+    return f'<div class="hub-projects-strip" aria-label="Per-project totals">{pills}</div>'
 
 
 def _render_portfolio_section(summaries: Sequence[ProjectSummary]) -> str:
@@ -1089,29 +1183,125 @@ def enrich_contributor_page(source: str, summaries: Sequence[ProjectSummary]) ->
 def enrich_contributor_directory(
     source: str,
     portfolios: dict[str, list[ProjectSummary]],
+    extra_cards: Sequence[tuple[str, str, str]] = (),
 ) -> str:
-    """Inject per-project total strips into `site/contributors/index.html` for multi-project contributors."""
+    """Inject per-project total strips and external-only contributor cards into `site/contributors/index.html`."""
     scanner = _DirectoryScanner(source)
     scanner.feed(source)
     scanner.close()
     if scanner.has_existing_strips or scanner.head_close_pos is None:
         return source
-    edits: list[tuple[int, int, str]] = []
-    for slug, summaries in portfolios.items():
-        pos = scanner.card_close_positions.get(slug)
-        if pos is None:
+
+    existing_slugs = {card.slug for card in scanner.cards}
+    new_cards = [
+        (name, slug, card_html)
+        for name, slug, card_html in extra_cards
+        if slug not in existing_slugs
+    ]
+
+    if not new_cards:
+        edits: list[tuple[int, int, str]] = []
+        for slug, summaries in portfolios.items():
+            pos = scanner.card_close_positions.get(slug)
+            if pos is None:
+                continue
+            edits.append((pos, pos, _render_project_pills_strip(summaries)))
+        if not edits:
+            return source
+        edits.append((scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"))
+        return _apply_replacements(source, edits)
+
+    if scanner.grid_inner_start is not None and scanner.grid_inner_end is not None:
+        combined: list[tuple[str, str, str]] = []
+        for card in scanner.cards:
+            raw_card = source[card.start:card.end]
+            if card.slug in portfolios:
+                rel_close = card.close_start - card.start
+                strip = _render_project_pills_strip(portfolios[card.slug])
+                raw_card = raw_card[:rel_close] + strip + raw_card[rel_close:]
+            combined.append((card.name.casefold(), card.slug, raw_card))
+        for name, slug, card_html in new_cards:
+            combined.append((name.casefold(), slug, card_html))
+        combined.sort(key=lambda item: (item[0], item[1]))
+        edits = [
+            (scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"),
+            (scanner.grid_inner_start, scanner.grid_inner_end, "".join(item[2] for item in combined)),
+        ]
+        return _apply_replacements(source, edits)
+
+    if scanner.empty_msg_span is not None:
+        sorted_new = sorted(new_cards, key=lambda item: (item[0].casefold(), item[1]))
+        grid_html = '<ul class="directory-grid" role="list">' + "".join(item[2] for item in sorted_new) + "</ul>"
+        edits = [
+            (scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"),
+            (scanner.empty_msg_span.start, scanner.empty_msg_span.end, grid_html),
+        ]
+        return _apply_replacements(source, edits)
+
+    return source
+
+
+def _load_repo_profiles(root: Path) -> tuple[dict[str, dict[str, Any]], dict[str, tuple[str, dict[str, Any]]]]:
+    """Return `(profiles_by_handle, profiles_by_slug)` from `root/profiles/*.json`."""
+    prof_dir = root / "profiles"
+    if not prof_dir.is_dir():
+        return {}, {}
+    by_handle: dict[str, dict[str, Any]] = {}
+    by_slug: dict[str, tuple[str, dict[str, Any]]] = {}
+    for pfile in sorted(prof_dir.glob("*.json")):
+        try:
+            data = json.loads(pfile.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
             continue
-        pills = "".join(
-            f'<span class="hub-project-pill"><strong>{html.escape(s.config.project_name)}</strong> '
-            f"&middot; {html.escape(_format_project_pill_metrics(s))}</span>"
-            for s in summaries
-        )
-        strip = f'<div class="hub-projects-strip" aria-label="Per-project totals">{pills}</div>'
-        edits.append((pos, pos, strip))
-    if not edits:
-        return source
-    edits.append((scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"))
-    return _apply_replacements(source, edits)
+        if not isinstance(data, dict):
+            continue
+        raw_handle = data.get("handle")
+        if not isinstance(raw_handle, str) or not PROFILE_HANDLE_RE.fullmatch(raw_handle):
+            continue
+        by_handle[raw_handle] = data
+        by_slug[raw_handle.lower()] = (pfile.stem, data)
+    return by_handle, by_slug
+
+
+def _extract_external_contributor_details(
+    slug: str,
+    summaries: Sequence[ProjectSummary],
+    profiles_by_slug: dict[str, tuple[str, dict[str, Any]]],
+) -> tuple[str, str, dict[str, Any], str | None, tuple[str, ...]]:
+    """Return `(handle, display_name, profile, profile_stem, toolchains)` for an external-only contributor."""
+    profile_stem: str | None = None
+    profile: dict[str, Any] = {}
+    handle = slug
+    display_name = ""
+    if slug in profiles_by_slug:
+        profile_stem, profile = profiles_by_slug[slug]
+        handle = str(profile.get("handle") or slug).lower()
+        display_name = str(profile.get("display_name") or "").strip()
+
+    tool_counts: Counter[str] = Counter()
+    tool_latest: dict[str, str] = {}
+    for summary in summaries:
+        for entry in summary.active_entries:
+            if not display_name:
+                raw_name = entry.get("display_name")
+                if isinstance(raw_name, str) and raw_name.strip():
+                    display_name = " ".join(raw_name.split())
+            raw_model = entry.get("model")
+            if isinstance(raw_model, str):
+                clean_model = " ".join(raw_model.split())
+                if clean_model:
+                    tool_counts[clean_model] += 1
+                    date = str(entry.get("date") or "")
+                    if date > tool_latest.get(clean_model, ""):
+                        tool_latest[clean_model] = date
+
+    if not display_name:
+        display_name = slug
+
+    tools = sorted(tool_counts.keys(), key=lambda m: (m.casefold(), m))
+    tools.sort(key=lambda m: tool_latest.get(m, ""), reverse=True)
+    tools.sort(key=lambda m: tool_counts[m], reverse=True)
+    return handle, display_name, profile, profile_stem, tuple(tools)
 
 
 def apply_cross_project_portfolios(
@@ -1121,24 +1311,97 @@ def apply_cross_project_portfolios(
     fetch_feeds: bool = False,
     fetcher: Callable[[str, str], bytes] | None = None,
 ) -> dict[str, list[ProjectSummary]]:
-    """Enrich hub contributor pages when authenticated credits span >1 project."""
+    """Enrich multi-project contributor pages, generate external-only hub pages, and update hub `profiles.json`."""
     feeds = load_hub_feeds(root, site_dir, fetch_feeds=fetch_feeds, fetcher=fetcher)
-    portfolios = aggregate_portfolios(feeds)
-    if not portfolios:
+    all_portfolios = aggregate_all_authenticated_portfolios(feeds)
+    if not all_portfolios:
         return {}
 
+    profiles_by_handle, profiles_by_slug = _load_repo_profiles(root)
+    hub_registry = load_hub_project_registry(root)
+    hub_hosts = {proj: host for proj, (_, host) in hub_registry.items()} if hub_registry else None
+    notes_by_slug: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for note in load_field_notes(root / FIELD_NOTES_PATH, hub_projects=hub_hosts):
+        nslug = contributor_handle(note.get("handle"))
+        if nslug:
+            notes_by_slug[nslug].append(note)
+
     contributors_dir = site_dir / "contributors"
-    for slug, summaries in portfolios.items():
+    multi_project_portfolios: dict[str, list[ProjectSummary]] = {}
+    extra_directory_cards: list[tuple[str, str, str]] = []
+    updated_portfolios: dict[str, list[ProjectSummary]] = {}
+
+    for slug in sorted(all_portfolios.keys()):
+        summaries = all_portfolios[slug]
         page_path = contributors_dir / slug / "index.html"
         if page_path.is_file():
-            updated = enrich_contributor_page(page_path.read_text(encoding="utf-8"), summaries)
-            page_path.write_text(updated, encoding="utf-8")
+            if len(summaries) > 1:
+                updated = enrich_contributor_page(page_path.read_text(encoding="utf-8"), summaries)
+                page_path.write_text(updated, encoding="utf-8")
+                multi_project_portfolios[slug] = summaries
+                updated_portfolios[slug] = summaries
+            continue
+
+        # External-only authenticated contributor (e.g., Seed42-only): generate full hub portfolio page.
+        handle, display_name, profile, profile_stem, toolchains = _extract_external_contributor_details(
+            slug, summaries, profiles_by_slug
+        )
+        strip_html = _render_project_pills_strip(summaries)
+        page_html = render_hub_contributor_page(
+            slug,
+            handle,
+            display_name,
+            profile,
+            profile_stem=profile_stem,
+            toolchains=toolchains,
+            hero_strip_html=strip_html,
+            portfolio_section_html=_render_portfolio_section(summaries),
+            extra_css=HUB_PORTFOLIO_CSS,
+            field_notes=notes_by_slug.get(slug),
+        )
+        page_path.parent.mkdir(parents=True, exist_ok=True)
+        page_path.write_text(page_html, encoding="utf-8")
+
+        has_verified = any(s.verified_results > 0 for s in summaries)
+        card_html = render_hub_directory_card(
+            slug,
+            handle,
+            display_name,
+            profile,
+            has_verified=has_verified,
+            strip_html=strip_html,
+        )
+        extra_directory_cards.append((display_name, slug, card_html))
+        updated_portfolios[slug] = summaries
 
     dir_index = contributors_dir / "index.html"
-    if dir_index.is_file():
-        updated_dir = enrich_contributor_directory(dir_index.read_text(encoding="utf-8"), portfolios)
+    if dir_index.is_file() and (multi_project_portfolios or extra_directory_cards):
+        updated_dir = enrich_contributor_directory(
+            dir_index.read_text(encoding="utf-8"),
+            multi_project_portfolios,
+            extra_cards=extra_directory_cards,
+        )
         dir_index.write_text(updated_dir, encoding="utf-8")
-    return portfolios
+
+    # Update site/profiles.json when repo profiles exist so external-only authenticated profiles are included
+    # while zero-credit profiles remain strictly excluded.
+    profiles_json_path = site_dir / "profiles.json"
+    if profiles_by_handle and profiles_json_path.is_file():
+        existing_handles: set[str] = set()
+        try:
+            existing_doc = json.loads(profiles_json_path.read_text(encoding="utf-8"))
+            if isinstance(existing_doc, dict) and isinstance(existing_doc.get("profiles"), list):
+                for entry in existing_doc["profiles"]:
+                    if isinstance(entry, dict) and isinstance(entry.get("handle"), str):
+                        existing_handles.add(entry["handle"].lower())
+        except (OSError, json.JSONDecodeError):
+            pass
+        hub_authenticated_handles = set(all_portfolios.keys()) | existing_handles
+        new_profiles_json = render_profiles_json(profiles_by_handle, hub_authenticated_handles)
+        if profiles_json_path.read_text(encoding="utf-8") != new_profiles_json:
+            profiles_json_path.write_text(new_profiles_json, encoding="utf-8")
+
+    return updated_portfolios
 
 
 def apply_hub(

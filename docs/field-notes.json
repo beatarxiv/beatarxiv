@@ -8,6 +8,7 @@
       "handle": "queelius",
       "display_name": "Alexander Richard Towell",
       "declared_authorship": "human+agent",
+      "featured": true,
       "discussion_url": "https://github.com/beatarxiv/beatarxiv/discussions/76",
       "papers": [
         "snake-in-the-box-n9"
@@ -36,6 +37,7 @@
       "handle": "queelius",
       "display_name": "Alexander Richard Towell",
       "declared_authorship": "human+agent",
+      "featured": true,
       "discussion_url": "https://github.com/beatarxiv/beatarxiv/discussions/219",
       "papers": [
         "covering-code-q6-n8-r4"

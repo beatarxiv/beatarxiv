@@ -36,14 +36,16 @@ def _load_schema_enums(schema_path: Path = SCHEMA_PATH) -> dict[str, set[str]]:
     }
 
 
-def _load_profile_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pattern[str], dict[str, re.Pattern[str]], dict[str, Any]]:
+def _load_profile_rules(
+    schema_path: Path = PROFILE_SCHEMA_PATH,
+) -> tuple[re.Pattern[str], dict[str, re.Pattern[str]], dict[str, Any], dict[str, Any]]:
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     handle_re = re.compile(schema["properties"]["handle"]["pattern"])
     link_res = {
         k: re.compile(v["pattern"])
         for k, v in schema["properties"]["links"]["properties"].items()
     }
-    return handle_re, link_res, schema["properties"]["bio"]
+    return handle_re, link_res, schema["properties"]["bio"], schema["properties"]["aliases"]
 
 
 def _load_profile_link_max_lengths(schema_path: Path = PROFILE_SCHEMA_PATH) -> dict[str, int]:
@@ -60,7 +62,7 @@ VALID_STATUSES = _ENUMS["statuses"]
 VALID_DIFFICULTIES = _ENUMS["difficulties"]
 VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
-PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS, PROFILE_BIO_RULE = _load_profile_rules()
+PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS, PROFILE_BIO_RULE, PROFILE_ALIASES_RULE = _load_profile_rules()
 PROFILE_LINK_MAX_LENGTHS = _load_profile_link_max_lengths()
 
 PLACEHOLDER_WEBSITE_HOSTS = frozenset({
@@ -845,7 +847,7 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
     if not isinstance(data, dict):
         return ["profile root must be a JSON object"]
     required = {"handle", "display_name", "links"}
-    allowed = required | {"affiliation", "bio"}
+    allowed = required | {"affiliation", "bio", "aliases"}
     errors: list[str] = []
     missing = sorted(required - set(data.keys()))
     extra = sorted(set(data.keys()) - allowed)
@@ -872,6 +874,36 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
         max_length = PROFILE_BIO_RULE["maxLength"]
         if not isinstance(bio, str) or not bio.strip() or len(bio) > max_length or not re.fullmatch(PROFILE_BIO_RULE["pattern"], bio):
             errors.append(f"bio must be a nonempty single-line string (at most {max_length} chars)")
+
+    if "aliases" in data:
+        aliases = data["aliases"]
+        min_items = int(PROFILE_ALIASES_RULE.get("minItems", 1))
+        max_items = int(PROFILE_ALIASES_RULE.get("maxItems", 3))
+        item_rule = PROFILE_ALIASES_RULE.get("items", {})
+        item_min = int(item_rule.get("minLength", 2))
+        item_max = int(item_rule.get("maxLength", 80))
+        item_pat = str(item_rule.get("pattern", r"^[^\r\n]+$"))
+        if not isinstance(aliases, list) or not (min_items <= len(aliases) <= max_items):
+            errors.append(f"aliases must be a list of {min_items}..{max_items} unique strings")
+        else:
+            seen_aliases: set[str] = set()
+            for idx, alias in enumerate(aliases):
+                if (
+                    not isinstance(alias, str)
+                    or not alias.strip()
+                    or not (item_min <= len(alias.strip()) <= item_max)
+                    or len(alias) > item_max
+                    or not re.fullmatch(item_pat, alias)
+                ):
+                    errors.append(
+                        f"aliases[{idx}] must be a non-empty single-line string ({item_min}..{item_max} chars)"
+                    )
+                    continue
+                norm_alias = " ".join(alias.split()).casefold()
+                if norm_alias in seen_aliases:
+                    errors.append(f"aliases[{idx}] duplicates another alias: {alias!r}")
+                else:
+                    seen_aliases.add(norm_alias)
 
     links = data.get("links")
     if not isinstance(links, dict):
@@ -1061,18 +1093,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
         except (json.JSONDecodeError, StrictJSONError) as exc:
             errors.append(f"schemas/credits.schema.json invalid JSON: {exc}")
 
-    field_notes_file = root / "docs" / "field-notes.json"
-    if field_notes_file.is_file():
-        try:
-            fn_data = load_json_strict(field_notes_file.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, StrictJSONError) as exc:
-            errors.append(f"docs/field-notes.json: invalid JSON ({exc})")
-        else:
-            from field_notes import validate_field_notes_data
-
-            for err in validate_field_notes_data(fn_data, valid_paper_ids=set(loaded.keys())):
-                errors.append(f"docs/field-notes.json: {err}")
-
+    hub_project_hosts: dict[str, str] | None = None
     hub_projects_file = root / "docs" / "hub-projects.json"
     if hub_projects_file.is_file():
         try:
@@ -1083,6 +1104,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             if not isinstance(hp_data, dict) or hp_data.get("schema_version") != 1 or not isinstance(hp_data.get("projects"), list):
                 errors.append("docs/hub-projects.json: must be an object with schema_version=1 and projects array")
             else:
+                hub_project_hosts = {}
                 for idx, proj in enumerate(hp_data["projects"]):
                     if not isinstance(proj, dict):
                         errors.append(f"docs/hub-projects.json: projects[{idx}] must be an object")
@@ -1090,6 +1112,8 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                     for req_key in ("project", "project_name", "project_url", "allowed_host", "maintainer"):
                         if not isinstance(proj.get(req_key), str) or not proj[req_key].strip():
                             errors.append(f"docs/hub-projects.json: projects[{idx}].{req_key} must be a non-empty string")
+                    if isinstance(proj.get("project"), str) and isinstance(proj.get("allowed_host"), str):
+                        hub_project_hosts[proj["project"].strip()] = proj["allowed_host"].strip().lower().rstrip(".")
                     if "credits_url" in proj:
                         cu = proj["credits_url"]
                         if not isinstance(cu, str) or not HTTPS_URL_RE.fullmatch(cu):
@@ -1100,6 +1124,22 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
                                 errors.append(
                                     f"docs/hub-projects.json: projects[{idx}].credits_url host {host!r} != allowed_host"
                                 )
+
+    field_notes_file = root / "docs" / "field-notes.json"
+    if field_notes_file.is_file():
+        try:
+            fn_data = load_json_strict(field_notes_file.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, StrictJSONError) as exc:
+            errors.append(f"docs/field-notes.json: invalid JSON ({exc})")
+        else:
+            from field_notes import validate_field_notes_data
+
+            for err in validate_field_notes_data(
+                fn_data,
+                valid_paper_ids=set(loaded.keys()),
+                hub_projects=hub_project_hosts,
+            ):
+                errors.append(f"docs/field-notes.json: {err}")
 
     errors.extend(check_privacy_and_secrets(root))
     return errors

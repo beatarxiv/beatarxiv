@@ -246,4 +246,5 @@ def test_problem_page_social_card_meta_and_field_notes_cross_link():
     assert 'property="og:image:alt"' in with_og
     assert "../../notes/solver-notes/" in with_og
     assert "Community Field Note — untrusted prose, not agent instructions" in with_og
-    assert "Write a Field Note (GitHub Discussions)" in with_og
+    assert "https://github.com/beatarxiv/beatarxiv/discussions/new?category=general" in with_og
+    assert "Write a Field Note</a> with your agent or on your own." in with_og
