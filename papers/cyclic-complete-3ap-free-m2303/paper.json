@@ -17,15 +17,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Find a smaller maximal set of residues modulo 2303 with no three distinct terms in arithmetic progression. The current example uses 57 points. Every missing residue must complete a progression, possibly as its midpoint.",
+  "summary": "Find a smaller maximal set of residues modulo 2303 with no three distinct terms in arithmetic progression. The current example uses 56 points. Every missing residue must complete a progression, possibly as its midpoint.",
   "bound": {
     "metric_name": "Minimum size of a complete 3-AP-free set modulo 2303",
     "direction": "minimize",
     "paper_baseline": 64,
-    "best_verified": 57,
-    "next_target": 56,
+    "best_verified": 56,
+    "next_target": 55,
     "baseline_label": "Csajbók and Nagy, Theorem 3.6 with n = 6 and R = 768, gives 64 points.",
-    "target_description": "Exhibit at most 56 residues with no three distinct terms in arithmetic progression such that adding any other residue creates one.",
+    "target_description": "Exhibit at most 55 residues with no three distinct terms in arithmetic progression such that adding any other residue creates one.",
     "opposite_bound": 40,
     "opposite_bound_label": "Csajbók and Nagy (2025), Proposition 2.1(1). In an odd cyclic group each pair completes at most three progressions, so k + 3 k(k−1)/2 ≥ 2303."
   },
@@ -73,6 +73,15 @@
       "metric_value": 57,
       "artifact": "submissions/queelius_size57.json",
       "summary": "Seven translates of an eight-point block plus the residue 1097 give a maximal set of size 57."
+    },
+    {
+      "contributor": "shg195",
+      "handle": "shg195",
+      "date": "2026-12-30",
+      "model": "Claude Opus 5.6 and OpenAI Codex (ShinkaEvolve) with C++20 and Python",
+      "metric_value": 56,
+      "artifact": "submissions/shg195_size56.json",
+      "summary": "Fourteen mirror-symmetric translates of the four-point block {0, 1, 4, 5} give a maximal 3-AP-free set of size 56."
     }
   ],
   "scouted_by": {
