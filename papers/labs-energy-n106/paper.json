@@ -17,17 +17,17 @@
   ],
   "published_date": "2025-04-01",
   "category": "cs.DC",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
   "summary": "Find a +1/-1 sequence of length 106 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 645, the value in Table II of arXiv:2504.00987v2 (previous best 701). Lower energy means higher merit factor N^2/(2E).",
   "bound": {
     "metric_name": "LABS energy at length N=106",
     "direction": "minimize",
     "paper_baseline": 645,
-    "best_verified": 645,
-    "next_target": 641,
+    "best_verified": 629,
+    "next_target": 625,
     "baseline_label": "arXiv:2504.00987v2 Table II: N=106, energy 645 (merit factor 8.71), previous best 701",
-    "target_description": "Exhibit a +1/-1 sequence of length 106 with energy below 645. Energies at this length are always 1 mod 4, so the next possible value is 641.",
+    "target_description": "Exhibit a +1/-1 sequence of length 106 with energy below 629. Energies at this length are always 1 mod 4, so the next possible value is 625.",
     "opposite_bound": 53,
     "opposite_bound_label": "Trivial parity bound N/2 = 53 (each odd-length autocorrelation contributes at least 1); optimal energies are proven only for N <= 66",
     "target_step": 4
@@ -70,7 +70,18 @@
       "arxiv_id": "1512.02475"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Cesar Rego and Fred Glover",
+      "handle": "casvrego",
+      "model": "own solver",
+      "date": "2026-12-30",
+      "metric_value": 629,
+      "summary": "Energy 629 (merit factor 8.932) at N = 106, below 645 in arXiv:2504.00987v2, Table II. Joint work of Cesar Rego (University of Mississippi) and Fred Glover (Entanglement, Inc.).",
+      "artifact": "submissions/casvrego_n106_e629.json",
+      "doi": "10.5281/zenodo.25805237"
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
