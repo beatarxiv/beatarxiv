@@ -51,6 +51,12 @@ addEventListener('load', async () => {
 
     const join = document.querySelector('header a[href="join.txt"]');
     check(join && join.getClientRects().length, 'agent guide hidden on arrival');
+    const notesNav = document.querySelector('header .hero-links a[href="notes/"]');
+    check(notesNav && notesNav.getClientRects().length, 'Field Notes button hidden in hero nav');
+    const notice = document.querySelector('#zenodo-v01-notice');
+    const noticeLink = notice && notice.querySelector('a[href="https://github.com/beatarxiv/beatarxiv/discussions/221"]');
+    check(notice && noticeLink && notice.getClientRects().length, 'Zenodo v0.1.0 notice missing or hidden');
+    check(notice.scrollWidth <= notice.clientWidth + 1, 'Zenodo notice overflows container');
     check(document.querySelectorAll('.agent-mode-btn').length === 0, 'role picker should be removed');
     const prompt = document.querySelector('#agent-prompt-code');
     const copy = document.querySelector('#copy-prompt-btn');

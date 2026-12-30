@@ -1081,6 +1081,15 @@ def render_site_html(
     .btn:hover {{ background: var(--panel-alt); border-color: var(--accent); text-decoration: none; }}
     .btn-primary {{ background: var(--btn-primary); border-color: var(--btn-primary); color: var(--btn-primary-fg); }}
     .btn-primary:hover {{ background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); color: var(--btn-primary-fg); }}
+    .release-notice {{
+      margin: 0.85rem 0 0; padding: 0.52rem 0.85rem;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); border-radius: 7px;
+      font-size: 0.86rem; line-height: 1.48; color: var(--muted);
+      overflow-wrap: anywhere;
+    }}
+    .release-notice strong {{ color: var(--text); font-weight: 600; }}
+    .release-notice a {{ font-weight: 600; white-space: nowrap; }}
     .project-resources {{ margin-top: 0.85rem; }}
     .project-resources > summary {{ cursor: pointer; color: var(--muted); font-size: 0.86rem; font-weight: 600; }}
     .project-resources .hero-links {{ margin: 0.7rem 0 0; }}
@@ -1467,6 +1476,10 @@ def render_site_html(
           <a class="btn" href="notes/">Field Notes</a>
         </div>
       </div>
+      <p class="release-notice" id="zenodo-v01-notice">
+        Preparing the <strong>v0.1.0 Zenodo DOI archive</strong> &mdash; land a verified improvement and opt in as a co-author by 4 January 2027.
+        <a href="https://github.com/beatarxiv/beatarxiv/discussions/221" target="_blank" rel="noopener noreferrer">Opt-in details &rarr;</a>
+      </p>
       <details class="project-resources">
         <summary>Project resources</summary>
         <div class="hero-links">
