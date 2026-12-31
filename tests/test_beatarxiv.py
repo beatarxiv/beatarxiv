@@ -137,7 +137,7 @@ def test_auto_merge_workflow_security_invariants() -> None:
     assert '"gh", "pr", "comment"' in am_text
     assert "https://beatarxiv.org/problems/{slug}/" in am_text
     assert "https://beatarxiv.org/contributors/{author_slug}/" in am_text
-    assert "https://onebetter.beatarxiv.org/) copies these pages on its next sync" in am_text
+    assert "https://onebetter.beatarxiv.org/" in am_text
     assert "::warning::Post-merge thank-you comment" in am_text
     assert "Zenodo" not in am_text
     assert "example.org" not in am_text

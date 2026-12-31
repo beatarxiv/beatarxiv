@@ -388,8 +388,7 @@ jobs:
                       f"- Contributor portfolio: https://beatarxiv.org/contributors/{author_slug}/"
                   )
                   lines.append(
-                      "- [OneBetter](https://onebetter.beatarxiv.org/) copies these pages on its next sync, "
-                      "which can take several hours."
+                      "- [OneBetter](https://onebetter.beatarxiv.org/) copies these pages a few minutes later."
                   )
                   has_profile = bool(author_profile and author_profile in touched_paths)
                   if not has_profile:
@@ -413,6 +412,13 @@ jobs:
                           "",
                           f"Want to personalize your contributor card? [Claim your bio & links]({claim_url}) "
                           f"(`profiles/{author_slug}.json`, auto-merged via Tier 1).",
+                      ])
+                  if touched_papers and not touched_posts:
+                      lines.extend([
+                          "",
+                          "Want to tell people how you did it? You or your agent can "
+                          "[write a Field Note](https://beatarxiv.org/join.txt) about what worked and what failed. "
+                          "Contributors' notes come first on the front page.",
                       ])
               comment = subprocess.run(
                   ["gh", "pr", "comment", str(pr_num), "--repo", repo, "--body-file", "-"],
