@@ -18,15 +18,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Raise the seven-mark verified limiting coverage above 936758657 parts per billion.",
+  "summary": "Raise the seven-mark verified limiting coverage above 936781888 parts per billion.",
   "bound": {
     "metric_name": "Guaranteed limiting coverage for 7 marks (parts per billion)",
     "direction": "maximize",
     "paper_baseline": 882352941,
-    "best_verified": 936758657,
-    "next_target": 936758658,
+    "best_verified": 936781888,
+    "next_target": 936781889,
     "baseline_label": "105/119 from five rows of scope 118 in Appendix A, with weight one and one unit of padding. The density is derived here.",
-    "target_description": "Reach 936758658 parts per billion by improving the weighted grid patterns or increasing the span.",
+    "target_description": "Reach 936781889 parts per billion by improving the weighted grid patterns or increasing the span.",
     "opposite_bound": 936794137,
     "opposite_bound_label": "Integer prices on a grid of width 216. Two exhaustive enumerations agree. See the separate upper-bound calculation in the README.",
     "known_exact": false
@@ -113,6 +113,16 @@
       "metric_value": 936758657,
       "artifact": "submissions/2018cx_grid_768.json",
       "summary": "Reweighted Towell's span-768 mixture with 417 new seven-mark patterns and interval-peak cuts. The resulting 1477 distinct weighted rows certify limiting coverage at least 1097464166506494768576231/1171554869306823490623776; no optimality claim."
+    },
+    {
+      "contributor": "Siyuan Li",
+      "handle": "SatoriYoukai",
+      "date": "2026-12-31",
+      "model": "AI agents (OpenAI Codex), Python, Clarabel SOCP and LP, SciPy linear assignment",
+      "metric_value": 936781888,
+      "artifact": "submissions/SatoriYoukai_t7_refinement.json",
+      "code_url": "https://github.com/SatoriYoukai/golomb-packing-bounds/tree/main/search/t7",
+      "summary": "Refined Cui (#231) and Towell with sparse lifts and Cui's cones (#232), assigned full-span links and solved a residual LP. The 8192 rows on span 8128 give limiting coverage at least 402865777247607719/430052910053520384."
     }
   ]
 }
