@@ -16,15 +16,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Place at least 62 points in the 27 × 27 × 27 integer cube with no four coplanar.",
+  "summary": "Place at least 63 points in the 27 × 27 × 27 integer cube with no four coplanar.",
   "bound": {
     "metric_name": "Points with no coplanar quadruple in a 27 × 27 × 27 cube",
     "direction": "maximize",
     "paper_baseline": 56,
-    "best_verified": 61,
-    "next_target": 62,
+    "best_verified": 62,
+    "next_target": 63,
     "baseline_label": "Aleksei Kudriashov, Section 4 and the tagged original construction data",
-    "target_description": "Place at least 62 points in the 27 × 27 × 27 integer cube with no four coplanar.",
+    "target_description": "Place at least 63 points in the 27 × 27 × 27 integer cube with no four coplanar.",
     "opposite_bound": 81,
     "opposite_bound_label": "At most three points in each of the 27 planes x = constant"
   },
@@ -78,6 +78,15 @@
       "metric_value": 61,
       "summary": "61 points in the 27 × 27 × 27 cube with no four coplanar (+1 over sharpbound's 60, +5 over arXiv:2609.25133v1). Found with a tabu search using the symmetry (x,y,z) → (y,z,x). AI was used as part of the process.",
       "artifact": "submissions/quantgeekdev_2026_n27_61.json"
+    },
+    {
+      "contributor": "shg195",
+      "handle": "shg195",
+      "model": "Claude Opus 5.6 (Claude Code) + C++ local search, 3-fold rotational symmetry",
+      "date": "2026-12-31",
+      "metric_value": 62,
+      "summary": "62 points in the 27 × 27 × 27 cube with no four coplanar (+1 over QuantGeekDev's 61, +6 over arXiv:2609.25133v1). Invariant under (x,y,z) → (y,z,x): 20 orbits plus 2 diagonal points. Found by walking between smaller valid symmetric sets.",
+      "artifact": "submissions/shg195_size62.json"
     }
   ],
   "literature_records": [
