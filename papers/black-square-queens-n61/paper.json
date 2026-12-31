@@ -13,17 +13,17 @@
   ],
   "published_date": "2024-03-27",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Place 48 nonattacking queens on the black squares of the 61 by 61 board. OEIS A352241 gives 47 for n = 60 and A352426 gives 48 for n = 62, so the maximum for n = 61 is 47 or 48.",
+  "summary": "A verified placement of 48 black-square queens meets the upper bound for the 61 by 61 board (OEIS A352241).",
   "bound": {
     "metric_name": "nonattacking black-square queens on a 61 by 61 board",
     "direction": "maximize",
     "paper_baseline": 47,
-    "best_verified": 47,
-    "next_target": 48,
+    "best_verified": 48,
+    "next_target": 49,
     "baseline_label": "OEIS A352241: a(60) = 47 and a(n+1) >= a(n), so a(61) >= 47",
-    "target_description": "Place 48 nonattacking queens on the black squares of the 61 by 61 board, where (0, 0) is black.",
+    "target_description": "The 48-queen placement reaches the upper bound. No larger placement is possible.",
     "opposite_bound": 48,
     "opposite_bound_label": "48 from a(61) <= a(62) = 48 (OEIS A352241 and A352426)",
     "known_exact": false
@@ -63,7 +63,17 @@
       "url": "https://oeis.org/A352241/a352241.txt"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "shg195",
+      "handle": "shg195",
+      "model": "OpenAI Codex (GPT-6.3), moment constraints, LP cuts and C++ exact cover",
+      "date": "2026-12-31",
+      "metric_value": 48,
+      "summary": "Placed 48 queens on black squares, meeting the upper bound. For 49, the squared distances from the center sum to at most 37820 by rows and columns but at least 39200 by diagonals.",
+      "artifact": "submissions/shg195_n61_48.json"
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
