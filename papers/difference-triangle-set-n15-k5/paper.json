@@ -16,15 +16,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Pack 15 six-mark rulers into scope 240 or less. The 225 positive differences within the rulers must be distinct across the whole family.",
+  "summary": "15 six-mark rulers now fit in scope 239 with all 225 positive differences distinct. Can the scope be reduced to 238?",
   "bound": {
     "metric_name": "scope of a (15,5) difference triangle set",
     "direction": "minimize",
     "paper_baseline": 246,
-    "best_verified": 241,
-    "next_target": 240,
+    "best_verified": 239,
+    "next_target": 238,
     "baseline_label": "Table 1 and Appendix A of the December 2026 release give scope 246.",
-    "target_description": "Find 15 rulers with 225 distinct distances and maximum mark at most 240.",
+    "target_description": "Find 15 six-mark rulers with 225 distinct positive distances and maximum mark at most 238.",
     "opposite_bound": 231,
     "opposite_bound_label": "The trigonometric bound in the README excludes 230, applying Ma and Yi’s inequality to five missing distances."
   },
@@ -119,6 +119,15 @@
       "metric_value": 241,
       "artifact": "submissions/queelius_2026_n15_k5_s241.json",
       "summary": "A multi-restart belief-propagation exact cover search found 15 six-mark rulers with 225 distinct distances, scope 241, and total length 3416 (-1 vs 242, -5 vs paper baseline 246). Their four longest exterior distances cover 182 through 241."
+    },
+    {
+      "contributor": "shg195",
+      "handle": "shg195",
+      "model": "OpenAI Codex (GPT-6.3) with C++ BP search from Claude Opus 5.6",
+      "date": "2026-12-31",
+      "metric_value": 239,
+      "summary": "Exterior tiling, belief propagation and bit-parallel search give 15 six-mark rulers of scope 239. All 225 distances are distinct. Total ruler length is 3384. The exterior differences cover 180 through 239.",
+      "artifact": "submissions/shg195_n15_k5_s239.json"
     }
   ]
 }

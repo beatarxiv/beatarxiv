@@ -16,15 +16,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Pack 14 six-mark rulers into scope 224 or less. The 210 positive differences within the rulers must be distinct across the whole family.",
+  "summary": "14 six-mark rulers now fit in scope 223 with all 210 positive differences distinct. Can the scope be reduced to 222?",
   "bound": {
     "metric_name": "scope of a (14,5) difference triangle set",
     "direction": "minimize",
     "paper_baseline": 228,
-    "best_verified": 225,
-    "next_target": 224,
+    "best_verified": 223,
+    "next_target": 222,
     "baseline_label": "Table 1 and Appendix A of the December 2026 release give scope 228.",
-    "target_description": "Find 14 rulers with 210 distinct distances and maximum mark at most 224.",
+    "target_description": "Find 14 six-mark rulers with 210 distinct positive distances and maximum mark at most 222.",
     "opposite_bound": 216,
     "opposite_bound_label": "The trigonometric bound in the README excludes 215, applying Ma and Yi’s inequality to five missing distances."
   },
@@ -110,6 +110,15 @@
       "metric_value": 225,
       "artifact": "submissions/queelius_n14_k5.json",
       "summary": "A weighted exact cover search found 14 six-mark rulers with 210 distinct distances and total length 2994. Their four longest exterior distances per ruler cover 170 through 225."
+    },
+    {
+      "contributor": "shg195",
+      "handle": "shg195",
+      "model": "OpenAI Codex (GPT-6.3) with C++ BP search from Claude Opus 5.6",
+      "date": "2026-12-31",
+      "metric_value": 223,
+      "summary": "Exterior tiling, belief propagation and bit-parallel search give 14 six-mark rulers of scope 223. All 210 distances are distinct. Total ruler length is 2966. The exterior differences cover 168 through 223.",
+      "artifact": "submissions/shg195_n14_k5_s223.json"
     }
   ]
 }
