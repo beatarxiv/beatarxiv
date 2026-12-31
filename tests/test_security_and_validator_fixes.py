@@ -61,6 +61,35 @@ def _base_paper() -> dict:
     }
 
 
+def test_builds_on_must_name_an_earlier_verified_improvement() -> None:
+    def paper(pid: str, *beats: tuple[str, str, list | None]) -> dict:
+        records = [
+            {"date": date, "artifact": f"submissions/{name}.json", **({} if refs is None else {"builds_on": refs})}
+            for name, date, refs in beats
+        ]
+        return {"id": pid, "aliases": [f"old-{pid}"], "verified_improvements": records}
+
+    def ref(target: str, name: str) -> dict:
+        return {"target": target, "artifact": f"submissions/{name}.json"}
+
+    def errors(refs: list) -> list[str]:
+        return validate.check_builds_on([
+            paper("demo-n5", ("first", "2026-12-01", None), ("mine", "2026-12-05", refs), ("last", "2026-12-05", [])),
+            paper("demo-n6", ("early", "2026-12-05", None), ("late", "2026-12-06", None)),
+        ])
+
+    # Fresh starts, other benchmarks and former ids are all fine.
+    assert errors([]) == errors([ref("demo-n5", "first"), ref("old-demo-n6", "early")]) == []
+    for bad in (
+        [ref("demo-n5", "missing")],
+        [ref("demo-n5", "mine")],
+        [ref("demo-n5", "last")],
+        [ref("demo-n6", "late")],
+        [ref("demo-n5", "first"), ref("old-demo-n5", "first")],
+    ):
+        assert len(errors(bad)) == 1, bad
+
+
 # --- P0-1: Unwitnessed literature_records and source_url validation ----------
 
 
@@ -154,7 +183,8 @@ def test_p0_2_pr_guard_locks_roles_history_and_existing_submissions(tmp_path: Pa
     good = copy.deepcopy(base_doc)
     good["bound"].update(best_verified=13, next_target=14)
     good["verified_improvements"].append(
-        {"contributor": "Mallory", "handle": "mallory", "date": "2026-12-06", "metric_value": 13, "summary": "Beat 13.", "artifact": "submissions/mallory_13.json"}
+        {"contributor": "Mallory", "handle": "mallory", "date": "2026-12-06", "metric_value": 13, "summary": "Beat 13.", "artifact": "submissions/mallory_13.json",
+         "builds_on": [{"target": "demo-n5", "artifact": "submissions/alice_12.json"}]}
     )
     repo.write("papers/demo-n5/paper.json", json.dumps(good, indent=2) + "\n")
     repo.write("papers/demo-n5/submissions/mallory_13.json", '{"v": 13}\n')

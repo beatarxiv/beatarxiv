@@ -48,6 +48,7 @@ from problem_pages import render_problem_page
 from research_notes_ui import discussion_url
 from result_cards import render_result_card_svg, render_svg_to_png
 from site_theme import THEMES, THEME_HEAD, THEME_STORAGE_KEY
+from validate import index_improvements
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BEGIN_MARKER = "<!-- AUTOGEN:papers BEGIN -->"
@@ -2650,6 +2651,7 @@ def build(
         for pid in note["problems"] if HOME_PROJECT in note["pin"] else []:
             notes_by_paper.setdefault(pid, []).append(note)
 
+    improvements = index_improvements(papers)
     for p in papers:
         pid = p["id"]
         has_og_image = False
@@ -2665,6 +2667,7 @@ def build(
             discussion_number=threads.get(pid),
             field_notes=notes_by_paper.get(pid),
             has_og_image=has_og_image,
+            improvements=improvements,
         )
         targets.append((out_site_dir / "problems" / pid / "index.html", problem_page))
         vrel = p["verification"]["verifier"]

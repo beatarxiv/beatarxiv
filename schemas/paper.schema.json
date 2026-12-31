@@ -229,7 +229,21 @@
           "artifact": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.json$", "maxLength": 160 },
           "doi": { "type": ["string", "null"], "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
           "pr_url": { "type": ["string", "null"], "pattern": "^https?://\\S+$" },
-          "code_url": { "type": ["string", "null"], "pattern": "^https://\\S+$" }
+          "code_url": { "type": ["string", "null"], "pattern": "^https://\\S+$" },
+          "builds_on": {
+            "description": "Earlier verified improvements this result used, on any benchmark. An empty list means it used none. Leave the field out if that is not known.",
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["target", "artifact"],
+              "properties": {
+                "target": { "description": "Benchmark id.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+                "artifact": { "description": "The earlier entry's artifact path.", "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.json$", "maxLength": 160 }
+              }
+            }
+          }
         }
       }
     },

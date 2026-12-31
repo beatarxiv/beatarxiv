@@ -58,7 +58,7 @@ def _relation(handle="mallory", **kw):
 
 def test_ordinary_tier1_changes_still_merge(reason) -> None:
     beat = _head(
-        verified_improvements=[_beat()], status="beaten", summary="Beat 11.",
+        verified_improvements=[_beat(builds_on=[])], status="beaten", summary="Beat 11.",
         sources=[*BASE["sources"], {"kind": "other", "label": "New", "url": "https://example.org/2"}],
         bound={"best_verified": 11, "next_target": 12, "target_description": "Give 12."},
     )
@@ -93,6 +93,12 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
 def test_other_changes_wait_for_a_maintainer(reason, changes, expected) -> None:
     result = reason(BASE, _head(**changes))
     assert result is not None and expected in result
+
+
+def test_lineage_cannot_be_added_to_an_existing_beat(reason) -> None:
+    base = _head(verified_improvements=[_beat(handle="alice")])
+    edited = _head(verified_improvements=[_beat(handle="alice", builds_on=[])])
+    assert "verified_improvements is not append-only" in reason(base, edited)
 
 
 def test_spoofed_first_source_waits(reason) -> None:

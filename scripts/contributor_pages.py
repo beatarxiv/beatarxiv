@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from enum import Enum
 from hashlib import sha256
@@ -21,7 +21,9 @@ from validate import (
     PROFILE_HANDLE_RE,
     PROFILE_LINK_MAX_LENGTHS,
     PROFILE_LINK_PATTERNS,
+    Improvement,
     github_link_matches_handle,
+    index_improvements,
     is_valid_orcid,
     is_valid_profile_website,
 )
@@ -53,6 +55,7 @@ class Contribution:
     details: tuple[str, ...] = ()
     links: tuple[tuple[str, str], ...] = ()
     relation: tuple[str, str] | None = None
+    built_on_by: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -381,7 +384,42 @@ def _provenance_credit(
     )
 
 
-def _credits(paper: dict[str, Any]) -> Iterator[tuple[dict[str, Any], Contribution]]:
+def earlier_records(
+    record: dict[str, Any], improvements: dict[tuple[str, str], Improvement],
+) -> list[Improvement]:
+    """Return the verified improvements that a record says it builds on."""
+    keys = [(ref["target"], ref["artifact"]) for ref in record.get("builds_on") or []]
+    return [improvements[key] for key in keys if key in improvements]
+
+
+def improvement_link(item: Improvement, home: str) -> tuple[str, str]:
+    """Label and link one record, naming its benchmark when that is not `home`."""
+    label = f"{item.record['contributor']} ({item.record['metric_value']})"
+    if item.benchmark != home:
+        label += f" on {item.benchmark}"
+    return label, f"../../problems/{quote(item.benchmark, safe='')}/#verified_improvements-{item.position + 1}"
+
+
+def render_record_links(links: Iterable[tuple[str, str]]) -> str:
+    return ", ".join(f'<a href="{escape(url)}">{escape(label)}</a>' for label, url in links)
+
+
+def _built_on_by_others(papers: list[dict[str, Any]]) -> dict[tuple[str, int], list[tuple[str, str]]]:
+    """Map (benchmark, position) to later records by other people. This is credit, never a score."""
+    improvements = index_improvements(papers)
+    later: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
+    for paper in papers:
+        for position, record in enumerate(paper.get("verified_improvements") or []):
+            for earlier in earlier_records(record, improvements):
+                if contributor_handle(record.get("handle")) != contributor_handle(earlier.record.get("handle")):
+                    link = improvement_link(Improvement(paper["id"], position, record), earlier.benchmark)
+                    later[earlier.benchmark, earlier.position].append(link)
+    return later
+
+
+def _credits(
+    paper: dict[str, Any], built_on_by: dict[tuple[str, int], list[tuple[str, str]]] | None = None,
+) -> Iterator[tuple[dict[str, Any], Contribution]]:
     paper_id = paper["id"]
     metric = paper.get("bound", {}).get("metric_name", "Value")
     for field, kind in (
@@ -392,12 +430,13 @@ def _credits(paper: dict[str, Any]) -> Iterator[tuple[dict[str, Any], Contributi
         if credit := paper.get(field):
             yield credit, Contribution(kind, paper_id, credit["date"])
 
-    for beat in paper.get("verified_improvements", []):
+    for position, beat in enumerate(paper.get("verified_improvements", [])):
         details = (f"{metric} {beat['metric_value']}", beat["summary"])
         if model := beat.get("model"):
             details += (f"Toolchain: {model}",)
         yield beat, Contribution(
-            Kind.BEAT, paper_id, beat["date"], details, tuple(result_links(paper_id, beat))
+            Kind.BEAT, paper_id, beat["date"], details, tuple(result_links(paper_id, beat)),
+            built_on_by=tuple((built_on_by or {}).get((paper_id, position), ())),
         )
 
     for record in paper.get("literature_records", []):
@@ -449,6 +488,8 @@ def _render_contribution(
         target_title = titles.get(target, target)
         relation = f'<p>{escape(label.capitalize())} {_benchmark_link(target, target_title)}</p>'
     details = "".join(f"<p>{escape(detail)}</p>" for detail in credit.details)
+    if credit.built_on_by:
+        details += f"<p>Built on by {render_record_links(credit.built_on_by)}.</p>"
     links = "".join(f'<a href="{escape(url)}">{label}</a>' for label, url in credit.links)
     evidence = f'<div class="links">{links}</div>' if links else ""
     kind_cls = " entry-beat" if credit.kind == Kind.BEAT else ""
@@ -784,6 +825,8 @@ def _render_page(
         if contributor.breaker.records_held:
             stats.append(("Records Held", contributor.breaker.records_held))
         stats.append(("Total Beats", by_kind[Kind.BEAT]))
+    if later_records := {url for credit in contributor.history for _, url in credit.built_on_by}:
+        stats.append(("Built On by Others", len(later_records)))
     stats.extend((kind.value[1], by_kind[kind]) for kind in Kind if kind != Kind.BEAT and by_kind[kind])
 
     highlight_html = _render_highlight(contributor.highlight)
@@ -1040,7 +1083,8 @@ def render_contributor_site(
     titles = {paper["id"]: paper["title"] for paper in papers}
     aliases = {alias: paper["id"] for paper in papers for alias in paper.get("aliases", [])}
     family_titles = {family: record["title"] for family, record in families.items()}
-    paper_credits = (pair for paper in papers for pair in _credits(paper))
+    built_on_by = _built_on_by_others(papers)
+    paper_credits = (pair for paper in papers for pair in _credits(paper, built_on_by))
     family_credits = (
         _provenance_credit(source, family, Kind.FAMILY_SOURCE)
         for family, record in families.items()
