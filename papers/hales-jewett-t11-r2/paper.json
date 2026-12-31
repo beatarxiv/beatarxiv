@@ -1,0 +1,131 @@
+{
+  "id": "hales-jewett-t11-r2",
+  "problem": {
+    "family": "hales-jewett",
+    "params": {
+      "t": 11,
+      "r": 2
+    }
+  },
+  "arxiv_id": "2611.22205v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.22205v1",
+  "title": "More lower bounds for Hales-Jewett and van der Waerden numbers",
+  "authors": [
+    "Younes Mouhib"
+  ],
+  "published_date": "2026-11-17",
+  "category": "math.CO",
+  "status": "beaten",
+  "difficulty": "accessible",
+  "summary": "Improve the Hales-Jewett lower bound HJ(11, 2) >= p + 1 (and one-weight bracket ceiling kappa_ow(11, 2) >= p - 1) from arXiv:2611.22205v1 Table 1 via an explicit generalized Rabung certificate (p, g, S) checked across every translate in F_p.",
+  "bound": {
+    "metric_name": "HJ(11, 2) lower bound",
+    "direction": "maximize",
+    "paper_baseline": 32174,
+    "best_verified": 63612,
+    "next_target": 63614,
+    "target_step": 2,
+    "baseline_label": "arXiv:2611.22205v1 Table 1: HJ(11,2) >= 32174 (p=32173)",
+    "target_description": "Exhibit a valid generalized Rabung certificate (p, g, S) for row (11, 2) with odd prime p pushing HJ(11, 2) >= p + 1 strictly above best_verified."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "metric_args": [
+      "--row",
+      "11,2"
+    ],
+    "witness_format": "One certificate {\"t\": 11, \"r\": 2, \"p\", \"g\", \"S\"} or a bundle {\"certificates\": [...]}: p prime with 2 | (p - 1), g a primitive root mod p, S a list of 11 integers with both parities. With --row 11,2, metric_value is p + 1.",
+    "witness_example": "data/mouhib_2026_table1.json"
+  },
+  "tags": [
+    "hales-jewett",
+    "ramsey-theory",
+    "power-residues",
+    "certificates"
+  ],
+  "source_attribution": {
+    "origin": "Y. Mouhib (arXiv:2611.22205v1, Nov 2026) & verified extensions",
+    "license": "Apache-2.0 / CC-BY-4.0 / MIT (external certificates)",
+    "url": "https://arxiv.org/abs/2611.22205v1"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Younes Mouhib, More lower bounds for Hales-Jewett and van der Waerden numbers (arXiv:2611.22205v1, Table 1, row (11, 2))",
+      "url": "https://arxiv.org/abs/2611.22205v1",
+      "arxiv_id": "2611.22205v1"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Younes Mouhib, version 2 of the same paper (24 December 2026), Table 1, row (11, 2)",
+      "url": "https://arxiv.org/abs/2611.22205v2",
+      "arxiv_id": "2611.22205v2"
+    },
+    {
+      "kind": "other",
+      "label": "Y. Mouhib reproducibility repository (commit bd4fcce6, MIT license): HJ(11, 2) >= 63,612",
+      "url": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/bd4fcce6/certificates/algebraic.json"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Younes Mouhib, Polychromatic blow-ups on the type simplex, Table 6 (unrestricted bound)",
+      "url": "https://arxiv.org/abs/2612.41486v1",
+      "arxiv_id": "2612.41486v1"
+    },
+    {
+      "kind": "zenodo",
+      "label": "A. R. Towell (2026), Nine Verified Lower-Bound Improvements for Hales-Jewett Numbers via Generalized Rabung Colourings",
+      "url": "https://doi.org/10.5281/zenodo.24981035",
+      "doi": "10.5281/zenodo.24981035"
+    }
+  ],
+  "literature_records": [
+    {
+      "author": "Younes Mouhib",
+      "date": "2026-11-27",
+      "metric_value": 36872,
+      "summary": "Centrally symmetric certificate (p=36871, g=15) in ysmouhib/hj-vdw-reproducibility (commit 129d5d7, MIT license), giving HJ(11, 2) >= 36,872.",
+      "source_url": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/129d5d7/certificates/algebraic.json",
+      "doi": null,
+      "artifact": "submissions/mouhib_2026_hj_11_2_36872.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-30"
+      }
+    },
+    {
+      "author": "Alexander LaVerdi",
+      "date": "2026-11-29",
+      "metric_value": 63612,
+      "summary": "Generalized Rabung certificate (p=63611, g=2) contributed to ysmouhib/hj-vdw-reproducibility (commit bd4fcce6, MIT license), giving HJ(11, 2) >= 63,612.",
+      "source_url": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/bd4fcce6/certificates/algebraic.json",
+      "doi": null,
+      "artifact": "submissions/laverdi_2026_hj_11_2_63612.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2026-12-30"
+      }
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-30"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-30"
+  },
+  "non_claims": [
+    "Only row (11, 2) single-prime generalized Rabung certificates (p + 1) are scored here.",
+    "Mouhib (arXiv:2612.41486v1, Table 6) gives the larger unrestricted bound HJ(11, 2) >= 253,010 from the modulus 503^2 = 253,009, outside this certificate format.",
+    "Towell's bound of 40,232 (Zenodo 10.5281/zenodo.24981035, 8 December 2026) is not listed as a record. A larger certificate was already public.",
+    "Verified finite certificates; not journal peer review."
+  ]
+}

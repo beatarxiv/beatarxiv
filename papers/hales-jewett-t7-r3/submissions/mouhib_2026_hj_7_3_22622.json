@@ -1,0 +1,21 @@
+{
+  "t": 7,
+  "r": 3,
+  "p": 22621,
+  "g": 2,
+  "S": [
+    0,
+    1,
+    1174,
+    1358,
+    21263,
+    21447,
+    22620
+  ],
+  "hj_lower_bound": 22622,
+  "kappa_ow_lower_bound": 22620,
+  "author": "Younes Mouhib",
+  "date": "2026-11-27",
+  "source": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/129d5d7/certificates/algebraic.json",
+  "license": "MIT"
+}

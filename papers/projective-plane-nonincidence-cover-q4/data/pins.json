@@ -1,0 +1,6 @@
+{
+  "description": "The 15-rectangle cover PG24_k15.json from Zenodo 10.5281/zenodo.25211510, reduced to its points and lines.",
+  "files": {
+    "data/baseline.json": "7d5d5f391a859ce91cd4a836f44ab239bd6beb806eb1bc039250ecca0096e726"
+  }
+}

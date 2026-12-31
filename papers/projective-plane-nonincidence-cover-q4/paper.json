@@ -1,0 +1,79 @@
+{
+  "id": "projective-plane-nonincidence-cover-q4",
+  "problem": {
+    "family": "projective-plane-nonincidence-cover",
+    "params": {
+      "q": 4
+    }
+  },
+  "primary_doi": "10.5281/zenodo.25211510",
+  "title": "Non-Incidence Rectangle Cover Numbers of Finite Projective and Affine Planes: Exact Values, Certified Lower Bounds, and Pure-Python Verifiers",
+  "authors": [
+    "Alexander Richard Towell"
+  ],
+  "published_date": "2026-12-14",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Cover all 336 non-incident point-line pairs of the projective plane PG(2, 4) with at most 14 rectangles, each a set of points and a set of lines with no incidence between them.",
+  "bound": {
+    "metric_name": "rectangles covering the non-incident pairs of PG(2, 4)",
+    "direction": "minimize",
+    "paper_baseline": 15,
+    "best_verified": 15,
+    "next_target": 14,
+    "baseline_label": "Towell (Zenodo 10.5281/zenodo.25211510): a verified cover of PG(2, 4) by 15 rectangles",
+    "target_description": "Cover all 336 non-incident point-line pairs of PG(2, 4) with at most 14 non-incidence rectangles.",
+    "opposite_bound": 13,
+    "opposite_bound_label": "13 from a 66-leaf exact rational branch-and-bound certificate (Zenodo 10.5281/zenodo.25211510)",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"rectangles\": [{\"points\": [...], \"lines\": [...]}, ...]} with indices from 0 to 20. Point p is on line l when (p - l) mod 21 is in {0, 1, 4, 14, 16}. No rectangle may contain an incident pair, and every non-incident pair must be covered. metric_value is the number of rectangles.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "projective-planes",
+    "rectangle-cover",
+    "biclique-cover",
+    "boolean-rank",
+    "communication-complexity"
+  ],
+  "source_attribution": {
+    "origin": "A. R. Towell, PG24_k15.json in Zenodo 10.5281/zenodo.25211510 (v1.0.0, Dec 2026)",
+    "license": "Apache-2.0",
+    "url": "https://doi.org/10.5281/zenodo.25211510"
+  },
+  "sources": [
+    {
+      "kind": "zenodo",
+      "label": "A. R. Towell (2026), Non-Incidence Rectangle Cover Numbers of Finite Projective and Affine Planes, v1.0.0",
+      "url": "https://doi.org/10.5281/zenodo.25211510",
+      "doi": "10.5281/zenodo.25211510"
+    },
+    {
+      "kind": "other",
+      "label": "open-goat/pequalnp-proofs (Apache-2.0), projective-plane complexity benchmarks that prompted the problem",
+      "url": "https://github.com/open-goat/pequalnp-proofs"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-30"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-30"
+  },
+  "non_claims": [
+    "The source is a Zenodo deposit by the maintainer of this board. It has not been peer reviewed.",
+    "The lower bound of 13 is certified in the source archive. This verifier does not check it.",
+    "We found no other published bound for this plane. An empty search does not establish priority."
+  ]
+}

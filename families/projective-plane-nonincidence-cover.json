@@ -1,0 +1,17 @@
+{
+  "family": "projective-plane-nonincidence-cover",
+  "title": "Non-incidence rectangle covers of the projective plane PG(2, q)",
+  "definition": "A non-incidence rectangle in the projective plane PG(2, q) is a pair (A, B), with A a set of points and B a set of lines, such that no point of A lies on any line of B. Minimize the number of such rectangles needed to cover every pair (p, l) with the point p not on the line l. The minimum is the Boolean rank of J - M, where M is the incidence matrix, and the biclique cover number of the non-incidence graph.",
+  "params": [
+    {
+      "name": "q",
+      "description": "order of the plane, a prime power",
+      "minimum": 2
+    }
+  ],
+  "msc": [
+    "51E15",
+    "05B25",
+    "15B34"
+  ]
+}

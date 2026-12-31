@@ -1,0 +1,82 @@
+{
+  "id": "black-square-queens-n61",
+  "problem": {
+    "family": "black-square-queens",
+    "params": {
+      "n": 61
+    }
+  },
+  "title": "OEIS A352241: maximum number of nonattacking black-square queens on an n x n chessboard",
+  "authors": [
+    "George Baloglou",
+    "Andy Huchala"
+  ],
+  "published_date": "2024-03-27",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Place 48 nonattacking queens on the black squares of the 61 by 61 board. OEIS A352241 gives 47 for n = 60 and A352426 gives 48 for n = 62, so the maximum for n = 61 is 47 or 48.",
+  "bound": {
+    "metric_name": "nonattacking black-square queens on a 61 by 61 board",
+    "direction": "maximize",
+    "paper_baseline": 47,
+    "best_verified": 47,
+    "next_target": 48,
+    "baseline_label": "OEIS A352241: a(60) = 47 and a(n+1) >= a(n), so a(61) >= 47",
+    "target_description": "Place 48 nonattacking queens on the black squares of the 61 by 61 board, where (0, 0) is black.",
+    "opposite_bound": 48,
+    "opposite_bound_label": "48 from a(61) <= a(62) = 48 (OEIS A352241 and A352426)",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"queens\": [[r, c], ...]} with zero-based integer rows and columns from 0 to 60. Every r + c must be even, and rows, columns, sums r + c and differences r - c must each be distinct. metric_value is the number of queens.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "chessboard",
+    "queens",
+    "independent-set",
+    "integer-programming"
+  ],
+  "source_attribution": {
+    "origin": "OEIS A352241 (G. Baloglou; terms 31 to 60 by A. Huchala); new 47-queen fixture",
+    "license": "CC-BY-4.0 (fixture); OEIS terms cited",
+    "url": "https://oeis.org/A352241"
+  },
+  "sources": [
+    {
+      "kind": "oeis",
+      "label": "OEIS A352241, black squares: a(60) = 47 (Andy Huchala) and a(n+1) >= a(n) (Martin Ehrenstein)",
+      "url": "https://oeis.org/A352241"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A352426, white squares: a(62) = 48, equal to A352241(62) because the board is even",
+      "url": "https://oeis.org/A352426"
+    },
+    {
+      "kind": "oeis",
+      "label": "A. R. Towell, proof that A352241(63) = 49, which records n = 61 as open between 47 and 48",
+      "url": "https://oeis.org/A352241/a352241.txt"
+    }
+  ],
+  "verified_improvements": [],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-30"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-30"
+  },
+  "non_claims": [
+    "The pinned 47-queen placement reproduces the value that follows from OEIS. It is not a new bound.",
+    "The upper bound of 48 rests on the computed OEIS value for n = 62. This verifier does not check it.",
+    "The 48-queen value in A352426(61) is for the white squares and does not transfer to the black squares of an odd board."
+  ]
+}

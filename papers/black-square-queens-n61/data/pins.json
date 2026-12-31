@@ -1,0 +1,6 @@
+{
+  "description": "A 47-queen placement built for this benchmark with OR-Tools CP-SAT.",
+  "files": {
+    "data/baseline.json": "59a9488916584c8a48e812fd5e4379d57e93e9d9a633067e46b913c6266f624b"
+  }
+}

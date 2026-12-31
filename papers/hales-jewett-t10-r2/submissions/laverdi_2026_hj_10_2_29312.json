@@ -1,0 +1,24 @@
+{
+  "t": 10,
+  "r": 2,
+  "p": 29311,
+  "g": 3,
+  "S": [
+    1,
+    3679,
+    12257,
+    13135,
+    13185,
+    15587,
+    19137,
+    19683,
+    22670,
+    27221
+  ],
+  "hj_lower_bound": 29312,
+  "kappa_ow_lower_bound": 29310,
+  "author": "Alexander LaVerdi",
+  "date": "2026-11-29",
+  "source": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/bd4fcce6/certificates/algebraic.json",
+  "license": "MIT"
+}

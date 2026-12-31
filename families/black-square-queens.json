@@ -1,0 +1,29 @@
+{
+  "family": "black-square-queens",
+  "title": "Nonattacking queens on the black squares of an n by n board",
+  "definition": "Colour cell (r, c) of an n by n chessboard, with 0 <= r, c < n, black when r + c is even, so that the corner (0, 0) is black. Maximize the number of queens placed on black squares so that no two share a row, a column or a diagonal.",
+  "params": [
+    {
+      "name": "n",
+      "description": "side of the chessboard",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05C69",
+    "90C10"
+  ],
+  "xrefs": {
+    "oeis": "A352241"
+  },
+  "first_stated_in": {
+    "citation": "George Baloglou, sequence A352241 in the On-Line Encyclopedia of Integer Sequences, 9 March 2022.",
+    "year": 2022,
+    "url": "https://oeis.org/A352241",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-30"
+    }
+  }
+}

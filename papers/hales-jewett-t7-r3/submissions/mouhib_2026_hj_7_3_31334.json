@@ -1,0 +1,21 @@
+{
+  "t": 7,
+  "r": 3,
+  "p": 31333,
+  "g": 5,
+  "S": [
+    0,
+    1,
+    1371,
+    4457,
+    9983,
+    21349,
+    25505
+  ],
+  "hj_lower_bound": 31334,
+  "kappa_ow_lower_bound": 31332,
+  "author": "Younes Mouhib",
+  "date": "2026-12-07",
+  "source": "https://github.com/ysmouhib/hj-vdw-reproducibility/blob/e1d6ce3c/certificates/algebraic/cyclotomic_and_2orbit_rabung.json",
+  "license": "MIT"
+}
