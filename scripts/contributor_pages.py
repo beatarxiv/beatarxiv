@@ -780,11 +780,10 @@ def _render_page(
         ("Benchmarks", len(benchmarks)),
     ]
     if by_kind[Kind.BEAT]:
-        stats.extend([
-            ("Records Held", contributor.breaker.records_held),
-            ("Benchmarks Beaten", contributor.breaker.benchmarks_beaten),
-            ("Total Beats", by_kind[Kind.BEAT]),
-        ])
+        stats.append(("Benchmarks Beaten", contributor.breaker.benchmarks_beaten))
+        if contributor.breaker.records_held:
+            stats.append(("Records Held", contributor.breaker.records_held))
+        stats.append(("Total Beats", by_kind[Kind.BEAT]))
     stats.extend((kind.value[1], by_kind[kind]) for kind in Kind if kind != Kind.BEAT and by_kind[kind])
 
     highlight_html = _render_highlight(contributor.highlight)

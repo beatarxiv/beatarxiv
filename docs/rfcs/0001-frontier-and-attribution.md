@@ -1,7 +1,7 @@
 # RFC 0001: Frontier & Attribution
 
 - **Status:** Active
-- **Scope:** `beatarxiv` bound representation, contributor roles, record-first leaderboards, identity profiles, and zero-trust CI boundaries.
+- **Scope:** `beatarxiv` bound representation, contributor roles, leaderboards, identity profiles, and zero-trust CI boundaries.
 
 ## Design principles
 
@@ -30,11 +30,11 @@ Contributors participate through two distinct lanes plus explicit curation/audit
 2. **Lane 2 — Literature Catch-Up (`literature_records`):** Report an already-published bound that the benchmark missed. This updates `best_verified` and `next_target`, credits the original author on the record, and credits `reported_by` with a Scout & Historian literature recovery rather than a Breaker record.
 3. **Scout / Formalizer / Auditor (`scouted_by`, `formalized_by`, `audited_by`):** Optional per-role attribution for curating problems, writing standalone `verify.py` referees, and red-teaming new verifiers.
 
-## 3. Record-First Leaderboards & Anti-Gaming
+## 3. Leaderboards & Anti-Gaming
 
 Leaderboards (`scripts/build_site.py`) use no arbitrary points and separate **Breakers**, **Recent Verified Beats**, and **Scouts & Historians**:
 
-- **Breakers:** ranked lexicographically by active `records_held` (benchmarks where the contributor's verified witness equals `bound.best_verified` and is not held by a literature record), then `benchmarks_beaten` (distinct benchmarks with >= 1 verified improvement), then `first_bloods` (earliest verified improvement on a benchmark), then total `beats`, then handle. Splitting a gain into incremental `+1` submissions on one benchmark cannot outrank holding records on distinct benchmarks.
+- **Breakers:** ranked lexicographically by `benchmarks_beaten` (distinct benchmarks with >= 1 verified improvement), then active `records_held` (benchmarks where the contributor's verified witness equals `bound.best_verified` and is not held by a literature record), then `first_bloods` (earliest verified improvement on a benchmark), then total `beats`, then handle. Splitting a gain into incremental `+1` submissions on one benchmark cannot outrank beating distinct benchmarks. The first number never goes down, so a contributor keeps their credit when someone builds on their work and takes the record.
 - **Recent Verified Beats:** chronological table of verified improvements showing date, contributor, benchmark link, baseline-to-value delta, method/toolchain, and optional code link.
 - **Scouts & Historians:** ranked lexicographically by `beaten_by_others` (distinct benchmarks curated via `scouted_by` or `formalized_by` that were beaten by a **different** handle, preventing self-beating farm loops), then `papers` (distinct curated benchmarks, counted once per handle), then `literature_recoveries` (Lane 2 `literature_records` reported via `reported_by`), then `audits` (distinct benchmarks audited via `audited_by`), then handle.
 

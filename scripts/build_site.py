@@ -295,8 +295,8 @@ def compute_leaderboards(papers: list[dict[str, Any]]) -> dict[str, list[dict[st
         "breakers": sorted(
             breakers.values(),
             key=lambda r: (
-                -r["records_held"],
                 -r["benchmarks_beaten"],
+                -r["records_held"],
                 -r["first_bloods"],
                 -r["beats"],
                 r["handle"].casefold(),
@@ -814,14 +814,14 @@ def render_site_html(
         pct = max(6, int(round(100.0 * val / max_val))) if max_val > 0 and val > 0 else 0
         return f'<div class="lb-bar-wrap"><div class="lb-bar" style="width:{pct}%"></div></div>'
 
-    max_b = max((r["records_held"] for r in lbs["breakers"]), default=1)
+    max_b = max((r["benchmarks_beaten"] for r in lbs["breakers"]), default=1)
     max_s = max((r["beaten_by_others"] for r in lbs["scouts"]), default=1)
 
     breakers_rows = "".join(
         f'<tr><td><span class="rank-pill rank-{min(i, 4)}">#{i}</span></td>'
         f"<td>{html.escape(r['contributor'])} ({_contributor_link(r['handle'])})</td>"
-        f"<td><strong>{r['records_held']}</strong>{_lb_bar(r['records_held'], max_b)}</td>"
-        f"<td>{r['benchmarks_beaten']}</td><td>{r['first_bloods']}</td><td>{r['beats']}</td></tr>"
+        f"<td><strong>{r['benchmarks_beaten']}</strong>{_lb_bar(r['benchmarks_beaten'], max_b)}</td>"
+        f"<td>{r['records_held']}</td><td>{r['first_bloods']}</td><td>{r['beats']}</td></tr>"
         for i, r in enumerate(lbs["breakers"], 1)
     ) or '<tr><td colspan="6">No verified beats yet.</td></tr>'
 
@@ -1625,7 +1625,7 @@ def render_site_html(
           <button class="tab-btn" data-tab="scouts">Scouts &amp; Historians</button>
         </div>
         <div class="lb-panel" id="lb-breakers">
-          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Contributor</th><th>Records Held</th><th>Benchmarks Beaten</th><th>First Bloods</th><th>Total Beats</th></tr></thead><tbody>{breakers_rows}</tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Contributor</th><th>Benchmarks Beaten</th><th>Records Held</th><th>First Bloods</th><th>Total Beats</th></tr></thead><tbody>{breakers_rows}</tbody></table></div>
         </div>
         <div class="lb-panel hidden" id="lb-recent">
           <div class="table-wrap"><table><thead><tr><th>Date</th><th>Contributor</th><th>Benchmark</th><th>Delta (Baseline &rarr; Value)</th><th>Method / Toolchain</th></tr></thead><tbody>{recent_rows}</tbody></table></div>

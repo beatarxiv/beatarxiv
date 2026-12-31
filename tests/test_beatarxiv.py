@@ -274,7 +274,26 @@ def test_compute_leaderboards_scout_anti_gaming() -> None:
     assert scouts["carol"]["papers"] == 0
 
 
-def test_compute_leaderboards_record_first_beats_drip_feeding() -> None:
+def test_leaderboard_keeps_credit_when_records_are_beaten() -> None:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import build_site
+
+    def paper(pid: str, *handles: str) -> dict:
+        beats = [
+            {"contributor": h, "handle": h, "model": "m", "metric_value": 11 + i, "date": f"2026-12-0{i + 1}"}
+            for i, h in enumerate(handles)
+        ]
+        bound = {"direction": "maximize", "paper_baseline": 10, "best_verified": 10 + len(handles)}
+        return {"id": pid, "title": pid, "status": "beaten", "bound": bound, "verified_improvements": beats}
+
+    papers = [paper("a", "pioneer", "successor"), paper("b", "pioneer", "successor"), paper("c", "holder")]
+    rows = build_site.compute_leaderboards(papers)["breakers"]
+    assert [(r["handle"], r["benchmarks_beaten"], r["records_held"]) for r in rows] == [
+        ("successor", 2, 2), ("pioneer", 2, 0), ("holder", 1, 1),
+    ]
+
+
+def test_compute_leaderboards_distinct_benchmarks_beat_drip_feeding() -> None:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     import build_site
 
