@@ -20,19 +20,20 @@
   ],
   "published_date": "2024-06-10",
   "category": "cs.IT",
-  "status": "open",
+  "status": "closed",
   "difficulty": "accessible",
-  "summary": "Find 9 or more permutations of 7 symbols that are pairwise at Kendall tau distance at least 11, or settle that 8 is best. Theorem IV.6 of arXiv:2406.06029 states 8 <= P(7, 11) <= 10; the lower bound 8 comes from a random greedy search in arXiv:2301.11423.",
+  "summary": "Closed at the exact value P(7, 11) = 8. Exhaustive computer searches find codes of 8 permutations of 7 symbols pairwise at Kendall tau distance at least 11, and none of 9. arXiv:2406.06029, Theorem IV.6, had 8 <= P(7, 11) <= 10.",
   "bound": {
     "metric_name": "size of a permutation code of length 7 with Kendall tau distance 11",
     "direction": "maximize",
     "paper_baseline": 8,
     "best_verified": 8,
-    "next_target": 9,
+    "next_target": 8,
     "baseline_label": "arXiv:2406.06029 Theorem IV.6: 8 <= P(7, 11) <= 10 (lower bound 8 from arXiv:2301.11423, Table 2)",
-    "target_description": "Exhibit at least 9 permutations of {0, ..., 6}, every two at Kendall tau distance at least 11.",
-    "opposite_bound": 10,
-    "opposite_bound_label": "arXiv:2406.06029 Theorem IV.6: P(7, 11) <= 10"
+    "target_description": "The pinned code of 8 permutations has the largest possible size. Exhaustive searches find no code of 9.",
+    "opposite_bound": 8,
+    "opposite_bound_label": "Exhaustive searches by sharpbound (issue 118), Frozenblaze1 (kendall-tau-P7-11 v1.0.0) and BeatArXiv (issue 235)",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -44,7 +45,9 @@
   "non_claims": [
     "Neither paper prints a code of size 8 for (7, 11). The pinned code was found again for this benchmark by a random greedy search, so it shows the published value but is not the authors' own array.",
     "The paper's arXiv listing page could not be read on 2026-12-10; its date (2024-06-10) and subject class were taken from two secondary records of the arXiv entry.",
-    "No ninth permutation can be added to the pinned code, and 77,809 random greedy trials found nothing above 8. A verified code certifies a lower bound only and is not peer review."
+    "The upper bound rests on exhaustive computer searches. It has no formal proof and no peer review that we know of.",
+    "The verifier checks one code at a time, so it certifies a lower bound only. It does not replay the exhaustive searches.",
+    "sharpbound's programs, first reported in issue 118 on 2026-12-17, were no longer online on 2026-12-31. We did not run them."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
@@ -55,6 +58,11 @@
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
     "date": "2026-12-10"
+  },
+  "audited_by": {
+    "contributor": "Frozenblaze1",
+    "handle": "Frozenblaze1",
+    "date": "2026-12-31"
   },
   "tags": [
     "permutation-codes",
@@ -80,6 +88,21 @@
       "label": "Bereg et al., Bounds for permutation arrays under Kendall tau metric (arXiv:2301.11423), Table 2, row n = 7: 8 at d = 11 (random greedy)",
       "url": "https://arxiv.org/abs/2301.11423",
       "arxiv_id": "2301.11423"
+    },
+    {
+      "kind": "other",
+      "label": "sharpbound, first report of P(7, 11) = 8 (17 December 2026)",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/118"
+    },
+    {
+      "kind": "other",
+      "label": "Frozenblaze1, independent verification of P(7, 11) = 8, v1.0.0: three exhaustive searches",
+      "url": "https://github.com/Frozenblaze1/kendall-tau-P7-11/tree/v1.0.0"
+    },
+    {
+      "kind": "other",
+      "label": "BeatArXiv check: replay of those searches and a separate count of every code, with its source",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/235#issuecomment-8263828133"
     }
   ],
   "verified_improvements": []
