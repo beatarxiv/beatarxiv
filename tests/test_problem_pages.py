@@ -59,7 +59,7 @@ def test_problem_page_shows_published_frontier_and_credits_without_js():
     page = Page(render_problem_page(paper))
     assert "Verified lower bound 120" in page.text
     assert "Next target 121 or more" in page.text
-    assert "Published upper bound 125" in page.text
+    assert "Known upper bound 125" in page.text
     assert f'Published by {record["author"]}' in page.text
     assert "Reported by Ada Reporter" in page.text
     assert record["source_url"] in page.links
@@ -82,7 +82,7 @@ def test_minimization_and_closed_status():
     page = Page(render_problem_page(paper))
     assert "Verified upper bound 7" in page.text
     assert "Next target 6 or fewer" in page.text
-    assert "Published lower bound 5" in page.text
+    assert "Known lower bound 5" in page.text
     assert paper["verified_improvements"][0]["model"] in page.text
     assert "at most 9" not in page.text
     paper["status"] = "closed"

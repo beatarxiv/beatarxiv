@@ -156,7 +156,7 @@ def _frontier(paper: dict[str, Any]) -> str:
         qualifier = "or more" if maximize else "or fewer"
         values.append(("stat-target", "Next target", f'{bound["next_target"]} {qualifier}'))
     if bound.get("opposite_bound") is not None:
-        label = "Published upper bound" if maximize else "Published lower bound"
+        label = "Known upper bound" if maximize else "Known lower bound"
         values.append(("stat-opp", label, bound["opposite_bound"]))
     return '<dl class="stats">' + "".join(
         f'<div class="{cls}"><dt>{label}</dt><dd>{escape(str(value))}</dd></div>' for cls, label, value in values
