@@ -1,0 +1,85 @@
+{
+  "id": "grid-no-axis-parallel-square-n14",
+  "problem": {
+    "family": "grid-no-axis-parallel-square",
+    "params": {
+      "n": 14
+    }
+  },
+  "title": "OEIS A227133: maximum number of points in an n x n grid with no axis-parallel square",
+  "authors": [
+    "Heinrich Ludwig",
+    "Peter Karpov"
+  ],
+  "published_date": "2016-02-22",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Mark 113 cells of a 14 by 14 grid so that no four are the corners of a square with sides parallel to the grid. OEIS A227133 gives 112, found by Peter Karpov. At most 122 cells are possible, given a(13) = 98.",
+  "bound": {
+    "metric_name": "marked cells in a 14 by 14 grid with no axis-parallel square",
+    "direction": "maximize",
+    "paper_baseline": 112,
+    "best_verified": 112,
+    "next_target": 113,
+    "baseline_label": "OEIS A227133: a(14) >= 112, Peter Karpov, by tabu search and simulated annealing",
+    "target_description": "Mark at least 113 cells of the 14 by 14 grid with no axis-parallel square. Tilted squares are allowed."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"points\": [[x, y], ...]} with distinct points and integer coordinates from 0 to 13. No other keys. No four points may be (x, y), (x+d, y), (x, y+d), (x+d, y+d) with d >= 1. metric_value is the number of points.",
+    "witness_example": "data/baseline.json"
+  },
+  "tags": [
+    "grid",
+    "lattice",
+    "extremal",
+    "forbidden-configuration"
+  ],
+  "source_attribution": {
+    "origin": "Peter Karpov's 112-point set, from the illustration in OEIS A227133; coordinates transcribed by Solved One",
+    "license": "CC BY-SA 4.0 (OEIS witness data); Apache-2.0 verifier",
+    "url": "https://oeis.org/A227133"
+  },
+  "sources": [
+    {
+      "kind": "oeis",
+      "label": "OEIS A227133: exact values to n = 13 and the lower bound a(14) >= 112 (Peter Karpov)",
+      "url": "https://oeis.org/A227133"
+    },
+    {
+      "kind": "oeis",
+      "label": "Peter Karpov, illustration of the best known configurations for n = 13 to 32",
+      "url": "https://oeis.org/A227133/a227133_3.png"
+    },
+    {
+      "kind": "other",
+      "label": "Solved One, coordinates of the 112-point set (CC BY-SA 4.0)",
+      "url": "https://github.com/rpinho/solved-one/blob/1167b57841ce0d00a7d731ed50934cfe0179ecab/problems/oeis-a227133-n14/best/certificate.json"
+    },
+    {
+      "kind": "arxiv",
+      "label": "Usmanov, Semenov, Salakhov and Fedorov: better bounds at n = 25, 29, 31 and 32, none at n = 14",
+      "url": "https://arxiv.org/abs/2612.31516",
+      "arxiv_id": "2612.31516"
+    },
+    {
+      "kind": "other",
+      "label": "BeatArXiv issue 237: proposal and proof of the upper bound 122, given a(13) = 98",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/237"
+    }
+  ],
+  "verified_improvements": [],
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-31"
+  },
+  "non_claims": [
+    "The pinned 112-point set is Peter Karpov's published result. It is not a new bound, and it is not proved to be optimal.",
+    "The upper bound of 122 holds given a(13) = 98. OEIS credits that value to one integer programming run, and no independent check of it was found.",
+    "The verifier checks one set of points. It does not check any upper bound."
+  ]
+}

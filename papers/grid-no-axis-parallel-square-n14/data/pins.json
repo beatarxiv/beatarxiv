@@ -1,0 +1,6 @@
+{
+  "description": "112-point set by Peter Karpov from the OEIS A227133 illustration, licensed CC BY-SA 4.0. The coordinate file is an unchanged copy of the Solved One transcription.",
+  "files": {
+    "data/baseline.json": "10f3ad9837e75d63affb6149cae79368af3d5170172955560e058f65395d64c5"
+  }
+}

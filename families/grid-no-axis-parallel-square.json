@@ -1,0 +1,30 @@
+{
+  "family": "grid-no-axis-parallel-square",
+  "title": "Grid points with no axis-parallel square",
+  "definition": "Maximize the number of distinct points in {0,…,n−1}² such that no four of them are the corners (x, y), (x+d, y), (x, y+d), (x+d, y+d) of a square with side d ≥ 1. Only squares with sides parallel to the grid are forbidden. Tilted squares are allowed.",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of grid points along each side",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05D05",
+    "52C10"
+  ],
+  "xrefs": {
+    "oeis": "A227133"
+  },
+  "first_stated_in": {
+    "citation": "Joshua Zucker, sequence A152125 in the On-Line Encyclopedia of Integer Sequences, 25 March 2009.",
+    "year": 2009,
+    "url": "https://oeis.org/A152125",
+    "note": "A152125 counts the fewest points to remove, which is n² minus this maximum. A227133 (Heinrich Ludwig, 2013) counts the points kept. For growth with n, arXiv:2612.31516 cites Ajtai and Szemerédi (1974), which was not opened here.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2026-12-31"
+    }
+  }
+}
