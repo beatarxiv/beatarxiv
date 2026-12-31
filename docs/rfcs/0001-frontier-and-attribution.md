@@ -57,7 +57,7 @@ Map a benchmark ID to its public GitHub Discussion number in `docs/research-thre
 
 ### Field Notes
 
-Contributors write posts in `posts/<github-login>/<slug>.md`. A post always appears on its author's BeatArXiv page. The author can also pin it to one or more projects. Maintainers pick highlights for each project in `docs/featured-posts.json`.
+Contributors write posts in `posts/<github-login>/<slug>.md`. A post always appears on its author's BeatArXiv page. The author can also pin it to one or more projects. The front page shows one post per author, newest first, with the editor after everyone else. The Field Notes page lists every post, newest first. Maintainers can pick which of an author's posts the front page shows in `docs/featured-posts.json`.
 
 - **Ownership:** the PR guard and auto-merge accept only files in the folder that matches the PR author's login.
 - **Review:** a maintainer merges each account's first post. Auto-merge finds that post by the account's GitHub ID, then accepts later ones once CI passes. Edits to a featured post still wait for a maintainer.

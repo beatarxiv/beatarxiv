@@ -36,8 +36,10 @@ from credits_feed import render_credits_json
 from fetch_research_notes import load_threads
 from field_notes import (
     HOME_PROJECT,
+    front_page_posts,
     load_hub_project_registry,
     load_posts,
+    render_field_notes_cta,
     render_field_notes_site,
     render_linked_field_notes_section,
     render_posts_json,
@@ -739,12 +741,14 @@ def render_site_html(
     profiles: dict[str, dict[str, Any]] | None = None,
     witnesses: list[dict[str, Any]] | None = None,
     families: dict[str, dict[str, Any]] | None = None,
-    featured_posts: list[dict[str, Any]] | None = None,
+    front_notes: list[dict[str, Any]] | None = None,
 ) -> str:
     families = families or {}
-    featured_html = render_linked_field_notes_section(
-        featured_posts or [], section_id="featured-posts", heading="Featured posts", notes_prefix="notes/"
+    front_notes_html = render_linked_field_notes_section(
+        front_notes or [], section_id="front-notes", heading="Field Notes", notes_prefix="notes/"
     )
+    if front_notes_html:
+        front_notes_html += render_field_notes_cta()
     prompt = agent_prompt()
     witnesses = witnesses or []
     total = len(papers)
@@ -1109,21 +1113,22 @@ def render_site_html(
     .project-resources .hero-links {{ margin: 0.7rem 0 0; }}
     .project-resources .btn {{ font-family: var(--mono); font-size: 0.78rem; padding: 0.34rem 0.72rem; }}
     .recent-spotlight {{ margin: 0 0 1.45rem; }}
-    #featured-posts {{ margin: 0 0 1.45rem; }}
-    #featured-posts h2 {{ margin: 0; font-size: 1.28rem; }}
-    #featured-posts .record-id {{ margin: 0.2rem 0 0; color: var(--muted); font-size: 0.8rem; }}
-    #featured-posts ol {{ display: grid; gap: 0.7rem; list-style: none; padding: 0; margin: 0.7rem 0 0; }}
-    #featured-posts .entry {{
+    #front-notes {{ margin: 0; }}
+    .field-note-cta {{ margin: 0.7rem 0 1.45rem; color: var(--muted); font-size: 0.86rem; }}
+    #front-notes h2 {{ margin: 0; font-size: 1.28rem; }}
+    #front-notes .record-id {{ margin: 0.2rem 0 0; color: var(--muted); font-size: 0.8rem; }}
+    #front-notes ol {{ display: grid; gap: 0.7rem; list-style: none; padding: 0; margin: 0.7rem 0 0; }}
+    #front-notes .entry {{
       background: var(--panel); border: 1px solid var(--border);
       border-left: 3px solid var(--accent-2); border-radius: 10px; padding: 0.8rem 1rem;
     }}
-    #featured-posts .entry-meta, #featured-posts .note-meta-row {{
+    #front-notes .entry-meta, #front-notes .note-meta-row {{
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 0.8rem;
       color: var(--muted); font-size: 0.82rem;
     }}
-    #featured-posts h3 {{ margin: 0.25rem 0; font-size: 1.05rem; line-height: 1.35; }}
-    #featured-posts .editor-badge, #featured-posts .featured-badge {{ color: var(--accent); font-weight: 650; }}
-    #featured-posts .note-meta-row {{ justify-content: flex-start; }}
+    #front-notes h3 {{ margin: 0.25rem 0; font-size: 1.05rem; line-height: 1.35; }}
+    #front-notes .editor-badge, #front-notes .featured-badge {{ color: var(--accent); font-weight: 650; }}
+    #front-notes .note-meta-row {{ justify-content: flex-start; }}
     .spotlight-head {{
       display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
       gap: 0.4rem 1rem; margin-bottom: 0.75rem;
@@ -1525,7 +1530,7 @@ def render_site_html(
 
     <main>
       {recent_spotlight_html}
-      {featured_html}
+      {front_notes_html}
       <details class="catalog" id="catalog">
       <summary>All benchmarks ({total})</summary>
       <div class="controls">
@@ -2594,7 +2599,7 @@ def build(
     out_site_dir = site_dir if site_dir is not None else (root / "site")
     index_new = render_site_html(
         papers, profiles=profiles, witnesses=witnesses, families=families,
-        featured_posts=[post for post in field_notes if HOME_PROJECT in post["featured_in"]],
+        front_notes=front_page_posts(field_notes),
     )
     allowed_profile_handles = authenticated_onebetter_handles(papers, families=families)
     profiles_json_new = render_profiles_json(profiles, allowed_profile_handles)

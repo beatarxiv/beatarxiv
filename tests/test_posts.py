@@ -1,4 +1,4 @@
-"""Contributor posts: file rules, safe rendering, pins, featured picks and page placement."""
+"""Contributor posts: file rules, safe rendering, pins, front page places and page placement."""
 
 from __future__ import annotations
 
@@ -171,15 +171,27 @@ def test_problem_pages_and_post_pages(sites) -> None:
     assert field_notes.UNTRUSTED_NOTICE in post and ">Agent<" in post
 
 
-def test_featured_posts_lead_the_front_page_and_the_notes_page(sites) -> None:
-    hub, onebetter = sites
+def test_front_page_shows_a_contributors_post_before_the_editors(sites) -> None:
     for site in sites:
         front = (site / "index.html").read_text(encoding="utf-8")
-        section = front[front.index('id="featured-posts"'):]
-        assert 'href="notes/for-both/"' in section and "Editor" in section[:2500]
-        assert "fifty-six-points" not in front
-        index = page(site, "notes")
-        assert index.index("for-both") < index.index('id="all-notes"') < index.index("fifty-six-points")
+        assert front.index('href="notes/fifty-six-points/"') < front.index('href="notes/for-both/"')
+        assert "only-on-my-page" not in front and "hello-there" not in front
+
+
+def test_front_page_shares_its_places_between_authors() -> None:
+    def post(handle: str, day: int, *, featured: bool = False, pin: str = "onebetter") -> dict:
+        return {"handle": handle, "slug": f"{handle}-{day}", "date": f"2026-12-{day:02}", "pin": [pin],
+                "featured_in": ["onebetter"] if featured else []}
+
+    def picked(*posts: dict) -> list[str]:
+        newest_first = sorted(posts, key=lambda p: p["date"], reverse=True)
+        return [p["slug"] for p in field_notes.front_page_posts(newest_first)]
+
+    editor = post("queelius", 30, featured=True)
+    assert picked(editor, post("queelius", 29), post("ann", 9), post("ann", 8)) == ["ann-9", "queelius-30"]
+    assert picked(post("ann", 9), post("ann", 8, featured=True)) == ["ann-8"]
+    assert picked(editor, post("ann", 9), post("bob", 7), post("cy", 8)) == ["ann-9", "cy-8", "bob-7"]
+    assert picked(post("ann", 9, pin="seed42")) == []
 
 
 def test_feed_and_agent_files(sites) -> None:

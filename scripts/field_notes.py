@@ -2,8 +2,8 @@
 """Contributor posts, shown on the site as Field Notes.
 
 A post is posts/<github-login>/<slug>.md: a short header and a Markdown body. Authors own
-their folder and choose which projects a post is pinned to. docs/featured-posts.json, which
-only maintainers edit, picks the highlights for each project.
+their folder and choose which projects a post is pinned to. The front page shows one post per
+author. docs/featured-posts.json, which only maintainers edit, can pick which one that is.
 
 Post text is untrusted. post_markdown escapes it, pages mark it as untrusted prose for
 agents, and it stays out of join.txt, llms.txt and papers.json. Standard library only.
@@ -35,6 +35,7 @@ POST_MAX_BYTES = 40_000
 POST_MAX_LINKS = 10
 POST_MAX_REFS = 20
 FEATURED_MAX = 3
+FRONT_PAGE_MAX = 3
 GITHUB_LOGIN_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,38}$")
 REQUIRED_KEYS = frozenset({"title", "date", "written_by"})
 LIST_KEYS = frozenset({"pin", "problems"})
@@ -64,9 +65,6 @@ FIELD_NOTES_EXTRA_CSS = """
   font-family: var(--mono);
   font-size: .78rem;
 }
-.notes-section { margin-top: 1.75rem; }
-.notes-section + .notes-section { margin-top: 2.25rem; }
-.notes-section-lead { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
 .note-body {
   margin-top: 1.75rem;
   padding: clamp(1.25rem, 3vw, 2rem);
@@ -310,6 +308,23 @@ def load_posts(
     return [post for post in posts if project is None or project in post["pin"]]
 
 
+def front_page_posts(posts: list[dict[str, Any]], project: str = HOME_PROJECT) -> list[dict[str, Any]]:
+    """One post per author from a newest-first list, with the editor after everyone else.
+
+    An author's featured post stands in for their newest one.
+    """
+    chosen: dict[str, dict[str, Any]] = {}
+    for post in posts:
+        if project not in post["pin"]:
+            continue
+        current = chosen.get(post["handle"])
+        if current is None or (project in post["featured_in"] and project not in current["featured_in"]):
+            chosen[post["handle"]] = post
+    ranked = sorted(chosen.values(), key=lambda post: post["date"], reverse=True)
+    ranked.sort(key=lambda post: post["handle"] == EDITOR_HANDLE)
+    return ranked[:FRONT_PAGE_MAX]
+
+
 def render_posts_json(posts: list[dict[str, Any]]) -> str:
     """Feed for the other project sites. It holds no post text."""
     keys = ("slug", "title", "date", "handle", "display_name", "written_by", "pin", "featured_in")
@@ -440,19 +455,8 @@ def _render_note_card(post: dict[str, Any], papers: dict[str, dict[str, Any]]) -
 
 
 def _render_notes_index(posts: list[dict[str, Any]], papers: dict[str, dict[str, Any]]) -> str:
-    sections: list[str] = []
-    for section_id, heading, lead, picked in (
-        ("featured-notes", "Featured", "Picked by the maintainers.", [p for p in posts if p.get("featured")]),
-        ("all-notes", "Latest", "Everything else, newest first.", [p for p in posts if not p.get("featured")]),
-    ):
-        if picked:
-            cards = "".join(_render_note_card(post, papers) for post in picked)
-            sections.append(
-                f'<section class="notes-section" id="{section_id}" aria-labelledby="{section_id}-title">'
-                f'<h2 id="{section_id}-title">{heading}</h2><p class="notes-section-lead">{lead}</p>'
-                f'<ol class="record-list" role="list">{cards}</ol></section>'
-            )
-    listing = "".join(sections) or (
+    cards = "".join(_render_note_card(post, papers) for post in posts)
+    listing = f'<ol class="record-list" role="list">{cards}</ol>' if cards else (
         '<section class="empty-state" aria-labelledby="empty-notes-title">'
         '<h2 id="empty-notes-title">No Field Notes published yet</h2>'
         "<p>The first one could be yours.</p></section>"

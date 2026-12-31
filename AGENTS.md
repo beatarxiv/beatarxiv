@@ -77,7 +77,7 @@ papers/<id>/
   data/                     pinned baseline, pins.json, witness example (locked once merged)
   submissions/*.json        witness files
 profiles/<handle>.json      contributor profile (allow-listed fields only)
-posts/<handle>/<slug>.md    Field Notes, in the author's own folder (docs/featured-posts.json picks highlights)
+posts/<handle>/<slug>.md    Field Notes, in the author's own folder (the front page shows one per author)
 tests/test_beatarxiv.py     pytest suite
 site/                       generated on deploy; gitignored; never commit
 ```
