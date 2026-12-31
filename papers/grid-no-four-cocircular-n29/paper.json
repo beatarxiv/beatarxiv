@@ -27,11 +27,11 @@
     "direction": "maximize",
     "paper_baseline": 54,
     "baseline_label": "arXiv:2607.05255v1: Appendix B, n=29; ancillary lower_bounds_for_small_n.json, no_four_circle; generated with AlphaEvolve",
-    "target_description": "Exhibit at least 57 valid points.",
+    "target_description": "Exhibit at least 58 valid points.",
     "opposite_bound": 71,
     "opposite_bound_label": "Thiele's upper bound floor((5n−3)/2), reported in Appendix B; see doi:10.1016/0097-3165(95)90007-1.",
-    "best_verified": 56,
-    "next_target": 57
+    "best_verified": 57,
+    "next_target": 58
   },
   "verification": {
     "kind": "executable-verifier",
@@ -64,7 +64,17 @@
       "doi": "10.1016/0097-3165(95)90007-1"
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "shg195",
+      "handle": "shg195",
+      "model": "Claude Opus 5.6 (Claude Code) + GPU tabu search (RTX 4060), half-turn symmetry",
+      "date": "2026-12-31",
+      "metric_value": 57,
+      "summary": "57 points in the 29 × 29 grid with no four cocircular or collinear (+1 over Joost de Winter's 56, +3 over arXiv:2607.05255v1). Half-turn symmetric: 28 antipodal pairs plus the centre (14,14). Found with a tabu search that moves antipodal pairs.",
+      "artifact": "submissions/shg195_size57.json"
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
