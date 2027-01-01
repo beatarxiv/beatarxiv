@@ -90,6 +90,46 @@ def test_builds_on_must_name_an_earlier_verified_improvement() -> None:
         assert len(errors(bad)) == 1, bad
 
 
+def test_reported_search_is_checked_kept_and_never_scored(tmp_path: Path) -> None:
+    import build_site
+    import problem_pages
+
+    marker = '</script><img src=x onerror="alert(1)">'
+    search = {
+        "contributor": "Ada Lovelace", "handle": "ada", "date": "2026-12-20", "scope": "complete",
+        "covered": marker, "closest": marker, "summary": "No set of size 11 was found.",
+    }
+    doc = {**_base_paper(), "searches": [search]}
+    assert validate.validate_paper_data(doc, doc["id"]) == []
+    for bad in (
+        {"scope": "exhaustive"}, {"covered": "      "}, {"covered": "x" * 601}, {"date": "2026-02-30"},
+        {"evidence_url": "javascript:alert(1)"}, {"handle": "../ada"}, {"metric_value": 11},
+    ):
+        assert validate.validate_paper_data({**doc, "searches": [{**search, **bad}]}, doc["id"]), bad
+    # A report cannot move the frontier that the records support.
+    moved = {**doc, "bound": {**doc["bound"], "best_verified": 11, "next_target": 12}}
+    assert validate.validate_paper_data(moved, doc["id"])
+
+    page = problem_pages.render_problem_page(doc)
+    assert marker not in page and "onerror" in page
+    assert marker not in build_site.render_site_html([doc])
+    assert "onerror" not in build_site.render_llms_txt([doc])
+    assert build_site.compute_leaderboards([doc]) == build_site.compute_leaderboards([_base_paper()])
+
+    repo = _GitFixture(tmp_path / "searches")
+    rel = f"papers/{doc['id']}/paper.json"
+    repo.write(rel, json.dumps(doc))
+    base = repo.commit("base")
+    mine = {**search, "handle": "mallory", "scope": "partial"}
+    for name, entries, allowed in (
+        ("append", [search, mine], True), ("edit", [{**search, "scope": "partial"}], False), ("remove", [mine], False),
+    ):
+        repo.git("checkout", "-qb", name, base)
+        repo.write(rel, json.dumps({**doc, "searches": entries}))
+        errors = check_pr_guard.check_protected_paths(repo.root, base, repo.commit(name), pr_author="mallory")
+        assert (errors == []) is allowed, (name, errors)
+
+
 # --- P0-1: Unwitnessed literature_records and source_url validation ----------
 
 

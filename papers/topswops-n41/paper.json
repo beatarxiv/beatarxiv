@@ -94,5 +94,28 @@
       "url": "https://doi.org/10.1016/j.tcs.2010.08.011"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [],
+  "searches": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "OpenAI Codex (Shannon and Solly)",
+      "date": "2027-01-01",
+      "scope": "complete",
+      "covered": "Every position that leads to the one Taiga Kubota's 1,694-move game reaches after 249 moves. Working backwards without pruning found 405,700,503,266 of them, counting that position. This was counted once, without a second full count. Starting orders that join the game later or never join it are not covered.",
+      "closest": "Apart from two ties, 1,693 moves, by a route that joins the game after 7 moves. The best routes that join after 8 moves and after 107 moves reach 1,692.",
+      "summary": "No longer route joins Kubota's record game within its first 249 moves. Two other starting orders tie it at 1,694. Both join it after 10 moves."
+    },
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "OpenAI Codex (Shannon and Solly)",
+      "date": "2027-01-01",
+      "scope": "partial",
+      "covered": "Routes that join Taiga Kubota's 1,694-move game at move 250 or later, by beam searches backwards from its positions with several widths and random seeds. Coverage is uneven, and many branches were cut off by the beam width.",
+      "closest": "1,629 moves.",
+      "compute": "About 2,500 core-hours, including the complete search of the first 249 moves and failed jobs.",
+      "summary": "No route found that lasts longer than 1,694 moves."
+    }
+  ]
 }

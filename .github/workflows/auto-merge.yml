@@ -119,7 +119,7 @@ jobs:
                   return start - datetime.timedelta(days=3) <= day <= start + datetime.timedelta(days=1)
 
               new = {}
-              for field in ("verified_improvements", "literature_records", "relations", "sources"):
+              for field in ("verified_improvements", "literature_records", "relations", "sources", "searches"):
                   added = appended(field)
                   if added is None:
                       return f"{field} is not append-only"
@@ -141,6 +141,12 @@ jobs:
               for idx, rec in enumerate(new["verified_improvements"]):
                   if not fresh(rec.get("date")):
                       return f"new verified_improvements[{idx}].date is not close to the PR date"
+              for idx, rec in enumerate(new["searches"]):
+                  handle = rec.get("handle") if isinstance(rec, dict) else None
+                  if not (isinstance(handle, str) and handle.casefold() == author.casefold()):
+                      return f"new searches[{idx}].handle is not the PR author"
+                  if not fresh(rec.get("date")):
+                      return f"new searches[{idx}].date is not close to the PR date"
               for field in ("literature_records", "relations"):
                   for idx, rec in enumerate(new[field]):
                       rb = rec.get("reported_by") if isinstance(rec, dict) else None
@@ -148,7 +154,7 @@ jobs:
                           return f"new {field}[{idx}].reported_by.date is not close to the PR date"
 
               # Derived fields always move with the records. Prose may move only beside a new result.
-              free = {"verified_improvements", "literature_records", "relations", "sources",
+              free = {"verified_improvements", "literature_records", "relations", "sources", "searches",
                       "first_stated_in", "xrefs", "status", "bound"}
               free_bound = {"best_verified", "next_target"}
               if new["verified_improvements"] or new["literature_records"]:

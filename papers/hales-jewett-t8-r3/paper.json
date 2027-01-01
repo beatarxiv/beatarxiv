@@ -129,5 +129,17 @@
   "non_claims": [
     "Only the HJ(8,3) row is scored here; the other verified rows in the submission bundle are not yet tracked as separate frontiers.",
     "Verified finite certificates; not journal peer review."
+  ],
+  "searches": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "OpenAI Codex (Shannon and Solly)",
+      "date": "2027-01-01",
+      "scope": "partial",
+      "covered": "Eight weights in four opposite pairs ±a mod p with the cubic character, at primes p ≡ 1 (mod 6) from 153,734 to 235,000. Each job kept the triples of pairs whose count of unsplit translates, up to sign, fell in a chosen band near or below its average of about p/486, and tried to complete them with a fourth pair. The bands differ between primes and leave gaps.",
+      "compute": "About 140 GPU-hours and 230 CPU core-hours, including failed and unfinished jobs.",
+      "summary": "No certificate found above the record of 153,734. The jobs did not save a closest miss."
+    }
   ]
 }

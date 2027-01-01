@@ -112,5 +112,17 @@
         "date": "2026-12-19"
       }
     }
+  ],
+  "searches": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "OpenAI Codex (Shannon and Solly)",
+      "date": "2027-01-01",
+      "scope": "complete",
+      "covered": "Every set of six distinct weights mod p, up to scaling and translation, with the cubic character, at the 16 primes p ≡ 1 (mod 6) from 8,017 to 8,293. The enumeration keeps only the least normalized triple in each set. Two programs agree on every count but share that reduction and the same task lists, so the result depends on it. Other primes and other kinds of certificate are not covered.",
+      "closest": "82 sets, up to scaling and translation, fail at exactly one translate. They are not close to working: with the weights fixed, any repair must change at least 2,667 of the 2p colors in the table.",
+      "summary": "No six-weight certificate found at the first 16 eligible primes above the record of 8,012, held by Alexander LaVerdi."
+    }
   ]
 }

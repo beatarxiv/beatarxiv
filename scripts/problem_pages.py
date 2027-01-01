@@ -15,6 +15,7 @@ from contributor_pages import (
     PAGE_CSS,
     PAPERS_URL,
     SITE_URL,
+    SearchScope,
     active_record_index,
     contributor_handle,
     earlier_records,
@@ -154,6 +155,47 @@ def _history(paper: dict[str, Any], improvements: dict[tuple[str, str], Improvem
         return "<p>The paper baseline is the only result recorded here so far.</p>"
     entries.sort(key=lambda item: item[0], reverse=True)
     return '<ol role="list">' + "".join(entry for _, entry in entries) + "</ol>"
+
+
+def _searches(paper: dict[str, Any]) -> str:
+    """Contributors' reports of searches that found nothing. They start collapsed and are never checked."""
+    entries = []
+    for index, search in enumerate(paper.get("searches", [])):
+        scope = SearchScope(search["scope"])
+        evidence = http_url(search.get("evidence_url"))
+        note = "A partial search rules nothing out."
+        if scope is SearchScope.COMPLETE:
+            note = "The contributor says every case described here was checked."
+            if not evidence:
+                note += " No public evidence is linked yet."
+        event_id = f"searches-{index + 1}"
+        date = escape(search["date"])
+        model = f' Toolchain: {escape(search["model"])}.' if search.get("model") else ""
+        facts = "".join(
+            f"<p><strong>{label}:</strong> {escape(search[field])}</p>"
+            for field, label in (("covered", "Covered"), ("closest", "Closest miss"), ("compute", "Compute"))
+            if search.get(field)
+        )
+        entries.append(
+            f'<li class="entry" id="{event_id}"><div class="entry-meta">'
+            f'<span>{scope.label}</span><a href="#{event_id}" aria-label="Link to search reported on {date}">'
+            f'<time datetime="{date}">{date}</time></a></div>'
+            f'<p>{escape(search["summary"])}</p>{facts}<p>Reported by {_person(search)}.{model}</p>'
+            f'<p class="search-note">{note}</p>'
+            f'{_links([("Evidence", evidence)]) if evidence else ""}</li>'
+        )
+    if not entries:
+        return ""
+    count = f"{len(entries)} reported search{'es' if len(entries) > 1 else ''}"
+    return (
+        '<section class="history" id="searches"><h2>Searched without success</h2>'
+        "<p>Contributors report these searches so that others need not repeat them. "
+        "The board has not checked them. They never close this benchmark or change its status, bound or next target. "
+        "Only a proof or an independently checked exhaustive search can close it. "
+        "Take a report as a reason to try something different, not as proof that nothing is there.</p>"
+        f"<details><summary>Write down your own approach first, then open {count}</summary>"
+        f'<ol role="list">{"".join(entries)}</ol></details></section>'
+    )
 
 
 def _frontier(paper: dict[str, Any]) -> str:
@@ -477,6 +519,7 @@ def render_problem_page(
 .entry-beat h3 {{ color:var(--accent-2); }}
 .entry-meta a {{ text-decoration:none; }}
 .entry-meta a:hover time {{ color:var(--accent); text-decoration:underline; }}
+.search-note {{ color:var(--muted); font-size:.9rem; }}
 .credits {{ display:grid; gap:.45rem; margin:.75rem 0 0; padding:1rem 1.2rem; background:var(--panel); border:1px solid var(--border); border-radius:10px; }}
 .credits div {{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem 1rem; }}
 .credits dd {{ margin:0; }}
@@ -528,6 +571,7 @@ details ul {{ margin:.5rem 0 0; padding-left:1.25rem; color:var(--muted); font-s
 {_links(actions)}{cite_html}</header>
 {author_note_html}
 <section class="history"><h2>Published results</h2>{_history(paper, improvements)}</section>
+{_searches(paper)}
 <section class="history"><h2>Paper baseline</h2><p>{escape(paper["bound"]["baseline_label"])}</p>
 <p>{title}</p>{_links(source_links)}{scope}</section>
 {credits}</div>

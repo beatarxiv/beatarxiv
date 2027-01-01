@@ -37,6 +37,7 @@ BASE = {
     "first_stated_in": {"citation": "Someone (1950), a paper", "year": 1950, "reported_by": _credit("alice", "2026-12-01")},
     "relations": [{"type": "special_case_of", "target": "demo-n6", "reported_by": _credit("alice", "2026-12-01")}],
     "sources": [{"kind": "other", "label": "Source", "url": "https://example.org/"}],
+    "searches": [{**_credit("alice", "2026-12-01"), "scope": "complete", "covered": "All n below 9."}],
 }
 
 
@@ -52,6 +53,10 @@ def _beat(**changes):
     return {"handle": "mallory", "date": OPENED, "metric_value": 11, **changes}
 
 
+def _search(handle="mallory", **kw):
+    return [*BASE["searches"], {**_credit(handle, **kw), "scope": "partial", "covered": "Some n above 9."}]
+
+
 def _relation(handle="mallory", **kw):
     return [*BASE["relations"], {"type": "equivalent_to", "target": "demo-n7", "reported_by": _credit(handle, **kw)}]
 
@@ -65,6 +70,7 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     assert reason(BASE, beat) is None
     assert reason(BASE, _head(relations=_relation("Mallory"))) is None
     assert reason(BASE, _head(xrefs={"oeis": "A000001", "wikidata": "Q1"})) is None
+    assert reason(BASE, _head(searches=_search("Mallory"))) is None
     without = _head()
     del without["first_stated_in"]
     assert reason(without, _head(first_stated_in={**BASE["first_stated_in"], "reported_by": _credit()})) is None
@@ -77,6 +83,11 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     ({"relations": _relation(date="2026-01-01")}, "not close to the PR date"),
     ({"relations": []}, "relations is not append-only"),
     ({"sources": []}, "sources is not append-only"),
+    ({"searches": _search("alice")}, "not the PR author"),
+    ({"searches": _search(date="2026-01-01")}, "not close to the PR date"),
+    ({"searches": []}, "searches is not append-only"),
+    ({"searches": [{**BASE["searches"][0], "scope": "partial"}]}, "searches is not append-only"),
+    ({"searches": _search(), "summary": "Already settled."}, "changes summary"),
     ({"xrefs": {}}, "existing xref"),
     ({"xrefs": {"oeis": "A000002"}}, "existing xref"),
     ({"first_stated_in": None}, "existing first_stated_in"),
