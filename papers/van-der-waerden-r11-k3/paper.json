@@ -124,6 +124,19 @@
         "handle": "queelius",
         "date": "2026-12-24"
       }
+    },
+    {
+      "author": "IRSI",
+      "date": "2026-09-30",
+      "metric_value": 1293,
+      "summary": "IRSI's tables list W(11, 3) > 1292 with a certificate. Their coloring passes this verifier, but it has no licence, so it is not copied here. The witness is the first 1,292 entries of Lodha's later coloring.",
+      "source_url": "https://irsi.ai/tables.html",
+      "artifact": "submissions/irsi_1293_prefix.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2027-01-01"
+      }
     }
   ]
 }

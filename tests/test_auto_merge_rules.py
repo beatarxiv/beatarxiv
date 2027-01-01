@@ -55,7 +55,7 @@ def _beat(**changes):
 
 
 def _lit(**changes):
-    return [{"author": "Old Author", "date": "1999-01-01", "metric_value": 11, "reported_by": _credit(), **changes}]
+    return [{"author": "Old Author", "date": OPENED, "metric_value": 11, "reported_by": _credit(), **changes}]
 
 
 def _search(handle="mallory", **kw):
@@ -80,6 +80,8 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     del without["first_stated_in"]
     assert reason(without, _head(first_stated_in={**BASE["first_stated_in"], "reported_by": _credit()})) is None
     assert reason(BASE, _head(literature_records=_lit())) is None
+    unbeaten = _head(verified_improvements=[])
+    assert reason(unbeaten, {**unbeaten, "literature_records": _lit(date="1999-01-01")}) is None
     smaller = _head(bound={"direction": "minimize"})
     assert reason(smaller, {**smaller, "verified_improvements": _beat(metric_value=9)}) is None
 
@@ -110,6 +112,7 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     ({"verified_improvements": _beat(date="2026-12-28")}, "before an existing entry"),
     ({"literature_records": _lit(metric_value=10), "summary": "Mine."}, "does not beat"),
     ({"literature_records": _lit(reported_by=None)}, "not the PR author"),
+    ({"literature_records": _lit(date="2026-12-29")}, "on or before an existing beat"),
 ])
 def test_other_changes_wait_for_a_maintainer(reason, changes, expected) -> None:
     result = reason(BASE, _head(**changes))

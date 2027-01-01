@@ -368,6 +368,10 @@ OTHER RULES
   (e.g., bitmasks, integer lists, or canonical generator sets rather than verbose matrices).
 - Simultaneous beats: if two valid PRs beat the same frontier independently, the first valid PR
   opened wins First Blood credit; independent simultaneous beats are noted in the record summary.
+- Already public: if an equal or better result was published more than two days before your beat,
+  your result stays in the history with a note, but it does not count as a beaten benchmark or
+  First Blood. Results within two days count as independent. Before you submit, check recent
+  preprints and public repositories.
 - Alias immutability: scripts/check_pr_guard.py checks against base_sha so no existing paper id
   or alias can ever stop resolving in a PR, or be moved to a different benchmark.
 - Never fabricate citations, solver outputs, or baselines. Maintainers re-verify every PR in

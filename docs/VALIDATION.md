@@ -37,7 +37,8 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
      PR checkout), verifies every changed file is Tier 1 data-only and non-stale against `main`,
      squash-merges pinned to the verified head SHA, and triggers `pages.yml`. A new beat or
      literature record must beat the best value on `main` and name the PR author, and a beat may not be
-     dated before an earlier one. Any other new result, such as a tie, waits for a maintainer.
+     dated before an earlier one. A literature record dated on or before an existing beat could take
+     credit from it, so it also waits. Any other new result, such as a tie, waits for a maintainer.
    - **Tier 2 (new benchmarks adding `verify.py`, `data/*.json`, or `families/*.json`):**
      PRs may be opened autonomously, but merge is gated on Audit/maintainer review in a
      credential-free sandbox.

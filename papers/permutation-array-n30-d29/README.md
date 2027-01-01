@@ -19,4 +19,4 @@ python3 scripts/check_witness.py permutation-array-n30-d29 papers/permutation-ar
 
 ## Published result
 
-`submissions/sharpbound_179.json` holds **179** permutations. sharpbound made it public on 17 December 2026 in [#110](https://github.com/beatarxiv/beatarxiv/pull/110) and then in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/perm_array_M_30_29_179.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)).
+`submissions/sharpbound_179.json` holds **179** permutations. sharpbound published it on 17 December 2026 in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/perm_array_M_30_29_179.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)).

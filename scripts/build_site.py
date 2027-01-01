@@ -23,6 +23,7 @@ from typing import Any
 
 from contributor_pages import (
     active_record_index,
+    already_published,
     authenticated_onebetter_handles,
     avatar_html,
     contributor_handle,
@@ -230,7 +231,7 @@ def compute_leaderboards(papers: list[dict[str, Any]]) -> dict[str, list[dict[st
                 _, rrow = ensure_scout(rb)
                 rrow["literature_recoveries"] += 1
 
-        fb_idx = first_blood_index(imps)
+        fb_idx = first_blood_index(p)
         rec_idx = active_record_index(p)
 
         for idx, imp in enumerate(imps):
@@ -254,7 +255,8 @@ def compute_leaderboards(papers: list[dict[str, Any]]) -> dict[str, list[dict[st
                 brow["first_bloods"] += 1
             if is_rec:
                 brow["records_held"] += 1
-            breaker_papers.setdefault(h_key, set()).add(pid)
+            if already_published(p, imp) is None:
+                breaker_papers.setdefault(h_key, set()).add(pid)
 
             val = imp["metric_value"]
             diff = val - base

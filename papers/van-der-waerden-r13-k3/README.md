@@ -28,7 +28,7 @@ No new record or optimality proof is claimed. The checked fixture verifies the b
 
 ## Published result
 
-`submissions/sharpbound_2405.json` colors 2,404 integers, so **W(13,3) ≥ 2405**. sharpbound made it public on 17 December 2026 in [#108](https://github.com/beatarxiv/beatarxiv/pull/108) and then in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/vdw_W_13_3_2405.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)). It was public one day before the 2,402-point coloring by Scott Brown recorded here on 18 December. Between the baseline and these two, Horton (2,392 points) and Lodha (2,396 points) posted longer colorings, listed in Table 12 of [arXiv:2611.41715v2](https://arxiv.org/abs/2611.41715v2).
+`submissions/sharpbound_2405.json` colors 2,404 integers, so **W(13,3) ≥ 2405**. sharpbound published it on 17 December 2026 in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/vdw_W_13_3_2405.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)). Scott Brown's 2,402-point coloring was recorded here on 18 December. Between the baseline and these two, Horton (2,392 points) and Lodha (2,396 points) posted longer colorings, listed in Table 12 of [arXiv:2611.41715v2](https://arxiv.org/abs/2611.41715v2).
 
 ## Upstream witness license
 

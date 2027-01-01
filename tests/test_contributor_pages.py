@@ -295,11 +295,53 @@ def test_contributor_profile_displays_record_first_breaker_stats():
     pages = render(papers)
     profile = pages["alice/index.html"]
     assert "<dt>Records Held</dt><dd>1</dd>" in profile
-    assert "<dt>Benchmarks Beaten</dt><dd>2</dd>" in profile
+    assert "<dt>Benchmarks Beaten</dt><dd>1</dd>" in profile
     assert "<dt>Total Beats</dt><dd>3</dd>" in profile
     assert "First Bloods" not in profile
     assert "<dt>Records Held</dt><dd>1</dd>" in pages["index.html"]
     assert "First Bloods" not in pages["index.html"]
+
+
+def test_an_already_public_result_is_kept_but_not_counted():
+    import build_site
+    import problem_pages
+
+    def beat(handle, value, date):
+        return {"handle": handle, "contributor": handle.title(), "metric_value": value, "date": date,
+                "summary": "A witness", "artifact": f"submissions/{handle}_{value}.json"}
+
+    def paper(pid, published, *beats, direction="maximize"):
+        value, date = published
+        best = (max if direction == "maximize" else min)([value, *(b["metric_value"] for b in beats)])
+        return {
+            "id": pid, "title": pid, "status": "beaten", "authors": ["A"], "arxiv_url": "https://arxiv.org/abs/1",
+            "bound": {"metric_name": "Size", "direction": direction, "paper_baseline": 10, "best_verified": best},
+            "literature_records": [{"author": "Earlier Author", "metric_value": value, "date": date, "summary": "S",
+                                    "artifact": "submissions/earlier.json", "source_url": "https://example.org/"}],
+            "verified_improvements": list(beats),
+        }
+
+    papers = [
+        paper("better", (20, "2026-12-01"), beat("late", 15, "2026-12-05")),
+        paper("equal", (15, "2026-12-02"), beat("late", 15, "2026-12-05")),
+        paper("two-days-apart", (20, "2026-12-03"), beat("new", 15, "2026-12-05")),
+        paper("minimize", (4, "2026-12-01"), beat("late", 6, "2026-12-05"), direction="minimize"),
+        paper("then-beaten", (15, "2026-12-01"), beat("late", 12, "2026-12-05"), beat("new", 16, "2026-12-06")),
+        paper("published-later", (20, "2026-12-06"), beat("new", 15, "2026-12-05")),
+        paper("published-weaker", (12, "2026-12-01"), beat("new", 15, "2026-12-05")),
+    ]
+    rows = {r["handle"]: r for r in build_site.compute_leaderboards(papers)["breakers"]}
+    numbers = ("benchmarks_beaten", "first_bloods", "records_held", "beats")
+    assert {h: tuple(r[n] for n in numbers) for h, r in rows.items()} == {"new": (4, 4, 2, 4), "late": (0, 0, 0, 4)}
+
+    pages = render(papers)
+    assert "Benchmarks Beaten" not in pages["late/index.html"]
+    assert "<dt>Benchmarks Beaten</dt><dd>4</dd>" in pages["new/index.html"]
+    notes = [problem_pages.already_published_note(p, b) for p in papers for b in p["verified_improvements"]]
+    assert ["Earlier Author" in note and p["literature_records"][0]["date"] in note
+            for note, p in zip(notes, [p for p in papers for _ in p["verified_improvements"]])
+            ] == [True, True, False, True, True, False, False, False]
+    assert all(note in pages["late/index.html"] for note in notes if note)
 
 
 def test_portfolio_features_website_avatar_stack_cap_highlight_and_claim():

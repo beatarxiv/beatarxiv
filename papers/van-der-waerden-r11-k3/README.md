@@ -11,6 +11,8 @@ The verifier is the `van-der-waerden-r8-k3` verifier with the number of colors a
 
 `submissions/garcia-mila_1321.json` colors 1,320 integers, so **W(11, 3) ≥ 1321**. It is the case p = 11 of a theorem of Pau Garcia-Milà, W(p, 3) > p³ − p for every odd prime p, in [Lower bounds for three-term van der Waerden numbers](https://doi.org/10.5281/zenodo.25528633) (22 December 2026). The coloring is `certificates/W11-1320.txt` from the supplement with letters converted to integers. It is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+[IRSI's tables](https://irsi.ai/tables.html) already listed **W(11, 3) > 1292** on 30 September 2026, by [IRSI's own account](https://irsi.ai/notes/vdw-records/). [arXiv:2611.41715v2](https://arxiv.org/abs/2611.41715v2) cites the entry and opened it on 10 December 2026. IRSI's coloring (`W_11_3_gt_1292.txt` in `irsi-certificates-2026-09-25.zip`, SHA-256 `5a547050ae1ee0a49395241a2782bc6b7bad1f381fbe483e63e4aec401d00f2a`) passes this verifier. It states no licence, so it is not copied here. `submissions/irsi_1293_prefix.json` certifies the same bound with the first 1,292 entries of `submissions/lodha_1299.json`, from Arihant Lodha's [certificate repository](https://github.com/arihantlodha-cmd/vdw-3ap-bounds) (MIT License).
+
 ## Verification
 
 ```bash

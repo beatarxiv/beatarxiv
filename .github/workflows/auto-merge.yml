@@ -152,6 +152,10 @@ jobs:
                       return f"new verified_improvements[{idx}].date is not close to the PR date"
                   if rec["date"] < latest:
                       return f"new verified_improvements[{idx}].date is before an existing entry"
+              # An earlier publication can take credit from existing beats, and CI cannot check its date.
+              for idx, rec in enumerate(new["literature_records"]):
+                  if str(rec.get("date") or "") <= latest:
+                      return f"new literature_records[{idx}] is dated on or before an existing beat"
               for idx, rec in enumerate(new["searches"]):
                   handle = rec.get("handle") if isinstance(rec, dict) else None
                   if not (isinstance(handle, str) and handle.casefold() == author.casefold()):
