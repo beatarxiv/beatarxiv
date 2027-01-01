@@ -26,12 +26,12 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    `bound.direction`, `bound.metric_name`, `problem`, `aliases`, `scouted_by`, `formalized_by`,
    `audited_by`, `bound.opposite_bound`, `bound.opposite_bound_label`, `bound.known_exact`, and
    `author_note`.
-   `verified_improvements` and `literature_records` are append-only on existing papers (existing
+   `verified_improvements`, `literature_records` and `searches` are append-only on existing papers (existing
    entries must remain verbatim as an unmodified prefix). `status` may move between `open` and
    `beaten` with the records, but only a maintainer may set or clear `closed`.
 5. **Two trust tiers & safe auto-merge:** Because running untrusted PR code carries risk, `ci.yml`
    runs strictly on `pull_request`/`push` with `contents: read` and zero secrets.
-   - **Tier 1 (data-only PRs on existing benchmarks — beats, literature records, provenance):**
+   - **Tier 1 (data-only PRs on existing benchmarks — beats, literature records, own searches, provenance):**
      Once `CI` passes (verifying the witness against the locked `verify.py` and SHA-256 pinned data),
      `.github/workflows/auto-merge.yml` runs strictly from trusted `main` via `workflow_run` (zero
      PR checkout), verifies every changed file is Tier 1 data-only and non-stale against `main`,

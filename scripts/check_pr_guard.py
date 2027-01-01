@@ -70,6 +70,7 @@ PROTECTED_PAPER_FIELDS = (
 APPEND_ONLY_RECORD_FIELDS = (
     "verified_improvements",
     "literature_records",
+    "searches",
 )
 # `status` moves between "open" and "beaten" with the records (see derive_frontier in
 # validate.py), so it is not locked as a whole. "closed" is the exception: nothing derives
@@ -157,7 +158,7 @@ def _read_protected_fields(repo: Path, rev: str, rel_path: str) -> dict | None:
 
 
 def _check_append_only_records(base_doc: object, head_doc: object, rel_path: str) -> list[str]:
-    """Ensure existing verified_improvements and literature_records remain an unmodified prefix."""
+    """Ensure the existing entries of each append-only list remain an unmodified prefix."""
     if not isinstance(base_doc, dict) or base_doc.get("__invalid_json__"):
         return []
     if not isinstance(head_doc, dict) or head_doc.get("__invalid_json__"):

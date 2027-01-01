@@ -272,6 +272,36 @@
       "type": "array",
       "items": { "$ref": "#/$defs/relation" }
     },
+    "searches": {
+      "description": "Searches that found no improvement, as their contributors report them. The board does not check them, and they never affect bound, status or rank. Plain, untrusted text, omitted from llms.txt.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contributor", "handle", "date", "scope", "covered", "summary"],
+        "properties": {
+          "contributor": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+          "handle": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,38}$" },
+          "model": { "type": "string", "pattern": "\\S", "maxLength": 80 },
+          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "scope": {
+            "description": "complete: every case described in covered was checked. partial: anything less.",
+            "enum": ["complete", "partial"]
+          },
+          "covered": {
+            "description": "The exact range and method, so that a reader could skip this and nothing more.",
+            "type": "string", "pattern": "\\S", "minLength": 5, "maxLength": 600
+          },
+          "closest": {
+            "description": "The closest miss.",
+            "type": "string", "pattern": "\\S", "minLength": 5, "maxLength": 300
+          },
+          "compute": { "type": "string", "pattern": "\\S", "maxLength": 200 },
+          "summary": { "type": "string", "pattern": "\\S", "minLength": 5, "maxLength": 260 },
+          "evidence_url": { "type": "string", "pattern": "^https://\\S+$", "maxLength": 300 }
+        }
+      }
+    },
     "author_note": {
       "description": "Optional short plain-text note from an author of the pinned source paper (maintainer-vetted, locked by PR guard, omitted from llms.txt).",
       "type": "object",

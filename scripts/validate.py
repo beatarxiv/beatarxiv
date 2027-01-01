@@ -435,6 +435,12 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
             if not _is_safe_rel_json(item.get("artifact")):
                 errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
 
+    searches = data.get("searches")
+    if isinstance(searches, list):
+        for idx, item in enumerate(searches):
+            if isinstance(item, dict) and not _is_valid_date(item.get("date")):
+                errors.append(f"searches[{idx}].date must be a valid YYYY-MM-DD calendar date")
+
     if "problem" not in data:
         errors.append("missing problem (family + params); see docs/rfcs/0002-problem-identity.md")
 

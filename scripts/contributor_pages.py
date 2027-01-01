@@ -45,6 +45,18 @@ class Kind(Enum):
     PROVENANCE = ("Earliest source reported", "Early sources reported")
     RELATION = ("Benchmark relation reported", "Relations reported")
     FAMILY_SOURCE = ("Family source reported", "Family sources reported")
+    SEARCH = ("Search reported", "Searches reported")
+
+
+class SearchScope(Enum):
+    """What a contributor says a search without a new result covered. Values match the schema."""
+
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+
+    @property
+    def label(self) -> str:
+        return "Reported complete" if self is SearchScope.COMPLETE else "Partial search"
 
 
 @dataclass(frozen=True)
@@ -460,6 +472,12 @@ def _credits(
         yield reporter, Contribution(
             Kind.RELATION, paper_id, reporter["date"], details, tuple(_source_links(relation)),
             relation=(relation["type"].replace("_", " "), relation["target"]),
+        )
+
+    for search in paper.get("searches", []):
+        details = (SearchScope(search["scope"]).label, search["summary"])
+        yield search, Contribution(
+            Kind.SEARCH, paper_id, search["date"], details, tuple(_source_links(search, "evidence_url")),
         )
 
 
