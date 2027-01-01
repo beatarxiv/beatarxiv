@@ -118,15 +118,19 @@ jobs:
                   start = datetime.date.fromisoformat(opened)
                   return start - datetime.timedelta(days=3) <= day <= start + datetime.timedelta(days=1)
 
+              old_bound, new_bound = base.get("bound") or {}, head.get("bound") or {}
+              sign = {"maximize": 1, "minimize": -1}.get(old_bound.get("direction"), 0)
+
+              def beats_best(rec: object) -> bool:
+                  value, best = rec.get("metric_value") if isinstance(rec, dict) else None, old_bound.get("best_verified")
+                  return all(isinstance(v, (int, float)) for v in (value, best)) and sign * (value - best) > 0
+
               new = {}
               for field in ("verified_improvements", "literature_records", "relations", "sources", "searches"):
                   added = appended(field)
                   if added is None:
                       return f"{field} is not append-only"
                   new[field] = added
-              for idx, rec in enumerate(new["relations"]):
-                  if not own_reporter(rec):
-                      return f"new relations[{idx}].reported_by.handle is not the PR author"
               first = head.get("first_stated_in")
               if base.get("first_stated_in") != first:
                   if base.get("first_stated_in") is not None:
@@ -138,9 +142,16 @@ jobs:
               old_xrefs, new_xrefs = base.get("xrefs") or {}, head.get("xrefs") or {}
               if any(new_xrefs.get(key) != value for key, value in old_xrefs.items()):
                   return "changes or removes an existing xref"
+              for field in ("verified_improvements", "literature_records"):
+                  for idx, rec in enumerate(new[field]):
+                      if not beats_best(rec):
+                          return f"new {field}[{idx}] does not beat the best value on main"
+              latest = max((str(rec.get("date") or "") for rec in base.get("verified_improvements") or []), default="")
               for idx, rec in enumerate(new["verified_improvements"]):
                   if not fresh(rec.get("date")):
                       return f"new verified_improvements[{idx}].date is not close to the PR date"
+                  if rec["date"] < latest:
+                      return f"new verified_improvements[{idx}].date is before an existing entry"
               for idx, rec in enumerate(new["searches"]):
                   handle = rec.get("handle") if isinstance(rec, dict) else None
                   if not (isinstance(handle, str) and handle.casefold() == author.casefold()):
@@ -149,8 +160,9 @@ jobs:
                       return f"new searches[{idx}].date is not close to the PR date"
               for field in ("literature_records", "relations"):
                   for idx, rec in enumerate(new[field]):
-                      rb = rec.get("reported_by") if isinstance(rec, dict) else None
-                      if rb is not None and not fresh(rb.get("date")):
+                      if not own_reporter(rec):
+                          return f"new {field}[{idx}].reported_by.handle is not the PR author"
+                      if not fresh(rec["reported_by"].get("date")):
                           return f"new {field}[{idx}].reported_by.date is not close to the PR date"
 
               # Derived fields always move with the records. Prose may move only beside a new result.
@@ -161,7 +173,6 @@ jobs:
                   free.add("summary")
                   free_bound.add("target_description")
               changed = sorted(k for k in {*base, *head} - free if base.get(k) != head.get(k))
-              old_bound, new_bound = base.get("bound") or {}, head.get("bound") or {}
               changed += sorted(f"bound.{k}" for k in {*old_bound, *new_bound} - free_bound
                                 if old_bound.get(k) != new_bound.get(k))
               return f"changes {', '.join(changed)}" if changed else None

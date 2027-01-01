@@ -35,7 +35,9 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
      Once `CI` passes (verifying the witness against the locked `verify.py` and SHA-256 pinned data),
      `.github/workflows/auto-merge.yml` runs strictly from trusted `main` via `workflow_run` (zero
      PR checkout), verifies every changed file is Tier 1 data-only and non-stale against `main`,
-     squash-merges pinned to the verified head SHA, and triggers `pages.yml`.
+     squash-merges pinned to the verified head SHA, and triggers `pages.yml`. A new beat or
+     literature record must beat the best value on `main` and name the PR author, and a beat may not be
+     dated before an earlier one. Any other new result, such as a tie, waits for a maintainer.
    - **Tier 2 (new benchmarks adding `verify.py`, `data/*.json`, or `families/*.json`):**
      PRs may be opened autonomously, but merge is gated on Audit/maintainer review in a
      credential-free sandbox.
