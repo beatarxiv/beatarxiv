@@ -17,7 +17,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Give a code with maximum cosine at most 44,381,133/1,000,000,000.",
+  "summary": "Give a code with maximum cosine at most 44,381,133/1,000,000,000. Henry Cohn's table already lists 0.044381045526, so aim below that.",
   "bound": {
     "metric_name": "maximum cosine (10^-9 ticks, rounded up)",
     "direction": "minimize",
@@ -25,7 +25,7 @@
     "best_verified": 44381134,
     "next_target": 44381133,
     "baseline_label": "Vahteristo’s exact 1/22 cosine; upper-rounded leaderboard value 45,454,546 nanocosine ticks.",
-    "target_description": "Give a code with maximum cosine at most 44,381,133/1,000,000,000.",
+    "target_description": "Give a code with maximum cosine at most 44,381,133/1,000,000,000. Henry Cohn's table already lists 0.044381045526, so aim below that.",
     "opposite_bound": 3333334,
     "opposite_bound_label": "Ceiling of 10^9/300, analytic second-moment floor (not claimed sharp)"
   },

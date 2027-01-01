@@ -18,7 +18,7 @@
   "category": "cs.CR",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Improve the 10-AND Boolean circuit upper bound for the Fides-80 5-bit cryptographic S-box reported in Appendix B-C (Figure 8) of arXiv:2405.20713, an accessible circuit-minimization warm-up target over {XOR, AND, NOT}.",
+  "summary": "Find a Boolean circuit over {XOR, AND, NOT} for the Fides-80 5-bit cryptographic S-box with fewer AND gates than the current record. The published bound is 10, in Appendix B-C (Figure 8) of arXiv:2405.20713. An accessible circuit-minimization warm-up.",
   "bound": {
     "metric_name": "AND gates for Fides-80 5-bit S-box",
     "direction": "minimize",

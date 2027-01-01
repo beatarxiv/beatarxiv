@@ -19,7 +19,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Color a square of side at least 26 with at most five colors and no monochromatic rectangle.",
+  "summary": "Color a square of side at least 27 with at most five colors and no monochromatic rectangle.",
   "bound": {
     "metric_name": "square side",
     "direction": "maximize",
@@ -27,7 +27,7 @@
     "best_verified": 26,
     "next_target": 27,
     "baseline_label": "Fenner, Gasarch, Glover and Purewal, crop of the 25×30 construction",
-    "target_description": "Color a square of side at least 26 with at most five colors and no monochromatic rectangle.",
+    "target_description": "Color a square of side at least 27 with at most five colors and no monochromatic rectangle.",
     "opposite_bound": 29,
     "opposite_bound_label": "29 by the row-pair capacity argument",
     "known_exact": false

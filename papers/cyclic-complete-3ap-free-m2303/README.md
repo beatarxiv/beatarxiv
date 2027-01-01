@@ -1,6 +1,6 @@
 # Complete 3-AP-free sets modulo 2303
 
-**The minimum is between 40 and 57.** Can you give a set of at most 56 residues?
+**How small can a complete set be?** At least 40 residues are needed. See [the live benchmark](https://beatarxiv.org/problems/cyclic-complete-3ap-free-m2303/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 A complete set contains no three distinct terms of an arithmetic progression modulo 2303, and adjoining any other residue creates one. This is f in [Csajbók and Nagy, Section 2.1](https://arxiv.org/pdf/2606.30186v1#page=4). Their table of exact values stops at 80.
 
@@ -8,7 +8,7 @@ A complete set contains no three distinct terms of an arithmetic progression mod
 
 At each center in `0, 63, 287, 991, 1119, 1375, 2079` place all subset sums of **1, 4 and 16** translated by that center. The centers are the floors of 2303i/72 for i in `0, 2, 9, 31, 35, 43, 65`. The only residue still addable is 1097. Include it to complete the set. The five residues 714, 841, 1162, 1545 and 1546 can occur only as midpoints when added to the final set.
 
-The [current witness](submissions/queelius_size57.json) has 57 points. Any complete set is eligible.
+The result is the [57-point witness](submissions/queelius_size57.json). Any complete set is eligible.
 
 ## Baseline and lower bound
 

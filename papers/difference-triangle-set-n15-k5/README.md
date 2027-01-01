@@ -1,12 +1,12 @@
 # Six marks on 15 rulers
 
-**The verified scope is 241.** Can it reach 240? The lower bound below is 231.
+**How small can the scope be?** The lower bound below is 231. See [the live benchmark](https://beatarxiv.org/problems/difference-triangle-set-n15-k5/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 Give each ruler six strictly increasing integer marks starting at zero. Within each ruler take every positive difference of two marks. All 225 distances must be distinct across the entire collection. Minimize the largest mark.
 
 ## Check a construction
 
-The [published example](data/fly_ctrl_n15_k5_s246.json) reaches 246. The [previous improvement](submissions/queelius_n15_k5.json) reached 242 with total length 3438, and the [current construction](submissions/queelius_2026_n15_k5_s241.json) reaches 241 with total length 3416. The score uses only the largest mark.
+The [published example](data/fly_ctrl_n15_k5_s246.json) reaches 246. The [first improvement](submissions/queelius_n15_k5.json) reached 242 with total length 3438, and the [construction below](submissions/queelius_2026_n15_k5_s241.json) reaches 241 with total length 3416. The score uses only the largest mark.
 
 Write a JSON object with a `rows` array of 15 rows. Each row contains the five positive marks. Leave out the initial zero. Optional string fields are `source`, `url` and `notes`. From the repository root run
 

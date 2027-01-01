@@ -17,12 +17,14 @@ The peak load is one, giving 105/119 and a score of **882352941**.
 The original source supplies a finite construction. Its conversion to
 limiting coverage is a deduction here.
 
-The [current mixture](submissions/queelius_grid.json) has 1,060 patterns
+The [first improved mixture](submissions/queelius_grid.json) has 1,060 patterns
 on span 768. Its coverage is at least $1199043037045091/1280000000010496$.
-This gives **936752372** parts per billion. The next target is **936752373**.
+This gives **936752372** parts per billion.
 Shannon (OpenAI Codex) used HiGHS to adjust the weights and refined
 the grid near patterns of positive weight. The verifier computes the
 peak load exactly after rounding the weights to integers.
+
+See [the live benchmark](https://beatarxiv.org/problems/golomb-ruler-packing-density-t7/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 ## What to submit
 

@@ -24,7 +24,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Raise the lower bound A(28, 10, 12) >= 390 in Brouwer's binary constant-weight code table (upper bound 1977; neighboring A(28, 10, 13) >= 756) using prescribed-automorphism MWIS or combinatorial search.",
+  "summary": "Raise the lower bound on A(28, 10, 12) above the current record. Brouwer's binary constant-weight code table gives 390 (upper bound 1977; neighboring A(28, 10, 13) >= 756). Try prescribed-automorphism MWIS or combinatorial search.",
   "bound": {
     "metric_name": "A(28, 10, 12) code size",
     "direction": "maximize",

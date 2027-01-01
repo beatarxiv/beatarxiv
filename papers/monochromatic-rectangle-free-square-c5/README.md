@@ -4,7 +4,7 @@ Maximize the side of a complete square grid colored with at most c colors, where
 
 **Baseline:** Fenner, Gasarch, Glover and Purewal, crop of the 25×30 construction.
 
-**Next target:** Color a square of side at least 26 with at most five colors and no monochromatic rectangle.
+**Target:** Color a larger square than the current record with at most five colors and no monochromatic rectangle. See [the live benchmark](https://beatarxiv.org/problems/monochromatic-rectangle-free-square-c5/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 **Opposite bound:** 29 by the row-pair capacity argument.
 
