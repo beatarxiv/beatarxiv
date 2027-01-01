@@ -15,7 +15,7 @@
   "category": "cs.CR",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Find an unrestricted {XOR, XNOR, AND, NOT} Boolean circuit computing the Fides-96 (CHES 2013) 6-bit APN S-box with at most 10 two-input AND gates. Ivan Besevic (Dec 2026, Zenodo 10.5281/zenodo.25317709) formally certified an 11-AND circuit for Dillon's 6-bit APN permutation and its input-affine equivalence to Fides-96 in Lean 4.",
+  "summary": "Find an unrestricted {XOR, XNOR, AND, NOT} Boolean circuit computing the Fides-96 (CHES 2013) 6-bit APN S-box with fewer two-input AND gates than the current record. Ivan Besevic (Dec 2026, Zenodo 10.5281/zenodo.25317709) formally certified an 11-AND circuit for Dillon's 6-bit APN permutation and its input-affine equivalence to Fides-96 in Lean 4.",
   "bound": {
     "metric_name": "AND gates for the Fides-96 6-bit APN S-box",
     "direction": "minimize",
@@ -23,7 +23,7 @@
     "best_verified": 10,
     "next_target": 9,
     "baseline_label": "Ivan Besevic (Dec 2026, Zenodo 10.5281/zenodo.25317709, Lean 4 verified): 11 AND gates",
-    "target_description": "Exhibit a Boolean circuit over {XOR, XNOR, AND, NOT} computing the Fides-96 6-bit APN S-box using at most 10 two-input AND gates.",
+    "target_description": "Exhibit a Boolean circuit over {XOR, XNOR, AND, NOT} computing the Fides-96 6-bit APN S-box using at most 9 two-input AND gates.",
     "opposite_bound": 6,
     "opposite_bound_label": "GF(2) linear independence of the 6 output bits modulo affine functions (nonlinear rank = 6)"
   },

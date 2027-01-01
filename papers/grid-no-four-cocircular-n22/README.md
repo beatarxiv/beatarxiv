@@ -1,6 +1,6 @@
 # No four points on a circle or line: n=22
 
-Choose as many distinct lattice points as possible in the 2-dimensional grid with coordinate values 0 through 21. No four chosen points may lie on one circle or straight line. The published witness has **42 points**. The next target is **43**.
+Choose as many distinct lattice points as possible in the 2-dimensional grid with coordinate values 0 through 21. No four chosen points may lie on one circle or straight line. The published baseline has **42 points**. See [the live benchmark](https://beatarxiv.org/problems/grid-no-four-cocircular-n22/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 The exact determinant with columns x, y, x²+y² and 1 must be nonzero for every four points. Thiele's upper bound floor((5n−3)/2), reported in Appendix B; see doi:10.1016/0097-3165(95)90007-1.
 

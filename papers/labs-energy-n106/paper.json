@@ -19,7 +19,7 @@
   "category": "cs.DC",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Find a +1/-1 sequence of length 106 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below 645, the value in Table II of arXiv:2504.00987v2 (previous best 701). Lower energy means higher merit factor N^2/(2E).",
+  "summary": "Find a +1/-1 sequence of length 106 whose aperiodic autocorrelation energy E (sum of squared off-peak autocorrelations) is below the current record. Table II of arXiv:2504.00987v2 gives the published baseline 645 (previous best 701). Lower energy means higher merit factor N^2/(2E).",
   "bound": {
     "metric_name": "LABS energy at length N=106",
     "direction": "minimize",

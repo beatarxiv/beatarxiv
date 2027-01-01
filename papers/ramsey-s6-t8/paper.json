@@ -17,7 +17,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Beat the 134-vertex graph of Cremer (arXiv:2610.12122, Theorem 1) with no 6-clique and no independent set of size 8, which certifies R(6, 8) >= 135 (previous bound 134, Exoo-Tatarevic 2015), by exhibiting a verified simple graph on n >= 135 vertices with the same two properties.",
+  "summary": "Raise the lower bound on the Ramsey number R(6, 8) with a simple graph that has no 6-clique, no independent set of size 8 and more vertices than the current record. A graph on n vertices certifies R(6, 8) >= n + 1. The published baseline is Cremer's 134-vertex graph (arXiv:2610.12122, Theorem 1), which gives 135 (previous bound 134, Exoo-Tatarevic 2015).",
   "bound": {
     "metric_name": "R(6, 8) lower bound",
     "direction": "maximize",

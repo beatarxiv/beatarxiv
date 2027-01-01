@@ -1,6 +1,6 @@
 # Points with no coplanar quadruple in a 22 × 22 × 22 cube
 
-Place at least 52 points in the 22 × 22 × 22 integer cube with no four coplanar.
+Place as many points as possible in the 22 × 22 × 22 integer cube with no four coplanar. See [the live benchmark](https://beatarxiv.org/problems/grid-no-four-coplanar-3d-n22/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 Every four distinct points must have nonzero signed tetrahedron volume, tested by an integer determinant. The coordinate bounds are inclusive; cyclic coordinate symmetry is not required.
 

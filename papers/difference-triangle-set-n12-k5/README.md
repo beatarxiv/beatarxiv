@@ -1,6 +1,6 @@
 # Six marks on 12 rulers
 
-**The verified scope is 192.** Can it reach 191? The lower bound below is 185.
+**How small can the scope be?** The lower bound below is 185. See [the live benchmark](https://beatarxiv.org/problems/difference-triangle-set-n12-k5/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
 Give each ruler six strictly increasing integer marks starting at zero. Within each ruler take every positive difference of two marks. All 180 distances must be distinct across the entire collection. Minimize the largest mark.
 

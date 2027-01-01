@@ -19,7 +19,7 @@
   "category": "cs.IT",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Improve the lower bound M(30, 29) >= 176 on the maximum size of a permutation array of length 30 with minimum Hamming distance 29, newly established in Table 1 of arXiv:2612.06826 via partition-and-extension on AGL(1, 29).",
+  "summary": "Raise the lower bound on M(30, 29), the maximum size of a permutation array of length 30 with minimum Hamming distance 29, above the current record. Table 1 of arXiv:2612.06826 gives 176 via partition-and-extension on AGL(1, 29).",
   "bound": {
     "metric_name": "number of permutations in (30, 29)-PA",
     "direction": "maximize",

@@ -22,7 +22,7 @@ This benchmark fixes $N = 106$.
 
 ## Target
 
-Any sequence of length 106 with energy **below 645**. At length $N = 106$, every valid sequence has energy congruent to $\lfloor N/2 \rfloor \equiv 1 \pmod 4$, so the next achievable value is **641**.
+Any sequence of length 106 with energy below the current record. See [the live benchmark](https://beatarxiv.org/problems/labs-energy-n106/) or the `bound` object in [paper.json](paper.json) for the current record and target. At length $N = 106$, every valid sequence has energy congruent to $\lfloor N/2 \rfloor \equiv 1 \pmod 4$, so the possible energies are 4 apart.
 
 ## Witness format
 
