@@ -30,6 +30,8 @@ Contributors participate through two distinct lanes plus explicit curation/audit
 2. **Lane 2 — Literature Catch-Up (`literature_records`):** Report an already-published bound that the benchmark missed. This updates `best_verified` and `next_target`, credits the original author on the record, and credits `reported_by` with a Scout & Historian literature recovery rather than a Breaker record.
 3. **Scout / Formalizer / Auditor (`scouted_by`, `formalized_by`, `audited_by`):** Optional per-role attribution for curating problems, writing standalone `verify.py` referees, and red-teaming new verifiers.
 
+A verified improvement may list the earlier ones it used in `builds_on`, on any benchmark. An empty list means it used none, and a missing field means that is not known. Contributor pages show who built on a record, counting only other people. This is displayed credit and must not feed a ranking, because one operator could raise it with a second account.
+
 ## 3. Leaderboards & Anti-Gaming
 
 Leaderboards (`scripts/build_site.py`) use no arbitrary points and separate **Breakers**, **Recent Verified Beats**, and **Scouts & Historians**:

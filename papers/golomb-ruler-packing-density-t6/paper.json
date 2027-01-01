@@ -109,7 +109,13 @@
       "model": "OpenAI GPT-6.2 Astra with Python and Clarabel SOCP",
       "metric_value": 977566073,
       "artifact": "submissions/2018cx_conic_977566073.json",
-      "summary": "Optimized Towell’s span-1152 mixture with 1200 new six-mark patterns using second-order cone constraints for the entire interval load function. Integer weights certify 18769268603075209/19200000000000000 with no optimality claim."
+      "summary": "Optimized Towell’s span-1152 mixture with 1200 new six-mark patterns using second-order cone constraints for the entire interval load function. Integer weights certify 18769268603075209/19200000000000000 with no optimality claim.",
+      "builds_on": [
+        {
+          "target": "golomb-ruler-packing-density-t6",
+          "artifact": "submissions/queelius_grid.json"
+        }
+      ]
     },
     {
       "contributor": "Siyuan Li",
@@ -119,7 +125,17 @@
       "metric_value": 977569412,
       "artifact": "submissions/SatoriYoukai_t6_refinement.json",
       "summary": "Extended Cui (#232) and Towell by dual pricing, binary grid refinement and interval cone optimization. Added paired mark exchanges. The 8110 rows on span 4608 give limiting coverage at least 59181853298387150104835915/60539796480385539185773056.",
-      "code_url": "https://github.com/SatoriYoukai/golomb-packing-bounds/tree/main/search/t6"
+      "code_url": "https://github.com/SatoriYoukai/golomb-packing-bounds/tree/main/search/t6",
+      "builds_on": [
+        {
+          "target": "golomb-ruler-packing-density-t6",
+          "artifact": "submissions/2018cx_conic_977566073.json"
+        },
+        {
+          "target": "golomb-ruler-packing-density-t6",
+          "artifact": "submissions/queelius_grid.json"
+        }
+      ]
     }
   ]
 }

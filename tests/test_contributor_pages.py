@@ -154,6 +154,28 @@ def test_duplicate_credits_count_once_but_distinct_records_stay():
     assert "outside.json" not in page
 
 
+def test_built_on_by_credits_other_people_once_per_record():
+    def beat(handle, value, *used):
+        refs = [{"target": "example-n5", "artifact": f"submissions/{v}.json"} for v in used]
+        return {
+            "handle": handle, "contributor": handle, "date": "2026-12-01", "metric_value": value,
+            "summary": "A witness", "artifact": f"submissions/{value}.json", "builds_on": refs,
+        }
+
+    papers = [
+        {
+            "id": "example-n5", "title": "Five", "bound": {"metric_name": "Size", "direction": "maximize"},
+            "verified_improvements": [beat("ada", 11), beat("Ada", 12, 11), beat("bo", 13, 11, 12)],
+        },
+        {"id": "example-n6", "title": "Six", "verified_improvements": [beat("bo", 21, 12)]},
+    ]
+    pages = render(papers)
+    # Ada's own follow-up is not credit, and Bo's record that used two of hers counts once.
+    assert "<dt>Built On by Others</dt><dd>2</dd>" in pages["ada/index.html"]
+    assert '<a href="../../problems/example-n6/#verified_improvements-1">bo (21) on example-n6</a>' in pages["ada/index.html"]
+    assert "Built On by Others" not in pages["bo/index.html"]
+
+
 def test_untrusted_benchmark_paths_and_evidence_urls_do_not_produce_links():
     paper = {
         "id": "../outside",

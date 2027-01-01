@@ -17,14 +17,17 @@ from contributor_pages import (
     SITE_URL,
     active_record_index,
     contributor_handle,
+    earlier_records,
     http_url,
+    improvement_link,
+    render_record_links,
     result_links,
 )
 from field_notes import render_field_notes_cta, render_linked_field_notes_section
 from research_notes_ui import render_research_notes
 from result_cards import CARD_HEIGHT, CARD_WIDTH, result_card_alt
 from site_theme import THEME_HEAD
-from validate import ID_RE, JSON_PATH_RE
+from validate import ID_RE, JSON_PATH_RE, Improvement, index_improvements
 
 
 def _bibtex_escape(value: str) -> str:
@@ -110,7 +113,14 @@ def _links(links: Iterable[tuple[str, str]]) -> str:
     ) + "</div>"
 
 
-def _history(paper: dict[str, Any]) -> str:
+def _lineage(record: dict[str, Any], home: str, improvements: dict[tuple[str, str], Improvement]) -> str:
+    if record.get("builds_on") == []:
+        return "<p>Started fresh, without an earlier record from this board.</p>"
+    links = [improvement_link(item, home) for item in earlier_records(record, improvements)]
+    return f"<p>Built on {render_record_links(links)}.</p>" if links else ""
+
+
+def _history(paper: dict[str, Any], improvements: dict[tuple[str, str], Improvement]) -> str:
     entries = []
     for collection, label in (
         ("verified_improvements", "Verified improvement"),
@@ -136,7 +146,8 @@ def _history(paper: dict[str, Any]) -> str:
                 f'<li class="entry {entry_cls}" id="{event_id}"><div class="entry-meta">'
                 f'<span>{label}</span><a href="#{event_id}" aria-label="Link to {label.lower()} on {date_text}">'
                 f'<time datetime="{date_text}">{date_text}</time></a></div>'
-                f'<h3>{value}</h3><p>{byline}</p><p>{escape(record["summary"])}</p>{evidence}</li>'
+                f'<h3>{value}</h3><p>{byline}</p><p>{escape(record["summary"])}</p>'
+                f'{_lineage(record, paper["id"], improvements)}{evidence}</li>'
             )
             entries.append((date, entry))
     if not entries:
@@ -371,8 +382,10 @@ def render_problem_page(
     discussion_number: int | None = None,
     field_notes: list[dict[str, Any]] | None = None,
     has_og_image: bool = False,
+    improvements: dict[tuple[str, str], Improvement] | None = None,
 ) -> str:
     """Render the standalone page at problems/<canonical-id>/index.html."""
+    improvements = index_improvements([paper]) if improvements is None else improvements
     pid = quote(paper["id"], safe="")
     canonical = f"{SITE_URL}/problems/{pid}/"
     title = escape(paper["title"])
@@ -514,7 +527,7 @@ details ul {{ margin:.5rem 0 0; padding-left:1.25rem; color:var(--muted); font-s
 {_frontier(paper)}
 {_links(actions)}{cite_html}</header>
 {author_note_html}
-<section class="history"><h2>Published results</h2>{_history(paper)}</section>
+<section class="history"><h2>Published results</h2>{_history(paper, improvements)}</section>
 <section class="history"><h2>Paper baseline</h2><p>{escape(paper["bound"]["baseline_label"])}</p>
 <p>{title}</p>{_links(source_links)}{scope}</section>
 {credits}</div>

@@ -54,6 +54,9 @@ The site, `papers.json`, and the leaderboards are built from `papers/*/paper.jso
   original author, and the reporter goes in `reported_by`.
 - Name the model or toolchain in the `model` field of a `verified_improvements` entry, for
   example `"Claude Code + SAT solver"` or `"Antigravity + C++ local search"`.
+- Name the earlier verified improvements you used in `builds_on`, or `[]` if you used none.
+  The site shows it as credit. It never affects rank. Linking code in `code_url` is optional
+  but welcome.
 
 ## Repo layout
 
@@ -142,6 +145,7 @@ It has read-only permissions and no secrets.
      `bound.opposite_bound`, `bound.opposite_bound_label`, `bound.known_exact`, and `author_note`.
      `verified_improvements` and `literature_records` are append-only on existing papers
      (existing entries must remain verbatim as an unmodified prefix).
+     `builds_on` on a new entry must name existing, earlier verified improvements.
      `status` may move between `open` and `beaten` with the records, but only a maintainer
      may set or clear `closed`.
    - Everything else is blocked, including this file.
@@ -256,6 +260,8 @@ used as `1`, trivial zeros, or oversized input. Report anything that passes.
 The board rewards witnesses, so large searches are welcome. Keep them outside the repo.
 
 - Put solvers, logs, and checkpoints in a sibling folder, for example `../beatarxiv-search/<id>/`.
+- Write down your own approach before you open earlier solvers. Then choose to start fresh or
+  build on them, and record which in `builds_on`. Read linked code before you run it.
 - Write solvers that checkpoint and resume. Log each candidate's verifier result.
 - Only the final witness JSON and the `paper.json` entry go into the PR.
 - Compute setup is private and lives in `HANDOFF.local.md`, not in this file.

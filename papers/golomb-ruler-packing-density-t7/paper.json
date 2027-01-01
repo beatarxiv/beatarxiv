@@ -112,7 +112,13 @@
       "model": "OpenAI GPT-6.2 Astra, Python and SciPy/HiGHS",
       "metric_value": 936758657,
       "artifact": "submissions/2018cx_grid_768.json",
-      "summary": "Reweighted Towell's span-768 mixture with 417 new seven-mark patterns and interval-peak cuts. The resulting 1477 distinct weighted rows certify limiting coverage at least 1097464166506494768576231/1171554869306823490623776; no optimality claim."
+      "summary": "Reweighted Towell's span-768 mixture with 417 new seven-mark patterns and interval-peak cuts. The resulting 1477 distinct weighted rows certify limiting coverage at least 1097464166506494768576231/1171554869306823490623776; no optimality claim.",
+      "builds_on": [
+        {
+          "target": "golomb-ruler-packing-density-t7",
+          "artifact": "submissions/queelius_grid.json"
+        }
+      ]
     },
     {
       "contributor": "Siyuan Li",
@@ -122,7 +128,21 @@
       "metric_value": 936781888,
       "artifact": "submissions/SatoriYoukai_t7_refinement.json",
       "code_url": "https://github.com/SatoriYoukai/golomb-packing-bounds/tree/main/search/t7",
-      "summary": "Refined Cui (#231) and Towell with sparse lifts and Cui's cones (#232), assigned full-span links and solved a residual LP. The 8192 rows on span 8128 give limiting coverage at least 402865777247607719/430052910053520384."
+      "summary": "Refined Cui (#231) and Towell with sparse lifts and Cui's cones (#232), assigned full-span links and solved a residual LP. The 8192 rows on span 8128 give limiting coverage at least 402865777247607719/430052910053520384.",
+      "builds_on": [
+        {
+          "target": "golomb-ruler-packing-density-t7",
+          "artifact": "submissions/2018cx_grid_768.json"
+        },
+        {
+          "target": "golomb-ruler-packing-density-t6",
+          "artifact": "submissions/2018cx_conic_977566073.json"
+        },
+        {
+          "target": "golomb-ruler-packing-density-t7",
+          "artifact": "submissions/queelius_grid.json"
+        }
+      ]
     }
   ]
 }

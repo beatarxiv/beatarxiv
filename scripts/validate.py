@@ -14,8 +14,9 @@ import math
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import urlsplit
 
 import schema_lite
@@ -620,6 +621,67 @@ def check_identity(papers: dict[str, dict[str, Any]], families: dict[str, dict[s
     return errors
 
 
+# --- Which earlier records a result used ------------------------------------------
+
+
+class Improvement(NamedTuple):
+    """A verified improvement and its place in its benchmark's append-only list."""
+
+    benchmark: str
+    position: int
+    record: dict[str, Any]
+
+
+def _improvements(paper: Any) -> list[Improvement]:
+    records = paper.get("verified_improvements") if isinstance(paper, dict) else None
+    if not isinstance(records, list) or not isinstance(paper.get("id"), str):
+        return []
+    return [Improvement(paper["id"], i, rec) for i, rec in enumerate(records) if isinstance(rec, dict)]
+
+
+def index_improvements(papers: Iterable[Any]) -> dict[tuple[str, str], Improvement]:
+    """Find each verified improvement by benchmark id (or former id) and artifact path."""
+    index: dict[tuple[str, str], Improvement] = {}
+    for paper in papers:
+        for item in _improvements(paper):
+            aliases = paper.get("aliases")
+            for name in [item.benchmark, *(aliases if isinstance(aliases, list) else [])]:
+                artifact = item.record.get("artifact")
+                if isinstance(name, str) and isinstance(artifact, str):
+                    index.setdefault((name, artifact), item)
+    return index
+
+
+def check_builds_on(papers: Iterable[Any]) -> list[str]:
+    """Check that every builds_on entry names a different, earlier verified improvement."""
+    papers = list(papers)
+    index = index_improvements(papers)
+    errors: list[str] = []
+    for paper in papers:
+        for item in _improvements(paper):
+            refs = item.record.get("builds_on")
+            seen: set[tuple[str, int]] = set()
+            for n, ref in enumerate(refs if isinstance(refs, list) else []):
+                target, artifact = (ref.get("target"), ref.get("artifact")) if isinstance(ref, dict) else (None, None)
+                if not isinstance(target, str) or not isinstance(artifact, str):
+                    continue  # The schema reports the shape.
+                where = f"{item.benchmark}: verified_improvements[{item.position}].builds_on[{n}]"
+                found = index.get((target, artifact))
+                if found is None:
+                    errors.append(f"{where}: {target} has no verified improvement with artifact {artifact!r}")
+                    continue
+                if found.benchmark == item.benchmark:
+                    earlier = found.position < item.position
+                else:
+                    earlier = str(found.record.get("date")) <= str(item.record.get("date"))
+                if not earlier:
+                    errors.append(f"{where}: {target} {artifact!r} is not an earlier record")
+                if found[:2] in seen:
+                    errors.append(f"{where}: {target} {artifact!r} is listed twice")
+                seen.add(found[:2])
+    return errors
+
+
 def resolve_paper_id(root: Path, name: str) -> str | None:
     """Map a benchmark id or a former id (alias) to the current folder name."""
     if ID_RE.match(name) and (root / "papers" / name / "paper.json").is_file():
@@ -1118,6 +1180,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
     families, fam_errors = load_families(root)
     errors.extend(fam_errors)
     errors.extend(check_identity(loaded, families))
+    errors.extend(check_builds_on(loaded.values()))
 
     profiles_dir = root / "profiles"
     profiles: dict[str, dict[str, Any]] = {}
