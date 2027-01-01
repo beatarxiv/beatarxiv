@@ -32,7 +32,8 @@ def _credit(handle="mallory", date=OPENED):
 
 BASE = {
     "id": "demo-n5", "title": "Demo", "summary": "Beat 10.", "status": "open", "tags": ["demo"], "difficulty": "accessible",
-    "bound": {"best_verified": 10, "next_target": 11, "target_step": 1, "target_description": "Give 11."},
+    "verified_improvements": [{"handle": "alice", "date": "2026-12-29", "metric_value": 10}],
+    "bound": {"direction": "maximize", "best_verified": 10, "next_target": 11, "target_step": 1, "target_description": "Give 11."},
     "xrefs": {"oeis": "A000001"},
     "first_stated_in": {"citation": "Someone (1950), a paper", "year": 1950, "reported_by": _credit("alice", "2026-12-01")},
     "relations": [{"type": "special_case_of", "target": "demo-n6", "reported_by": _credit("alice", "2026-12-01")}],
@@ -50,7 +51,11 @@ def _head(**changes):
 
 
 def _beat(**changes):
-    return {"handle": "mallory", "date": OPENED, "metric_value": 11, **changes}
+    return [*BASE["verified_improvements"], {"handle": "mallory", "date": OPENED, "metric_value": 11, **changes}]
+
+
+def _lit(**changes):
+    return [{"author": "Old Author", "date": "1999-01-01", "metric_value": 11, "reported_by": _credit(), **changes}]
 
 
 def _search(handle="mallory", **kw):
@@ -63,9 +68,9 @@ def _relation(handle="mallory", **kw):
 
 def test_ordinary_tier1_changes_still_merge(reason) -> None:
     beat = _head(
-        verified_improvements=[_beat(builds_on=[])], status="beaten", summary="Beat 11.",
+        verified_improvements=[*_beat(builds_on=[]), *_beat(metric_value=12)[1:]], status="beaten", summary="Beat 12.",
         sources=[*BASE["sources"], {"kind": "other", "label": "New", "url": "https://example.org/2"}],
-        bound={"best_verified": 11, "next_target": 12, "target_description": "Give 12."},
+        bound={"best_verified": 12, "next_target": 13, "target_description": "Give 13."},
     )
     assert reason(BASE, beat) is None
     assert reason(BASE, _head(relations=_relation("Mallory"))) is None
@@ -74,8 +79,9 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     without = _head()
     del without["first_stated_in"]
     assert reason(without, _head(first_stated_in={**BASE["first_stated_in"], "reported_by": _credit()})) is None
-    lit = {"author": "Old Author", "date": "1999-01-01", "metric_value": 11, "reported_by": _credit()}
-    assert reason(BASE, _head(literature_records=[lit])) is None
+    assert reason(BASE, _head(literature_records=_lit())) is None
+    smaller = _head(bound={"direction": "minimize"})
+    assert reason(smaller, {**smaller, "verified_improvements": _beat(metric_value=9)}) is None
 
 
 @pytest.mark.parametrize(("changes", "expected"), [
@@ -96,10 +102,14 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     ({"difficulty": "stretch"}, "changes difficulty"),
     ({"bound": {"target_step": 10**9, "next_target": 10**9 + 10}}, "changes bound.target_step"),
     ({"bound": {"target_description": "Stop."}}, "changes bound.target_description"),
-    ({"verified_improvements": [_beat(date="2026-01-01")]}, "not close to the PR date"),
-    ({"verified_improvements": [_beat(date="2099-01-01")]}, "not close to the PR date"),
-    ({"verified_improvements": [_beat(date="soon")]}, "not close to the PR date"),
-    ({"verified_improvements": [_beat()], "title": "New title"}, "changes title"),
+    ({"verified_improvements": _beat(date="2026-01-01")}, "not close to the PR date"),
+    ({"verified_improvements": _beat(date="2099-01-01")}, "not close to the PR date"),
+    ({"verified_improvements": _beat(date="soon")}, "not close to the PR date"),
+    ({"verified_improvements": _beat(), "title": "New title"}, "changes title"),
+    ({"verified_improvements": _beat(metric_value=9), "summary": "Mine."}, "does not beat"),
+    ({"verified_improvements": _beat(date="2026-12-28")}, "before an existing entry"),
+    ({"literature_records": _lit(metric_value=10), "summary": "Mine."}, "does not beat"),
+    ({"literature_records": _lit(reported_by=None)}, "not the PR author"),
 ])
 def test_other_changes_wait_for_a_maintainer(reason, changes, expected) -> None:
     result = reason(BASE, _head(**changes))
@@ -107,8 +117,8 @@ def test_other_changes_wait_for_a_maintainer(reason, changes, expected) -> None:
 
 
 def test_lineage_cannot_be_added_to_an_existing_beat(reason) -> None:
-    base = _head(verified_improvements=[_beat(handle="alice")])
-    edited = _head(verified_improvements=[_beat(handle="alice", builds_on=[])])
+    base = _head(verified_improvements=_beat(handle="alice"))
+    edited = _head(verified_improvements=_beat(handle="alice", builds_on=[]))
     assert "verified_improvements is not append-only" in reason(base, edited)
 
 

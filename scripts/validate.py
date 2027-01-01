@@ -1031,14 +1031,15 @@ def check_profile_identities(profiles: dict[str, dict[str, Any]], credited: set[
         for name in [data.get("display_name"), *(aliases if isinstance(aliases, list) else [])]:
             if not isinstance(name, str):
                 continue
-            key = " ".join(name.split()).removeprefix("@").casefold()
+            key = " ".join(name.split()).lstrip("@ ").casefold()
             if key != own and key in handles:
                 errors.append(f"profiles/{stem}.json: {name!r} is another contributor's handle")
         links = data.get("links")
         for kind, value in (links.items() if isinstance(links, dict) else ()):
             if not isinstance(value, str):
                 continue
-            first = owner.setdefault((kind, value.rstrip("/").casefold()), stem)
+            link = value.rstrip("/").casefold().replace("https://twitter.com/", "https://x.com/", 1)
+            first = owner.setdefault((kind, link), stem)
             if first != stem:
                 errors.append(f"profiles/{first}.json and profiles/{stem}.json both use the same links.{kind}")
     return errors

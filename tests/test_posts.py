@@ -60,6 +60,7 @@ def test_a_complete_post_is_accepted() -> None:
     (post_text(discussion="https://example.org/1"), "discussion must be"),
     (post_text("word " * 1501), "over 1500 words"),
     (post_text("[x](https://arxiv.org/a) " * 11), "over 10 links"),
+    (post_text("`a\nb` " + "[x](https://arxiv.org/a) " * 11 + "`c\nd`"), "over 10 links"),
     (post_text("x" * 40_001), "bytes"),
     (post_text("safe\u202etxt.exe"), "hidden control"),
     (post_text("[x](javascript:alert(1))"), "public https address"),

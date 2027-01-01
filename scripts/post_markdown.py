@@ -9,6 +9,7 @@ Images are left out. Standard library only.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from html import escape
 import re
 
@@ -48,13 +49,13 @@ def inline(text: str) -> str:
     )
 
 
-def _block(block: str) -> str:
+def _runs(block: str) -> tuple[str, list[str]]:
+    """The tag for one block and the runs of text inside it, with their lines joined."""
     if heading := re.fullmatch(r"(#{2,3}) +(\S[^\n]*)", block):
-        level = len(heading.group(1))
-        return f"<h{level}>{inline(heading.group(2))}</h{level}>"
+        return f"h{len(heading.group(1))}", [heading.group(2)]
     lines = block.split("\n")
     if all(line.startswith(">") for line in lines):
-        return f"<blockquote><p>{inline(' '.join(line[1:].strip() for line in lines))}</p></blockquote>"
+        return "blockquote", [" ".join(line[1:].strip() for line in lines)]
     for tag, marker in LIST_MARKERS:
         if marker.match(lines[0]):
             items: list[str] = []
@@ -63,27 +64,40 @@ def _block(block: str) -> str:
                     items.append(line[found.end():])
                 else:
                     items[-1] += " " + line.strip()
-            return f"<{tag}>" + "".join(f"<li>{inline(item)}</li>" for item in items) + f"</{tag}>"
-    return f"<p>{inline(' '.join(line.strip() for line in lines))}</p>"
+            return tag, items
+    return "p", [" ".join(line.strip() for line in lines)]
+
+
+def _blocks(source: str) -> Iterator[tuple[str, list[str]]]:
+    """Every block in order. render() and link_targets() both read posts through this."""
+    for i, chunk in enumerate(FENCE_RE.split(source)):
+        if i % 2:
+            yield "pre", [chunk]
+        else:
+            yield from (_runs(b.strip()) for b in re.split(r"\n[ \t]*\n", chunk) if b.strip())
+
+
+def _html(tag: str, runs: list[str]) -> str:
+    if tag == "pre":
+        return f"<pre><code>{escape(runs[0])}</code></pre>"
+    inner = {"ul": "li", "ol": "li", "blockquote": "p"}.get(tag)
+    body = "".join(f"<{inner}>{inline(run)}</{inner}>" if inner else inline(run) for run in runs)
+    return f"<{tag}>{body}</{tag}>"
 
 
 def render(source: str) -> str:
-    out: list[str] = []
-    for i, chunk in enumerate(FENCE_RE.split(source)):
-        if i % 2:
-            out.append(f"<pre><code>{escape(chunk)}</code></pre>")
-        else:
-            out.extend(_block(b.strip()) for b in re.split(r"\n[ \t]*\n", chunk) if b.strip())
-    return "\n".join(out)
-
-
-def _prose(source: str) -> str:
-    return CODE_RE.sub("", "".join(FENCE_RE.split(source)[::2]))
+    return "\n".join(_html(tag, runs) for tag, runs in _blocks(source))
 
 
 def link_targets(source: str) -> list[str]:
     """Every [label](target) outside code, including the ones render() refuses to link."""
-    return re.findall(r"\]\(\s*([^)\n]*)\)", _prose(source))
+    return [
+        target
+        for tag, runs in _blocks(source) if tag != "pre"
+        for run in runs
+        for text in CODE_RE.split(run)[::2]
+        for target in re.findall(r"\]\(\s*([^)\n]*)\)", text)
+    ]
 
 
 def excerpt(source: str, limit: int = 200) -> str:

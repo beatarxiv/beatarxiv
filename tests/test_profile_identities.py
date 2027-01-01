@@ -8,14 +8,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from validate import check_profile_identities, recorded_handles
 
 ALICE = {"handle": "alice", "display_name": "Alice Doe",
-         "links": {"orcid": "0000-0002-1825-0097", "website": "https://example.org"}}
+         "links": {"orcid": "0000-0002-1825-0097", "website": "https://example.org", "x": "https://x.com/alice"}}
 
 
 def test_borrowed_identity_is_rejected() -> None:
-    mallory = {"handle": "mallory", "display_name": "@Alice", "aliases": ["Bob"],
-               "links": {"orcid": "0000-0002-1825-0097", "website": "https://example.org/"}}
+    mallory = {"handle": "mallory", "display_name": "@Alice", "aliases": ["Bob", "@@alice"],
+               "links": {"orcid": "0000-0002-1825-0097", "website": "https://example.org/",
+                         "x": "https://twitter.com/Alice"}}
     errors = check_profile_identities({"alice": ALICE, "mallory": mallory}, {"bob"})
-    assert len(errors) == 4
+    assert len(errors) == 6
     assert all("profiles/mallory.json" in error for error in errors)
 
 
