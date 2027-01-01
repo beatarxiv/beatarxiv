@@ -19,15 +19,15 @@
   ],
   "published_date": "2026-09-05",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "stretch",
   "summary": "Exhibit 154 or more distinct triples containing no six-petal sunflower.",
   "bound": {
     "metric_name": "number of sets",
     "direction": "maximize",
     "paper_baseline": 153,
-    "best_verified": 153,
-    "next_target": 154,
+    "best_verified": 154,
+    "next_target": 155,
     "baseline_label": "Axante et al., Theorem 7.3: 126 cyclic triples and a disjoint 27-triple cone.",
     "target_description": "Exhibit 154 or more distinct triples containing no six-petal sunflower.",
     "opposite_bound": 255,
@@ -69,5 +69,15 @@
       "arxiv_id": "2609.06175v1"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Nelson Dsouza",
+      "handle": "nelsondsouza-dev",
+      "model": "C modular orbit solver + Lean 4.37.1 kernel verification",
+      "date": "2027-01-01",
+      "metric_value": 154,
+      "summary": "154 distinct triples on 18 vertices avoiding any 6-petal sunflower, improving the Axante et al. baseline of 153 to 154.",
+      "artifact": "submissions/nelsondsouza-dev_154.json"
+    }
+  ]
 }
