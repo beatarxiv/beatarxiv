@@ -1,0 +1,7 @@
+{
+  "description": "SHA-256 pins for the topswops benchmark with 27 cards: the baseline record (value 481 and the hash of the deck in annkake's table, which carries no licence and is not copied) and a format-example deck of 389 moves built for this folder.",
+  "files": {
+    "data/baseline.json": "6ca8e84560a289b6e600b123a26d1298926799fe3e7e5a2a8f4fbe7f9a91c75e",
+    "data/example_389.json": "c113f8dc5ff93682c30c0546a3d84849d0e0d60229dc692abe59552546f2cb59"
+  }
+}

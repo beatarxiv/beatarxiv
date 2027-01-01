@@ -1,0 +1,103 @@
+{
+  "id": "topswops-n27",
+  "problem": {
+    "family": "topswops",
+    "params": {
+      "n": 27
+    }
+  },
+  "title": "Topswops with 27 cards: a game longer than 481 moves",
+  "authors": [
+    "annkake"
+  ],
+  "published_date": "2026-12-05",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Conway's card game: if the top card is k, reverse the order of the top k cards. Stop when card 1 is on top. With 27 cards the longest game we found in public lasts 481 moves. That looks low next to the records for 23 cards (382) and 29 cards (689), and the deck is mostly a 23-card record stretched to 27. Find a starting order that lasts 482 moves or more.",
+  "bound": {
+    "metric_name": "moves before card 1 is on top, 27 cards (lower bound on a(27))",
+    "direction": "maximize",
+    "paper_baseline": 481,
+    "best_verified": 481,
+    "next_target": 482,
+    "baseline_label": "annkake, Topswops-visualizer on GitHub, records.tsv, 27 cards: 481, since 5 Dec 2026 (the only source we found)",
+    "target_description": "Give a starting order of the cards 1..27, top card first, whose game lasts at least 482 moves, accepted by verify.py.",
+    "opposite_bound": 18048,
+    "opposite_bound_label": "a(n) <= 2 a(n-1), proof in README.md, with a(21) = 282 (Chaffin's exhaustive search, 2026), so a(27) <= 64 * 282 = 18048",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"n\": 27, \"deck\": [c1, ..., c27]}: the cards from top to bottom, each of the integers 1..27 exactly once. metric_value is the number of reversals made before card 1 is on top.",
+    "witness_example": "data/example_389.json"
+  },
+  "non_claims": [
+    "481 is the best value we found in public, in one GitHub table only. On 1 Jan 2027 we looked in OEIS, the AZsPCs report, arXiv, GitHub and the web. We found no review of the table. Someone may know a longer game.",
+    "481 has not been proved to be the longest game. OEIS A000375 gives exact values for n <= 21 and lists no record for n = 27.",
+    "The table does not say who or what found the 481-move deck. Its last 314 moves are those of the 382-move deck for 23 cards that Wes Sampson first reached in Al Zimmermann's contest in 2010.",
+    "The self-test does not replay the record. The 481-move deck has no licence, so only its SHA-256 is pinned. The self-test plays data/example_389.json, our weaker deck. topswops-n41 (#202) and stepping-stones-n10 (#200) do the same.",
+    "On 1 Jan 2027 Claude, the AI agent that prepared this entry, replayed the record deck from the source table to 481 moves. A second AI agent did so with its own program. README.md gives the steps to repeat it.",
+    "A verified deck certifies a lower bound on a(27) only. It is not an optimality proof or peer review.",
+    "The upper bound 18048 depends on a(21) = 282 from Benjamin Chaffin's exhaustive search, which we did not repeat. The step from 21 to 27 cards is proved in README.md.",
+    "The bound F(28) - 1 = 317,810 is quoted from arXiv:2103.08346, which cites Knuth. Knuth's text was not opened."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "tags": [
+    "topswops",
+    "permutations",
+    "card-games",
+    "integer-sequences",
+    "recreational-mathematics"
+  ],
+  "source_attribution": {
+    "origin": "annkake, Topswops-visualizer, records.tsv, row for 27 cards, in the table since 5 Dec 2026",
+    "license": "No upstream licence (hash-only pin); Apache-2.0 verifier",
+    "url": "https://github.com/annkake/Topswops-visualizer/blob/8d1e2fb5a7d268b6504280815d28f7fc20eb66b3/records.tsv"
+  },
+  "sources": [
+    {
+      "kind": "other",
+      "label": "annkake, Topswops-visualizer, records.tsv at the commit of 22 Dec 2026: 481 moves for 27 cards, with the deck",
+      "url": "https://github.com/annkake/Topswops-visualizer/blob/8d1e2fb5a7d268b6504280815d28f7fc20eb66b3/records.tsv"
+    },
+    {
+      "kind": "other",
+      "label": "annkake, live version of the same table, read on 1 Jan 2027: still 481 for 27 cards",
+      "url": "https://annkake.github.io/Topswops-visualizer/"
+    },
+    {
+      "kind": "other",
+      "label": "Al Zimmermann's Programming Contests, Topswops Final Report: 382 for 23 cards and 689 for 29 cards; 27 was not in the contest",
+      "url": "https://azspcs.com/Contest/Cards/FinalReport"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A000375: definition and exact values a(1..21) (revision #98, 2026-11-29)",
+      "url": "https://oeis.org/A000375"
+    },
+    {
+      "kind": "other",
+      "label": "Benjamin Chaffin, Longest Topswops decks for sizes 20 and 21 (14 Apr 2026): a(21) = 282 by exhaustive search",
+      "url": "https://benchaffin.com/topswops/topswops.html"
+    },
+    {
+      "kind": "arxiv",
+      "arxiv_id": "2103.08346",
+      "label": "Kimura, Takahashi, Araki, Amano, Maximum Number of Steps of Topswops on 18 and 19 Cards: quotes the bound F(n+1) - 1",
+      "url": "https://arxiv.org/abs/2103.08346"
+    }
+  ],
+  "verified_improvements": []
+}
