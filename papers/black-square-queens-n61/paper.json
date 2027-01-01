@@ -13,20 +13,20 @@
   ],
   "published_date": "2024-03-27",
   "category": "math.CO",
-  "status": "beaten",
+  "status": "closed",
   "difficulty": "frontier",
-  "summary": "A verified placement of 48 black-square queens meets the upper bound for the 61 by 61 board (OEIS A352241).",
+  "summary": "Closed at the exact value 48. A verified placement of 48 black-square queens exists on the 61 by 61 board, and a short counting argument excludes 49 (OEIS A352241).",
   "bound": {
     "metric_name": "nonattacking black-square queens on a 61 by 61 board",
     "direction": "maximize",
     "paper_baseline": 47,
     "best_verified": 48,
-    "next_target": 49,
+    "next_target": 48,
     "baseline_label": "OEIS A352241: a(60) = 47 and a(n+1) >= a(n), so a(61) >= 47",
-    "target_description": "The 48-queen placement reaches the upper bound. No larger placement is possible.",
+    "target_description": "The 48-queen placement has the largest possible size. A counting argument excludes 49.",
     "opposite_bound": 48,
-    "opposite_bound_label": "48 from a(61) <= a(62) = 48 (OEIS A352241 and A352426)",
-    "known_exact": false
+    "opposite_bound_label": "Counting argument by shg195 (pull request 249), written out in the README",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -61,6 +61,11 @@
       "kind": "oeis",
       "label": "A. R. Towell, proof that A352241(63) = 49, which records n = 61 as open between 47 and 48",
       "url": "https://oeis.org/A352241/a352241.txt"
+    },
+    {
+      "kind": "other",
+      "label": "shg195, 48-queen placement and proof that 49 is impossible (31 December 2026)",
+      "url": "https://github.com/beatarxiv/beatarxiv/pull/249"
     }
   ],
   "verified_improvements": [
@@ -86,7 +91,7 @@
   },
   "non_claims": [
     "The pinned 47-queen placement reproduces the value that follows from OEIS. It is not a new bound.",
-    "The upper bound of 48 rests on the computed OEIS value for n = 62. This verifier does not check it.",
+    "The verifier checks one placement at a time, so it certifies a lower bound only. The proof that 49 is impossible is in the README and has had no peer review that we know of.",
     "The 48-queen value in A352426(61) is for the white squares and does not transfer to the black squares of an odd board."
   ]
 }
