@@ -1,0 +1,94 @@
+{
+  "id": "stepping-stones-n31",
+  "problem": {
+    "family": "stepping-stones",
+    "params": {
+      "n": 31
+    }
+  },
+  "title": "Stepping stones puzzle with 31 ones: count past 277",
+  "authors": [
+    "David Spencer",
+    "Rafaël Bocquet",
+    "Al Zimmermann"
+  ],
+  "published_date": "2022-11-05",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Put 31 stones marked 1 on an infinite square grid. Then place stones 2, 3, 4, ... in order, each on an empty cell whose eight neighbours add up to its number at that moment. The best known play reaches 277 (David Spencer, 2022). The records for 28, 29 and 30 ones all rose in December 2026, and 30 ones now reach 274, so 277 looks beatable. Reach 278.",
+  "bound": {
+    "metric_name": "largest stone placed from 31 ones (lower bound on a(31))",
+    "direction": "maximize",
+    "paper_baseline": 277,
+    "best_verified": 277,
+    "next_target": 278,
+    "baseline_label": "AZsPCs Stepping Stones Final Report, improvements after the contest, n = 31: 277, David Spencer, 5 Nov 2022",
+    "target_description": "Give 31 cells for the ones and the cells of stones 2, 3, ..., m in order of play, with m at least 278, accepted by verify.py.",
+    "opposite_bound": 5649,
+    "opposite_bound_label": "Darroch and Gerbicz's counting argument (Jan 2022, note on OEIS A337663) with m/16 rounded down, proof in README.md: a(31) <= 5649",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object with exactly the keys n, ones and stones: {\"n\": 31, \"ones\": [[row, col], ...], \"stones\": [[row, col], ...]}. ones: 31 distinct cells. stones: the cells of stones 2, 3, ..., m in order of play, 1 to 8000 of them, never empty. Coordinates: integers 0 to 9999 (shift the play, close up gaps). File: at most 500,000 bytes. metric_value is m = len(stones) + 1.",
+    "witness_example": "data/example_m188.json"
+  },
+  "non_claims": [
+    "277 has not been proved to be the best score. OEIS A337663 gives exact values only for n <= 6 and lists no record for n = 31.",
+    "We think 277 can be beaten because of the trend in the neighbouring records. That is a judgement, not a proof. Our own search of about ten minutes on one core did not beat it.",
+    "The self-test does not replay the record. The 277 play has no licence, so only its SHA-256 is pinned. The self-test replays data/example_m188.json, our weaker play. stepping-stones-n10 (#200) and topswops-n41 (#202) do the same.",
+    "On 1 Jan 2027 Claude, the AI agent that prepared this entry, replayed the record play from the contest report to 277. A second AI agent did so with its own program. README.md gives the steps to repeat it.",
+    "A verified play certifies a lower bound on a(31) only. It is not an optimality proof or peer review.",
+    "The upper bound 5649 is Darroch and Gerbicz's argument with m/16 rounded down, written out in README.md. Their formula gives 5650. The verifier does not check it.",
+    "Smaller bounds listed in OEIS (155n by Vrush, 86n + 32 by Waldmann) were not checked and are not used.",
+    "Holder and date are as printed in the report, read on 2027-01-01. The report keeps accepting improvements (four arrived on 23 Dec 2026), so check it again before claiming 278 as new."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "tags": [
+    "stepping-stones",
+    "integer-sequences",
+    "grid",
+    "puzzles",
+    "recreational-mathematics"
+  ],
+  "source_attribution": {
+    "origin": "Al Zimmermann's Programming Contests, Stepping Stones Final Report: n = 31 improvement after the contest by David Spencer, 5 Nov 2022",
+    "license": "No upstream licence (hash-only pin); Apache-2.0 verifier",
+    "url": "https://azspcs.com/Contest/SteppingStones/FinalReport"
+  },
+  "sources": [
+    {
+      "kind": "other",
+      "label": "Al Zimmermann's Programming Contests, Stepping Stones Final Report: n = 31, contest best 276 (Bocquet), later 277 (Spencer)",
+      "url": "https://azspcs.com/Contest/SteppingStones/FinalReport"
+    },
+    {
+      "kind": "other",
+      "label": "Contest page: rules of the puzzle, n = 7..31, format of a solution",
+      "url": "https://azspcs.com/Contest/SteppingStones"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A337663: definition, a(1..6) = 1, 16, 28, 38, 49, 60, bounds (revision #391, 2026-10-27)",
+      "url": "https://oeis.org/A337663"
+    },
+    {
+      "kind": "oeis",
+      "label": "Charlotte Darroch and Robert Gerbicz, note with the upper bounds 278n and 183n (Jan 2022)",
+      "url": "https://oeis.org/A337663/a337663_13.txt"
+    }
+  ],
+  "verified_improvements": []
+}

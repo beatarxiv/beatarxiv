@@ -1,0 +1,7 @@
+{
+  "description": "SHA-256 pins for the stepping stones benchmark with 31 ones: the baseline record (value 277 and the hash of the play printed in the AZsPCs final report, which carries no licence and is not copied) and a format-example play to 188 built for this folder.",
+  "files": {
+    "data/baseline.json": "dcb3931981db14cbcdb0d14017b91a9ae2b75d66a1596a2d0e7d03b02bc1aaac",
+    "data/example_m188.json": "352e894cf6c0f42a3a9aea5b14d08e3d184ee78950feeae89bd386cda3b946ef"
+  }
+}

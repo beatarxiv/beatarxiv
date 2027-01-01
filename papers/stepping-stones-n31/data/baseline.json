@@ -1,0 +1,54 @@
+{
+  "problem": "stepping stones puzzle with 31 ones (OEIS A337663, a(31)): the largest stone m that can be placed",
+  "value": 277,
+  "holder": "David Spencer",
+  "date": "2022-11-05",
+  "date_as_printed": "5 Nov 2022 16:28",
+  "witness_sha256": "516f16f89b396226643072ed45f1df69e64b33dc6dd51afcf382589cd921ea30",
+  "witness_sha256_definition": "verify.py canonical_sha256: for each of the 8 symmetries of the square grid, map every cell and translate so that the smallest row and the smallest column are 0; list the ones in increasing (row, column) order and then the stones 2..m in order of play; keep the symmetry whose list of cells is smallest, compared cell by cell as integer pairs; hash the ASCII text made of the line 'n m' and one line 'row column' per cell, joined by newlines, no trailing newline",
+  "source": {
+    "name": "Al Zimmermann's Programming Contests, Stepping Stones, Final Report",
+    "url": "https://azspcs.com/Contest/SteppingStones/FinalReport",
+    "location": "row n = 31 of the improvements received after the contest ended; the raw solution is printed with that row",
+    "raw_format": "comma-separated parenthesised rows of the board; a positive integer is a stone and a negative integer -j stands for j empty cells",
+    "license": "none stated"
+  },
+  "contest_best_quoted_by_report": {
+    "value": 276,
+    "holder": "Rafaël Bocquet",
+    "date_as_printed": "14 Oct 2022 06:21"
+  },
+  "oeis_lower_bound": {
+    "entry": "A337663",
+    "value": 210,
+    "revision": "#391 of 2026-10-27",
+    "note": "from the general bound a(n) >= 6n + 24 for n >= 6, a remark by Menno Verhoeven quoted by N. J. A. Sloane on 10 Jan 2022; the entry lists no record for n = 31"
+  },
+  "neighbouring_records_read_on_2027_01_01": {
+    "28": {
+      "value": 259,
+      "holder": "Andreas Artmeier",
+      "date_as_printed": "23 Dec 2026 20:07"
+    },
+    "29": {
+      "value": 266,
+      "holder": "Andreas Artmeier",
+      "date_as_printed": "23 Dec 2026 20:07"
+    },
+    "30": {
+      "value": 274,
+      "holder": "Andreas Artmeier",
+      "date_as_printed": "23 Dec 2026 20:07"
+    }
+  },
+  "upper_bound": {
+    "value": 5649,
+    "statement": "(m - 1) + 31 <= 31*81 + 9*(floor(m/16) - 1), proof written out in README.md",
+    "authors": "Charlotte Darroch and Robert Gerbicz",
+    "date": "2022-01",
+    "url": "https://oeis.org/A337663/a337663_13.txt",
+    "note": "Darroch and Gerbicz's argument with m/16 rounded down. Their formula (1280*n - 128)/7 gives 5650. Smaller bounds in the OEIS entry (155n by Vrush, 86n + 32 by Waldmann) were not checked"
+  },
+  "pinned_as": "hash only: the report shows no licence for contest submissions, so the 277 play is not copied into this repository",
+  "replayed": "2027-01-01, not by the self-test: Claude (the AI agent that prepared this entry) took the play from the report's downloaded HTML, and verify.py --check-baseline accepted it: 277, hash as pinned. A second AI agent rebuilt the play from the report with its own program and got the same score and hash."
+}
