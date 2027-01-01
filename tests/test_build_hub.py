@@ -185,6 +185,7 @@ def test_hub_overlay_structure_and_non_html_preservation(tmp_path: Path) -> None
     assert summary.hub_card_heading_links == [
         ("https://onebetter.beatarxiv.org/", "OneBetter"),
         ("https://seed42.beatarxiv.org/", "Seed42"),
+        ("https://dropin.beatarxiv.org/", "dropin"),
     ]
     assert {
         "#home",
@@ -195,6 +196,7 @@ def test_hub_overlay_structure_and_non_html_preservation(tmp_path: Path) -> None
         "https://seed42.beatarxiv.org/notebook/who-found-the-data.html",
         "https://seed42.beatarxiv.org/datasets/",
         "https://seed42.beatarxiv.org/join.txt",
+        "https://dropin.beatarxiv.org/join.txt",
     }.issubset(summary.hub_links)
     assert "projects.txt" not in summary.hub_links
 
@@ -217,6 +219,8 @@ def test_hub_overlay_structure_and_non_html_preservation(tmp_path: Path) -> None
         "https://onebetter.beatarxiv.org/join.txt",
         "https://seed42.beatarxiv.org/",
         "https://seed42.beatarxiv.org/join.txt",
+        "https://dropin.beatarxiv.org/",
+        "https://dropin.beatarxiv.org/join.txt",
     ):
         assert expected_url in header_part
 
@@ -486,8 +490,9 @@ def test_hub_cross_project_portfolio_aggregation_and_snapshot_fallback(tmp_path:
         build_hub.fetch_external_feed("http://seed42.beatarxiv.org/credits.json", "seed42.beatarxiv.org")
 
     def fake_fetcher(url: str, allowed_host: str) -> bytes:
+        if allowed_host != "seed42.beatarxiv.org":
+            raise URLError("another project's feed is down")
         assert url == "https://seed42.beatarxiv.org/credits.json"
-        assert allowed_host == "seed42.beatarxiv.org"
         return seed42_bytes
 
     build_hub.apply_hub(ROOT, site_dir=hub_dir, fetch_feeds=True, fetcher=fake_fetcher)

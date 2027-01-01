@@ -16,6 +16,14 @@
       "allowed_host": "seed42.beatarxiv.org",
       "maintainer": "queelius",
       "credits_url": "https://seed42.beatarxiv.org/credits.json"
+    },
+    {
+      "project": "dropin",
+      "project_name": "dropin",
+      "project_url": "https://dropin.beatarxiv.org/",
+      "allowed_host": "dropin.beatarxiv.org",
+      "maintainer": "queelius",
+      "credits_url": "https://dropin.beatarxiv.org/credits.json"
     }
   ]
 }
