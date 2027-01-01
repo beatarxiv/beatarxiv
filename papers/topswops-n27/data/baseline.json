@@ -1,0 +1,56 @@
+{
+  "problem": "topswops with 27 cards (OEIS A000375, a(27)): the largest number of moves before card 1 is on top",
+  "value": 481,
+  "holder": "annkake's table of long games (GitHub); the table does not say who or what found the deck",
+  "date": "2026-12-05",
+  "witness_sha256": "23175a17a7f76498d4ffa77276b2d3744199c7b288bab55628c8e035c2c2a832",
+  "witness_sha256_definition": "verify.py canonical_sha256: SHA-256 of the ASCII text made of the 27 card numbers in decimal, top card first, separated by single commas, with no spaces and no line end",
+  "source": {
+    "name": "annkake, Topswops-visualizer, records.tsv",
+    "url": "https://github.com/annkake/Topswops-visualizer/blob/8d1e2fb5a7d268b6504280815d28f7fc20eb66b3/records.tsv",
+    "location": "the line that starts with 27",
+    "raw_format": "three cells separated by tabs: number of cards, moves, deck (top card first, separated by spaces)",
+    "license": "none stated"
+  },
+  "history_of_this_table": [
+    {
+      "date": "2026-12-04",
+      "value": 399,
+      "commit": "299388f4cd"
+    },
+    {
+      "date": "2026-12-04",
+      "value": 411,
+      "commit": "e942febfab"
+    },
+    {
+      "date": "2026-12-05",
+      "value": 481,
+      "commit": "f68299009a"
+    }
+  ],
+  "live_table": "read on 2027-01-01 at https://annkake.github.io/Topswops-visualizer/: 481 for 27 cards, same deck",
+  "second_source": "none found on 2027-01-01. OEIS A000375 lists no record for n = 27, and the AZsPCs contest used prime numbers of cards only",
+  "related_deck": {
+    "cards": 23,
+    "moves": 382,
+    "first_reached_by": "Wes Sampson, 6 Dec 2010, AZsPCs Topswops contest",
+    "shared_last_moves": 314,
+    "url": "https://azspcs.com/Contest/Cards/FinalReport"
+  },
+  "upper_bound": {
+    "value": 18048,
+    "statement": "a(n) <= 2*a(n-1) for n >= 3 (proof in README.md), and a(21) = 282, so a(27) <= 64*282",
+    "depends_on": "a(21) = 282, Benjamin Chaffin's exhaustive search of 2026, https://benchaffin.com/topswops/topswops.html; not repeated here"
+  },
+  "upper_bound_quoted": {
+    "value": 317810,
+    "statement": "a(n) <= F(n+1) - 1, with Fibonacci numbers F(1) = F(2) = 1, so a(27) <= F(28) - 1",
+    "attributed_to": "D. E. Knuth, The Art of Computer Programming, Volume 4, Fascicle 2 (2005), problems 107-109",
+    "read_in": "Kimura, Takahashi, Araki and Amano, arXiv:2103.08346, introduction",
+    "url": "https://arxiv.org/abs/2103.08346",
+    "note": "quoted, not re-derived; Knuth's text was not opened"
+  },
+  "pinned_as": "hash only: the table shows no licence, so the 481-move deck is not copied into this repository",
+  "replayed": "2027-01-01, not by the self-test: Claude (the AI agent that prepared this entry) took the deck from the downloaded table, and verify.py --check-baseline accepted it: 481 moves, hash as pinned. A second AI agent replayed it with its own program and got the same moves and hash."
+}

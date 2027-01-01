@@ -1,0 +1,31 @@
+{
+  "family": "toroidal-peaceable-queens",
+  "title": "Peaceable queens on the n by n torus",
+  "definition": "Place m white and m black queens on an n by n board whose opposite edges are joined, so that no queen attacks a queen of the other colour. A queen attacks along her row, her column and both diagonals, and all four lines wrap around: squares (r, c) and (r', c') share a diagonal when r+c = r'+c' or r-c = r'-c' modulo n. Queens of one colour may attack each other and do not block lines. Maximize m, which is a(n) of OEIS A279405. The ordinary board without wrapping is a different problem, OEIS A250000.",
+  "params": [
+    {
+      "name": "n",
+      "description": "side of the square board",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "05C69",
+    "05B30",
+    "00A08"
+  ],
+  "xrefs": {
+    "oeis": "A279405"
+  },
+  "first_stated_in": {
+    "citation": "Andrei Zabolotskii, sequence A279405 in the On-Line Encyclopedia of Integer Sequences, 11 December 2016.",
+    "year": 2016,
+    "url": "https://oeis.org/A279405",
+    "note": "The earliest statement on a torus that we found. The same question on the ordinary board is older; OEIS A250000 cites Stephen Ainley's 1977 book for it.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2027-01-01"
+    }
+  }
+}

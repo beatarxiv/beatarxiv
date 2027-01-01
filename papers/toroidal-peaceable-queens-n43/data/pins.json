@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the published board with 162 queens of each colour on the 43 by 43 torus (Clinch, Drescher, Huynh and Saffidine, arXiv:2406.06974, Appendix A).",
+  "files": {
+    "data/baseline.json": "a7f405d0510eab631932747570de335d44a3730a8dc379db3e9797ab76a3b4c1"
+  }
+}

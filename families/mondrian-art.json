@@ -1,0 +1,31 @@
+{
+  "family": "mondrian-art",
+  "title": "Mondrian art problem",
+  "definition": "Tile an n by n square with at least two rectangles whose sides are positive integers parallel to the sides of the square, with no gaps and no overlaps. No two rectangles may be congruent, and a rectangle turned by 90 degrees counts as the same rectangle: w by h and h by w may not both appear. Different shapes with the same area are allowed. The defect is the largest rectangle area minus the smallest. Minimize the defect.",
+  "params": [
+    {
+      "name": "n",
+      "description": "side length of the square",
+      "minimum": 3
+    }
+  ],
+  "msc": [
+    "05B45",
+    "52C20"
+  ],
+  "xrefs": {
+    "oeis": "A276523",
+    "mathworld": "MondrianArtProblem"
+  },
+  "first_stated_in": {
+    "citation": "Gordon Hamilton, Mondrian Art Puzzles, MathPickle.com, 2015.",
+    "year": 2015,
+    "url": "https://mathpickle.com/project/mondrian-art-puzzles/",
+    "note": "Cited by OEIS A276523, which Ed Pegg Jr started on 15 November 2016. The MathPickle page gives the year 2015.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2027-01-01"
+    }
+  }
+}

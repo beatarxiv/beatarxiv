@@ -1,0 +1,98 @@
+{
+  "id": "mondrian-art-n100",
+  "problem": {
+    "family": "mondrian-art",
+    "params": {
+      "n": 100
+    }
+  },
+  "title": "Mondrian art puzzle on a 100 by 100 square: areas within 19 of each other",
+  "authors": [
+    "Oleg567"
+  ],
+  "published_date": "2026-11-04",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Cut a 100 by 100 square into different rectangles with whole-number sides, keeping their areas as close together as you can. The best known cut has 25 rectangles with areas from 390 to 410, a spread of 20. Find one with a spread of 19 or less. Side 98 reaches 18 and side 101 reaches 17, so there may be room.",
+  "bound": {
+    "metric_name": "largest area minus smallest area, side 100",
+    "direction": "minimize",
+    "paper_baseline": 20,
+    "best_verified": 20,
+    "next_target": 19,
+    "baseline_label": "a(100) <= 20 in OEIS A276523 notation, tiling by Oleg567, Mathematics Stack Exchange, 4 Nov 2026",
+    "target_description": "Tile the 100 by 100 square with at least two pairwise non-congruent integer rectangles whose areas differ by at most 19.",
+    "opposite_bound": 10,
+    "opposite_bound_label": "Our own exhaustive check, by two programs: 56 sets of shapes allow a defect of 9 or less, and none tiles the square. See the README.",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"rectangles\": [[x, y, w, h], ...]}, 2 to 210 rectangles, no other keys, at most 20,000 bytes. (x, y) is the corner nearest the origin, w and h are the sides, all integers. The rectangles cover the 100 by 100 square exactly once. w by h and h by w are the same shape, and no shape may repeat. metric_value is the largest area minus the smallest.",
+    "witness_example": "data/baseline.json"
+  },
+  "source_attribution": {
+    "origin": "Oleg567, answer to \"Mondrian Art Problem Upper Bound for defect\", Mathematics Stack Exchange, 4 November 2026",
+    "license": "CC BY-SA 4.0 (witness data); Apache-2.0 verifier",
+    "url": "https://math.stackexchange.com/a/5153601"
+  },
+  "sources": [
+    {
+      "kind": "other",
+      "label": "Oleg567, Mathematics Stack Exchange, 4 Nov 2026: the side 100 tiling with defect 20, and values for selected sides from 71 to 99",
+      "url": "https://math.stackexchange.com/a/5153601"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A276523: definition, exact values for sides 3 to 66, and best known values to side 96",
+      "url": "https://oeis.org/A276523"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.1016/j.dam.2024.09.021",
+      "label": "García-Colín, Leemans, Müßig and Roldán, Discrete Appl. Math. 359 (2024): no defect 0 for sides up to 1000",
+      "url": "https://doi.org/10.1016/j.dam.2024.09.021"
+    },
+    {
+      "kind": "other",
+      "label": "Bassen (2016), Table II: computer search finding no defect from 0 to 3 at side 100",
+      "url": "https://mathpickle.com/wp-content/uploads/2016/12/Bassen-Further-Insight-into-the-Mondrian-Art-Problem.pdf"
+    },
+    {
+      "kind": "other",
+      "label": "HoustonWeHaveABug/MondrianPuzzle: defect 23 and a reported lower bound of 15 at side 100, and defect 17 at side 101",
+      "url": "https://github.com/HoustonWeHaveABug/MondrianPuzzle/blob/f04c69fe6ca025468ad5c03721a163cd18bebf13/mondrian_achievements.txt"
+    },
+    {
+      "kind": "other",
+      "label": "Muessig and Garrison, mondrian-heuristic: table of best values for sides up to 3000, with 24 at side 100",
+      "url": "https://github.com/PhoenixSmaug/mondrian-heuristic/blob/main/records/values.txt"
+    }
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "tags": [
+    "mondrian-art",
+    "tilings",
+    "recreational-mathematics",
+    "integer-sequences"
+  ],
+  "non_claims": [
+    "The pinned tiling is Oleg567's published result. It is not a new bound, and it is not proved optimal.",
+    "That 19 or less is possible is a guess from nearby sides, not a result. Our own search was ten minutes on one core and got no lower than 32.",
+    "The lower bound of 10 is our own unpublished computer check, confirmed by an auditor with a second method (see the README). We did not check the bound of 15 that others report.",
+    "The verifier checks one tiling. It does not check any lower bound, and passing it is not peer review."
+  ],
+  "verified_improvements": []
+}

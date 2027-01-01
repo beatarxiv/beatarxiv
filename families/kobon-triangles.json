@@ -1,0 +1,32 @@
+{
+  "family": "kobon-triangles",
+  "title": "Kobon triangles: most triangles formed by n lines",
+  "definition": "Draw n distinct straight lines in the Euclidean plane. Maximize the number of bounded regions of the complement that are triangles. Parallel lines and points where three or more lines meet are allowed. A triangle cut by another line is not a region and does not count. This equals the largest number of non-overlapping triangles whose sides lie on the lines, which is a(n) of OEIS A006066. A witness lists the n lines a*x + b*y = c as integer triples [a, b, c].",
+  "params": [
+    {
+      "name": "n",
+      "description": "number of distinct straight lines",
+      "minimum": 1
+    }
+  ],
+  "msc": [
+    "52C30",
+    "52C10",
+    "00A08"
+  ],
+  "xrefs": {
+    "oeis": "A006066",
+    "mathworld": "KobonTriangle"
+  },
+  "first_stated_in": {
+    "citation": "Gisaku Nakamura, 組合せ理論の応用 (5) (Applications of combinatorial theory, part 5), Operations Research (Operations Research Society of Japan) 22, no. 10, October 1977, Section 5.3, p. 611.",
+    "year": 1977,
+    "url": "https://orsj.org/wp-content/or-archives50/pdf/bul/Vol.22_10_613.pdf",
+    "note": "Earliest statement we found, not a claim that it is the first. It says the problem was posed by 藤村幸三郎 (Kozaburo Fujimura, known in English as Kobon Fujimura) and gives the bound n(n-2)/3 when no three lines meet. Fujimura's own statement is probably earlier.",
+    "reported_by": {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "date": "2027-01-01"
+    }
+  }
+}

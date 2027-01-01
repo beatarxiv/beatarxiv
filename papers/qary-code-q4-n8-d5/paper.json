@@ -1,0 +1,107 @@
+{
+  "id": "qary-code-q4-n8-d5",
+  "problem": {
+    "family": "qary-code",
+    "params": {
+      "q": 4,
+      "n": 8,
+      "d": 5
+    }
+  },
+  "primary_doi": "10.1007/978-3-319-66278-7_19",
+  "title": "Eight-letter words over four letters that survive two errors: A_4(8, 5) >= 76",
+  "authors": [
+    "Antti Laaksonen",
+    "Patric R. J. Östergård"
+  ],
+  "published_date": "2017-08-23",
+  "category": "cs.IT",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Choose words of length 8 over the letters 0, 1, 2, 3 so that every two differ in at least 5 places. Then any two wrong letters can be corrected. The best known list has 76 words, and at most 128 are possible. Find 77. There are only 65,536 words to choose from.",
+  "bound": {
+    "metric_name": "A_4(8, 5) code size",
+    "direction": "maximize",
+    "paper_baseline": 76,
+    "best_verified": 76,
+    "next_target": 77,
+    "baseline_label": "Laaksonen and Östergård 2017, as listed in Brouwer's table of quaternary codes, n = 8, d = 5: lb 76, ub 128 (page of 2026-12-04)",
+    "target_description": "Give at least 77 distinct words of length 8 over the symbols 0..3, every two differing in at least 5 positions, accepted by verify.py.",
+    "opposite_bound": 128,
+    "opposite_bound_label": "Kaloyan S. Kapralov 2000, Cor. 3.3: 128 = 4 * A_4(7, 5), A_4(7, 5) = 32. Also in the table of Bogdanova, Brouwer, S. N. Kapralov, Östergård 2001",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"q\": 4, \"n\": 8, \"d\": 5, \"codewords\": [[s1, ..., s8], ...]} with exactly these keys. The list must not be empty. Codewords are distinct lists of eight integers in 0..3, at most 1000 of them, in a file of at most 200,000 bytes. metric_value is the number of codewords.",
+    "witness_example": "data/baseline_m76.json"
+  },
+  "non_claims": [
+    "A preprint of 28 December 2026 by V. M. Stark proposes at most 96 words instead of 128, by computer. It says it awaits outside review. It was not checked here, so the board shows 128.",
+    "The pinned code is not a new code. A search for this folder found it, and its length-9 form is equivalent to the authors' code: rename letters in each place and reorder the places. Their file has no licence and is not copied.",
+    "The 2017 paper was not opened. The value 76 was read in the authors' 2019 follow-up, on the first author's page and in Brouwer's table.",
+    "The value 32 for A_4(7, 5), used in the upper bound, was proved by Kaloyan S. Kapralov (2000). The paper was read. The computer search in its proof was not rerun.",
+    "Nothing is known that says 76 is best, and nothing says 77 exists. The problem is small and quick to check, but 76 came from specialists' searches.",
+    "The literature search of 2027-01-01 found no code with 77 words. An accepted code proves a lower bound only and is not peer review."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2026-12-20"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "tags": [
+    "coding-theory",
+    "error-correcting-codes",
+    "quaternary-codes",
+    "clique-search",
+    "local-search"
+  ],
+  "source_attribution": {
+    "origin": "Value: A. Laaksonen and P. R. J. Östergård (2017). Code: rebuilt for this folder, equivalent to theirs",
+    "license": "CC-BY-4.0 (code built here) / Apache-2.0 (verifier)",
+    "url": "https://doi.org/10.1007/978-3-319-66278-7_19"
+  },
+  "sources": [
+    {
+      "kind": "doi",
+      "doi": "10.1007/978-3-319-66278-7_19",
+      "label": "Laaksonen, Östergård, New Lower Bounds on Error-Correcting Ternary, Quaternary and Quinary Codes, LNCS 10495 (2017) 228-237 (not opened)",
+      "url": "https://doi.org/10.1007/978-3-319-66278-7_19"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.1007/s12095-018-0302-9",
+      "label": "Laaksonen, Östergård, New lower bounds on q-ary error-correcting codes, Cryptogr. Commun. 11 (2019) 881-889, Table 2: A_4(8,5) is 76 to 128",
+      "url": "https://doi.org/10.1007/s12095-018-0302-9"
+    },
+    {
+      "kind": "other",
+      "label": "A. E. Brouwer, Table of general quaternary codes, n = 8, d = 5: 76 and 128, read 2027-01-01 (page last changed 2026-12-04)",
+      "url": "https://aeb.win.tue.nl/codes/quaternary-1.html"
+    },
+    {
+      "kind": "other",
+      "label": "Kaloyan S. Kapralov, Optimal quaternary two-error-correcting codes of length 7 have 32 codewords (2000) 179-183: A_4(7,5) = 32, A_4(8,5) <= 128",
+      "url": "https://www.math.bas.bg/smb/2000_PK/tom_2000/pdf/179-183.pdf"
+    },
+    {
+      "kind": "doi",
+      "doi": "10.1023/A:1011275112159",
+      "label": "Bogdanova, Brouwer, S. N. Kapralov, Östergård, Error-Correcting Codes over an Alphabet of Four Elements (2001) (read through Brouwer's page)",
+      "url": "https://doi.org/10.1023/A:1011275112159"
+    },
+    {
+      "kind": "preprint",
+      "label": "V. M. Stark, Incompatible layers in quaternary codes, Dec 2026: proposes A_4(8,5) <= 96 and A_4(9,6) <= 82 (unreviewed)",
+      "url": "https://github.com/vincentmstark-spec/quaternary-incompatible-layers"
+    }
+  ],
+  "verified_improvements": []
+}
