@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin for the 51-line Kobon baseline: 818 triangles, computed for this folder from the construction in Theorem 1.1 of Zarzuelo Urdiales.",
+  "files": {
+    "data/baseline.json": "b5bf5c73fd1c2d73b2aeb9ce6d5d23ad5a87804f9cd24e4fcc37b4e93d7c6680"
+  }
+}

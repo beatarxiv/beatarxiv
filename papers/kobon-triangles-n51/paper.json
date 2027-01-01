@@ -1,0 +1,107 @@
+{
+  "id": "kobon-triangles-n51",
+  "problem": {
+    "family": "kobon-triangles",
+    "params": {
+      "n": 51
+    }
+  },
+  "primary_doi": "10.5281/zenodo.23355255",
+  "title": "Kobon triangles (OEIS A006066) with 51 lines",
+  "authors": [
+    "Alejandro Zarzuelo Urdiales"
+  ],
+  "published_date": "2026-10-07",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "stretch",
+  "summary": "Draw 51 straight lines so that they cut out as many triangles as possible. The best published count is 818, from a formula that works for every number of lines. No drawing can have more than 833. The same formula has been beaten at 39 and 47 lines. The searches we found at 51 lines were short and did not reach 818. Reach 819.",
+  "bound": {
+    "metric_name": "triangular regions formed by 51 straight lines",
+    "direction": "maximize",
+    "paper_baseline": 818,
+    "best_verified": 818,
+    "next_target": 819,
+    "baseline_label": "Zarzuelo Urdiales 2026, Theorem 1.1: at least floor(n(n-3)/3) + 1 + (n mod 2) triangles for n >= 4, so 818 for n = 51",
+    "target_description": "Give 51 different lines, as integers a, b, c with a*x + b*y = c, that form at least 819 bounded triangular regions.",
+    "opposite_bound": 833,
+    "opposite_bound_label": "Three times the count is at most n(n-2) = 2499: Felsner and Kriegel 1999, Theorem 2(3); proof written out by Wu and Peng 2026, Theorem 2",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"lines\": [[a, b, c], ...]} with exactly 51 entries and no other key. Each entry is the line a*x + b*y = c: integers of at most 1000 digits, a and b not both 0. All lines must differ; [1, 2, 3] and [2, 4, 6] are the same line. Parallel lines and shared crossing points are allowed. The file can be at most 200,000 bytes. metric_value is the number of bounded triangular regions.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The value 818 is Zarzuelo Urdiales's published result, in a preprint that says it does not claim priority. The pinned lines were computed for this folder from the construction in that preprint. They are not a new bound.",
+    "818 is not known to be optimal, and nothing here shows that 819 is possible.",
+    "Fraser King's recipe would give 828 triangles for 51 lines if its last step works. That step has to be solved for each size. 828 is not established until someone finds the 51 straight lines.",
+    "The bound 833 is proved for straight lines with any crossings. The verifier does not check it.",
+    "We searched on 1 January 2027 and found no count above 818 for 51 lines. OEIS A006066 tabulates only n = 1 to 50, so check again before you claim 819 as new."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "tags": [
+    "kobon-triangles",
+    "line-arrangements",
+    "geometry",
+    "puzzles",
+    "recreational-mathematics"
+  ],
+  "source_attribution": {
+    "origin": "Construction: Zarzuelo Urdiales 2026, Theorem 1.1, after Füredi and Palásti. Coordinates computed for this folder",
+    "license": "CC BY 4.0 (data); Apache-2.0 verifier",
+    "url": "https://doi.org/10.5281/zenodo.23355255"
+  },
+  "sources": [
+    {
+      "kind": "zenodo",
+      "label": "Zarzuelo Urdiales, Verified constructions and incidence bounds for Kobon triangles, 7 Oct 2026 (Theorem 1.1; 818 for n = 51)",
+      "url": "https://doi.org/10.5281/zenodo.23355255",
+      "doi": "10.5281/zenodo.23355255"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A006066 (revision 326, 30 Dec 2026): table for n = 1 to 50 and the general lower bound",
+      "url": "https://oeis.org/A006066"
+    },
+    {
+      "kind": "doi",
+      "label": "Felsner and Kriegel, Triangles in Euclidean arrangements, Discrete Comput. Geom. 22 (1999) 429-438, Theorem 2(3)",
+      "url": "https://doi.org/10.1007/PL00009471",
+      "doi": "10.1007/PL00009471"
+    },
+    {
+      "kind": "preprint",
+      "label": "Wu and Peng, Congruence bounds and sharp families for Kobon triangles, v1.0.0, 28 Dec 2026, Theorem 2",
+      "url": "https://github.com/zxcipo753/kobon-triangles-sharp-congruence-upper-bounds"
+    },
+    {
+      "kind": "other",
+      "label": "Fraser King, far-line doubling: 477 triangles for 39 lines and 701 for 47 lines",
+      "url": "https://github.com/frasertheking/kobon-results/blob/main/notes/far_doubling.md"
+    },
+    {
+      "kind": "other",
+      "label": "Parpalak and Utkin, gallery of exact arrangements (ud1/kobon-solutions)",
+      "url": "https://github.com/ud1/kobon-solutions"
+    },
+    {
+      "kind": "other",
+      "label": "Zarzuelo Urdiales, search logs at 51 lines, 20 Sep 2026 (one-line moves from 816; added lines reaching 812)",
+      "url": "https://github.com/alejandrozu/kobon-proof/tree/112409e2c62b78ecff7adcad49f1e014ea5f0773/experiments/2026-09-20"
+    }
+  ],
+  "verified_improvements": []
+}
