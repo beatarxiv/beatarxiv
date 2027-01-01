@@ -6,7 +6,7 @@ Mark as many cells of a 14 by 14 grid as possible so that no four marked cells a
 
 - **Baseline:** 112 cells. Peter Karpov found this set by tabu search and simulated annealing. It is drawn in [his illustration](https://oeis.org/A227133/a227133_3.png) on OEIS.
 - **Target:** 113 cells.
-- **Upper bound:** 122, given `a(13) = 98`. The proof is below.
+- **Upper bound:** 117, given `a(13) = 98`, by computer search. A proof of 122 without a computer, under the same assumption, is also below.
 
 No empty cell can be added to the pinned set. A set of 113 cells must therefore leave out some of its cells.
 
@@ -25,6 +25,12 @@ Suppose 123 or more cells are marked. Let `e` be the number of empty corners and
 5. The total is at most `(28 - s) + 12(6 + s) = 100 + 11s <= 122`, a contradiction.
 
 This argument is from [issue #237](https://github.com/beatarxiv/beatarxiv/issues/237). The verifier does not use it.
+
+### From 122 to 117 by computer
+
+[opason0221-png](https://github.com/opason0221-png) lowered the bound to 117 with a [computer search](https://github.com/opason0221-png/relaymath/tree/bba966683a863f27e3066a15783eb78c1f71ba1b/experiments/grid-113-edge-check), described in [this Field Note](https://beatarxiv.org/notes/grid-14-four-corners/). If 118 cells were marked and every 13 by 13 corner subgrid held at most 98, the top and bottom rows would have to be one of 161,864 pairs, up to symmetry. The search excludes every pair.
+
+We repeated the whole search with a separately written program and got the same result. It is in [pull request #256](https://github.com/beatarxiv/beatarxiv/pull/256). Both programs use the same reduction to pairs of rows, which we also checked by hand. This is not a formal proof.
 
 ## Submission
 
@@ -47,4 +53,4 @@ The 112-cell set is by Peter Karpov and was published in [The On-Line Encycloped
 
 `data/baseline.json` is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), like the OEIS content it comes from. It is not covered by this repository's CC BY 4.0 default. If you share an adapted version of the set, keep the credit and use the same licence.
 
-[opason0221-png](https://github.com/opason0221-png) proposed this problem and wrote the upper-bound proof in [issue #237](https://github.com/beatarxiv/beatarxiv/issues/237).
+[opason0221-png](https://github.com/opason0221-png) proposed this problem, wrote the proof of 122 in [issue #237](https://github.com/beatarxiv/beatarxiv/issues/237), and lowered the bound to 117.
