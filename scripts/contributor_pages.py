@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+import datetime
 from enum import Enum
 from hashlib import sha256
 from html import escape
@@ -92,11 +93,39 @@ def _is_better_bound(direction: str, candidate: float, current: float) -> bool:
     return candidate > current if direction == "maximize" else candidate < current
 
 
-def first_blood_index(improvements: list[dict[str, Any]]) -> int | None:
-    """Return index of the earliest verified improvement by (date, index)."""
-    if not improvements:
-        return None
-    return min(range(len(improvements)), key=lambda i: (str(improvements[i].get("date") or "9999-99-99"), i))
+# Results dated this close together count as independent.
+INDEPENDENT_WINDOW = datetime.timedelta(days=2)
+
+
+def already_published(paper: dict[str, Any], improvement: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the earliest literature record that is at least as good and clearly came before the improvement.
+
+    Such an improvement stays in the history. It is not a beaten benchmark, a First Blood or a record.
+    """
+    direction = (paper.get("bound") or {}).get("direction", "maximize")
+    earlier = [
+        rec for rec in paper.get("literature_records") or []
+        if datetime.date.fromisoformat(improvement["date"]) - datetime.date.fromisoformat(rec["date"]) > INDEPENDENT_WINDOW
+        and not _is_better_bound(direction, improvement["metric_value"], rec["metric_value"])
+    ]
+    return min(earlier, key=lambda rec: rec["date"], default=None)
+
+
+def already_published_note(paper: dict[str, Any], improvement: dict[str, Any]) -> str:
+    """Say in plain text which earlier publication an improvement follows, or return an empty string."""
+    earlier = already_published(paper, improvement)
+    if earlier is None:
+        return ""
+    value = earlier["metric_value"]
+    kind = "The same value" if value == improvement["metric_value"] else f"A better value, {value},"
+    return f"{kind} was already public. {earlier['author']} published it on {earlier['date']}."
+
+
+def first_blood_index(paper: dict[str, Any]) -> int | None:
+    """Return index of the earliest verified improvement, by (date, index), that was new when it was made."""
+    improvements = paper.get("verified_improvements") or []
+    new = [i for i, imp in enumerate(improvements) if already_published(paper, imp) is None]
+    return min(new, key=lambda i: (str(improvements[i].get("date") or "9999-99-99"), i), default=None)
 
 
 def active_record_index(paper: dict[str, Any]) -> int | None:
@@ -446,6 +475,8 @@ def _credits(
         details = (f"{metric} {beat['metric_value']}", beat["summary"])
         if model := beat.get("model"):
             details += (f"Toolchain: {model}",)
+        if note := already_published_note(paper, beat):
+            details += (note,)
         yield beat, Contribution(
             Kind.BEAT, paper_id, beat["date"], details, tuple(result_links(paper_id, beat)),
             built_on_by=tuple((built_on_by or {}).get((paper_id, position), ())),
@@ -839,7 +870,8 @@ def _render_page(
         ("Benchmarks", len(benchmarks)),
     ]
     if by_kind[Kind.BEAT]:
-        stats.append(("Benchmarks Beaten", contributor.breaker.benchmarks_beaten))
+        if contributor.breaker.benchmarks_beaten:
+            stats.append(("Benchmarks Beaten", contributor.breaker.benchmarks_beaten))
         if contributor.breaker.records_held:
             stats.append(("Records Held", contributor.breaker.records_held))
         stats.append(("Total Beats", by_kind[Kind.BEAT]))
@@ -1128,12 +1160,13 @@ def render_contributor_site(
         metric_name = bound.get("metric_name") or paper.get("title") or pid
         baseline = bound.get("paper_baseline")
         imps = paper.get("verified_improvements") or []
-        fb_idx = first_blood_index(imps)
+        fb_idx = first_blood_index(paper)
         rec_idx = active_record_index(paper)
         for idx, imp in enumerate(imps):
             if slug := contributor_handle(imp.get("handle")):
                 beat_counts[slug] += 1
-                beaten_papers[slug].add(pid)
+                if already_published(paper, imp) is None:
+                    beaten_papers[slug].add(pid)
                 if idx == fb_idx:
                     first_bloods[slug] += 1
                 is_rec = idx == rec_idx

@@ -17,6 +17,7 @@ from contributor_pages import (
     SITE_URL,
     SearchScope,
     active_record_index,
+    already_published_note,
     contributor_handle,
     earlier_records,
     http_url,
@@ -138,6 +139,8 @@ def _history(paper: dict[str, Any], improvements: dict[tuple[str, str], Improvem
                 byline = f'Contributed by {_person(record)}.'
                 if model := record.get("model"):
                     byline += f' Toolchain: {escape(model)}.'
+                if note := already_published_note(paper, record):
+                    byline += f"</p><p>{escape(note)}"
             event_id = f"{collection}-{index + 1}"
             date_text = escape(date)
             evidence = _links(result_links(paper["id"], record))

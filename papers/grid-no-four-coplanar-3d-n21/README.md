@@ -19,7 +19,7 @@ The baseline is a construction, not an optimality claim. Any valid integer point
 
 ## Published result
 
-`submissions/sharpbound_48.json` holds **48** points. sharpbound made it public on 17 December 2026 in [#104](https://github.com/beatarxiv/beatarxiv/pull/104) and then in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/grid3d_no4coplanar_n21_48.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)).
+`submissions/sharpbound_48.json` holds **48** points. sharpbound published it on 17 December 2026 in [sharpbound/math](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/witnesses/grid3d_no4coplanar_n21_48.json). The file is an unmodified copy, licensed by sharpbound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([notice](https://github.com/sharpbound/math/blob/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/LICENSE)).
 
 ## Improvement
 

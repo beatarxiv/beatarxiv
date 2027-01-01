@@ -52,6 +52,7 @@ The site, `papers.json`, and the leaderboards are built from `papers/*/paper.jso
 - Code is Apache-2.0. Data and prose are CC BY 4.0. See [`LICENSING.md`](LICENSING.md).
 - Credit goes to the person who found the result. For a published result, that is the
   original author, and the reporter goes in `reported_by`.
+- Do not credit or cite a withdrawn pull request. Cite the author's own publication if there is one.
 - Name the model or toolchain in the `model` field of a `verified_improvements` entry, for
   example `"Claude Code + SAT solver"` or `"Antigravity + C++ local search"`.
 - Name the earlier verified improvements you used in `builds_on`, or `[]` if you used none.

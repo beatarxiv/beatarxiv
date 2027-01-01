@@ -393,8 +393,8 @@ def test_compute_leaderboards_distinct_benchmarks_beat_drip_feeding() -> None:
 
     dripper = breakers[1]
     assert dripper["records_held"] == 1  # p-lit-held does NOT grant records_held
-    assert dripper["benchmarks_beaten"] == 2
-    assert dripper["first_bloods"] == 2
+    assert dripper["benchmarks_beaten"] == 1  # p-lit-held was already published
+    assert dripper["first_bloods"] == 1
     assert dripper["beats"] == 7
 
     first = breakers[2]
