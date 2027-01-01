@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pin of a 76-word code of length 8 and distance 5 over four symbols, built for this folder with a symmetric search. README.md has the script that writes it. It is not the authors' file.",
+  "files": {
+    "data/baseline_m76.json": "e9ef44f647419abe1fcec9c0bd7b9806da54a1e82af2b68544d3e7b27ee041f6"
+  }
+}
