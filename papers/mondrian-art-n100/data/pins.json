@@ -1,0 +1,6 @@
+{
+  "description": "25-rectangle tiling of the 100 by 100 square with defect 20, by Oleg567 (https://math.stackexchange.com/a/5153601), transcribed from the diagram in that post. Licensed CC BY-SA 4.0.",
+  "files": {
+    "data/baseline.json": "8fa0ffd761a82d9fb31aac95485815f6d7f83206961010a9fcdfb8d307ef93cb"
+  }
+}
