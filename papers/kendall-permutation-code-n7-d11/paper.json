@@ -32,7 +32,7 @@
     "baseline_label": "arXiv:2406.06029 Theorem IV.6: 8 <= P(7, 11) <= 10 (lower bound 8 from arXiv:2301.11423, Table 2)",
     "target_description": "The pinned code of 8 permutations has the largest possible size. Exhaustive searches find no code of 9.",
     "opposite_bound": 8,
-    "opposite_bound_label": "Exhaustive searches by sharpbound (issue 118), Frozenblaze1 (kendall-tau-P7-11 v1.0.0) and BeatArXiv (issue 235)",
+    "opposite_bound_label": "Exhaustive searches by sharpbound (sharpbound/math), Frozenblaze1 (kendall-tau-P7-11 v1.0.0) and BeatArXiv (issue 235)",
     "known_exact": true
   },
   "verification": {
@@ -47,7 +47,7 @@
     "The paper's arXiv listing page could not be read on 2026-12-10; its date (2024-06-10) and subject class were taken from two secondary records of the arXiv entry.",
     "The upper bound rests on exhaustive computer searches. It has no formal proof and no peer review that we know of.",
     "The verifier checks one code at a time, so it certifies a lower bound only. It does not replay the exhaustive searches.",
-    "sharpbound's programs, first reported in issue 118 on 2026-12-17, were no longer online on 2026-12-31. We did not run them."
+    "sharpbound published their programs and logs in sharpbound/math on 2026-12-17. We have not run them."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
@@ -91,8 +91,8 @@
     },
     {
       "kind": "other",
-      "label": "sharpbound, first report of P(7, 11) = 8 (17 December 2026)",
-      "url": "https://github.com/beatarxiv/beatarxiv/issues/118"
+      "label": "sharpbound, programs and logs for P(7, 11) = 8 (17 December 2026)",
+      "url": "https://github.com/sharpbound/math/tree/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/proofs/kendall-p-7-11"
     },
     {
       "kind": "other",

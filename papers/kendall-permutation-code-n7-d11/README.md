@@ -20,11 +20,11 @@ P(n, d) is the largest number of permutations of n symbols that are pairwise at 
 
 There are only 5040 permutations of 7 symbols. Relabelling the symbols turns any one member of a code into the identity, which leaves 2520 candidates for the others. That is small enough to search completely.
 
-- **sharpbound** first reported P(7, 11) = 8 on 17 December 2026, in [issue #118](https://github.com/beatarxiv/beatarxiv/issues/118), with three programs. Their repository was no longer online on 31 December, so we did not run them.
+- **sharpbound** published P(7, 11) = 8 on 17 December 2026 in [sharpbound/math](https://github.com/sharpbound/math/tree/55e1d70b59980bb9ebcd8f6eda4f9cad16c4f79c/proofs/kendall-p-7-11), with three programs and their logs. We have not run them.
 - **Frozenblaze1** verified it independently in [kendall-tau-P7-11 v1.0.0](https://github.com/Frozenblaze1/kendall-tau-P7-11/tree/v1.0.0), with one Python and two JavaScript searches. We ran all three. None finds a code of 9.
 - **BeatArXiv** wrote a [separate C program](https://github.com/beatarxiv/beatarxiv/issues/235#issuecomment-8263828133) that visits every code without pruning. It counts 25,114,320 codes of size 8 and none of size 9. For distance 12 it gives 7, the published value of P(7, 12).
 
-Both sharpbound's report and our count give 5,870,777 codes made of the identity and four other even permutations.
+Both sharpbound's notes and our count give 5,870,777 codes made of the identity and four other even permutations.
 
 These are computer searches. We know of no formal or peer-reviewed proof. `verify.py` checks one code at a time and does not replay them.
 
