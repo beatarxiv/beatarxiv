@@ -1,0 +1,110 @@
+{
+  "id": "toroidal-peaceable-queens-n43",
+  "problem": {
+    "family": "toroidal-peaceable-queens",
+    "params": {
+      "n": 43
+    }
+  },
+  "arxiv_id": "2406.06974",
+  "arxiv_url": "https://arxiv.org/abs/2406.06974",
+  "primary_doi": "10.1137/1.9781611978339.13",
+  "title": "Peaceable queens on the 43 by 43 torus (OEIS A279405)",
+  "authors": [
+    "Katie Clinch",
+    "Matthew Drescher",
+    "Tony Huynh",
+    "Abdallah Saffidine"
+  ],
+  "published_date": "2024-06-11",
+  "category": "math.CO",
+  "status": "open",
+  "difficulty": "accessible",
+  "summary": "Put equal armies of white and black queens on a 43 by 43 board whose edges wrap around, so that no queen attacks one of the other colour. A computer search published in 2024 found 162 of each colour. We found no proof that this is the best possible. It looks low beside 156 on the 41 by 41 board and 184 on the 45 by 45 board. Equal armies can have at most 205 each. Reach 163.",
+  "bound": {
+    "metric_name": "queens in the smaller army on the 43 by 43 torus",
+    "direction": "maximize",
+    "paper_baseline": 162,
+    "best_verified": 162,
+    "next_target": 163,
+    "baseline_label": "Clinch, Drescher, Huynh and Saffidine 2024, Appendix A: 162 of each colour, found by local search",
+    "target_description": "Give a 43 by 43 wraparound board with at least 163 white and 163 black queens, where no white queen shares a row, column or diagonal with a black queen.",
+    "opposite_bound": 205,
+    "opposite_bound_label": "Common army size at most floor(43^2 / 9): Mutuo Research AI scientist 2026, unrefereed preprint. Refereed bound n^2 / 8 (Clinch et al., Theorem 1.4) gives 231",
+    "known_exact": false
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "witness_format": "JSON object {\"board\": [row, ...]} with exactly 43 rows and no other key. Each row is a string of 43 characters: W for a white queen, B for a black queen, and . for an empty square. Rows, columns and both diagonals wrap around modulo 43. metric_value is the number of queens in the smaller army. The armies need not be equal. The file can be at most 20,000 bytes.",
+    "witness_example": "data/baseline.json"
+  },
+  "non_claims": [
+    "The 162-queen board is the published result of Clinch, Drescher, Huynh and Saffidine. This benchmark adds no new bound.",
+    "162 comes from a local search. We found no proof of optimality.",
+    "The low value beside n = 41 and n = 45 is a reason to try, not proof that 163 is possible.",
+    "This is the wraparound board. Values for the ordinary board (OEIS A250000) do not apply, because diagonals there stop at the edge.",
+    "The bound 205 comes from a preprint that is not refereed. We read its proof and found no gap. The verifier does not check it.",
+    "We searched on 1 January 2027 and found no value above 162 for n = 43. The exact formula of Harries covers only even n. Check again before you claim 163 as new."
+  ],
+  "scouted_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "formalized_by": {
+    "contributor": "Alexander Richard Towell",
+    "handle": "queelius",
+    "date": "2027-01-01"
+  },
+  "tags": [
+    "peaceable-queens",
+    "queens",
+    "chessboard",
+    "torus",
+    "local-search",
+    "recreational-mathematics"
+  ],
+  "source_attribution": {
+    "origin": "Board read from the n = 43 figure in Appendix A of arXiv:2406.06974v3 (Clinch, Drescher, Huynh, Saffidine)",
+    "license": "CC BY 4.0 (data); Apache-2.0 verifier",
+    "url": "https://arxiv.org/abs/2406.06974"
+  },
+  "sources": [
+    {
+      "kind": "arxiv",
+      "label": "Clinch, Drescher, Huynh and Saffidine, Constructions, bounds, and algorithms for peaceable queens, arXiv:2406.06974v3, Appendix A",
+      "url": "https://arxiv.org/abs/2406.06974"
+    },
+    {
+      "kind": "doi",
+      "label": "The same paper in the proceedings of ALENEX 2025",
+      "url": "https://doi.org/10.1137/1.9781611978339.13",
+      "doi": "10.1137/1.9781611978339.13"
+    },
+    {
+      "kind": "zenodo",
+      "label": "Mutuo Research AI scientist, Two equal queen armies ... at most one ninth of an odd wraparound chessboard, 21 Nov 2026 (upper bound)",
+      "url": "https://doi.org/10.5281/zenodo.24415850",
+      "doi": "10.5281/zenodo.24415850"
+    },
+    {
+      "kind": "oeis",
+      "label": "OEIS A279405: the torus sequence, a table for n = 1 to 18 and comments on larger n",
+      "url": "https://oeis.org/A279405"
+    },
+    {
+      "kind": "other",
+      "label": "Harries, Peaceable queens on even tori: an exact parity formula, 2026 (exact value for every even n)",
+      "url": "https://github.com/jphme/math-problems/tree/main/peaceable-queens-even-torus"
+    },
+    {
+      "kind": "zenodo",
+      "label": "jdubian815, Toroidal peaceable queens on the 19 x 19 board, 7 Dec 2026 (a(19) = 32)",
+      "url": "https://doi.org/10.5281/zenodo.24943980",
+      "doi": "10.5281/zenodo.24943980"
+    }
+  ],
+  "verified_improvements": []
+}
