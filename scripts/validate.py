@@ -848,6 +848,19 @@ def parse_verifier_metric(stdout: str) -> tuple[Any, str]:
     return doc["metric_value"], ""
 
 
+def witness_json_error(witness: Path) -> str:
+    """Say why a witness file is not strict JSON, or return an empty string.
+
+    Every witness passes here before its verifier runs, because some verifiers
+    accept duplicate keys or non-finite numbers in fields they do not read.
+    """
+    try:
+        load_json_strict(witness.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError) as exc:
+        return f"the witness file is not strict JSON: {exc}"
+    return ""
+
+
 def check_frontier_submission(paper_data: dict[str, Any], metric_value: float) -> tuple[bool, str]:
     """Compare a verified candidate's metric_value against the live record.
 
@@ -880,6 +893,9 @@ def check_witness(pdir: Path, witness: Path, timeout: int = 60) -> dict[str, Any
     }
     if vpath is None or not vpath.is_file():
         verdict["message"] = f"missing verifier {verif['verifier']!r}"
+        return verdict
+    if json_error := witness_json_error(witness):
+        verdict["message"] = json_error
         return verdict
     rc, stdout, stderr, timed_out = run_verifier(
         vpath, pdir, [*verif.get("metric_args", []), str(witness.resolve())], timeout
@@ -1168,6 +1184,8 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False, only: str
             wpath = _safe_relpath(wex, pdir)
             if wpath is None or not wpath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing witness_example {wex}")
+            elif json_error := witness_json_error(wpath):
+                errors.append(f"{wpath.relative_to(root)}: {json_error}")
             elif replay and vpath is not None and vpath.is_file():
                 rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, [*metric_args, str(wpath)], timeout=60)
                 _, parse_reason = parse_verifier_metric(stdout) if rc == 0 and not timed_out else (None, "")
@@ -1197,6 +1215,9 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False, only: str
             apath = _safe_relpath(art, pdir)
             if apath is None or not apath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing verified artifact {art}")
+                continue
+            if json_error := witness_json_error(apath):
+                errors.append(f"{apath.relative_to(root)}: {json_error}")
                 continue
             if not (replay and vpath is not None and vpath.is_file()):
                 continue
