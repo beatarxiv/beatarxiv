@@ -14,17 +14,20 @@
   ],
   "published_date": "2026-03-31",
   "category": "math.CO",
-  "status": "open",
+  "status": "closed",
   "difficulty": "frontier",
-  "summary": "Beat the explicit 682-edge C_4-free subgraph of the 8-dimensional hypercube Q_8 from arXiv:2603.29127 (Erdos Problem #86) by exhibiting a verified C_4-free subgraph of Q_8 with at least 683 edges. Because arXiv:2603.29127 proves the odd-square maximum is 682, any improvement must be non-odd-square.",
+  "summary": "The largest C_4-free subgraph of the 8-dimensional hypercube Q_8 has 682 edges. The explicit 682-edge graph comes from arXiv:2603.29127, and Zhou et al. (arXiv:2611.27284v3) give a computer-assisted proof that 683 is impossible.",
   "bound": {
     "metric_name": "ex(Q_8, C_4) lower bound",
     "direction": "maximize",
     "paper_baseline": 682,
     "best_verified": 682,
-    "next_target": 683,
+    "next_target": 682,
     "baseline_label": "arXiv:2603.29127: ex(Q_8, C_4) >= 682",
-    "target_description": "Exhibit an explicit C_4-free subgraph of Q_8 with at least 683 edges accepted by verify.py."
+    "target_description": "The verified 682-edge graph attains the upper bound of 682.",
+    "opposite_bound": 682,
+    "opposite_bound_label": "Zhou et al., arXiv:2611.27284v3, Theorem 1.2: computer-assisted proof that ex(Q_8, C_4) = 682",
+    "known_exact": true
   },
   "verification": {
     "kind": "executable-verifier",
@@ -35,7 +38,8 @@
   },
   "non_claims": [
     "verify.py checks general C_4-freeness in Q_8, not the odd-square restriction; any valid C_4-free subgraph of Q_8 is eligible.",
-    "A verified C_4-free edge set certifies a lower bound only and is not journal peer review."
+    "A verified C_4-free edge set certifies a lower bound only and is not journal peer review.",
+    "The upper bound is Zhou et al.'s computer-assisted proof. BeatArXiv has not replayed it."
   ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
