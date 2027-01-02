@@ -12,17 +12,17 @@
   ],
   "published_date": "2026-12-05",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Conway's card game: if the top card is k, reverse the order of the top k cards. Stop when card 1 is on top. With 27 cards the longest game we found in public lasts 481 moves. That looks low next to the records for 23 cards (382) and 29 cards (689), and the deck is mostly a 23-card record stretched to 27. Find a starting order that lasts 482 moves or more.",
+  "summary": "Conway's card game: if the top card is k, reverse the order of the top k cards. Stop when card 1 is on top. With 27 cards the record here was 481 moves until 2 Jan 2027 and is now 527. The records for 23 cards (382) and 29 cards (689) leave room for more. Find a starting order that lasts 528 moves or more.",
   "bound": {
     "metric_name": "moves before card 1 is on top, 27 cards (lower bound on a(27))",
     "direction": "maximize",
     "paper_baseline": 481,
-    "best_verified": 481,
-    "next_target": 482,
+    "best_verified": 527,
+    "next_target": 528,
     "baseline_label": "annkake, Topswops-visualizer on GitHub, records.tsv, 27 cards: 481, since 5 Dec 2026 (the only source we found)",
-    "target_description": "Give a starting order of the cards 1..27, top card first, whose game lasts at least 482 moves, accepted by verify.py.",
+    "target_description": "Give a starting order of the cards 1..27, top card first, whose game lasts at least 528 moves, accepted by verify.py.",
     "opposite_bound": 18048,
     "opposite_bound_label": "a(n) <= 2 a(n-1), proof in README.md, with a(21) = 282 (Chaffin's exhaustive search, 2026), so a(27) <= 64 * 282 = 18048",
     "known_exact": false
@@ -99,5 +99,16 @@
       "url": "https://arxiv.org/abs/2103.08346"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Toros-Manuk Petrychenko",
+      "handle": "torosmanukp",
+      "model": "Claude Code + C++ backward beam search with a learned value function",
+      "date": "2027-01-02",
+      "metric_value": 527,
+      "summary": "527 moves, +46 over annkake's 481. Found by cutting public decks and regrowing the start with a backward beam search. The first 309 moves are new; the last 218 are those of the 481-move deck and of Wes Sampson's 23-card deck (2010).",
+      "artifact": "submissions/torosmanukp_527.json",
+      "builds_on": []
+    }
+  ]
 }
