@@ -20,13 +20,22 @@ The game is called **topswops**. John Conway proposed it in 1973. The longest ga
 - **Source:** the [table of long games](https://github.com/annkake/Topswops-visualizer/blob/8d1e2fb5a7d268b6504280815d28f7fc20eb66b3/records.tsv) kept by the GitHub user annkake, for 1 to 512 cards. The 481-move deck was [added on 5 December 2026](https://github.com/annkake/Topswops-visualizer/commit/f68299009a). The table does not say who or what found each deck. Its [notes](https://github.com/annkake/Topswops-visualizer/blob/8d1e2fb5a7d268b6504280815d28f7fc20eb66b3/README.md) (in Japanese) say that it started from published decks and decks derived from them.
 - **How sure is it?** The deck is real: we played it and counted 481 moves. On 1 January 2027 we looked in OEIS, the contest report, arXiv, GitHub and the web. This table is the only place where we found a value for 27 cards, and we found no review of it. Someone may know a longer game that we missed.
 
-## Target
+## Best verified and target
 
-Any starting order of the 27 cards whose game lasts **482 moves or more**.
+- **Best verified:** 527 moves, by [torosmanukp](submissions/torosmanukp_527.json) on 2 January 2027.
+- **Target:** any starting order of the 27 cards whose game lasts **528 moves or more**.
 
-## Why 481 looks beatable
+[The live benchmark](https://beatarxiv.org/problems/topswops-n27/) always shows the current target.
 
-We found no proof that 481 is the longest possible. These signs suggest that a longer game exists.
+## How 481 was beaten
+
+torosmanukp searched backwards with a wide beam, using a value function fitted on public games to rank unfinished decks. The search cut a long known game at a random depth, kept the ending and built a new beginning. The last 218 moves of the 527-move game are the same as in the 481-move deck and in the contest's 382-move deck for 23 cards. The first 309 moves are new. Their searches that did not start from a public deck reached only 447 moves ([#272](https://github.com/beatarxiv/beatarxiv/pull/272)).
+
+We found no proof that 527 is the longest possible. Divided by the square of the number of cards, it gives 0.72, the same as the record for 23 cards and less than the 0.82 for 29 cards.
+
+## Why 481 looked beatable
+
+This was written on 1 January 2027, before the 527-move deck. These signs suggested that a longer game exists.
 
 - **The size got little attention.** Al Zimmermann's [Topswops contest](https://azspcs.com/Contest/Cards/FinalReport) of 2010 and 2011 used only prime numbers of cards, so 27 was left out.
 - **The deck looks borrowed.** Its last 314 moves are exactly the last 314 moves of the contest's 382-move deck for 23 cards. That deck was first found by Wes Sampson in 2010. A deck built for 27 cards from the start may do better.
@@ -116,7 +125,7 @@ The self-test follows a few small games worked out by hand. It then plays every 
 ## What this does not claim
 
 - A verified deck proves a lower bound on a(27). It does not prove that the deck is the best.
-- 481 is the best value we found in public. It comes from one table, and we found no review of that table. The table is still changing. Look at the [live version](https://annkake.github.io/Topswops-visualizer/) before you call 482 new.
+- 481 was the best value we found in public before the 527-move deck. It comes from one table, and we found no review of that table. The table is still changing. On 2 January 2027 it still had 481 for 27 cards. Look at the [live version](https://annkake.github.io/Topswops-visualizer/) before you call a longer game new.
 
 ## Sources
 
