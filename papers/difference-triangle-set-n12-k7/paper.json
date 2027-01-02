@@ -16,15 +16,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "frontier",
-  "summary": "Pack 12 eight-mark rulers into scope 421 or less. All 336 within-ruler distances must be distinct across the collection.",
+  "summary": "Pack 12 eight-mark rulers into scope 419 or less. All 336 within-ruler distances must be distinct across the collection.",
   "bound": {
     "metric_name": "scope of a (12,7) difference triangle set",
     "direction": "minimize",
     "paper_baseline": 429,
-    "best_verified": 422,
-    "next_target": 421,
+    "best_verified": 420,
+    "next_target": 419,
     "baseline_label": "Table 1 and Appendix B of the December 2026 release give scope 429.",
-    "target_description": "Find 12 rulers with 336 distinct distances and maximum mark at most 421.",
+    "target_description": "Find 12 rulers with 336 distinct distances and maximum mark at most 419.",
     "opposite_bound": 371,
     "opposite_bound_label": "The integer grid calculation in the README excludes scope 370. Shearer’s Table 1 gave 370."
   },
@@ -118,6 +118,21 @@
       "metric_value": 422,
       "artifact": "submissions/queelius_2026_n12_k7_s422.json",
       "summary": "Flexible-outer-gap BP-guided multi-restart exact cover found 12 eight-mark rulers with 336 distinct distances, scope 422, and total length 4944 (-2 vs 424, -7 vs 429). Exterior distances cover 375 through 422."
+    },
+    {
+      "contributor": "Toros-Manuk Petrychenko",
+      "handle": "torosmanukp",
+      "model": "Claude Code + C++ heat-bath annealing",
+      "date": "2027-01-02",
+      "metric_value": 420,
+      "summary": "12 rulers, scope 420, total length 4910. The exterior distances fill 373..420, an idea from Liu, Lian and Towell's 422 entry. Interior marks come from heat-bath annealing with exact conditional redraws. No earlier ruler was used as input.",
+      "artifact": "submissions/torosmanukp_420.json",
+      "builds_on": [
+        {
+          "target": "difference-triangle-set-n12-k7",
+          "artifact": "submissions/queelius_2026_n12_k7_s422.json"
+        }
+      ]
     }
   ],
   "literature_records": [
