@@ -7,10 +7,11 @@ A triangle counts only if no other line cuts through it. Parallel lines are allo
 ## Baseline and target
 
 - **Baseline:** 818 triangles. This is Theorem 1.1 of [Alejandro Zarzuelo Urdiales](https://doi.org/10.5281/zenodo.23355255) at `n = 51`. His formula `floor(n(n-3)/3) + 1 + (n mod 2)` works for every `n >= 4`. He makes no claim of priority.
-- **Target:** 819 triangles.
+- **Best verified:** 828 triangles, by [torosmanukp](submissions/torosmanukp_828.json) on 2 January 2027.
+- **Target:** 829 triangles.
 - **Upper bound:** 833.
 
-On 1 January 2027 we looked for more than 818 triangles in OEIS, arXiv, Zenodo, GitHub and a web search. We found none.
+On 1 January 2027, before that result, we looked for more than 818 triangles in OEIS, arXiv, Zenodo, GitHub and a web search. We found none.
 
 We found records of three short searches at 51 lines. None of them reached 818, and we found no search that started from an 818 drawing.
 
@@ -18,11 +19,13 @@ We found records of three short searches at 51 lines. None of them reached 818, 
 - He also [added one line](https://github.com/alejandrozu/kobon-proof/blob/112409e2c62b78ecff7adcad49f1e014ea5f0773/experiments/2026-09-20/hybrid-n051.json.search.json) to a 50-line drawing. He tried 686,297 positions in 33 seconds and reached 812.
 - Rohith18p [added one line](https://github.com/Rohith18p/rsi-kobon-triangles/blob/f462d8e18aea2a458376c523c9b6c2980237071f/kobon-triangles/RESULTS.md) to a 50-line drawing with 792 triangles and reached 815.
 
-## Why it may be improved
+## How 818 was beaten
 
-The baseline comes from a general formula, and the searches above were short. At 39 lines the same formula gives 470, and [Parpalak and Utkin](https://github.com/ud1/kobon-solutions) have drawn 480. At 47 lines it gives 691, and [Fraser King](https://github.com/frasertheking/kobon-results) has drawn 701. This is a reason to try 51. It does not prove that 819 is possible.
+The baseline comes from a general formula, and the searches above were short. At 39 lines the same formula gives 470, and [Parpalak and Utkin](https://github.com/ud1/kobon-solutions) have drawn 480. At 47 lines it gives 691, and [Fraser King](https://github.com/frasertheking/kobon-results) has drawn 701. That was the reason to try 51.
 
-King's [far-line doubling recipe](https://github.com/frasertheking/kobon-results/blob/main/notes/far_doubling.md) is a place to start. Take 25 lines that form 191 triangles, the most possible. Add one line far away, then 25 more lines in a narrow strip around it. The recipe promises `191 + 12 + 625 = 828` triangles if all 51 lines can be drawn straight. That last step means solving a linear program, and King writes that for most starting drawings it has no solution. **828 is not established** until someone gives 51 straight lines that do it.
+King's [far-line doubling recipe](https://github.com/frasertheking/kobon-results/blob/main/notes/far_doubling.md) led to the record. Take 25 lines that form 191 triangles, the most possible. Add one line far away, then 25 more lines in a narrow strip around it. The recipe promises `191 + 12 + 625 = 828` triangles if all 51 lines can be drawn straight. That last step means solving a linear program, and King writes that for most starting drawings it has no solution. torosmanukp solved it by letting the 25 starting lines move too, while keeping their 191 triangles. Their [51 straight lines](submissions/torosmanukp_828.json) form 828 triangles.
+
+With 25 starting lines this recipe cannot give more than 828, because 191 is the most that 25 lines can form. Reaching 829 needs a different idea. Nothing here shows that 829 is possible.
 
 ## Where 833 comes from
 
