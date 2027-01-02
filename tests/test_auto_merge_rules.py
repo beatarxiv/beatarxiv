@@ -80,6 +80,7 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     del without["first_stated_in"]
     assert reason(without, _head(first_stated_in={**BASE["first_stated_in"], "reported_by": _credit()})) is None
     assert reason(BASE, _head(literature_records=_lit())) is None
+    assert reason(BASE, _head(literature_records=_lit(), verified_improvements=_beat(metric_value=12))) is None
     unbeaten = _head(verified_improvements=[])
     assert reason(unbeaten, {**unbeaten, "literature_records": _lit(date="1999-01-01")}) is None
     smaller = _head(bound={"direction": "minimize"})
@@ -110,6 +111,8 @@ def test_ordinary_tier1_changes_still_merge(reason) -> None:
     ({"verified_improvements": _beat(), "title": "New title"}, "changes title"),
     ({"verified_improvements": _beat(metric_value=9), "summary": "Mine."}, "does not beat"),
     ({"verified_improvements": _beat(date="2026-12-28")}, "before an existing entry"),
+    ({"verified_improvements": [*_beat(metric_value=12), *_beat()[1:]]}, "does not beat"),
+    ({"verified_improvements": _beat(), "literature_records": _lit()}, "does not beat"),
     ({"literature_records": _lit(metric_value=10), "summary": "Mine."}, "does not beat"),
     ({"literature_records": _lit(reported_by=None)}, "not the PR author"),
     ({"literature_records": _lit(date="2026-12-29")}, "on or before an existing beat"),
