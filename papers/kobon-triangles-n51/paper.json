@@ -13,17 +13,17 @@
   ],
   "published_date": "2026-10-07",
   "category": "math.CO",
-  "status": "open",
+  "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Draw 51 straight lines so that they cut out as many triangles as possible. The best published count is 818, from a formula that works for every number of lines. No drawing can have more than 833. The same formula has been beaten at 39 and 47 lines. The searches we found at 51 lines were short and did not reach 818. Reach 819.",
+  "summary": "Draw 51 straight lines so that they cut out as many triangles as possible. The best verified count is 828, up from the 818 of a published formula that works for every number of lines. No drawing can have more than 833. Reach 829.",
   "bound": {
     "metric_name": "triangular regions formed by 51 straight lines",
     "direction": "maximize",
     "paper_baseline": 818,
-    "best_verified": 818,
-    "next_target": 819,
+    "best_verified": 828,
+    "next_target": 829,
     "baseline_label": "Zarzuelo Urdiales 2026, Theorem 1.1: at least floor(n(n-3)/3) + 1 + (n mod 2) triangles for n >= 4, so 818 for n = 51",
-    "target_description": "Give 51 different lines, as integers a, b, c with a*x + b*y = c, that form at least 819 bounded triangular regions.",
+    "target_description": "Give 51 different lines, as integers a, b, c with a*x + b*y = c, that form at least 829 bounded triangular regions.",
     "opposite_bound": 833,
     "opposite_bound_label": "Three times the count is at most n(n-2) = 2499: Felsner and Kriegel 1999, Theorem 2(3); proof written out by Wu and Peng 2026, Theorem 2",
     "known_exact": false
@@ -103,5 +103,16 @@
       "url": "https://github.com/alejandrozu/kobon-proof/tree/112409e2c62b78ecff7adcad49f1e014ea5f0773/experiments/2026-09-20"
     }
   ],
-  "verified_improvements": []
+  "verified_improvements": [
+    {
+      "contributor": "Toros-Manuk Petrychenko",
+      "handle": "torosmanukp",
+      "model": "Claude Code + sequential linear programming (HiGHS)",
+      "date": "2027-01-02",
+      "metric_value": 828,
+      "summary": "828 triangles from 51 lines (+10), all crossings simple. Fraser King's far-line doubling of a 25-line, 191-triangle arrangement from Parpalak and Utkin's gallery. The base lines move too, keeping their triangles, until all 51 lines are straight.",
+      "artifact": "submissions/torosmanukp_828.json",
+      "builds_on": []
+    }
+  ]
 }
