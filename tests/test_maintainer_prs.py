@@ -12,10 +12,12 @@ import check_pr_guard as guard
     ("piiiico", "264682515", "piiiico/beatarxiv", "264682515", True),
     ("queelius", "1896674", "beatarxiv/beatarxiv", "42", True),
     ("piiiico", "264682515", "beatarxiv/beatarxiv", "42", True),
+    ("mf-chait[bot]", "376172434", "beatarxiv/beatarxiv", "42", True),
     ("renamed", "1896674", "renamed/fork", "1896674", True),
     ("piiiico", "9000", "piiiico/beatarxiv", "9000", False),
     ("someone", "9000", "beatarxiv/beatarxiv", "42", False),
     ("piiiico", "264682515", "someone/fork", "9000", False),
+    ("mf-chait[bot]", "376172434", "someone/fork", "9000", False),
     ("piiiico", "", "piiiico/beatarxiv", "", False),
     ("piiiico", "264682515", "", "", False),
 ])
