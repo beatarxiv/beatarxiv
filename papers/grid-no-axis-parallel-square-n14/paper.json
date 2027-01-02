@@ -15,7 +15,7 @@
   "category": "math.CO",
   "status": "open",
   "difficulty": "frontier",
-  "summary": "Mark 113 cells of a 14 by 14 grid so that no four are the corners of a square with sides parallel to the grid. OEIS A227133 gives 112, found by Peter Karpov. At most 117 cells are possible, given a(13) = 98.",
+  "summary": "Mark 113 cells of a 14 by 14 grid so that no four are the corners of a square with sides parallel to the grid. OEIS A227133 gives 112, found by Peter Karpov. At most 116 cells are possible, given a(13) = 98.",
   "bound": {
     "metric_name": "marked cells in a 14 by 14 grid with no axis-parallel square",
     "direction": "maximize",
@@ -79,6 +79,16 @@
       "kind": "other",
       "label": "BeatArXiv pull request 256: independent rerun of the computation for 117",
       "url": "https://github.com/beatarxiv/beatarxiv/pull/256"
+    },
+    {
+      "kind": "other",
+      "label": "opason0221-png, Relay Math: computation of the upper bound 116, given a(13) = 98",
+      "url": "https://github.com/opason0221-png/relaymath/tree/d1cb5e1f46eda1adf2ebaef26e733bfb158de01a/experiments/grid-113-bound-116"
+    },
+    {
+      "kind": "other",
+      "label": "BeatArXiv pull request 263: independent rerun of the computation for 116",
+      "url": "https://github.com/beatarxiv/beatarxiv/pull/263"
     }
   ],
   "verified_improvements": [],

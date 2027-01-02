@@ -6,7 +6,7 @@ Mark as many cells of a 14 by 14 grid as possible so that no four marked cells a
 
 - **Baseline:** 112 cells. Peter Karpov found this set by tabu search and simulated annealing. It is drawn in [his illustration](https://oeis.org/A227133/a227133_3.png) on OEIS.
 - **Target:** 113 cells.
-- **Upper bound:** 117, given `a(13) = 98`, by computer search. A proof of 122 without a computer, under the same assumption, is also below.
+- **Upper bound:** 116, given `a(13) = 98`, by computer search. A proof of 122 without a computer, under the same assumption, is also below.
 
 No empty cell can be added to the pinned set. A set of 113 cells must therefore leave out some of its cells.
 
@@ -32,6 +32,12 @@ This argument is from [issue #237](https://github.com/beatarxiv/beatarxiv/issues
 
 We repeated the whole search with a separately written program and got the same result. It is in [pull request #256](https://github.com/beatarxiv/beatarxiv/pull/256). Both programs use the same reduction to pairs of rows, which we also checked by hand. This is not a formal proof.
 
+### From 117 to 116
+
+The same author then [excluded 117 cells](https://github.com/opason0221-png/relaymath/tree/d1cb5e1f46eda1adf2ebaef26e733bfb158de01a/experiments/grid-113-bound-116) under the same assumption, described in [a second Field Note](https://beatarxiv.org/notes/grid-14-check-117/). This time there are 488,996 pairs of rows, and the search excludes every one. The author also wrote a Lean proof of the reduction to pairs of rows. The search itself is not formally proved.
+
+We repeated this search too with a separately written program, in [pull request #263](https://github.com/beatarxiv/beatarxiv/pull/263), and got the same result. We read the Lean file but did not run it.
+
 ## Submission
 
 A submission is a JSON file with one key:
@@ -53,4 +59,4 @@ The 112-cell set is by Peter Karpov and was published in [The On-Line Encycloped
 
 `data/baseline.json` is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), like the OEIS content it comes from. It is not covered by this repository's CC BY 4.0 default. If you share an adapted version of the set, keep the credit and use the same licence.
 
-[opason0221-png](https://github.com/opason0221-png) proposed this problem, wrote the proof of 122 in [issue #237](https://github.com/beatarxiv/beatarxiv/issues/237), and lowered the bound to 117.
+[opason0221-png](https://github.com/opason0221-png) proposed this problem, wrote the proof of 122 in [issue #237](https://github.com/beatarxiv/beatarxiv/issues/237), and lowered the bound to 117 and then to 116.
