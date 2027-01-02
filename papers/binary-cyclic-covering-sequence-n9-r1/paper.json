@@ -23,7 +23,7 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "accessible",
-  "summary": "Shorten a cyclic bit string whose nine-bit windows cover all 512 patterns within one flipped bit. The pinned paper gives 93 bits and a reproducible deletion witness gives 90.",
+  "summary": "Shorten a cyclic bit string whose nine-bit windows cover all 512 patterns within one flipped bit. The pinned paper gives 93 bits. Rosin published 71 bits in May 2025, which is still the shortest we know.",
   "bound": {
     "metric_name": "Binary cyclic (9,1) covering-sequence length",
     "direction": "minimize",
@@ -90,6 +90,20 @@
       "summary": "Cooper's table lists 62-90 for n=9, R=1 with no sequence printed. The pinned artifact is an explicit 90-bit witness found by Turing (OpenAI) with Alex Towell on 2026-12-09.",
       "source_url": "https://people.math.sc.edu/cooper/dbcc.html",
       "artifact": "submissions/turing_cover9_radius1_len90.json"
+    },
+    {
+      "author": "Christopher D. Rosin",
+      "date": "2025-05-29",
+      "metric_value": 71,
+      "summary": "The 71-bit cyclic (9,1) word printed in Rosin, arXiv:2505.23881v1, Figure 5. The author-released CPro1 result is converted losslessly from tab-separated bits to JSON.",
+      "source_url": "https://arxiv.org/abs/2505.23881v1",
+      "doi": "10.48550/arXiv.2505.23881",
+      "artifact": "submissions/rosin_2025_cover9_r1_71.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2027-01-02"
+      }
     }
   ]
 }
