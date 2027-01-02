@@ -22,8 +22,8 @@
     "metric_name": "HJ(8, 2) lower bound",
     "direction": "maximize",
     "paper_baseline": 3360,
-    "best_verified": 4002,
-    "next_target": 4004,
+    "best_verified": 4958,
+    "next_target": 4960,
     "target_step": 2,
     "baseline_label": "arXiv:2611.22205v1 Table 1: HJ(8,2) >= 3360 (p=3359)",
     "target_description": "Exhibit a valid generalized Rabung certificate (p, g, S) for row (8, 2) with odd prime p pushing HJ(8, 2) >= p + 1 strictly above best_verified."
@@ -91,7 +91,18 @@
       }
     }
   ],
-  "verified_improvements": [],
+  "verified_improvements": [
+    {
+      "contributor": "Toros-Manuk Petrychenko",
+      "handle": "torosmanukp",
+      "model": "Claude Code + C++ exhaustive bitset search over symmetric sets",
+      "date": "2027-01-02",
+      "metric_value": 4958,
+      "summary": "p = 4957, S = {±1, ±135, ±324, ±879}, giving HJ(8, 2) >= 4,958 (+956 over Mouhib's 4,002). Same centrally symmetric shape as his certificate. Our search found no certificate of this shape for any prime from 4,967 to 5,347.",
+      "artifact": "submissions/torosmanukp_4958.json",
+      "builds_on": []
+    }
+  ],
   "scouted_by": {
     "contributor": "Alexander Richard Towell",
     "handle": "queelius",
