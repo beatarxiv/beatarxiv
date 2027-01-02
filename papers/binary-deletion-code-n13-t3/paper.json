@@ -18,7 +18,7 @@
   "category": "cs.IT",
   "status": "open",
   "difficulty": "accessible",
-  "summary": "Find a binary 3-deletion-correcting code of length 13 with at least 17 codewords. In Table 2 of Weindel and Heckel (arXiv:2504.00613, updated 2026), ReduMIS, OnlineMIS, and their Figure 15 LLM-discovered priority function all tie at 16 codewords, against an LP upper bound of 24. A certificate by Andrea Berdondini lowers the upper bound to 22.",
+  "summary": "Find a binary 3-deletion-correcting code of length 13 with at least 17 codewords. In Table 2 of Weindel and Heckel (arXiv:2504.00613, updated 2026), ReduMIS, OnlineMIS, and their Figure 15 LLM-discovered priority function all tie at 16 codewords, against an LP upper bound of 24. A certificate by Andrea Berdondini lowers the upper bound to 22. A simple search reaches 16 in about 19 seconds on 8 cores, so you can test your program first. That does not mean it can be beaten.",
   "bound": {
     "metric_name": "size of a binary 3-deletion-correcting code of length 13",
     "direction": "maximize",

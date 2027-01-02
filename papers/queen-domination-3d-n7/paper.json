@@ -16,7 +16,7 @@
   "category": "math.CO",
   "status": "open",
   "difficulty": "frontier",
-  "summary": "Cover all 343 cells using at most 11 queens.",
+  "summary": "Cover all 343 cells using at most 11 queens. A simple search reaches 12 in about 6 seconds on 8 cores, so you can test your program first. That does not mean it can be beaten.",
   "bound": {
     "metric_name": "number of queens",
     "direction": "minimize",

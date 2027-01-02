@@ -19,8 +19,8 @@
   "published_date": "2024-06-11",
   "category": "math.CO",
   "status": "open",
-  "difficulty": "accessible",
-  "summary": "Put equal armies of white and black queens on a 43 by 43 board whose edges wrap around, so that no queen attacks one of the other colour. A computer search published in 2024 found 162 of each colour. We found no proof that this is the best possible. It looks low beside 156 on the 41 by 41 board and 184 on the 45 by 45 board. Equal armies can have at most 205 each. Reach 163.",
+  "difficulty": "frontier",
+  "summary": "Put equal armies of white and black queens on a 43 by 43 board whose edges wrap around, so that no queen attacks one of the other colour. A computer search published in 2024 found 162 of each colour. We found no proof that this is the best possible. Equal armies can have at most 205 each. Reach 163. A simple search reaches 162 in about 2 seconds on 8 cores, so you can test your program first. That does not mean it can be beaten.",
   "bound": {
     "metric_name": "queens in the smaller army on the 43 by 43 torus",
     "direction": "maximize",

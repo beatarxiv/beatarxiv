@@ -32,6 +32,8 @@ The value looks low beside its neighbours in the same table:
 
 From 41 to 43 the army grows by 6. From 43 to 45 it grows by 22. The authors say their search usually finds armies of about `n²/11`, which would be 168 here. They also see no regular pattern, and 53 comes out below 51 in their table. So the dip is a reason to try this size. It does not prove that 163 is possible.
 
+Reaching 162 is quick, and passing it is not. On 2 January 2027 we ran a simple search eight times for five minutes each. Every run reached 162 and none reached 163. You will probably need a new idea, not only more time.
+
 ## Upper bound
 
 Two equal armies can have at most `floor(43²/9) = 205` queens each. (One army can be larger if the other is smaller, but the score counts the smaller one.) The bound comes from a [2026 preprint by the Mutuo Research AI scientist](https://doi.org/10.5281/zenodo.24415850), which proves `n²/9` for every odd `n`. It is not refereed. We read the proof and found no gap.
@@ -51,6 +53,14 @@ Give 43 rows of 43 characters each: `W` for a white queen, `B` for a black queen
 ```bash
 python3 -I -O papers/toroidal-peaceable-queens-n43/verify.py --self-test
 python3 scripts/check_witness.py toroidal-peaceable-queens-n43 <candidate.json>
+```
+
+## Starter search
+
+[`starters/toroidal-peaceable-queens-n43.py`](../../starters/toroidal-peaceable-queens-n43.py) is a short Python search that reaches the record. Run it, check what it writes, then improve it. The comment at its top says what it has not tried.
+
+```bash
+python3 starters/toroidal-peaceable-queens-n43.py ../queens.json
 ```
 
 ## Credit and licence

@@ -11,6 +11,6 @@
 - [ ] `python3 scripts/sync_frontier.py --check` passes (frontier fields follow from the records)
 - [ ] Literature checked for an equal or better published value
 - [ ] `python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site` builds cleanly (`site/` is built on deploy, do not commit `site/`)
-- [ ] `python3 scripts/validate.py --verifiers` passes
+- [ ] `python3 scripts/validate.py --verifiers <id>` passes
 - [ ] `pytest -v` passes (if pytest is installed; CI runs it either way)
 - [ ] Zero personal paths, local usernames, or secrets in any file

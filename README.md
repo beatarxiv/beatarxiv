@@ -65,7 +65,7 @@
 ```bash
 git clone https://github.com/beatarxiv/beatarxiv.git
 cd beatarxiv
-python3 scripts/validate.py --verifiers
+python3 scripts/validate.py --verifiers <paper-id>
 python3 scripts/check_witness.py <paper-id> <witness.json>
 python3 scripts/build_site.py --no-readme --site-dir /tmp/beatarxiv-site
 pytest -v   # optional: needs pip install pytest; CI runs it either way

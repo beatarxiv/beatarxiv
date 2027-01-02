@@ -15,7 +15,7 @@
   "published_date": "2026-12-12",
   "category": "cs.IT",
   "status": "open",
-  "difficulty": "accessible",
+  "difficulty": "frontier",
   "summary": "Find a binary covering code of length 16 and covering radius 3 with at most 179 codewords, beating the December 2026 Lean-verified 180-word Quantavane record (which improved the 1995 upper bound of 192 in Keri's table; lower bound 115).",
   "bound": {
     "metric_name": "K_2(16, 3) covering code size",

@@ -980,6 +980,11 @@ def test_validate_rejects_missing_or_rejected_witness_example(tmp_path: Path) ->
     pjson.write_text(json.dumps(data), encoding="utf-8")
     errors = validate.validate_repo(root, run_verifiers=True)
     assert any("does not accept witness_example" in e for e in errors)
+    # Naming one benchmark must still replay it, and a mistyped id must not pass as a clean run.
+    errors = validate.validate_repo(root, run_verifiers=True, only=COVERING)
+    assert any("does not accept witness_example" in e for e in errors)
+    with pytest.raises(SystemExit):
+        validate.main(["--root", str(root), "--verifiers", "no-such-paper"])
 
     del data["verification"]["witness_example"]
     pjson.write_text(json.dumps(data), encoding="utf-8")

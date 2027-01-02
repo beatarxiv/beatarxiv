@@ -16,7 +16,7 @@
   "published_date": "2025-05-29",
   "category": "math.CO",
   "status": "open",
-  "difficulty": "accessible",
+  "difficulty": "frontier",
   "summary": "Find a cyclic word of at most 63 bits that comes within Hamming distance two of every 11-bit word.",
   "bound": {
     "metric_name": "Length of a binary cyclic (11,2) covering sequence",
