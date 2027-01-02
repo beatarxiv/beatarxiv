@@ -385,6 +385,24 @@ def test_p1_9_executable_verifier_requires_pins(tmp_path: Path) -> None:
     assert any("need verification.pins" in e for e in errs), errs
 
 
+@pytest.mark.parametrize("extra", ['"{key}": 0', '"note": NaN', '"note": 1e9999'])
+def test_witness_must_be_strict_json(tmp_path: Path, extra: str) -> None:
+    """weak-schur-k5's own verifier accepts a duplicate key and a non-finite number in an unread field."""
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    shutil.copytree(REPO_ROOT / "families", root / "families")
+    pdir = root / "papers" / "weak-schur-k5"
+    shutil.copytree(REPO_ROOT / "papers" / "weak-schur-k5", pdir)
+    witness = pdir / json.loads((pdir / "paper.json").read_text(encoding="utf-8"))["verification"]["witness_example"]
+    assert validate.check_witness(pdir, witness)["verified"]
+
+    good = witness.read_text(encoding="utf-8")
+    key = next(iter(json.loads(good)))
+    witness.write_text(good.replace("{", "{" + extra.format(key=key) + ", ", 1), encoding="utf-8")
+    assert not validate.check_witness(pdir, witness)["verified"]
+    assert any(witness.name in e and "strict JSON" in e for e in validate.validate_repo(root))
+
+
 def test_each_submitted_witness_backs_exactly_one_record(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     shutil.copytree(REPO_ROOT / "schemas", root / "schemas")

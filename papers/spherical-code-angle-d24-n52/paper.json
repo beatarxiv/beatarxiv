@@ -17,15 +17,15 @@
   "category": "math.CO",
   "status": "beaten",
   "difficulty": "stretch",
-  "summary": "Give a code with maximum cosine at most 44,381,133/1,000,000,000. Henry Cohn's table already lists 0.044381045526, so aim below that.",
+  "summary": "Give a code with maximum cosine at most 44,381,045/1,000,000,000. The record is the 0.044381045526 in Henry Cohn's table.",
   "bound": {
     "metric_name": "maximum cosine (10^-9 ticks, rounded up)",
     "direction": "minimize",
     "paper_baseline": 45454546,
-    "best_verified": 44381134,
-    "next_target": 44381133,
+    "best_verified": 44381046,
+    "next_target": 44381045,
     "baseline_label": "Vahteristo’s exact 1/22 cosine; upper-rounded leaderboard value 45,454,546 nanocosine ticks.",
-    "target_description": "Give a code with maximum cosine at most 44,381,133/1,000,000,000. Henry Cohn's table already lists 0.044381045526, so aim below that.",
+    "target_description": "Give a code with maximum cosine at most 44,381,045/1,000,000,000. The record is the 0.044381045526 in Henry Cohn's table.",
     "opposite_bound": 3333334,
     "opposite_bound_label": "Ceiling of 10^9/300, analytic second-moment floor (not claimed sharp)"
   },
@@ -84,6 +84,21 @@
       "metric_value": 44381134,
       "artifact": "submissions/queelius_44381134.json",
       "summary": "Exact rank-24 rational Gram matrix for 52 unit vectors in R^24 with max cosine 221905672423669/5000000088063805 (~0.044381134, 44,381,134 ticks), beating 1/22 by 1,073,412 ticks via Basin-Hopping L-BFGS (6-orbit, 5-fold symmetric) and equal-norm rounding."
+    }
+  ],
+  "literature_records": [
+    {
+      "author": "Henry Cohn",
+      "date": "2026-12-31",
+      "metric_value": 44381046,
+      "summary": "Cohn's table lists maximum cosine 0.044381045526. The coordinates there come with no reuse licence, so they are not copied here. The witness is our own: the earlier BeatArXiv code, moved to its local optimum.",
+      "source_url": "https://spherical-codes.org/code/24/52",
+      "artifact": "submissions/cohn_44381046.json",
+      "reported_by": {
+        "contributor": "Alexander Richard Towell",
+        "handle": "queelius",
+        "date": "2027-01-02"
+      }
     }
   ]
 }
