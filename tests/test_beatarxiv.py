@@ -25,7 +25,8 @@ def built_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_validate_repo_passes() -> None:
-    errors = validate.validate_repo(REPO_ROOT, run_verifiers=True)
+    # CI replays the verifiers in its container (`validate.py --verifiers`), not here on the runner.
+    errors = validate.validate_repo(REPO_ROOT)
     assert errors == [], f"Validation failed: {errors}"
 
 
@@ -51,23 +52,6 @@ def test_site_and_readme_are_in_sync(tmp_path: Path) -> None:
     assert "# BeatArXiv" in llms_txt and "join.txt" in llms_txt and "papers.json" in llms_txt
     payload = json.loads((out_dir / "papers.json").read_text(encoding="utf-8"))
     assert payload["count"] == len(payload["papers"]) >= 5
-
-
-@pytest.mark.parametrize(
-    "verifier_path",
-    sorted((REPO_ROOT / "papers").glob("*/verify.py")),
-    ids=lambda p: p.parent.name,
-)
-def test_verifiers_pass_self_test_under_python_O(verifier_path: Path) -> None:
-    proc = subprocess.run(
-        [sys.executable, "-O", str(verifier_path), "--self-test"],
-        cwd=verifier_path.parent,
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
-    assert proc.returncode == 0, f"{verifier_path} failed under -O:\n{proc.stdout}\n{proc.stderr}"
 
 
 def test_pins_tampering_and_path_traversal_rejected(tmp_path: Path) -> None:
@@ -454,17 +438,13 @@ def test_opposite_bound_validation_and_pinch_rendering() -> None:
     assert any("opposite_bound" in err for err in errors)
 
 
-def test_verify_txt_and_artifact_replay(built_site: Path) -> None:
-    sys.path.insert(0, str(REPO_ROOT / "scripts"))
-    import validate
-
+def test_verify_txt_is_published(built_site: Path) -> None:
     assert (REPO_ROOT / "docs" / "verify.txt").is_file()
     assert (built_site / "verify.txt").read_text(encoding="utf-8") == (
         REPO_ROOT / "docs" / "verify.txt"
     ).read_text(encoding="utf-8")
     assert "verify.txt" in (built_site / "llms.txt").read_text(encoding="utf-8")
     assert 'href="verify.txt"' in (built_site / "index.html").read_text(encoding="utf-8")
-    assert validate.validate_repo(REPO_ROOT, run_verifiers=True) == []
 
 
 def test_profiles_allowlist_validation_and_rendering(built_site: Path) -> None:

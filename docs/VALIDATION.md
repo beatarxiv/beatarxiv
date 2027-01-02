@@ -53,8 +53,9 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
      `scripts/validate.py --verifiers` inside a locked-down `python:3.12-slim` Docker container
      (`--network=none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop=ALL
      --security-opt=no-new-privileges --pids-limit=64 --memory=1g` with the repo bind-mounted
-     read-only at `/repo:ro`). Maintainers and auditors can run the same two-stage gate locally
-     via `bash scripts/sandbox_verify.sh` (full repository) or
+     read-only at `/repo:ro`). The test suite does not replay the benchmarks' verifiers, so a new
+     verifier runs only in that container. Maintainers and auditors can run the same two-stage gate
+     locally via `bash scripts/sandbox_verify.sh` (full repository) or
      `bash scripts/sandbox_verify.sh papers/<id>/verify.py [args...]` (single verifier).
 6. **Epistemic honesty:** Improvements are scoped strictly against the pinned arXiv baseline and
    published table; verified finite certificates do not claim journal peer review.
