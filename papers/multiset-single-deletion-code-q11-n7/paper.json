@@ -26,8 +26,8 @@
     "next_target": 1769,
     "baseline_label": "1,768 length-seven multisets in one cyclic checksum class",
     "target_description": "Find at least 1,769 length-seven multisets whose one-deletion shadows are pairwise disjoint.",
-    "opposite_bound": 3105,
-    "opposite_bound_label": "3,105, instantiated defect-weight fractional bound from v3 §9.2 Eq. (67)",
+    "opposite_bound": 1773,
+    "opposite_bound_label": "Andrea Berdondini (issue 271): weighted counting certificate",
     "known_exact": false
   },
   "verification": {
@@ -59,6 +59,11 @@
       "arxiv_id": "2607.13733v3",
       "label": "Earlier explicit fractional upper bound, §9.2 Eq. (67)",
       "url": "https://arxiv.org/abs/2607.13733v3"
+    },
+    {
+      "kind": "other",
+      "label": "Andrea Berdondini, BeatArXiv issue 271: certificate for the limit, and an independent check",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/271"
     }
   ],
   "scouted_by": {

@@ -8,7 +8,7 @@ Maximize the number of codewords in a binary code $C \subseteq \{0, 1\}^{13}$ ca
 
 - **Pinned baseline:** **16 codewords** (Weindel & Heckel, `arXiv:2504.00613`, Table 2 & Figure 15; tied by ReduMIS, OnlineMIS, and their LLM-discovered priority function on the 8,192-vertex 3-deletion conflict graph).
 - **Target:** `>= 17` codewords.
-- **Known upper bound:** **24 codewords** (LP relaxation upper bound from Table 2 of `arXiv:2504.00613`, following Kulkarni & Kiyavash 2013).
+- **Known upper bound:** **22 codewords**, by [Andrea Berdondini](https://github.com/beatarxiv/beatarxiv/issues/271). The certificate gives weights to 1,376 sets of words that can each hold at most one codeword. Every word collects at least 1,000,000, and the total is 22,912,934. We checked it with a separately written program. The LP bound in Table 2 of `arXiv:2504.00613` is 24.
 
 ## Witness Format
 

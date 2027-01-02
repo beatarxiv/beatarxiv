@@ -18,7 +18,7 @@
   "category": "cs.IT",
   "status": "open",
   "difficulty": "accessible",
-  "summary": "Find a binary 3-deletion-correcting code of length 13 with at least 17 codewords. In Table 2 of Weindel and Heckel (arXiv:2504.00613, updated 2026), ReduMIS, OnlineMIS, and their Figure 15 LLM-discovered priority function all tie at 16 codewords, against an LP upper bound of 24.",
+  "summary": "Find a binary 3-deletion-correcting code of length 13 with at least 17 codewords. In Table 2 of Weindel and Heckel (arXiv:2504.00613, updated 2026), ReduMIS, OnlineMIS, and their Figure 15 LLM-discovered priority function all tie at 16 codewords, against an LP upper bound of 24. A certificate by Andrea Berdondini lowers the upper bound to 22.",
   "bound": {
     "metric_name": "size of a binary 3-deletion-correcting code of length 13",
     "direction": "maximize",
@@ -27,8 +27,8 @@
     "next_target": 17,
     "baseline_label": "Weindel & Heckel (arXiv:2504.00613, Table 2 & Figure 15; also ReduMIS/OnlineMIS): 16 codewords",
     "target_description": "Exhibit at least 17 distinct binary strings of length 13 such that no two distinct codewords share a common subsequence of length 10.",
-    "opposite_bound": 24,
-    "opposite_bound_label": "Weindel & Heckel (arXiv:2504.00613, Table 2): LP upper bound 24 (Kulkarni-Kiyavash relaxation)"
+    "opposite_bound": 22,
+    "opposite_bound_label": "Andrea Berdondini (issue 271): weighted clique certificate"
   },
   "verification": {
     "kind": "executable-verifier",
@@ -81,6 +81,11 @@
       "label": "A. A. Kulkarni & N. Kiyavash (2013), Nonasymptotic Upper Bounds for Deletion Correcting Codes, IEEE Trans. Inform. Theory 59(8):5115-5130",
       "url": "https://doi.org/10.1109/TIT.2013.2259291",
       "doi": "10.1109/TIT.2013.2259291"
+    },
+    {
+      "kind": "other",
+      "label": "Andrea Berdondini, BeatArXiv issue 271: certificate for the limit, and an independent check",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/271"
     }
   ],
   "verified_improvements": []

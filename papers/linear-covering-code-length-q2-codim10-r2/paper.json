@@ -18,7 +18,7 @@
   "category": "cs.IT",
   "status": "open",
   "difficulty": "frontier",
-  "summary": "Find fewer than 50 vectors of F_2^10 whose single vectors and pairwise sums cover all of F_2^10, that is, a binary linear code of codimension 10 and covering radius 2 with length below 50. arXiv:2608.27494 gives 50 (previous 51); the sphere-covering bound is 45.",
+  "summary": "Find fewer than 50 vectors of F_2^10 whose single vectors and pairwise sums cover all of F_2^10, that is, a binary linear code of codimension 10 and covering radius 2 with length below 50. arXiv:2608.27494 gives 50 (previous 51); the best known lower bound is 47.",
   "bound": {
     "metric_name": "length of a binary linear code of codimension 10, covering radius 2",
     "direction": "minimize",
@@ -27,8 +27,8 @@
     "next_target": 49,
     "baseline_label": "arXiv:2608.27494 Theorem 1: l_2(10, 2) <= 50 (previous bound 51, Kaikkonen and Rosendahl 2003)",
     "target_description": "Exhibit at most 49 distinct nonzero vectors of F_2^10 such that every vector of F_2^10 is zero, one of them, or the sum of two of them.",
-    "opposite_bound": 45,
-    "opposite_bound_label": "Sphere-covering bound: 1 + n + n(n-1)/2 >= 1024 forces n >= 45 (as stated in arXiv:2608.27494)"
+    "opposite_bound": 47,
+    "opposite_bound_label": "Hou (1990), as listed in Cohen, Litsyn, Lobstein and Mattson, Covering Radius 1985-1994, Table B: t[46, 36] = 3"
   },
   "verification": {
     "kind": "executable-verifier",
@@ -81,6 +81,16 @@
       "label": "Davydov, Marcugini, Pambianco, Wu (arXiv:2609.16078): Table 5.1 still lists l_2(10, 2) <= 50 as the best bound",
       "url": "https://arxiv.org/abs/2609.16078",
       "arxiv_id": "2609.16078"
+    },
+    {
+      "kind": "other",
+      "label": "Cohen, Litsyn, Lobstein and Mattson (1994), Covering Radius 1985-1994, Table B: t[46, 36] = 3, credited to Hou (1990), so l_2(10, 2) >= 47",
+      "url": "https://surface.syr.edu/nanna/record/5826/files/SU_CIS_94_09.pdf"
+    },
+    {
+      "kind": "other",
+      "label": "Andrea Berdondini, BeatArXiv issue 271: a short counting proof that 45 columns are too few",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/271"
     }
   ],
   "verified_improvements": []
