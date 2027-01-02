@@ -1175,6 +1175,7 @@ def test_relations_must_be_sourced_and_resolve() -> None:
 def test_xref_and_provenance_patterns_come_from_the_schema() -> None:
     base = json.loads((REPO_ROOT / "papers" / "schur-k6" / "paper.json").read_text(encoding="utf-8"))
     assert validate.validate_identity_fields({**base, "xrefs": {"oeis": "A030126", "wikidata": "Q42"}}) == []
+    assert validate.validate_identity_fields({**base, "xrefs": {"oeis": "A030126\n"}})
     errs = validate.validate_identity_fields({**base, "xrefs": {"oeis": "30126", "myspace": "x"}})
     assert any("xrefs.oeis" in e for e in errs) and any("unexpected key 'myspace'" in e for e in errs)
     prov = {"citation": "Someone, Some paper (1900).", "year": 1900,
