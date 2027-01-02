@@ -157,6 +157,10 @@ FORBIDDEN_PRIVACY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("private key header", re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----")),
 ]
 
+# Control characters, and the invisible and text-direction marks that can make text read differently from its source.
+# Zero-width joiners are allowed, because real names use them.
+HIDDEN_CHARS_RE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]")
+
 TEXT_EXTENSIONS = {
     ".md", ".txt", ".json", ".jsonl", ".csv", ".tsv", ".yaml", ".yml",
     ".py", ".html", ".css", ".js", ".cff", ".toml", ".sh", "",
@@ -936,12 +940,18 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
     elif handle != expected_handle:
         errors.append(f"handle {handle!r} does not match filename {expected_handle!r}")
 
+    aliases = data.get("aliases")
+    for text in (data.get("display_name"), data.get("affiliation"), data.get("bio"),
+                 *(aliases if isinstance(aliases, list) else [])):
+        if isinstance(text, str) and HIDDEN_CHARS_RE.search(text):
+            errors.append(f"{text!r} contains an invisible or text-direction character")
+
     for field in ("display_name", "affiliation"):
         val = data.get(field)
         if val is None and field == "affiliation":
             continue
-        if not isinstance(val, str) or not (2 <= len(val) <= 80) or "\n" in val or "\r" in val:
-            errors.append(f"{field} must be a single-line string (2..80 chars)")
+        if not isinstance(val, str) or not val.strip() or not (2 <= len(val) <= 80) or "\n" in val or "\r" in val:
+            errors.append(f"{field} must be a non-empty single-line string (2..80 chars)")
 
     if "bio" in data:
         bio = data["bio"]

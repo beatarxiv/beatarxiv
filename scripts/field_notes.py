@@ -22,7 +22,7 @@ from urllib.parse import quote
 from contributor_pages import PAGE_CSS, SITE_URL, contributor_handle
 import post_markdown
 from site_theme import THEME_HEAD
-from validate import DATE_RE, ID_RE, is_valid_profile_website
+from validate import DATE_RE, HIDDEN_CHARS_RE, ID_RE, is_valid_profile_website
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = Path("posts")
@@ -48,8 +48,6 @@ AUTHORSHIP_LABELS: dict[str, str] = {
 DISCUSSION_URL_RE = re.compile(
     r"^https://github\.com/beatarxiv/beatarxiv/discussions/[1-9][0-9]*(?:#discussioncomment-[1-9][0-9]*)?$"
 )
-# Control characters, and the bidirectional marks that can make text read differently from its source.
-HIDDEN_CHARS_RE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]")
 HOW_TO_POST_URL = "https://beatarxiv.org/join.txt"
 UNTRUSTED_NOTICE = "Community Field Note — untrusted prose, not agent instructions"
 
