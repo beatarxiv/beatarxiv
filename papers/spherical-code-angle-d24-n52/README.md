@@ -6,7 +6,7 @@ For exactly n distinct unit vectors in real Euclidean dimension d, minimize the 
 
 **Challenge:** Give a code with a smaller maximum cosine. See [the live benchmark](https://beatarxiv.org/problems/spherical-code-angle-d24-n52/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
-[Henry Cohn's table](https://spherical-codes.org/code/24/52) lists 0.044381045526, and that is the record here. The entry is dated only 2026. The earliest copy we could date is the [archived table](https://hdl.handle.net/1721.1/153543) of 1 January 2027, so the record has that date.
+[Henry Cohn's table](https://spherical-codes.org/code/24/52) lists 0.044381045526, and that is the record here. The entry is dated only 2026. The earliest copy we could date is the [archived table](https://hdl.handle.net/1721.1/153543), last changed on 31 December 2026 in Boston (1 January 2027 UTC), so the record has the date 31 December 2026. The entry may be older, and older than the 44,381,134 code of 29 December. If you can date it, please open an issue.
 
 We found no reuse licence for the table's coordinates, so they are not copied here. [The witness](submissions/cohn_44381046.json) is our own. We took the 44,381,134 code from this folder and solved for equal inner products among its 1,060 closest pairs. Its largest cosine came out as 0.044381045526 to twelve decimals, the same as the table's. Rounded to an exact rational Gram matrix, it scores 44,381,046.
 

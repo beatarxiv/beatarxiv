@@ -89,9 +89,9 @@
   "literature_records": [
     {
       "author": "Henry Cohn",
-      "date": "2027-01-01",
+      "date": "2026-12-31",
       "metric_value": 44381046,
-      "summary": "Cohn's table lists maximum cosine 0.044381045526. Its coordinates state no reuse licence, so they are not copied here. The witness is our own: the earlier BeatArXiv code, moved to its local optimum.",
+      "summary": "Cohn's table lists maximum cosine 0.044381045526. The coordinates there come with no reuse licence, so they are not copied here. The witness is our own: the earlier BeatArXiv code, moved to its local optimum.",
       "source_url": "https://spherical-codes.org/code/24/52",
       "artifact": "submissions/cohn_44381046.json",
       "reported_by": {
