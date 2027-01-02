@@ -16,8 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Stable GitHub account IDs for queelius and piiiico, respectively.
-MAINTAINER_IDS = frozenset({"1896674", "264682515"})
+# Stable GitHub account IDs for queelius, piiiico and mf-chait[bot], respectively.
+MAINTAINER_IDS = frozenset({"1896674", "264682515", "376172434"})
 SLUG = r"[a-z0-9][a-z0-9-]{2,63}"
 FILE = r"[A-Za-z0-9_.-]+"
 

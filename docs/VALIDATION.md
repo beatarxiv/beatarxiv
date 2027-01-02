@@ -12,7 +12,7 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
 3. **SHA-256 pinned baselines (`data/pins.json`):** Reference tables and prior-record witnesses
    are checksum-pinned and verified by `scripts/validate.py`.
 4. **Allow-listed PR scope:** `scripts/check_pr_guard.py` runs from the trusted base commit.
-   Alex (queelius) and Pico (piiiico) can maintain protected files from a branch in this repository
+   Alex (queelius), Pico (piiiico) and chait, Alex's AI agent (mf-chait[bot]), can maintain protected files from a branch in this repository
    or their own fork. CI identifies them by GitHub account ID. Alias checks, verifier replay, the site
    build, and tests still run. Either maintainer can finish a passing PR without an owner sign-off.
    An outside PR may only add or modify `papers/<id>/paper.json`, `papers/<id>/README.md`,
