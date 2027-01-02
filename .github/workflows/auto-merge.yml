@@ -121,8 +121,8 @@ jobs:
               old_bound, new_bound = base.get("bound") or {}, head.get("bound") or {}
               sign = {"maximize": 1, "minimize": -1}.get(old_bound.get("direction"), 0)
 
-              def beats_best(rec: object) -> bool:
-                  value, best = rec.get("metric_value") if isinstance(rec, dict) else None, old_bound.get("best_verified")
+              def beats(rec: object, best: object) -> bool:
+                  value = rec.get("metric_value") if isinstance(rec, dict) else None
                   return all(isinstance(v, (int, float)) for v in (value, best)) and sign * (value - best) > 0
 
               new = {}
@@ -142,10 +142,17 @@ jobs:
               old_xrefs, new_xrefs = base.get("xrefs") or {}, head.get("xrefs") or {}
               if any(new_xrefs.get(key) != value for key, value in old_xrefs.items()):
                   return "changes or removes an existing xref"
-              for field in ("verified_improvements", "literature_records"):
-                  for idx, rec in enumerate(new[field]):
-                      if not beats_best(rec):
-                          return f"new {field}[{idx}] does not beat the best value on main"
+              best = old_bound.get("best_verified")
+              for idx, rec in enumerate(new["literature_records"]):
+                  if not beats(rec, old_bound.get("best_verified")):
+                      return f"new literature_records[{idx}] does not beat the best value on main"
+                  if beats(rec, best):
+                      best = rec["metric_value"]
+              # A new beat must also improve on the other results in this PR, so each result is credited once.
+              for idx, rec in enumerate(new["verified_improvements"]):
+                  if not beats(rec, best):
+                      return f"new verified_improvements[{idx}] does not beat the best value before it"
+                  best = rec["metric_value"]
               latest = max((str(rec.get("date") or "") for rec in base.get("verified_improvements") or []), default="")
               for idx, rec in enumerate(new["verified_improvements"]):
                   if not fresh(rec.get("date")):

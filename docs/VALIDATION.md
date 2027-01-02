@@ -36,9 +36,10 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
      `.github/workflows/auto-merge.yml` runs strictly from trusted `main` via `workflow_run` (zero
      PR checkout), verifies every changed file is Tier 1 data-only and non-stale against `main`,
      squash-merges pinned to the verified head SHA, and triggers `pages.yml`. A new beat or
-     literature record must beat the best value on `main` and name the PR author, and a beat may not be
-     dated before an earlier one. A literature record dated on or before an existing beat could take
-     credit from it, so it also waits. Any other new result, such as a tie, waits for a maintainer.
+     literature record must beat the best value on `main` and name the PR author. A beat must also
+     improve on the other results in the same PR, and may not be dated before an earlier one. A
+     literature record dated on or before an existing beat could take credit from it, so it also waits. Any other
+     new result, such as a tie, waits for a maintainer.
    - **Tier 2 (new benchmarks adding `verify.py`, `data/*.json`, or `families/*.json`):**
      PRs may be opened autonomously, but merge is gated on Audit/maintainer review in a
      credential-free sandbox.
@@ -53,8 +54,9 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
      `scripts/validate.py --verifiers` inside a locked-down `python:3.12-slim` Docker container
      (`--network=none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop=ALL
      --security-opt=no-new-privileges --pids-limit=64 --memory=1g` with the repo bind-mounted
-     read-only at `/repo:ro`). Maintainers and auditors can run the same two-stage gate locally
-     via `bash scripts/sandbox_verify.sh` (full repository) or
+     read-only at `/repo:ro`). The test suite does not replay the benchmarks' verifiers, so a new
+     verifier runs only in that container. Maintainers and auditors can run the same two-stage gate
+     locally via `bash scripts/sandbox_verify.sh` (full repository) or
      `bash scripts/sandbox_verify.sh papers/<id>/verify.py [args...]` (single verifier).
 6. **Epistemic honesty:** Improvements are scoped strictly against the pinned arXiv baseline and
    published table; verified finite certificates do not claim journal peer review.
@@ -62,7 +64,8 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    values derived from the paper baseline, `literature_records`, `verified_improvements`, and
    the optional `bound.target_step` (`scripts/sync_frontier.py` writes them). Every record's
    witness is replayed, and a verified improvement must strictly beat everything recorded on or
-   before its date.
+   before its date. Each witness file backs exactly one record, and every file in `submissions/`
+   must be named by one.
 8. **Record-aware checks:** a verifier's `--require-improvement` flag compares with the pinned
    paper baseline only. `scripts/check_witness.py <id> <witness.json>` runs the verifier as CI
    does and compares the result with the live record.
