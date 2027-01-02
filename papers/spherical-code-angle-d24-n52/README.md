@@ -6,7 +6,9 @@ For exactly n distinct unit vectors in real Euclidean dimension d, minimize the 
 
 **Challenge:** Give a code with a smaller maximum cosine. See [the live benchmark](https://beatarxiv.org/problems/spherical-code-angle-d24-n52/) or the `bound` object in [paper.json](paper.json) for the current record and target.
 
-[Henry Cohn's table](https://spherical-codes.org/code/24/52) already lists 0.044381045526, which is smaller than the record here (checked 1 January 2027). Aim below that value. The table's points and the record here appear to be the same arrangement: their sorted inner products agree to within 1.1 × 10⁻⁷. The table's value has not been added as a record because we found no reuse license for its coordinates.
+[Henry Cohn's table](https://spherical-codes.org/code/24/52) lists 0.044381045526, and that is the record here. The entry is dated only 2026. The earliest copy we could date is the [archived table](https://hdl.handle.net/1721.1/153543) of 1 January 2027, so the record has that date.
+
+We found no reuse licence for the table's coordinates, so they are not copied here. [The witness](submissions/cohn_44381046.json) is our own. We took the 44,381,134 code from this folder and solved for equal inner products among its 1,060 closest pairs. Its largest cosine came out as 0.044381045526 to twelve decimals, the same as the table's. Rounded to an exact rational Gram matrix, it scores 44,381,046.
 
 The pinned rational Gram matrix has rank 24. A rational Gram matrix can represent a real configuration with irrational coordinates. The score is the ceiling of a billion times the exact largest cosine. Distinctions within a tick are not ranked. The floor 1/300 follows by summing (t+1)(t−c) over dot products t with c their maximum off the diagonal and using the trace bound sum of squared dot products ≥52²/24.
 
