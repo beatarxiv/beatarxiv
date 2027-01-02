@@ -1,7 +1,7 @@
 # Binary Covering Code K_2(16, 3)
 
 - **Problem ID:** `covering-code-q2-n16-r3`
-- **Category:** `cs.IT` | **Difficulty:** `accessible`
+- **Category:** `cs.IT` | **Difficulty:** `frontier`
 - **Live SotA Baseline:** **180** codewords (Arhan Canli / Quantavane, Dec 2026, Lean 4 verified, CC BY 4.0)
 - **Next Target:** `<= 179` codewords
 - **Lower Bound:** `>= 115` codewords (Gerzson Keri, Tables for Bounds on Covering Codes)

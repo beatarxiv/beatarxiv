@@ -18,7 +18,7 @@
   "category": "cs.DM",
   "status": "open",
   "difficulty": "frontier",
-  "summary": "Reorder the second row of a two-row Latin rectangle to lower its scaled spatial imbalance to 2,166 or less.",
+  "summary": "Reorder the second row of a two-row Latin rectangle to lower its scaled spatial imbalance to 2,166 or less. A simple search reaches 2,168 in about 1 second on 8 cores, so you can test your program first. That does not mean it can be beaten.",
   "bound": {
     "metric_name": "Three times the imbalance",
     "direction": "minimize",

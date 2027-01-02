@@ -20,8 +20,8 @@
   "published_date": "2026-07-06",
   "category": "math.CO",
   "status": "open",
-  "difficulty": "frontier",
-  "summary": "No four chosen points may lie on one circle or straight line. The published construction uses 27 distinct points.",
+  "difficulty": "accessible",
+  "summary": "No four chosen points may lie on one circle or straight line. The published construction uses 27 distinct points. A simple search reaches 27 in about 42 seconds on 8 cores, so you can test your program first. That does not mean it can be beaten.",
   "bound": {
     "metric_name": "number of points",
     "direction": "maximize",

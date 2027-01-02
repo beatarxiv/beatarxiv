@@ -16,15 +16,16 @@
   "category": "math.NT",
   "status": "open",
   "difficulty": "accessible",
-  "summary": "Beat the explicit distinct covering system with minimum modulus 8 and least common multiple 20160 from arXiv:2611.01282 by exhibiting a verified distinct covering system with all moduli >= 8 and strictly smaller LCM (exclusion computations leave only 10080 and 15120 unresolved below 20160).",
+  "summary": "Beat the explicit distinct covering system with minimum modulus 8 and least common multiple 20160 from arXiv:2611.01282 by exhibiting a verified distinct covering system with all moduli >= 8 and a smaller LCM. The paper rules out every smaller value except 15120 and 10080, so 15120 is the next target. A simple search reaches 20160 in about 160 seconds on 8 cores, so you can test your program first. That does not mean it can be beaten.",
   "bound": {
     "metric_name": "Minimum LCM (m >= 8)",
     "direction": "minimize",
     "paper_baseline": 20160,
     "best_verified": 20160,
-    "next_target": 20159,
+    "next_target": 15120,
+    "target_step": 5040,
     "baseline_label": "arXiv:2611.01282: distinct covering system (m >= 8) with LCM = 20160",
-    "target_description": "Exhibit a valid distinct covering system with all moduli >= 8 and LCM < 20160 (e.g., 15120 or 10080) accepted by verify.py."
+    "target_description": "Exhibit a valid distinct covering system with all moduli >= 8 and LCM 15120 or 10080, accepted by verify.py. The source paper reports that no other value below 20160 is possible."
   },
   "verification": {
     "kind": "executable-verifier",

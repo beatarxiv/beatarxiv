@@ -15,7 +15,7 @@
   "published_date": "2026-12-12",
   "category": "cs.IT",
   "status": "open",
-  "difficulty": "accessible",
+  "difficulty": "frontier",
   "summary": "Find a binary covering code of length 15 and covering radius 3 with at most 103 codewords. On 2026-12-12, Quantavane (Arhan Canli) lowered K_2(15, 3) from the 1988 Honkala-Hamalainen upper bound of 112 down to 104 with a Lean-4-verified CC-BY-4.0 code, leaving a wide open gap above Keri's lower bound of 70.",
   "bound": {
     "metric_name": "size of a binary covering code of length 15 and covering radius 3",
