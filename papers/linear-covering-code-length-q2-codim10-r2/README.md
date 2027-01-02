@@ -8,6 +8,12 @@ In coding terms the chosen vectors are the columns of a parity-check matrix with
 
 Counting gives a floor: n columns reach at most 1 + n + n(n-1)/2 vectors, and that must be at least 1024, so n >= 45.
 
+The best lower bound we know is **47**. Table B of the 1994 survey [*Covering Radius 1985-1994*](https://surface.syr.edu/nanna/record/5826/files/SU_CIS_94_09.pdf) rules out 46 columns and credits Hou (1990). It rules out 45 as well, from Brualdi, Pless and Wilson (1989). [Andrea Berdondini](https://github.com/beatarxiv/beatarxiv/issues/271) sent us a short proof for 45, which led us to the table.
+
+The same idea also rules out 46. Suppose 46 columns are enough, or fewer with others added to make 46. Let B be those columns and zero. Then every nonzero vector s is the sum of 1 + e(s) pairs from B. All e(s) together add up to 1081 - 1023 = 58. Take x outside B, and let E(x) be the sum of e(x + b) over b in B. Every triple from B that adds up to x is counted three times, so 47 + E(x) is divisible by 3, and E(x) is 1, 4, 7 and so on.
+
+If E(x) = 1, then 16 triples cover B, and only one element b is used twice. Adding up the 16 triples gives zero, so b is the sum of all of B, whatever x is. Since e(x + b) is then 1, at most 58 vectors x have E(x) = 1. The other 919 or more have E(x) >= 4, so the E(x) add up to at least 58 + 4 * 919 = 3734. But each e(s) is counted at most 47 times, which gives at most 47 * 58 = 2726.
+
 ## Baseline
 
 - **Source:** S. Wu, *Covering 1024 syndromes with 50 columns*, [arXiv:2608.27494](https://arxiv.org/abs/2608.27494) (v1, 2026-08-26), Theorem 1, with the 50 columns printed in Table 1.

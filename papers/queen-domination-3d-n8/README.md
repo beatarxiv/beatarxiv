@@ -6,7 +6,11 @@ Minimize the number of queen positions that cover the full n by n by n grid. Que
 
 **Challenge:** Cover all 512 cells using at most 15 queens.
 
-The n=8 witness comes from the CC BY 4.0 companion file, not the paper’s Table 1. The paper’s analytic counting lower bound gives 6. Queens need not be nonattacking. The normalized JSON copies only the placement data from Ramani’s CC BY 4.0 companion q3dg.py (SHA-256 178242ef4b4d00a66d7c8cb9797d4eba0d7c2dcbb203959db3f96f206ec99dab).
+The n=8 witness comes from the CC BY 4.0 companion file, not the paper’s Table 1. The paper’s analytic counting lower bound gives 6. [Andrea Berdondini](https://github.com/beatarxiv/beatarxiv/issues/271) raised it to 10.
+
+By symmetry, one queen can be moved to one of 20 positions. For each of them the certificate puts weights on the cells that queen misses, so that eight more queens can't cover all the weight. Nine queens are therefore never enough. We checked all 20 cases with a separately written program.
+
+Queens need not be nonattacking. The normalized JSON copies only the placement data from Ramani’s CC BY 4.0 companion q3dg.py (SHA-256 178242ef4b4d00a66d7c8cb9797d4eba0d7c2dcbb203959db3f96f206ec99dab).
 
 ## Witness and verification
 

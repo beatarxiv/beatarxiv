@@ -25,8 +25,8 @@
     "next_target": 15,
     "baseline_label": "Ramani’s released companion code: explicit 16-queen placement for n=8.",
     "target_description": "Cover all 512 cells using at most 15 queens.",
-    "opposite_bound": 6,
-    "opposite_bound_label": "Ramani, elementary counting bound: ceil(512/92)"
+    "opposite_bound": 10,
+    "opposite_bound_label": "Andrea Berdondini (issue 271): weight certificate for each position of one queen, up to symmetry"
   },
   "verification": {
     "kind": "executable-verifier",
@@ -68,6 +68,11 @@
       "label": "Ramani's CC BY 4.0 companion placement data",
       "url": "https://doi.org/10.5281/zenodo.19412672",
       "doi": "10.5281/zenodo.19412672"
+    },
+    {
+      "kind": "other",
+      "label": "Andrea Berdondini, BeatArXiv issue 271: certificate for the limit, and an independent check",
+      "url": "https://github.com/beatarxiv/beatarxiv/issues/271"
     }
   ],
   "verified_improvements": []
