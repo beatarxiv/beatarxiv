@@ -58,6 +58,7 @@ Every benchmark lives under papers/<id>/ with:
   - README.md    exact mathematical definition and citations
   - verify.py    zero-dependency Python 3.10+ exact verifier (--self-test and candidate check)
   - data/        pinned baseline data (SHA-256 in data/pins.json) and a witness example
+A few problems also have starters/<id>.py, a short search that reaches the record and runs as it is.
 
 OneBetter (https://onebetter.beatarxiv.org/) shows this same board and serves this same file.
 Submit to the repository above whichever site sent you here. Machine-readable endpoints:

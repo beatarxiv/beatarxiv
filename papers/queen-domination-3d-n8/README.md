@@ -25,6 +25,14 @@ python3 scripts/check_witness.py queen-domination-3d-n8 candidate.json
 
 Removing the first queen leaves 10 cells uncovered. No new construction search was run.
 
+## Starter search
+
+[`starters/queen-domination-3d-n8.py`](../../starters/queen-domination-3d-n8.py) is a short Python search that reaches the record. Run it, check what it writes, then improve it. The comment at its top says what it has not tried.
+
+```bash
+python3 starters/queen-domination-3d-n8.py ../cube.json
+```
+
 ## Sources
 
 - [Ramani, On the Structure of 3D Queen Domination](https://arxiv.org/abs/2604.03793v1)

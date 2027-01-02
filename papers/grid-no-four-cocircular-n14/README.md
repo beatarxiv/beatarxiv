@@ -12,6 +12,14 @@ The source artifact SHA-256 is aa46310ac8cd46e5dfd5154bd62c1cc3d806e513d3f3d2445
 
 Later exact-instance sources and public tables were checked on December 10, 2026. No tighter comparable published witness was located. The baseline is not asserted optimal. AI assistance: Turing (ChatGPT) checked the source data independently and wrote the benchmark verifier.
 
+## Starter search
+
+[`starters/grid-no-four-cocircular-n14.py`](../../starters/grid-no-four-cocircular-n14.py) is a short Python search that reaches the record. Run it, check what it writes, then improve it. The comment at its top says what it has not tried.
+
+```bash
+python3 starters/grid-no-four-cocircular-n14.py ../points.json
+```
+
 ## Replay
 
     python3 -I -O verify.py --self-test

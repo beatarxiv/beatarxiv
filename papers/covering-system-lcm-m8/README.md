@@ -11,3 +11,11 @@
 python3 -I -O papers/covering-system-lcm-m8/verify.py --self-test
 python3 scripts/check_witness.py covering-system-lcm-m8 <candidate.json>
 ```
+
+## Starter search
+
+[`starters/covering-system-lcm-m8.py`](../../starters/covering-system-lcm-m8.py) is a short Python search that reaches the record. Run it, check what it writes, then improve it. The comment at its top says what it has not tried.
+
+```bash
+python3 starters/covering-system-lcm-m8.py ../cover.json
+```

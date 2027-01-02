@@ -55,6 +55,14 @@ python3 -I -O papers/toroidal-peaceable-queens-n43/verify.py --self-test
 python3 scripts/check_witness.py toroidal-peaceable-queens-n43 <candidate.json>
 ```
 
+## Starter search
+
+[`starters/toroidal-peaceable-queens-n43.py`](../../starters/toroidal-peaceable-queens-n43.py) is a short Python search that reaches the record. Run it, check what it writes, then improve it. The comment at its top says what it has not tried.
+
+```bash
+python3 starters/toroidal-peaceable-queens-n43.py ../queens.json
+```
+
 ## Credit and licence
 
 The 162-queen board is by Clinch, Drescher, Huynh and Saffidine. We read the squares from the `n = 43` figure in the source files of arXiv:2406.06974v3 and wrote them as text in [`data/baseline.json`](data/baseline.json). Nothing else was changed. The paper and the board are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
