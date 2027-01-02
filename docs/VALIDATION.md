@@ -62,7 +62,8 @@ Python 3.10+ verifier (`papers/<id>/verify.py`).
    values derived from the paper baseline, `literature_records`, `verified_improvements`, and
    the optional `bound.target_step` (`scripts/sync_frontier.py` writes them). Every record's
    witness is replayed, and a verified improvement must strictly beat everything recorded on or
-   before its date.
+   before its date. Each witness file backs exactly one record, and every file in `submissions/`
+   must be named by one.
 8. **Record-aware checks:** a verifier's `--require-improvement` flag compares with the pinned
    paper baseline only. `scripts/check_witness.py <id> <witness.json>` runs the verifier as CI
    does and compares the result with the live record.

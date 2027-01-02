@@ -359,9 +359,9 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
             if not isinstance(skind, str) or skind not in valid_kinds:
                 errors.append(f"sources[{idx}].kind invalid: {skind!r}")
 
+    seen_artifacts: set[str] = set()  # One witness file backs one record.
     lit = data.get("literature_records")
     if isinstance(lit, list):
-        seen_lit_artifacts: set[str] = set()
         seen_lit_doi_val: set[tuple[str, Any]] = set()
         seen_lit_url_val: set[tuple[str, Any]] = set()
         seen_lit_author_date_val: set[tuple[str, str, Any]] = set()
@@ -394,10 +394,10 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
                 errors.append(f"literature_records[{idx}] needs an artifact (a replayable relative JSON witness file)")
             else:
                 norm_art = Path(art).as_posix()
-                if norm_art in seen_lit_artifacts:
+                if norm_art in seen_artifacts:
                     errors.append(f"literature_records[{idx}] duplicates artifact {norm_art!r}")
                 else:
-                    seen_lit_artifacts.add(norm_art)
+                    seen_artifacts.add(norm_art)
             mval = rec.get("metric_value")
             if _is_num(mval):
                 if has_doi:
@@ -432,8 +432,14 @@ def validate_paper_data(data: Any, expected_id: str, check_frontier_fields: bool
                 not isinstance(item["code_url"], str) or not HTTPS_URL_RE.match(item["code_url"])
             ):
                 errors.append(f"verified_improvements[{idx}].code_url must be an https:// URL")
-            if not _is_safe_rel_json(item.get("artifact")):
+            art = item.get("artifact")
+            if not _is_safe_rel_json(art):
                 errors.append(f"verified_improvements[{idx}] needs an artifact (a replayable witness file)")
+            else:
+                norm_art = Path(art).as_posix()
+                if norm_art in seen_artifacts:
+                    errors.append(f"verified_improvements[{idx}] uses artifact {norm_art!r}, which already backs another record")
+                seen_artifacts.add(norm_art)
 
     searches = data.get("searches")
     if isinstance(searches, list):
@@ -1158,6 +1164,13 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             for item in seq
             if isinstance(item, dict)
         ]
+        recorded = {_safe_relpath(a, pdir) for a in [wex, *(r.get("artifact") for r in records)] if isinstance(a, str)}
+        for sub in sorted((pdir / "submissions").glob("*.json")):
+            if sub.resolve() not in recorded:
+                errors.append(
+                    f"{sub.relative_to(root)}: no record names this file as its artifact; "
+                    "add its verified_improvements or literature_records entry, or remove the file"
+                )
         for item in records:
             art = item.get("artifact")
             if not isinstance(art, str):

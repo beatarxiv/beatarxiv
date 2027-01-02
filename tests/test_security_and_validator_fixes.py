@@ -385,6 +385,28 @@ def test_p1_9_executable_verifier_requires_pins(tmp_path: Path) -> None:
     assert any("need verification.pins" in e for e in errs), errs
 
 
+def test_each_submitted_witness_backs_exactly_one_record(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
+    shutil.copytree(REPO_ROOT / "families", root / "families")
+    pdir = root / "papers" / "schur-k6"
+    shutil.copytree(REPO_ROOT / "papers" / "schur-k6", pdir)
+    assert validate.validate_repo(root) == []
+
+    stray = pdir / "submissions" / "stray.json"
+    stray.write_text("not JSON", encoding="utf-8")
+    assert any("stray.json" in e for e in validate.validate_repo(root))
+    stray.unlink()
+
+    data = json.loads((pdir / "paper.json").read_text(encoding="utf-8"))
+    published = data["literature_records"][0]
+    data["verified_improvements"] = [{
+        "contributor": "M", "handle": "mallory", "date": "2026-12-12", "metric_value": published["metric_value"],
+        "summary": "The same witness again.", "artifact": "./" + published["artifact"],
+    }]
+    assert any(published["artifact"] in e for e in validate.validate_paper_data(data, "schur-k6"))
+
+
 # --- P1-10: finite numbers & strict JSON parsing (duplicate keys / NaN / Inf)
 
 
