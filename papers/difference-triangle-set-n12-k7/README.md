@@ -1,6 +1,6 @@
 # Eight marks on 12 rulers
 
-**The verified scope is 422.** The next target is 421. The lower bound is 371.
+**The verified scope is 420.** The next target is 419. The lower bound is 371.
 
 Start every ruler at zero. Take all positive differences between its
 marks. Each of the 336 distances must occur exactly once across the
@@ -27,8 +27,18 @@ The [original construction](data/fly_ctrl_n12_k7_s429.json) has scope 429.
 [428](submissions/verifyhash_428.json) on 21 December 2026. The archive gives 336 distinct distances, total length 5009.
 Only the scope determines the score.
 
-The [previous improvement](submissions/queelius_n12_k7.json) reached 424 with total length 4956, and the [current construction](submissions/queelius_2026_n12_k7_s422.json) reaches 422 with total length 4944.
-Its search used the four exterior marks $0,a,d-b,d$ from
+The [current construction](submissions/torosmanukp_420.json), by Toros-Manuk Petrychenko, has scope 420 and total length 4910.
+Its exterior distances cover 373 through 420. Simulated annealing then placed the four interior marks of each
+ruler, redrawing one mark at a time from its exact conditional distribution. It started from no earlier ruler.
+
+ahrazzle published [421](submissions/ahrazzle_421.json) in
+[Foundation-0/math0 #409](https://github.com/Foundation-0/math0/pull/409), merged on 29 December 2026, with total length 4968.
+The [original file](https://github.com/Foundation-0/math0/blob/342539a1e9892ee289739c0c53f04a7f89b1b140/studies/difference-triangle-sets-wave2/data/n12k7.txt)
+is under Apache-2.0. We dropped the leading zeros.
+
+Two earlier improvements reached [424](submissions/queelius_n12_k7.json) with total length 4956 and
+[422](submissions/queelius_2026_n12_k7_s422.json) with total length 4944.
+The search for 422 used the four exterior marks $0,a,d-b,d$ from
 [Lian's project, §2](https://aixiv.online/pdf/2612.07819#page=2), allowing flexible outer gaps beyond $2n=24$ (here 1 through 22, 33, 38). The four distances
 $d,d-a,d-b,d-a-b$ across all rows cover 375 through 422.
 After fixing five rows using low-collision sampling, the search enumerated options for the four
