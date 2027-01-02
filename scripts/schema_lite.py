@@ -39,8 +39,13 @@ def load_schema(name: str, schema_dir: str = str(SCHEMA_DIR)) -> dict[str, Any]:
 
 @lru_cache(maxsize=None)
 def _compile(pattern: str) -> re.Pattern[str]:
-    """In JSON Schema a closing "$" matches only the very end. In Python it also allows a final newline."""
-    return re.compile(pattern[:-1] + r"\Z" if pattern.endswith("$") else pattern)
+    """In JSON Schema a closing "$" matches only the very end. In Python it also allows a final newline.
+
+    After an odd number of backslashes the "$" is escaped. It is then a literal dollar and stays as it is.
+    """
+    body = pattern.removesuffix("$")
+    escaped = (len(body) - len(body.rstrip("\\"))) % 2 == 1
+    return re.compile(pattern if body == pattern or escaped else body + r"\Z")
 
 
 def _is_type(value: Any, name: str) -> bool:

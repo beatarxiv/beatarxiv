@@ -1233,6 +1233,20 @@ def test_schema_lite_core_keywords() -> None:
     assert any("longer than" in e for e in schema_lite.validate({"a": 1, "c": "abcd"}, schema))
 
 
+@pytest.mark.parametrize("pattern, text, matches", [
+    (r"^a$", "a", True),
+    (r"^a$", "a\n", False),
+    (r"price\$", "price$", True),  # an escaped dollar is a literal one
+    (r"price\$", "price\\", False),
+    (r"^a\\$", "a\\", True),  # an escaped backslash, then the end
+    (r"^a\\$", "a\\\n", False),
+])
+def test_schema_lite_closing_dollar(pattern: str, text: str, matches: bool) -> None:
+    import schema_lite
+
+    assert (schema_lite.validate(text, {"pattern": pattern}) == []) is matches
+
+
 def test_pr_guard_allows_new_families_only(tmp_path: Path) -> None:
     import check_pr_guard
 
