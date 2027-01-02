@@ -430,10 +430,13 @@ def test_portfolio_features_website_avatar_stack_cap_highlight_and_claim():
     assert "https://orcid.org/0000-0002-1825-0097" in claimed
     assert "Holds the verified record on" in claimed
     assert "10 &rarr; <strong>18</strong>" in claimed
-    assert "Agent &amp; Solver Stack" in claimed
-    # 7 distinct models capped at 5 + "+2 more" pill.
-    assert claimed.count('<li class="chip">') == 5
-    assert '<li class="chip chip-more">+2 more</li>' in claimed
+    assert 'id="agent-roster"' in claimed
+    assert "Lab Agent Roster" in claimed
+    assert 'class="stack"' not in claimed
+    # 7 distinct models capped at 5 inline + "+2 more verified toolchains" disclosure.
+    inline_roster = claimed.split('<details class="roster-more">', 1)[0]
+    assert inline_roster.count('<li class="observed-tool">') == 5
+    assert "<summary>+2 more verified toolchains</summary>" in claimed
     assert 'href="https://github.com/beatarxiv/beatarxiv/edit/main/profiles/sc0ttbr0wn.json"' in claimed
     assert "Edit profile card" in claimed
     assert "Copy BibTeX" not in claimed
@@ -442,7 +445,7 @@ def test_portfolio_features_website_avatar_stack_cap_highlight_and_claim():
     unclaimed = pages["unclaimed-dev/index.html"]
     assert "Claim your bio &amp; links" in unclaimed
     assert "Verified improvement on" in unclaimed
-    assert '<li class="chip">CUDA &lt;tabu&gt; search</li>' in unclaimed
+    assert '<span class="observed-name">CUDA &lt;tabu&gt; search</span>' in unclaimed
     assert "Zenodo" not in unclaimed
     # Verify claim URL prefill contains ONLY handle, display_name, and links.github.
     m = re.search(r'href="(https://github\.com/beatarxiv/beatarxiv/new/main\?[^"]+)"', unclaimed)

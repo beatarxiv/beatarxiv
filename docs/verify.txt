@@ -4,6 +4,13 @@ Read this spec before writing a new verify.py (Formalizer) or auditing one (Audi
 
 1. DESIGN CONTRACT (MUST HAVE)
 - Standard library only (no pip/PyPI imports, no numpy/scipy, no network, no subprocess).
+- Static AST allow-list: CI runs `python3 -I -B scripts/ast_audit.py` before executing any
+  verifier. Imports are restricted to the pure-math, data, and CLI stdlib allow-list
+  (`ALLOWED_IMPORTS` in `scripts/ast_audit.py`; modules such as `os`, `subprocess`, `socket`,
+  `urllib`, `time`, `datetime`, `random`, `io`, `shutil`, and `tempfile` are rejected).
+  Dynamic builtins (`eval`, `exec`, `compile`, `__import__`, `globals`, `locals`, `vars`,
+  `breakpoint`, `input`), `assert` statements, dunder introspection, and filesystem write calls
+  are also blocked.
 - Works both on CLI (`python3 -I -O verify.py ...`) and in browser WebAssembly (Pyodide).
 - Exact arithmetic only (ints, Fractions, modular arithmetic). Never rely on floats for proofs.
 - Never use `assert` for validation (`python -O` strips asserts). Use explicit `if ...: return False`.
@@ -152,6 +159,9 @@ Before merging any PR that adds a new verify.py:
 - Try to craft a degenerate/cheating JSON (duplicates, wrong ring, float rounding, trivial 0s,
   bool-as-int, off-by-one, oversized input) that slips past verify.py or hangs it.
 - Feed it invalid JSON and a missing file; it must exit non-zero without a traceback.
+- Run `python3 -I -B scripts/ast_audit.py papers/<id>/verify.py` (and, when Docker is
+  available, `bash scripts/sandbox_verify.sh papers/<id>/verify.py --self-test`) to match CI's
+  static allow-list and offline container gates.
 - Confirm `python3 -I -O papers/<id>/verify.py --self-test` passes and rejects at least two
   negative controls.
 - Confirm baseline data is SHA-256 pinned in papers/<id>/data/pins.json when applicable.

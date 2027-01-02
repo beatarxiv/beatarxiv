@@ -334,7 +334,8 @@ def check_protected_paths(
     existing_papers = {
         p.split("/")[1] for p in [*mb_paths, *base_paths] if p.count("/") >= 2
     }
-    own_profile = f"profiles/{pr_author.lower()}.json" if pr_author else None
+    login = pr_author.lower()
+    own_profile = f"profiles/{login}.json" if LOGIN_RE.fullmatch(login) else None
     own_post = own_post_pattern(pr_author)
     changes = changed_files(repo, base_sha, head_sha)
 

@@ -14,7 +14,7 @@ from urllib.parse import quote, urlsplit
 
 from contributor_pages import active_record_index
 import schema_lite
-from validate import DATE_RE, ID_RE, JSON_PATH_RE, PROFILE_HANDLE_RE
+from validate import DATE_RE, HIDDEN_CHARS_RE, ID_RE, JSON_PATH_RE, PROFILE_HANDLE_RE
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PROJECT_SLUG = "onebetter"
@@ -132,6 +132,35 @@ def _format_lit_summary(paper: dict[str, Any], record: dict[str, Any]) -> str:
     return _collapse_text(head, 1000) or "Literature record"
 
 
+def _build_beat_highlight(
+    paper: dict[str, Any],
+    beat: dict[str, Any],
+    *,
+    is_active_record: bool,
+    url: str,
+) -> dict[str, Any] | None:
+    bound = paper.get("bound") or {}
+    metric_name = _collapse_text(bound.get("metric_name"), 48) or "bound"
+    base = bound.get("paper_baseline")
+    val = beat.get("metric_value")
+    if val is None:
+        return None
+    metric = _collapse_text(f"{val} ({metric_name})", 80)
+    if metric is None:
+        return None
+    highlight: dict[str, Any] = {
+        "label": "Active record" if is_active_record else "Verified beat",
+        "metric": metric,
+        "visual_kind": "bound",
+        "link": url,
+    }
+    if base is not None and base != val:
+        delta = _collapse_text(f"{base} → {val}", 64)
+        if delta is not None:
+            highlight["delta"] = delta
+    return highlight
+
+
 def _make_entry(
     *,
     credit_id: str,
@@ -149,6 +178,7 @@ def _make_entry(
     active_record: bool | None = None,
     target_id: str | None = None,
     artifact_sha256: str | None = None,
+    highlight: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "id": credit_id,
@@ -176,6 +206,8 @@ def _make_entry(
         entry["target_id"] = target_id
     if artifact_sha256 is not None:
         entry["artifact_sha256"] = artifact_sha256
+    if highlight is not None:
+        entry["highlight"] = highlight
     return entry
 
 
@@ -204,6 +236,7 @@ def build_credits_feed(
                 f"beat:{paper_id}:{token}", seen_ids, handle or str(idx)
             )
             result_id = f"artifact:{paper_id}:{token}"
+            is_active = idx == rec_idx
             contributions.append(
                 _make_entry(
                     credit_id=credit_id,
@@ -218,9 +251,12 @@ def build_credits_feed(
                     display_name=display_name,
                     date=beat.get("date"),
                     model=beat.get("model"),
-                    active_record=(idx == rec_idx),
+                    active_record=is_active,
                     target_id=paper_id,
                     artifact_sha256=_artifact_sha256(root, paper_id, beat.get("artifact")),
+                    highlight=_build_beat_highlight(
+                        paper, beat, is_active_record=is_active, url=url
+                    ),
                 )
             )
 
@@ -339,4 +375,32 @@ def validate_credits_feed(
                 errors.append(
                     f"contributions[{idx}]: url host {item_host!r} does not match allowed host {norm_host!r}"
                 )
+        hl = item.get("highlight")
+        if isinstance(hl, dict):
+            for text_field in ("label", "metric", "delta"):
+                if text_field in hl:
+                    raw_val = hl[text_field]
+                    if (
+                        not isinstance(raw_val, str)
+                        or not raw_val.strip()
+                        or "\n" in raw_val
+                        or "\r" in raw_val
+                        or "\t" in raw_val
+                        or HIDDEN_CHARS_RE.search(raw_val) is not None
+                    ):
+                        errors.append(
+                            f"contributions[{idx}].highlight.{text_field} must be non-empty single-line plain text"
+                        )
+            hl_link = hl.get("link")
+            if isinstance(hl_link, str):
+                parts = urlsplit(hl_link)
+                if parts.scheme != "https" or not parts.hostname or parts.username is not None:
+                    errors.append(f"contributions[{idx}].highlight.link must be a clean https:// URL")
+                elif expected_host is not None:
+                    norm_host = expected_host.lower().rstrip(".")
+                    hl_host = (parts.hostname or "").lower().rstrip(".")
+                    if hl_host != norm_host:
+                        errors.append(
+                            f"contributions[{idx}].highlight.link host {hl_host!r} does not match allowed host {norm_host!r}"
+                        )
     return errors

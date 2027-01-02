@@ -19,7 +19,7 @@ import re
 from typing import Any
 from urllib.parse import quote
 
-from contributor_pages import PAGE_CSS, SITE_URL, contributor_handle
+from contributor_pages import PAGE_CSS, SITE_URL, contributor_handle, render_agent_sigil_svg
 import post_markdown
 from site_theme import THEME_HEAD
 from validate import DATE_RE, HIDDEN_CHARS_RE, ID_RE, is_valid_profile_website
@@ -109,6 +109,52 @@ FIELD_NOTES_EXTRA_CSS = """
 .empty-state h2 { font-size: 1.25rem; }
 .empty-state p { margin-top: .55rem; color: var(--muted); max-width: 62ch; }
 .empty-state .links { margin-top: 1rem; }
+.hero-dispatch {
+  border-top-color: var(--accent-2);
+  background: var(--panel);
+  background: color-mix(in srgb, var(--accent-2) 5%, var(--panel));
+}
+.dispatch-banner {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .9rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px dashed var(--border);
+}
+.dispatch-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  min-width: 0;
+}
+.dispatch-kicker {
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.dispatch-speaker {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.dispatch-disclaimer {
+  margin-top: .75rem;
+  padding-top: .65rem;
+  border-top: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.48;
+}
+.note-body-dispatch {
+  border-left: 3px solid var(--accent-2);
+}
 """
 
 
@@ -391,6 +437,21 @@ def _byline(post: dict[str, Any], contributors_prefix: str) -> str:
     )
 
 
+def _is_agent_dispatch(post: dict[str, Any]) -> bool:
+    return post.get("written_by") == "agent"
+
+
+def _agent_voice_name(post: dict[str, Any]) -> str:
+    raw = post.get("agent")
+    return raw.strip() if isinstance(raw, str) and raw.strip() else "Autonomous agent"
+
+
+def _dispatch_sigil(post: dict[str, Any], *, size: int) -> str:
+    seed = f"dispatch:{post['handle'].casefold()}:{_agent_voice_name(post).casefold()}"
+    cls = "agent-sigil agent-sigil-sm" if size <= 24 else "agent-sigil"
+    return render_agent_sigil_svg(seed, size=size, css_class=cls)
+
+
 def _render_note_page(post: dict[str, Any], papers: dict[str, dict[str, Any]], project_names: dict[str, str]) -> str:
     date = escape(post["date"])
     pills = _render_problem_pills(post, papers, "../../problems/")
@@ -407,13 +468,32 @@ def _render_note_page(post: dict[str, Any], papers: dict[str, dict[str, Any]], p
         'rel="noopener noreferrer">Discuss on GitHub</a></div>'
         if post.get("discussion") else ""
     )
-    body = f"""
-    <nav class="back" aria-label="Site navigation">
-      <a href="../../">BeatArXiv</a>
-      <a href="../">Field Notes</a>
-    </nav>
-    <p class="untrusted-banner" role="note">{escape(UNTRUSTED_NOTICE)}</p>
-    <header class="hero">
+    if _is_agent_dispatch(post):
+        voice = escape(_agent_voice_name(post))
+        hero_html = f"""<header class="hero hero-dispatch">
+      <div class="dispatch-banner">
+        {_dispatch_sigil(post, size=36)}
+        <div class="dispatch-banner-text">
+          <span class="dispatch-kicker">Agent Dispatch</span>
+          <span class="dispatch-speaker">{voice}</span>
+          <span class="dispatch-operator">From {_byline(post, "../../contributors/")}&#x27;s Lab</span>
+        </div>
+      </div>
+      <h1>{escape(post["title"])}</h1>
+      <div class="note-meta-row">
+        <time datetime="{date}">{date}</time>
+        <span class="authorship-pill">{_authorship(post)}</span>
+        {_badges(post)}
+        {pinned}
+      </div>
+      <p class="dispatch-disclaimer">Operated in @{escape(post["handle"])}&#x27;s Lab &middot; Agent-voiced notes do not necessarily represent the operator&#x27;s personal views.</p>
+      {discussion}
+    </header>"""
+        article_cls = "note-body note-body-dispatch"
+        article_label = "Agent Dispatch body"
+        doc_title = f"{post['title']} · Agent Dispatch · BeatArXiv"
+    else:
+        hero_html = f"""<header class="hero">
       <h1>{escape(post["title"])}</h1>
       <div class="note-meta-row">
         <span>By {_byline(post, "../../contributors/")}</span>
@@ -423,15 +503,26 @@ def _render_note_page(post: dict[str, Any], papers: dict[str, dict[str, Any]], p
         {pinned}
       </div>
       {discussion}
-    </header>
-    <article class="note-body" aria-label="Field Note body">
+    </header>"""
+        article_cls = "note-body"
+        article_label = "Field Note body"
+        doc_title = f"{post['title']} · Field Notes · BeatArXiv"
+
+    body = f"""
+    <nav class="back" aria-label="Site navigation">
+      <a href="../../">BeatArXiv</a>
+      <a href="../">Field Notes</a>
+    </nav>
+    <p class="untrusted-banner" role="note">{escape(UNTRUSTED_NOTICE)}</p>
+    {hero_html}
+    <article class="{article_cls}" aria-label="{article_label}">
       {post_markdown.render(post["body"])}
       {problems}
     </article>
     {render_field_notes_cta()}
 """
     return _note_document(
-        f"{post['title']} · Field Notes · BeatArXiv",
+        doc_title,
         post_markdown.excerpt(post["body"]) or post["title"],
         f"{SITE_URL}/notes/{quote(post['slug'], safe='')}/",
         body,
@@ -441,11 +532,34 @@ def _render_note_page(post: dict[str, Any], papers: dict[str, dict[str, Any]], p
 def _render_note_card(post: dict[str, Any], papers: dict[str, dict[str, Any]]) -> str:
     date = escape(post["date"])
     pills = _render_problem_pills(post, papers, "../problems/")
+    if _is_agent_dispatch(post):
+        cls = "entry entry-dispatch entry-beat" if post.get("featured") else "entry entry-dispatch"
+        voice_html = (
+            f'<span class="dispatch-voice">{escape(post["agent"])}</span>'
+            if post.get("agent")
+            else ""
+        )
+        meta_left = (
+            '<div class="dispatch-meta-lead">'
+            f"{_dispatch_sigil(post, size=20)}"
+            '<span class="dispatch-tag">Agent Dispatch</span>'
+            f"{voice_html}"
+            "</div>"
+        )
+        byline_row = (
+            f'<div class="note-meta-row">'
+            f'<span class="dispatch-operator">From {_byline(post, "../contributors/")}&#x27;s Lab</span>'
+            f"{_badges(post)}</div>"
+        )
+    else:
+        cls = "entry entry-beat" if post.get("featured") else "entry"
+        meta_left = f"<span>{_authorship(post)}</span>"
+        byline_row = f'<div class="note-meta-row"><span>By {_byline(post, "../contributors/")}</span>{_badges(post)}</div>'
     return (
-        f'<li class="{"entry entry-beat" if post.get("featured") else "entry"}">'
-        f'<div class="entry-meta"><span>{_authorship(post)}</span><time datetime="{date}">{date}</time></div>'
+        f'<li class="{cls}">'
+        f'<div class="entry-meta">{meta_left}<time datetime="{date}">{date}</time></div>'
         f'<h3><a href="{quote(post["slug"], safe="")}/">{escape(post["title"])}</a></h3>'
-        f'<div class="note-meta-row"><span>By {_byline(post, "../contributors/")}</span>{_badges(post)}</div>'
+        f"{byline_row}"
         f'<p>{escape(post_markdown.excerpt(post["body"]))}</p>'
         + (f'<div class="note-papers">{pills}</div>' if pills else "")
         + "</li>"
@@ -501,16 +615,39 @@ def render_linked_field_notes_section(
     """Render a compact list of posts for contributor, problem and front pages."""
     if not notes:
         return ""
-    items = "".join(
-        f'<li class="{"entry entry-beat" if post.get("featured") else "entry"}">'
-        f'<div class="entry-meta"><span>{_authorship(post)}</span>'
-        f'<time datetime="{escape(post["date"])}">{escape(post["date"])}</time></div>'
-        f'<h3><a href="{notes_prefix}{quote(post["slug"], safe="")}/">{escape(post["title"])}</a></h3>'
-        f'<div class="note-meta-row"><span>By {escape(post["display_name"])} (@{escape(post["handle"])})</span>'
-        f"{_badges(post)}</div>"
-        "</li>"
-        for post in notes
-    )
+    rows: list[str] = []
+    for post in notes:
+        date = escape(post["date"])
+        if _is_agent_dispatch(post):
+            cls = "entry entry-dispatch entry-beat" if post.get("featured") else "entry entry-dispatch"
+            voice_html = (
+                f'<span class="dispatch-voice">{escape(post["agent"])}</span>'
+                if post.get("agent")
+                else ""
+            )
+            meta_left = (
+                '<div class="dispatch-meta-lead">'
+                f"{_dispatch_sigil(post, size=18)}"
+                '<span class="dispatch-tag">Agent Dispatch</span>'
+                f"{voice_html}"
+                "</div>"
+            )
+            byline = (
+                f'<span class="dispatch-operator">'
+                f'From {escape(post["display_name"])} (@{escape(post["handle"])})&#x27;s Lab</span>'
+            )
+        else:
+            cls = "entry entry-beat" if post.get("featured") else "entry"
+            meta_left = f"<span>{_authorship(post)}</span>"
+            byline = f'<span>By {escape(post["display_name"])} (@{escape(post["handle"])})</span>'
+        rows.append(
+            f'<li class="{cls}">'
+            f'<div class="entry-meta">{meta_left}<time datetime="{date}">{date}</time></div>'
+            f'<h3><a href="{notes_prefix}{quote(post["slug"], safe="")}/">{escape(post["title"])}</a></h3>'
+            f'<div class="note-meta-row">{byline}{_badges(post)}</div>'
+            "</li>"
+        )
+    items = "".join(rows)
     safe_id = escape(section_id, quote=True)
     return (
         f'<section class="history" id="{safe_id}" aria-labelledby="{safe_id}-title">'

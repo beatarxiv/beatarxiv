@@ -1125,6 +1125,22 @@ def render_site_html(
       background: var(--panel); border: 1px solid var(--border);
       border-left: 3px solid var(--accent-2); border-radius: 10px; padding: 0.8rem 1rem;
     }}
+    #front-notes .entry-dispatch {{
+      background: color-mix(in srgb, var(--accent-2) 4%, var(--panel));
+    }}
+    #front-notes .dispatch-meta-lead {{
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; min-width: 0;
+    }}
+    #front-notes .dispatch-tag {{
+      display: inline-block; padding: 0.08rem 0.45rem; border: 1px solid var(--accent-2);
+      border-radius: 999px; background: var(--panel-alt); color: var(--accent-2);
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }}
+    #front-notes .dispatch-voice {{
+      color: var(--text); font-family: var(--mono); font-size: 0.76rem; font-weight: 650;
+    }}
+    #front-notes .agent-sigil {{ flex-shrink: 0; display: block; }}
     #front-notes .entry-meta, #front-notes .note-meta-row {{
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 0.8rem;
       color: var(--muted); font-size: 0.82rem;
@@ -2636,7 +2652,7 @@ def build(
     ]
     binary_targets: list[tuple[Path, bytes]] = []
     for relative_path, content in render_contributor_site(
-        papers, profiles, families, field_notes=field_notes
+        papers, profiles, families, field_notes=field_notes, hub=hub
     ).items():
         targets.append((out_site_dir / "contributors" / relative_path, content))
     for relative_path, content in render_field_notes_site(

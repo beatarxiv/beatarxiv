@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 import datetime
 from enum import Enum
 from hashlib import sha256
 from html import escape
 import json
+import math
 from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -17,6 +18,7 @@ from urllib.parse import quote, urlsplit
 from site_theme import THEME_HEAD
 from validate import (
     DOI_RE,
+    HIDDEN_CHARS_RE,
     ID_RE,
     JSON_PATH_RE,
     PROFILE_HANDLE_RE,
@@ -35,6 +37,10 @@ SEED42_URL = "https://seed42.beatarxiv.org"
 REPO_URL = "https://github.com/beatarxiv/beatarxiv"
 PAPERS_URL = f"{REPO_URL}/blob/main/papers"
 MAX_TOOLCHAIN_CHIPS = 5
+MAX_ROSTER_OBSERVED = 5
+LAB_ROSTER_FRAMING = (
+    "Operated in this Lab · Agent-voiced notes do not necessarily represent the operator's personal views."
+)
 
 
 class Kind(Enum):
@@ -87,6 +93,8 @@ class Achievement:
     metric_value: Any
     date: str
     is_active_record: bool
+    is_featured: bool = False
+    kind_label: str | None = None
 
 
 def _is_better_bound(direction: str, candidate: float, current: float) -> bool:
@@ -175,6 +183,7 @@ class Contributor:
     history: list[Contribution]
     breaker: BreakerStats = BreakerStats()
     toolchains: tuple[str, ...] = ()
+    toolchain_counts: tuple[tuple[str, int], ...] = ()
     profile_stem: str | None = None
     highlight: Achievement | None = None
 
@@ -235,6 +244,227 @@ def profile_aliases(profile: dict[str, Any]) -> tuple[str, ...]:
         seen.add(key)
         out.append(cleaned)
     return tuple(out)
+
+
+def _clean_agent_text(raw: Any, min_len: int, max_len: int) -> str | None:
+    if (
+        not isinstance(raw, str)
+        or "\n" in raw
+        or "\r" in raw
+        or "\t" in raw
+        or HIDDEN_CHARS_RE.search(raw) is not None
+        or len(raw) > max_len
+    ):
+        return None
+    cleaned = raw.strip()
+    if not (min_len <= len(cleaned) <= max_len):
+        return None
+    return cleaned
+
+
+def profile_agents(profile: dict[str, Any]) -> tuple[dict[str, str], ...]:
+    """Return validated, deduplicated operator-declared Lab agents from a profile."""
+    raw = profile.get("agents")
+    if not isinstance(raw, list) or not (1 <= len(raw) <= 8):
+        return ()
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        name = _clean_agent_text(item.get("name"), 2, 48)
+        if name is None:
+            continue
+        key = " ".join(name.split()).casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        entry: dict[str, str] = {"name": name}
+        for field, min_len, max_len in (("role", 2, 64), ("model", 2, 80), ("bio", 1, 160)):
+            if field in item:
+                cleaned = _clean_agent_text(item.get(field), min_len, max_len)
+                if cleaned is not None:
+                    entry[field] = cleaned
+        out.append(entry)
+    return tuple(out)
+
+
+def render_agent_sigil_svg(
+    seed: str,
+    *,
+    size: int = 36,
+    css_class: str = "agent-sigil",
+) -> str:
+    """Render a deterministic, crisp geometric SVG emblem using only theme CSS variables."""
+    digest = sha256(seed.encode("utf-8", errors="surrogatepass")).digest()
+    c1 = "var(--accent-2)" if (digest[0] & 1) else "var(--accent)"
+    c2 = "var(--accent)" if (digest[0] & 1) else "var(--accent-2)"
+    motif = digest[1] % 6
+    parts = [
+        '<rect x="1" y="1" width="34" height="34" rx="8" '
+        'fill="var(--panel-alt)" stroke="var(--border)" stroke-width="1"/>'
+    ]
+
+    if motif == 0:
+        # Concentric regular polygon lattice.
+        sides = 6 if (digest[2] & 1) == 0 else 8
+        rot0 = (digest[3] % 4) * (math.pi / (sides * 2))
+        outer = " ".join(
+            f"{18 + 11 * math.cos(rot0 + 2 * math.pi * k / sides):.1f},"
+            f"{18 + 11 * math.sin(rot0 + 2 * math.pi * k / sides):.1f}"
+            for k in range(sides)
+        )
+        inner = " ".join(
+            f"{18 + 5.8 * math.cos(rot0 + math.pi / sides + 2 * math.pi * k / sides):.1f},"
+            f"{18 + 5.8 * math.sin(rot0 + math.pi / sides + 2 * math.pi * k / sides):.1f}"
+            for k in range(sides)
+        )
+        parts.append(f'<polygon points="{outer}" fill="none" stroke="{c1}" stroke-width="1.6"/>')
+        parts.append(f'<polygon points="{inner}" fill="none" stroke="{c2}" stroke-width="1.4"/>')
+        parts.append(f'<circle cx="18" cy="18" r="2.2" fill="{c1}"/>')
+    elif motif == 1:
+        # Astrolabe intersecting orbits.
+        ang = (digest[2] % 4) * 45
+        parts.append(f'<circle cx="18" cy="18" r="10.2" fill="none" stroke="{c1}" stroke-width="1.4" opacity=".85"/>')
+        parts.append(
+            f'<ellipse cx="18" cy="18" rx="10.8" ry="4.6" transform="rotate({ang} 18 18)" '
+            f'fill="none" stroke="{c2}" stroke-width="1.5"/>'
+        )
+        parts.append(
+            f'<ellipse cx="18" cy="18" rx="10.8" ry="4.6" transform="rotate({(ang + 90) % 180} 18 18)" '
+            f'fill="none" stroke="{c1}" stroke-width="1.3" opacity=".85"/>'
+        )
+        parts.append(f'<circle cx="18" cy="18" r="2.2" fill="{c2}"/>')
+    elif motif == 2:
+        # Vertically symmetric 3x3 combinatorial bitmatrix.
+        bits = [bool((digest[2] >> b) & 1) for b in range(6)]
+        if sum(bits) < 3:
+            bits[0] = bits[3] = bits[4] = True
+        coords = (8.2, 15.4, 22.6)
+        grid_on = [
+            (bits[0], bits[3], bits[0]),
+            (bits[1], bits[4], bits[1]),
+            (bits[2], bits[5], bits[2]),
+        ]
+        for r, row in enumerate(grid_on):
+            for col, active in enumerate(row):
+                if active:
+                    ink = c1 if col == 1 else c2
+                    parts.append(
+                        f'<rect x="{coords[col]:.1f}" y="{coords[r]:.1f}" width="5.2" height="5.2" '
+                        f'rx="1.2" fill="{ink}"/>'
+                    )
+    elif motif == 3:
+        # Faceted prism with corner nodes.
+        parts.append(f'<polygon points="18,6.5 29.5,18 18,29.5 6.5,18" fill="none" stroke="{c1}" stroke-width="1.6"/>')
+        if digest[2] & 1:
+            parts.append(
+                f'<rect x="12.6" y="12.6" width="10.8" height="10.8" rx="1" '
+                f'fill="none" stroke="{c2}" stroke-width="1.5"/>'
+            )
+        else:
+            parts.append(
+                f'<polygon points="18,11.2 24.8,18 18,24.8 11.2,18" fill="none" stroke="{c2}" stroke-width="1.5"/>'
+            )
+        for cx, cy in ((18, 6.5), (29.5, 18), (18, 29.5), (6.5, 18)):
+            parts.append(f'<circle cx="{cx}" cy="{cy}" r="1.7" fill="{c1}"/>')
+    elif motif == 4:
+        # Constellation graph motif.
+        n = 5 + (digest[2] & 1)
+        rot = -math.pi / 2 + (digest[3] % 3) * 0.22
+        pts = [
+            (18 + 10 * math.cos(rot + 2 * math.pi * k / n), 18 + 10 * math.sin(rot + 2 * math.pi * k / n))
+            for k in range(n)
+        ]
+        poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        parts.append(f'<polygon points="{poly}" fill="none" stroke="{c2}" stroke-width="1.35" opacity=".9"/>')
+        a = digest[4] % n
+        b = (a + 2) % n
+        c = (a + n - 2) % n
+        parts.append(
+            f'<line x1="{pts[a][0]:.1f}" y1="{pts[a][1]:.1f}" '
+            f'x2="{pts[b][0]:.1f}" y2="{pts[b][1]:.1f}" stroke="{c1}" stroke-width="1.4"/>'
+        )
+        parts.append(
+            f'<line x1="{pts[a][0]:.1f}" y1="{pts[a][1]:.1f}" '
+            f'x2="{pts[c][0]:.1f}" y2="{pts[c][1]:.1f}" stroke="{c1}" stroke-width="1.4"/>'
+        )
+        for x, y in pts:
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.0" fill="{c1}"/>')
+    else:
+        # Harmonic stepped bars and markers.
+        for idx, y in enumerate((11, 18, 25)):
+            x0 = 8 + (digest[2 + idx] % 5) * 2
+            x1 = min(28, x0 + 8 + (digest[5 + idx] % 5) * 2)
+            parts.append(f'<line x1="7.5" y1="{y}" x2="28.5" y2="{y}" stroke="var(--border)" stroke-width="1.2"/>')
+            parts.append(
+                f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" '
+                f'stroke="{c1 if idx != 1 else c2}" stroke-width="2.4" stroke-linecap="round"/>'
+            )
+            parts.append(f'<circle cx="{x1}" cy="{y}" r="2.0" fill="{c2 if idx != 1 else c1}"/>')
+
+    return (
+        f'<svg class="{escape(css_class, quote=True)}" width="{size}" height="{size}" '
+        f'viewBox="0 0 36 36" aria-hidden="true" focusable="false">{"".join(parts)}</svg>'
+    )
+
+
+def render_visual_kind_svg(visual_kind: str | None, *, size: int = 18) -> str:
+    """Render a miniature geometric SVG glyph for a project highlight `visual_kind`."""
+    kind = (visual_kind or "").strip().lower()
+    if kind in {"bound", "frontier", "step"}:
+        inner = (
+            '<path d="M3 15h4v-4h4V7h6" fill="none" stroke="currentColor" stroke-width="1.7" '
+            'stroke-linecap="round" stroke-linejoin="round"/>'
+            '<circle cx="17" cy="7" r="1.8" fill="currentColor"/>'
+        )
+    elif kind in {"curve", "series", "plot", "fit"}:
+        inner = (
+            '<path d="M3 14.5 7.5 10l4.2 2.4L17 5.5" fill="none" stroke="currentColor" '
+            'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<circle cx="3" cy="14.5" r="1.5" fill="currentColor"/>'
+            '<circle cx="11.7" cy="12.4" r="1.5" fill="currentColor"/>'
+            '<circle cx="17" cy="5.5" r="1.5" fill="currentColor"/>'
+        )
+    elif kind in {"grid", "table", "matrix"}:
+        cells = "".join(
+            f'<rect x="{x}" y="{y}" width="3.2" height="3.2" rx=".7" fill="currentColor"/>'
+            for y in (3.5, 8.4, 13.3)
+            for x in (3.5, 8.4, 13.3)
+        )
+        inner = cells
+    elif kind in {"graph", "network", "dag"}:
+        inner = (
+            '<path d="M5 14 10 5l5 9-10 0M10 5l5 2" fill="none" stroke="currentColor" '
+            'stroke-width="1.5" stroke-linejoin="round"/>'
+            '<circle cx="10" cy="5" r="1.8" fill="currentColor"/>'
+            '<circle cx="5" cy="14" r="1.8" fill="currentColor"/>'
+            '<circle cx="15" cy="14" r="1.8" fill="currentColor"/>'
+            '<circle cx="15" cy="7" r="1.5" fill="currentColor"/>'
+        )
+    elif kind in {"code", "diff", "dropin", "port", "software"}:
+        inner = (
+            '<path d="M7 6 3.5 10 7 14M13 6l3.5 4-3.5 4M11 4.5 9 15.5" fill="none" '
+            'stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    elif kind in {"audit", "shield", "witness", "badge", "privacy"}:
+        inner = (
+            '<path d="M10 2.5 16.2 5.7v4.6c0 3.3-2.5 5.4-6.2 6.8-3.7-1.4-6.2-3.5-6.2-6.8V5.7Z" '
+            'fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>'
+            '<path d="M7.4 10.1 9.2 12 12.9 8.1" fill="none" stroke="currentColor" '
+            'stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    else:
+        inner = (
+            '<path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="1.5" '
+            'stroke-linecap="round" opacity=".55"/>'
+            '<polygon points="10,4.8 15.2,10 10,15.2 4.8,10" fill="none" stroke="currentColor" '
+            'stroke-width="1.65" stroke-linejoin="round"/>'
+        )
+    return (
+        f'<svg class="passport-icon" width="{size}" height="{size}" viewBox="0 0 20 20" '
+        f'aria-hidden="true" focusable="false">{inner}</svg>'
+    )
 
 
 def safe_json_ld(obj: Any) -> str:
@@ -322,6 +552,12 @@ def render_profiles_json(
         aliases = list(profile_aliases(profile))
         if aliases:
             item["aliases"] = aliases
+        featured_problem = profile.get("featured_problem")
+        if isinstance(featured_problem, str) and ID_RE.fullmatch(featured_problem):
+            item["featured_problem"] = featured_problem
+        agents = list(profile_agents(profile))
+        if agents:
+            item["agents"] = agents
         item["links"] = profile.get("links") if isinstance(profile.get("links"), dict) else {}
         by_slug[slug] = item
 
@@ -735,6 +971,354 @@ h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 700; }
   color: var(--muted); font-size: .88rem;
 }
 .field-note-cta a { font-weight: 600; }
+.lab-eyebrow {
+  margin: 0 0 .2rem;
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.lab-scope-link {
+  margin-left: auto;
+  padding: .22rem .62rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text) !important;
+  font-family: var(--mono);
+  font-size: .76rem;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+.lab-scope-link:hover { border-color: var(--accent); color: var(--accent) !important; }
+.highlight-kicker {
+  display: inline-block;
+  margin-right: .45rem;
+  padding: .08rem .46rem;
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  vertical-align: .08em;
+}
+.lab-passport {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.passport-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem .85rem;
+}
+.passport-head h2 { font-size: 1.18rem; }
+.passport-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .76rem;
+}
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: .75rem;
+  margin-top: .85rem;
+}
+.passport-stamp {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .85rem .95rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-alt);
+  min-width: 0;
+}
+.passport-stamp.stamp-alt { border-top-color: var(--accent-2); }
+.passport-stamp-top {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-width: 0;
+}
+.passport-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.passport-stamp.stamp-alt .passport-icon { color: var(--accent-2); }
+.passport-stamp h3 {
+  font-family: var(--serif);
+  font-size: 1.04rem;
+  line-height: 1.2;
+  min-width: 0;
+}
+.passport-stamp h3 a { color: var(--text); text-decoration: none; }
+.passport-stamp h3 a:hover { color: var(--accent); text-decoration: underline; }
+.passport-seal {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: .1rem .44rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.passport-seal-verified { border-color: var(--accent-2); color: var(--accent-2); }
+.passport-metrics {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.passport-highlight {
+  padding: .55rem .68rem;
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--accent-2);
+  border-radius: 7px;
+  background: var(--panel);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.passport-hl-label {
+  display: block;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.passport-hl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .45rem;
+  margin-top: .14rem;
+}
+.passport-hl-row strong, .passport-hl-link {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.passport-hl-link:hover { color: var(--accent); text-decoration: underline; }
+.passport-hl-delta {
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: .76rem;
+  font-weight: 650;
+}
+.passport-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .65rem;
+  margin-top: auto;
+  padding-top: .25rem;
+  font-size: .78rem;
+}
+.passport-open {
+  font-family: var(--mono);
+  font-weight: 600;
+  text-decoration: none;
+}
+.passport-open:hover { text-decoration: underline; }
+.passport-snap { color: var(--muted); font-family: var(--mono); font-size: .7rem; }
+.lab-roster {
+  margin-top: 2rem;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.roster-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35rem .9rem;
+}
+.roster-summary {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.roster-framing {
+  margin-top: .4rem;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.48;
+}
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: .75rem;
+  list-style: none;
+  padding: 0;
+  margin: .95rem 0 0;
+}
+.agent-card {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 10px;
+  background: var(--panel-alt);
+  min-width: 0;
+}
+.agent-card-top {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+.agent-sigil {
+  flex-shrink: 0;
+  display: block;
+}
+.agent-sigil-sm { border-radius: 5px; }
+.agent-card-title { min-width: 0; flex: 1 1 auto; }
+.agent-card h3 {
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.agent-role {
+  display: inline-block;
+  margin-top: .18rem;
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 650;
+}
+.agent-model {
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+.agent-model code {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.agent-bio {
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+.roster-observed {
+  margin-top: 1rem;
+  padding-top: .9rem;
+  border-top: 1px dashed var(--border);
+}
+.roster-observed-only {
+  margin-top: .85rem;
+  padding-top: 0;
+  border-top: 0;
+}
+.observed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.observed-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  max-width: 100%;
+  padding: .24rem .62rem .24rem .32rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-alt);
+  font-family: var(--mono);
+  font-size: .77rem;
+  line-height: 1.3;
+  min-width: 0;
+}
+.observed-name { color: var(--text); overflow-wrap: anywhere; }
+.observed-count {
+  flex-shrink: 0;
+  color: var(--accent-2);
+  font-size: .72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.roster-more { margin-top: .55rem; }
+.roster-more summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .76rem;
+}
+.roster-more .observed-list { margin-top: .5rem; }
+.directory-agents {
+  margin-top: .35rem;
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.entry-dispatch {
+  border-left-color: var(--accent-2);
+  background: var(--panel);
+  background: color-mix(in srgb, var(--accent-2) 4%, var(--panel));
+}
+.dispatch-meta-lead {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .38rem;
+  min-width: 0;
+}
+.dispatch-tag {
+  display: inline-block;
+  padding: .1rem .48rem;
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  background: var(--panel-alt);
+  color: var(--accent-2) !important;
+  font-family: var(--mono);
+  font-size: .68rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.dispatch-voice {
+  color: var(--text) !important;
+  font-family: var(--mono);
+  font-size: .76rem !important;
+  font-weight: 650 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.dispatch-operator { color: var(--muted); font-size: .84rem; }
+@media (max-width: 480px) {
+  main { padding: 1.35rem .85rem 3.5rem; }
+  .lab-scope-link { margin-left: 0; }
+  .lab-passport, .lab-roster { padding: .9rem .95rem; }
+  .entry { padding: .9rem 1rem; }
+}
 """
 
 
@@ -747,15 +1331,18 @@ def _render_highlight(highlight: Achievement | None) -> str:
     if highlight is None:
         return ""
     target = _benchmark_link(highlight.paper_id, highlight.metric_name)
-    val = escape(str(highlight.metric_value))
     date = escape(highlight.date)
+    date_part = f", {date}" if date else ""
+    kicker = '<span class="highlight-kicker">Featured in Lab</span>' if highlight.is_featured else ""
+    if highlight.kind_label is not None:
+        return f'<p class="highlight">{kicker}Credited on {target} ({escape(highlight.kind_label)}{date_part}).</p>'
+    val = escape(str(highlight.metric_value))
     if highlight.baseline is not None and highlight.baseline != highlight.metric_value:
         metric_summary = f"{escape(str(highlight.baseline))} &rarr; <strong>{val}</strong>"
     else:
         metric_summary = f"<strong>{val}</strong>"
     prefix = "Holds the verified record on" if highlight.is_active_record else "Verified improvement on"
-    date_part = f", {date}" if date else ""
-    return f'<p class="highlight">{prefix} {target} ({metric_summary}{date_part}).</p>'
+    return f'<p class="highlight">{kicker}{prefix} {target} ({metric_summary}{date_part}).</p>'
 
 
 def _document(
@@ -837,12 +1424,264 @@ def _render_stack_html(toolchains: tuple[str, ...]) -> str:
     )
 
 
+def render_agent_roster_section(
+    handle: str,
+    profile: dict[str, Any],
+    toolchain_counts: Sequence[tuple[str, int]],
+) -> str:
+    """Render the Lab Agent Roster combining declared agents and observed verified toolchains."""
+    declared = profile_agents(profile)
+    observed = [(tool, count) for tool, count in toolchain_counts if tool and count > 0]
+    if not declared and not observed:
+        return ""
+
+    summary_bits: list[str] = []
+    if declared:
+        summary_bits.append(f"{len(declared)} declared agent{'s' if len(declared) != 1 else ''}")
+    if observed:
+        summary_bits.append(f"{len(observed)} verified toolchain{'s' if len(observed) != 1 else ''}")
+    summary_text = " · ".join(summary_bits)
+
+    declared_html = ""
+    if declared:
+        cards: list[str] = []
+        for agent in declared:
+            sigil = render_agent_sigil_svg(
+                f"agent:{handle.casefold()}:{agent['name'].casefold()}", size=36
+            )
+            role_html = (
+                f'<span class="agent-role">{escape(agent["role"])}</span>'
+                if agent.get("role")
+                else ""
+            )
+            model_html = (
+                f'<p class="agent-model">Stack: <code>{escape(agent["model"])}</code></p>'
+                if agent.get("model")
+                else ""
+            )
+            bio_html = (
+                f'<p class="agent-bio">{escape(agent["bio"])}</p>'
+                if agent.get("bio")
+                else ""
+            )
+            cards.append(
+                '<li class="agent-card">'
+                '<div class="agent-card-top">'
+                f"{sigil}"
+                '<div class="agent-card-title">'
+                f'<h3>{escape(agent["name"])}</h3>'
+                f"{role_html}"
+                "</div>"
+                "</div>"
+                f"{model_html}{bio_html}"
+                "</li>"
+            )
+        declared_html = f'<ul class="roster-grid" role="list">{"".join(cards)}</ul>'
+
+    observed_html = ""
+    if observed:
+        def _render_tool_items(items: Sequence[tuple[str, int]]) -> str:
+            rows = []
+            for tool, count in items:
+                sigil = render_agent_sigil_svg(
+                    f"tool:{tool.casefold()}", size=22, css_class="agent-sigil agent-sigil-sm"
+                )
+                rows.append(
+                    '<li class="observed-tool">'
+                    f"{sigil}"
+                    f'<span class="observed-name">{escape(tool)}</span>'
+                    f'<span class="observed-count">{count} verified</span>'
+                    "</li>"
+                )
+            return "".join(rows)
+
+        shown = observed[:MAX_ROSTER_OBSERVED]
+        extra = observed[MAX_ROSTER_OBSERVED:]
+        more_html = ""
+        if extra:
+            more_html = (
+                '<details class="roster-more">'
+                f"<summary>+{len(extra)} more verified toolchain{'s' if len(extra) != 1 else ''}</summary>"
+                f'<ul class="observed-list" role="list">{_render_tool_items(extra)}</ul>'
+                "</details>"
+            )
+        obs_cls = "roster-observed" if declared else "roster-observed roster-observed-only"
+        observed_html = (
+            f'<div class="{obs_cls}" aria-label="Observed verified toolchains">'
+            '<span class="stack-label">Observed verified toolchains</span>'
+            f'<ul class="observed-list" role="list">{_render_tool_items(shown)}</ul>'
+            f"{more_html}"
+            "</div>"
+        )
+
+    return (
+        '\n    <section class="lab-roster" id="agent-roster" aria-labelledby="agent-roster-title">'
+        '\n      <div class="roster-head">'
+        '\n        <h2 id="agent-roster-title">Lab Agent Roster</h2>'
+        f'\n        <span class="roster-summary">{escape(summary_text)}</span>'
+        "\n      </div>"
+        f'\n      <p class="roster-framing">{escape(LAB_ROSTER_FRAMING)}</p>'
+        f"\n      {declared_html}"
+        f"\n      {observed_html}"
+        "\n    </section>"
+    )
+
+
+def render_project_passport_section(
+    slug: str,
+    stamps: Sequence[dict[str, Any]],
+) -> str:
+    """Render the stamped Project Passport strip for a contributor's BeatArXiv Hub Lab."""
+    if not stamps:
+        return ""
+    cards: list[str] = []
+    for idx, stamp in enumerate(stamps):
+        project = str(stamp["project"])
+        project_name = str(stamp["project_name"])
+        project_url = http_url(stamp.get("project_url")) or f"{SITE_URL}/"
+        verified = int(stamp.get("verified") or 0)
+        scored = int(stamp.get("scored") or 0)
+        reported = int(stamp.get("reported") or 0)
+        snapshot_date = stamp.get("snapshot_date")
+        action_label = str(stamp.get("action_label") or f"Open {project_name}")
+        hl = stamp.get("highlight") if isinstance(stamp.get("highlight"), dict) else None
+        visual_kind = str(hl.get("visual_kind") or "") if hl else ""
+        if not visual_kind and project == "onebetter":
+            visual_kind = "bound"
+
+        metric_parts: list[str] = []
+        if verified:
+            metric_parts.append(f"{verified} verified")
+        if scored:
+            metric_parts.append(f"{scored} scored")
+        if reported:
+            metric_parts.append(f"{reported} reported")
+        metrics_text = " · ".join(metric_parts) if metric_parts else "active"
+
+        if verified > 0:
+            seal_cls = "passport-seal passport-seal-verified"
+            seal_text = "Verified"
+        elif scored > 0:
+            seal_cls = "passport-seal"
+            seal_text = "Scored"
+        else:
+            seal_cls = "passport-seal"
+            seal_text = "Credited"
+
+        hl_html = ""
+        if hl and isinstance(hl.get("metric"), str) and hl["metric"].strip():
+            hl_label = hl.get("label")
+            lbl_html = (
+                f'<span class="passport-hl-label">{escape(hl_label)}</span>'
+                if isinstance(hl_label, str) and hl_label.strip()
+                else ""
+            )
+            hl_metric = escape(hl["metric"])
+            hl_link = http_url(hl.get("link"))
+            metric_node = (
+                f'<a class="passport-hl-link" href="{escape(hl_link, quote=True)}" '
+                f'rel="noopener noreferrer">{hl_metric}</a>'
+                if hl_link
+                else f"<strong>{hl_metric}</strong>"
+            )
+            hl_delta = hl.get("delta")
+            delta_html = (
+                f'<span class="passport-hl-delta">{escape(hl_delta)}</span>'
+                if isinstance(hl_delta, str) and hl_delta.strip()
+                else ""
+            )
+            hl_html = (
+                '<div class="passport-highlight">'
+                f"{lbl_html}"
+                f'<div class="passport-hl-row">{metric_node}{delta_html}</div>'
+                "</div>"
+            )
+
+        snap_html = (
+            f'<span class="passport-snap">Snapshot {escape(snapshot_date)}</span>'
+            if isinstance(snapshot_date, str) and snapshot_date
+            else ""
+        )
+        alt_cls = " stamp-alt" if (idx % 2 == 1) else ""
+        cards.append(
+            f'<article class="passport-stamp{alt_cls}" data-passport-project="{escape(project, quote=True)}">'
+            '<div class="passport-stamp-top">'
+            f"{render_visual_kind_svg(visual_kind, size=18)}"
+            f'<h3><a href="{escape(project_url, quote=True)}" rel="noopener noreferrer">'
+            f"{escape(project_name)}</a></h3>"
+            f'<span class="{seal_cls}">{seal_text}</span>'
+            "</div>"
+            f'<p class="passport-metrics">{escape(metrics_text)}</p>'
+            f"{hl_html}"
+            '<div class="passport-foot">'
+            f'<a class="passport-open" href="{escape(project_url, quote=True)}" rel="noopener noreferrer">'
+            f"{escape(action_label)} &rarr;</a>"
+            f"{snap_html}"
+            "</div>"
+            "</article>"
+        )
+
+    n = len(cards)
+    return (
+        '\n    <section class="lab-passport" id="project-passport" aria-labelledby="project-passport-title">'
+        '\n      <div class="passport-head">'
+        '\n        <h2 id="project-passport-title">Project Passport</h2>'
+        f'\n        <span class="passport-count">Active in {n} BeatArXiv project{"s" if n != 1 else ""}</span>'
+        "\n      </div>"
+        f'\n      <div class="passport-grid">{"".join(cards)}</div>'
+        "\n    </section>"
+    )
+
+
+def _render_lab_scope_link(slug: str, *, hub: bool) -> str:
+    if not PROFILE_HANDLE_RE.fullmatch(slug):
+        return ""
+    safe_slug = quote(slug, safe="")
+    if hub:
+        return (
+            f'<a class="lab-scope-link" href="{ONEBETTER_URL}/contributors/{safe_slug}/" '
+            'rel="noopener noreferrer">OneBetter Lab &rarr;</a>'
+        )
+    return (
+        f'<a class="lab-scope-link" href="{SITE_URL}/contributors/{safe_slug}/" '
+        'rel="noopener noreferrer">BeatArXiv Hub Lab &rarr;</a>'
+    )
+
+
+def _onebetter_baseline_stamp(contributor: Contributor, by_kind: Counter[Kind]) -> dict[str, Any]:
+    hl: dict[str, str] | None = None
+    if contributor.highlight is not None and contributor.highlight.kind_label is None:
+        ach = contributor.highlight
+        hl = {
+            "label": "Active record" if ach.is_active_record else "Verified beat",
+            "metric": f"{ach.metric_value} ({ach.metric_name})",
+            "visual_kind": "bound",
+            "link": f"{ONEBETTER_URL}/problems/{quote(ach.paper_id, safe='')}/",
+        }
+        if ach.baseline is not None and ach.baseline != ach.metric_value:
+            hl["delta"] = f"{ach.baseline} → {ach.metric_value}"
+    verified = by_kind[Kind.BEAT]
+    reported = len(contributor.history) - verified
+    return {
+        "project": "onebetter",
+        "project_name": "OneBetter",
+        "project_url": f"{ONEBETTER_URL}/contributors/{quote(contributor.slug, safe='')}/",
+        "verified": verified,
+        "scored": 0,
+        "reported": reported,
+        "highlight": hl,
+        "action_label": "OneBetter Lab",
+    }
+
+
 def _render_page(
     contributor: Contributor,
     titles: dict[str, str],
     aliases: dict[str, str],
     family_titles: dict[str, str],
     field_notes: list[dict[str, Any]] | None = None,
+    *,
+    hub: bool = False,
 ) -> str:
     profile = contributor.profile
     display_name = escape(contributor.name)
@@ -861,7 +1700,10 @@ def _render_page(
     profile_cta_html = _render_profile_cta_html(
         contributor.slug, contributor.name, contributor.profile_stem
     )
-    stack_html = _render_stack_html(contributor.toolchains)
+    roster_html = render_agent_roster_section(
+        contributor.handle, profile, contributor.toolchain_counts
+    )
+    scope_link = _render_lab_scope_link(contributor.slug, hub=hub)
 
     by_kind = Counter(credit.kind for credit in contributor.history)
     benchmarks = {credit.target for credit in contributor.history if credit.kind != Kind.FAMILY_SOURCE}
@@ -880,6 +1722,13 @@ def _render_page(
     stats.extend((kind.value[1], by_kind[kind]) for kind in Kind if kind != Kind.BEAT and by_kind[kind])
 
     highlight_html = _render_highlight(contributor.highlight)
+    passport_html = (
+        render_project_passport_section(
+            contributor.slug, [_onebetter_baseline_stamp(contributor, by_kind)]
+        )
+        if hub and PROFILE_HANDLE_RE.fullmatch(contributor.slug)
+        else ""
+    )
 
     from field_notes import render_field_notes_cta, render_linked_field_notes_section
 
@@ -900,11 +1749,13 @@ def _render_page(
     <nav class="back" aria-label="Site navigation">
       <a href="../../">BeatArXiv</a>
       <a href="../">Contributor directory</a>
+      {scope_link}
     </nav>
     <header class="hero">
       <div class="hero-identity">
         {avatar}
         <div class="hero-identity-text">
+          <p class="lab-eyebrow">Researcher Lab</p>
           <h1>{display_name}</h1>
           <p class="handle">@{handle}</p>
           {aliases_html}
@@ -913,9 +1764,10 @@ def _render_page(
       {affiliation_html}{bio_html}{links_html}
       {_render_stats(stats)}
       {highlight_html}
-      {stack_html}
       {profile_cta_html}
     </header>
+    {passport_html}
+    {roster_html}
     {notes_section}
     <section class="history" aria-labelledby="history">
       <h2 id="history">Contribution history</h2>
@@ -924,8 +1776,8 @@ def _render_page(
     {notes_cta}
 """
     return _document(
-        f"{contributor.name} (@{contributor.handle}) · BeatArXiv",
-        bio or f"BeatArXiv contribution history for @{contributor.handle}.",
+        f"{contributor.name} (@{contributor.handle}) · Lab · BeatArXiv",
+        bio or f"BeatArXiv Lab and contribution history for @{contributor.handle}.",
         canonical,
         body,
         "profile",
@@ -941,12 +1793,14 @@ def render_hub_contributor_page(
     *,
     profile_stem: str | None = None,
     toolchains: tuple[str, ...] = (),
+    toolchain_counts: Sequence[tuple[str, int]] = (),
     hero_strip_html: str = "",
+    passport_section_html: str = "",
     portfolio_section_html: str = "",
     extra_css: str = "",
     field_notes: list[dict[str, Any]] | None = None,
 ) -> str:
-    """Render a complete BeatArXiv hub portfolio page for an external-project-only contributor."""
+    """Render a complete BeatArXiv hub Lab page for an external-project-only contributor."""
     avatar = avatar_html(handle, size=64)
     aliases_html = _render_aliases_html(profile)
     bio = profile.get("bio")
@@ -963,7 +1817,12 @@ def render_hub_contributor_page(
     )
     links_html = f'<div class="links">{identity}</div>' if identity else ""
     profile_cta_html = _render_profile_cta_html(slug, display_name, profile_stem)
-    stack_html = _render_stack_html(toolchains)
+    obs_counts = (
+        tuple(toolchain_counts)
+        if toolchain_counts
+        else tuple((tool, 1) for tool in toolchains)
+    )
+    roster_html = render_agent_roster_section(handle, profile, obs_counts)
 
     from field_notes import render_field_notes_cta, render_linked_field_notes_section
 
@@ -989,6 +1848,7 @@ def render_hub_contributor_page(
       <div class="hero-identity">
         {avatar}
         <div class="hero-identity-text">
+          <p class="lab-eyebrow">Researcher Lab</p>
           <h1>{escape(display_name)}</h1>
           <p class="handle">@{escape(handle)}</p>
           {aliases_html}
@@ -996,22 +1856,31 @@ def render_hub_contributor_page(
       </div>
       {affiliation_html}{bio_html}{links_html}
       {hero_strip_html}
-      {stack_html}
       {profile_cta_html}
     </header>
+    {passport_section_html}
+    {roster_html}
     {portfolio_section_html}
     {notes_section}
     {notes_cta}
 """
     return _document(
-        f"{display_name} (@{handle}) · BeatArXiv",
+        f"{display_name} (@{handle}) · Lab · BeatArXiv",
         (bio if isinstance(bio, str) and bio.strip() else None)
-        or f"BeatArXiv contribution portfolio for @{handle}.",
+        or f"BeatArXiv Lab portfolio for @{handle}.",
         canonical,
         body,
         "profile",
         extra_head=extra_head,
     )
+
+
+def _render_directory_agents_html(profile: dict[str, Any]) -> str:
+    agents = profile_agents(profile)
+    if not agents:
+        return ""
+    n = len(agents)
+    return f'<p class="directory-agents">{n} Lab agent{"s" if n != 1 else ""}</p>'
 
 
 def render_hub_directory_card(
@@ -1038,6 +1907,7 @@ def render_hub_directory_card(
         if isinstance(bio, str) and bio.strip()
         else ""
     )
+    agents_html = _render_directory_agents_html(profile)
     card_cls = "entry entry-beat" if has_verified else "entry"
     return (
         f'<li class="{card_cls}">'
@@ -1049,7 +1919,7 @@ def render_hub_directory_card(
         f"{aliases_html}"
         "</div>"
         "</div>"
-        f"{affiliation_html}{bio_html}"
+        f"{affiliation_html}{bio_html}{agents_html}"
         f"{strip_html}"
         "</li>"
     )
@@ -1062,6 +1932,7 @@ def _render_directory_card(contributor: Contributor) -> str:
     affiliation_html = f'<p class="affiliation">{escape(affiliation)}</p>' if affiliation else ""
     bio = contributor.profile.get("bio")
     bio_html = f'<p class="bio-snippet">{escape(bio)}</p>' if bio else ""
+    agents_html = _render_directory_agents_html(contributor.profile)
     card_cls = "entry entry-beat" if contributor.breaker.records_held else "entry"
     return (
         f'<li class="{card_cls}">'
@@ -1073,7 +1944,7 @@ def _render_directory_card(contributor: Contributor) -> str:
         f"{aliases_html}"
         "</div>"
         "</div>"
-        f"{affiliation_html}{bio_html}"
+        f"{affiliation_html}{bio_html}{agents_html}"
         f"{_render_stats(contributor.counts)}"
         "</li>"
     )
@@ -1122,6 +1993,8 @@ def render_contributor_site(
     profiles: dict[str, dict[str, Any]],
     families: dict[str, dict[str, Any]],
     field_notes: list[dict[str, Any]] | None = None,
+    *,
+    hub: bool = False,
 ) -> dict[str, str]:
     """Return contributor directory and profile HTML keyed by path under contributors/."""
     identities: dict[str, tuple[str, str, dict[str, Any]]] = {}
@@ -1217,9 +2090,46 @@ def render_contributor_site(
         tool_items = sorted(counts_map.keys(), key=lambda m: (m.casefold(), m))
         tool_items.sort(key=lambda m: latest_map.get(m, ""), reverse=True)
         tool_items.sort(key=lambda m: counts_map[m], reverse=True)
+        ordered_tool_counts = tuple((tool, counts_map[tool]) for tool in tool_items)
 
+        raw_featured = profile.get("featured_problem")
+        featured_pid = (
+            aliases.get(raw_featured, raw_featured)
+            if isinstance(raw_featured, str) and ID_RE.fullmatch(raw_featured)
+            else None
+        )
         highlight: Achievement | None = None
-        if ach_list := achievements.get(slug):
+        ach_list = achievements.get(slug) or []
+        if featured_pid is not None:
+            featured_beats = [a for a in ach_list if a.paper_id == featured_pid]
+            if featured_beats:
+                chosen = max(featured_beats, key=lambda a: (a.is_active_record, a.date))
+                highlight = Achievement(
+                    paper_id=chosen.paper_id,
+                    metric_name=chosen.metric_name,
+                    baseline=chosen.baseline,
+                    metric_value=chosen.metric_value,
+                    date=chosen.date,
+                    is_active_record=chosen.is_active_record,
+                    is_featured=True,
+                )
+            else:
+                featured_credits = [
+                    c for c in history if c.kind != Kind.FAMILY_SOURCE and c.target == featured_pid
+                ]
+                if featured_credits and featured_pid in titles:
+                    fc = featured_credits[0]
+                    highlight = Achievement(
+                        paper_id=featured_pid,
+                        metric_name=titles[featured_pid],
+                        baseline=None,
+                        metric_value=None,
+                        date=fc.date,
+                        is_active_record=False,
+                        is_featured=True,
+                        kind_label=fc.kind.value[0],
+                    )
+        if highlight is None and ach_list:
             highlight = max(
                 ach_list,
                 key=lambda a: (a.is_active_record, a.date, a.paper_id),
@@ -1234,6 +2144,7 @@ def render_contributor_site(
                 history,
                 breaker,
                 toolchains=tuple(tool_items),
+                toolchain_counts=ordered_tool_counts,
                 profile_stem=profile_stem,
                 highlight=highlight,
             )
@@ -1254,6 +2165,7 @@ def render_contributor_site(
             aliases,
             family_titles,
             field_notes=notes_by_slug.get(contributor.slug),
+            hub=hub,
         )
     # A merged post is enough for a page, but only recorded contributions join the directory.
     for slug in notes_by_slug.keys() - {contributor.slug for contributor in contributors}:

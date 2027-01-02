@@ -62,6 +62,12 @@ def _load_profile_link_max_lengths(schema_path: Path = PROFILE_SCHEMA_PATH) -> d
     }
 
 
+def _load_profile_lab_rules(schema_path: Path = PROFILE_SCHEMA_PATH) -> tuple[re.Pattern[str], dict[str, Any]]:
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    props = schema["properties"]
+    return re.compile(props["featured_problem"]["pattern"]), props["agents"]
+
+
 _ENUMS = _load_schema_enums()
 VALID_STATUSES = _ENUMS["statuses"]
 VALID_DIFFICULTIES = _ENUMS["difficulties"]
@@ -69,6 +75,7 @@ VALID_DIRECTIONS = _ENUMS["directions"]
 VALID_VERIF_KINDS = _ENUMS["verif_kinds"]
 PROFILE_HANDLE_RE, PROFILE_LINK_PATTERNS, PROFILE_BIO_RULE, PROFILE_ALIASES_RULE = _load_profile_rules()
 PROFILE_LINK_MAX_LENGTHS = _load_profile_link_max_lengths()
+PROFILE_FEATURED_PROBLEM_RE, PROFILE_AGENTS_RULE = _load_profile_lab_rules()
 
 PLACEHOLDER_WEBSITE_HOSTS = frozenset({
     "example.com",
@@ -945,7 +952,7 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
     if not isinstance(data, dict):
         return ["profile root must be a JSON object"]
     required = {"handle", "display_name", "links"}
-    allowed = required | {"affiliation", "bio", "aliases"}
+    allowed = required | {"affiliation", "bio", "aliases", "featured_problem", "agents"}
     errors: list[str] = []
     missing = sorted(required - set(data.keys()))
     extra = sorted(set(data.keys()) - allowed)
@@ -1008,6 +1015,60 @@ def validate_profile_data(data: Any, expected_handle: str) -> list[str]:
                     errors.append(f"aliases[{idx}] duplicates another alias: {alias!r}")
                 else:
                     seen_aliases.add(norm_alias)
+
+    if "featured_problem" in data:
+        featured_problem = data["featured_problem"]
+        if not isinstance(featured_problem, str) or not PROFILE_FEATURED_PROBLEM_RE.fullmatch(featured_problem):
+            errors.append(
+                f"featured_problem must match benchmark ID pattern ({PROFILE_FEATURED_PROBLEM_RE.pattern}): {featured_problem!r}"
+            )
+
+    if "agents" in data:
+        agents = data["agents"]
+        min_agents = int(PROFILE_AGENTS_RULE.get("minItems", 1))
+        max_agents = int(PROFILE_AGENTS_RULE.get("maxItems", 8))
+        agent_props = PROFILE_AGENTS_RULE.get("items", {}).get("properties", {})
+        allowed_agent_keys = set(agent_props.keys()) or {"name", "role", "model", "bio"}
+        if not isinstance(agents, list) or not (min_agents <= len(agents) <= max_agents):
+            errors.append(f"agents must be a list of {min_agents}..{max_agents} agent objects")
+        else:
+            seen_agents: set[str] = set()
+            for idx, agent in enumerate(agents):
+                if not isinstance(agent, dict):
+                    errors.append(f"agents[{idx}] must be an object")
+                    continue
+                extra_agent_keys = sorted(set(agent.keys()) - allowed_agent_keys)
+                if extra_agent_keys:
+                    errors.append(f"agents[{idx}] has unexpected keys: {extra_agent_keys}")
+                if "name" not in agent:
+                    errors.append(f"agents[{idx}] is missing required key 'name'")
+                for field in ("name", "role", "model", "bio"):
+                    if field not in agent:
+                        continue
+                    frule = agent_props.get(field, {})
+                    fmin = int(frule.get("minLength", 1))
+                    fmax = int(frule.get("maxLength", 160))
+                    val = agent[field]
+                    if (
+                        not isinstance(val, str)
+                        or not val.strip()
+                        or len(val) > fmax
+                        or len(val.strip()) < fmin
+                        or "\n" in val
+                        or "\r" in val
+                        or "\t" in val
+                        or HIDDEN_CHARS_RE.search(val) is not None
+                    ):
+                        errors.append(
+                            f"agents[{idx}].{field} must be single-line plain text ({fmin}..{fmax} chars, no control characters)"
+                        )
+                        continue
+                    if field == "name":
+                        norm_name = " ".join(val.split()).casefold()
+                        if norm_name in seen_agents:
+                            errors.append(f"agents[{idx}].name duplicates another agent: {val!r}")
+                        else:
+                            seen_agents.add(norm_name)
 
     links = data.get("links")
     if not isinstance(links, dict):

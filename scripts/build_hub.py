@@ -23,7 +23,7 @@ import shutil
 import sys
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 import urllib.request
 
 from contributor_pages import (
@@ -32,10 +32,12 @@ from contributor_pages import (
     render_hub_contributor_page,
     render_hub_directory_card,
     render_profiles_json,
+    render_project_passport_section,
+    render_visual_kind_svg,
 )
 from credits_feed import validate_credits_feed
 from field_notes import load_posts
-from validate import DATE_RE, PROFILE_HANDLE_RE
+from validate import DATE_RE, HIDDEN_CHARS_RE, ID_RE, PROFILE_HANDLE_RE
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HUB_PROJECTS_PATH = Path("docs/hub-projects.json")
@@ -628,6 +630,16 @@ HUB_PORTFOLIO_CSS = """
   font-family: var(--mono); font-size: .76rem; font-variant-numeric: tabular-nums;
 }
 .hub-project-pill strong { color: var(--text); font-weight: 650; }
+.hub-entry-highlight {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem;
+  margin-top: .5rem; padding: .28rem .6rem;
+  border: 1px solid var(--border); border-left: 2.5px solid var(--accent-2);
+  border-radius: 6px; background: var(--panel-alt);
+  font-family: var(--mono); font-size: .78rem;
+}
+.hub-entry-highlight .passport-icon { color: var(--accent-2); }
+.hub-entry-hl-metric { color: var(--text); font-weight: 650; }
+.hub-entry-hl-delta { color: var(--accent-2); font-weight: 650; }
 """
 
 
@@ -928,15 +940,19 @@ def aggregate_portfolios(
 
 
 class _ContributorPageScanner(HTMLParser):
-    """Locate insertion points in `site/contributors/<slug>/index.html`."""
+    """Locate insertion and replacement points in `site/contributors/<slug>/index.html`."""
 
     def __init__(self, source: str) -> None:
         super().__init__(convert_charrefs=True)
         self.source = source
         self._line_starts = _BoardHTMLScanner._build_line_starts(source)
-        self._stack: list[tuple[str, str | None]] = []
+        self._stack: list[tuple[str, str | None, int]] = []
         self.head_close_pos: int | None = None
         self.hero_close_pos: int | None = None
+        self.passport_span: Span | None = None
+        self.roster_close_pos: int | None = None
+        self.scope_link_span: Span | None = None
+        self.scope_link_href: str = ""
         self.has_existing_portfolio = False
 
     def _pos(self) -> int:
@@ -944,13 +960,24 @@ class _ContributorPageScanner(HTMLParser):
         return self._line_starts[lineno - 1] + offset
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        start = self._pos()
         attr_map = dict(attrs)
+        classes = (attr_map.get("class") or "").split()
         if tag == "section" and attr_map.get("id") == "cross-project-portfolio":
             self.has_existing_portfolio = True
         if tag in VOID_ELEMENTS:
             return
-        marker = "hero" if (tag == "header" and "hero" in (attr_map.get("class") or "").split()) else None
-        self._stack.append((tag, marker))
+        marker: str | None = None
+        if tag == "header" and "hero" in classes:
+            marker = "hero"
+        elif tag == "section" and attr_map.get("id") == "project-passport" and self.passport_span is None:
+            marker = "passport"
+        elif tag == "section" and attr_map.get("id") == "agent-roster" and self.roster_close_pos is None:
+            marker = "roster"
+        elif tag == "a" and "lab-scope-link" in classes and self.scope_link_span is None:
+            marker = "scope_link"
+            self.scope_link_href = attr_map.get("href") or ""
+        self._stack.append((tag, marker, start))
 
     def handle_endtag(self, tag: str) -> None:
         end_start = self._pos()
@@ -960,12 +987,18 @@ class _ContributorPageScanner(HTMLParser):
         end_end = gt + 1
         for idx in range(len(self._stack) - 1, -1, -1):
             if self._stack[idx][0] == tag:
-                _, marker = self._stack[idx]
+                _, marker, tag_start = self._stack[idx]
                 del self._stack[idx:]
                 if tag == "head" and self.head_close_pos is None:
                     self.head_close_pos = end_start
                 elif marker == "hero" and self.hero_close_pos is None:
                     self.hero_close_pos = end_end
+                elif marker == "passport" and self.passport_span is None:
+                    self.passport_span = Span(tag_start, end_end)
+                elif marker == "roster" and self.roster_close_pos is None:
+                    self.roster_close_pos = end_end
+                elif marker == "scope_link" and self.scope_link_span is None:
+                    self.scope_link_span = Span(tag_start, end_end)
                 break
 
 
@@ -1111,6 +1144,155 @@ def _render_project_pills_strip(summaries: Sequence[ProjectSummary]) -> str:
     return f'<div class="hub-projects-strip" aria-label="Per-project totals">{pills}</div>'
 
 
+def _sanitize_feed_highlight(
+    raw: Any,
+    allowed_host: str,
+    fallback_url: str | None = None,
+) -> dict[str, str] | None:
+    """Validate and normalize an optional `highlight` block from a project credits feed."""
+    if not isinstance(raw, dict):
+        return None
+    norm_host = allowed_host.lower().rstrip(".")
+
+    def _clean(val: Any, max_len: int) -> str | None:
+        if (
+            not isinstance(val, str)
+            or "\n" in val
+            or "\r" in val
+            or "\t" in val
+            or HIDDEN_CHARS_RE.search(val) is not None
+        ):
+            return None
+        cleaned = " ".join(val.split())
+        if not cleaned or len(cleaned) > max_len:
+            return None
+        return cleaned
+
+    metric = _clean(raw.get("metric"), 80)
+    if metric is None:
+        return None
+    out: dict[str, str] = {"metric": metric}
+    if (label := _clean(raw.get("label"), 64)) is not None:
+        out["label"] = label
+    if (delta := _clean(raw.get("delta"), 64)) is not None:
+        out["delta"] = delta
+    raw_vk = raw.get("visual_kind")
+    if isinstance(raw_vk, str) and raw_vk.strip() and len(raw_vk) <= 32:
+        out["visual_kind"] = raw_vk.strip().lower()
+    raw_link = raw.get("link")
+    chosen_link: str | None = None
+    if isinstance(raw_link, str):
+        parts = urlsplit(raw_link)
+        if (
+            parts.scheme == "https"
+            and parts.username is None
+            and (parts.hostname or "").lower().rstrip(".") == norm_host
+        ):
+            chosen_link = raw_link
+    if chosen_link is None and isinstance(fallback_url, str):
+        parts = urlsplit(fallback_url)
+        if (
+            parts.scheme == "https"
+            and parts.username is None
+            and (parts.hostname or "").lower().rstrip(".") == norm_host
+        ):
+            chosen_link = fallback_url
+    if chosen_link is not None:
+        out["link"] = chosen_link
+    return out
+
+
+def _select_project_highlight(
+    summary: ProjectSummary,
+    featured_problem: str | None = None,
+) -> dict[str, str] | None:
+    """Pick the strongest safe highlight from a contributor's entries in one project.
+
+    Explicit `highlight` objects emitted by a project's `credits.json` always take precedence.
+    When an older v1 feed omits `highlight`, falls back gracefully to a compact summary of the
+    strongest active entry so every stamped passport card remains balanced and informative.
+    """
+    explicit: list[tuple[tuple[int, int, int, int, str, str], dict[str, str]]] = []
+    fallback: list[tuple[tuple[int, int, int, int, str, str], dict[str, str]]] = []
+    for entry in summary.active_entries:
+        is_featured = int(
+            bool(featured_problem) and str(entry.get("target_id") or "") == featured_problem
+        )
+        is_active = int(entry.get("active_record") is True)
+        status = str(entry.get("status") or "")
+        is_verified = int(status == "verified")
+        is_scored = int(status == "scored")
+        date_str = str(entry.get("date") or "")
+        target_str = str(entry.get("target_id") or entry.get("id") or "")
+        rank = (is_featured, is_active, is_verified, is_scored, date_str, target_str)
+
+        hl = _sanitize_feed_highlight(
+            entry.get("highlight"), summary.config.allowed_host, fallback_url=entry.get("url")
+        )
+        if hl is not None:
+            explicit.append((rank, hl))
+            continue
+
+        raw_title = entry.get("title")
+        if isinstance(raw_title, str) and raw_title.strip():
+            clean_title = " ".join(raw_title.split())
+            if len(clean_title) > 80:
+                clean_title = clean_title[:79].rstrip() + "…"
+            lbl = (
+                "Verified result"
+                if is_verified
+                else "Scored result"
+                if is_scored
+                else "Credited contribution"
+            )
+            fb_hl = _sanitize_feed_highlight(
+                {"label": lbl, "metric": clean_title},
+                summary.config.allowed_host,
+                fallback_url=entry.get("url"),
+            )
+            if fb_hl is not None:
+                fallback.append((rank, fb_hl))
+
+    pool = explicit or fallback
+    if not pool:
+        return None
+    pool.sort(key=lambda item: item[0], reverse=True)
+    return pool[0][1]
+
+
+def _build_passport_stamps(
+    slug: str,
+    summaries: Sequence[ProjectSummary],
+    profile: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Build Project Passport stamp payloads for every BeatArXiv project this contributor participates in."""
+    raw_fp = (profile or {}).get("featured_problem")
+    featured_problem = raw_fp if isinstance(raw_fp, str) and ID_RE.fullmatch(raw_fp) else None
+    stamps: list[dict[str, Any]] = []
+    for summary in summaries:
+        cfg = summary.config
+        if cfg.local_feed and PROFILE_HANDLE_RE.fullmatch(slug):
+            proj_url = f"{cfg.project_url.rstrip('/')}/contributors/{quote(slug, safe='')}/"
+            action_label = f"{cfg.project_name} Lab"
+        else:
+            proj_url = cfg.project_url
+            action_label = f"Open {cfg.project_name}"
+        stamps.append(
+            {
+                "project": cfg.project,
+                "project_name": cfg.project_name,
+                "project_url": proj_url,
+                "verified": summary.verified_results,
+                "scored": summary.scored_results,
+                "reported": summary.reported_credits,
+                "snapshot_date": summary.snapshot_date,
+                "highlight": _select_project_highlight(summary, featured_problem),
+                "action_label": action_label,
+            }
+        )
+    return stamps
+
+
 def _render_portfolio_section(summaries: Sequence[ProjectSummary]) -> str:
     cards: list[str] = []
     for summary in summaries:
@@ -1146,12 +1328,28 @@ def _render_portfolio_section(summaries: Sequence[ProjectSummary]) -> str:
                 )
                 model_val = entry.get("model")
                 model_html = f"<p>Toolchain: {html.escape(model_val)}</p>" if isinstance(model_val, str) and model_val else ""
+                hl = _sanitize_feed_highlight(entry.get("highlight"), cfg.allowed_host)
+                hl_html = ""
+                if hl is not None:
+                    delta_part = (
+                        f'<span class="hub-entry-hl-delta">{html.escape(hl["delta"])}</span>'
+                        if hl.get("delta")
+                        else ""
+                    )
+                    hl_html = (
+                        '<div class="hub-entry-highlight">'
+                        f'{render_visual_kind_svg(hl.get("visual_kind"), size=15)}'
+                        f'<span class="hub-entry-hl-metric">{html.escape(hl["metric"])}</span>'
+                        f"{delta_part}"
+                        "</div>"
+                    )
                 entry_cls = "entry entry-beat" if entry.get("status") == "verified" else "entry"
                 rows.append(
                     f'<li class="{entry_cls}">'
                     f'<div class="entry-meta"><span>{html.escape(meta_label)}</span>{time_html}</div>'
                     f'<h3><a href="{html.escape(entry["url"], quote=True)}" rel="noopener noreferrer">'
                     f'{html.escape(entry["title"])}</a></h3>'
+                    f"{hl_html}"
                     f'<p>{html.escape(entry["summary"])}</p>'
                     f"{model_html}"
                     "</li>"
@@ -1181,17 +1379,73 @@ def _render_portfolio_section(summaries: Sequence[ProjectSummary]) -> str:
     )
 
 
-def enrich_contributor_page(source: str, summaries: Sequence[ProjectSummary]) -> str:
-    """Inject per-project portfolio sections into `site/contributors/<slug>/index.html`."""
+def enrich_contributor_page(
+    source: str,
+    summaries: Sequence[ProjectSummary],
+    *,
+    slug: str = "",
+    profile: dict[str, Any] | None = None,
+    include_portfolio: bool = True,
+) -> str:
+    """Inject Project Passport stamps and (when multi-project) portfolio sections into a contributor Lab page."""
     scanner = _ContributorPageScanner(source)
     scanner.feed(source)
     scanner.close()
-    if scanner.has_existing_portfolio or scanner.head_close_pos is None or scanner.hero_close_pos is None:
+    if scanner.head_close_pos is None or scanner.hero_close_pos is None:
         return source
-    edits = [
-        (scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"),
-        (scanner.hero_close_pos, scanner.hero_close_pos, _render_portfolio_section(summaries)),
-    ]
+    if include_portfolio and scanner.has_existing_portfolio:
+        return source
+
+    passport_html = render_project_passport_section(
+        slug, _build_passport_stamps(slug, summaries, profile=profile)
+    )
+    portfolio_html = _render_portfolio_section(summaries) if include_portfolio else ""
+    edits: list[tuple[int, int, str]] = []
+    if include_portfolio:
+        edits.append((scanner.head_close_pos, scanner.head_close_pos, f"  <style>{HUB_PORTFOLIO_CSS}</style>\n"))
+    if (
+        scanner.scope_link_span is not None
+        and slug
+        and PROFILE_HANDLE_RE.fullmatch(slug)
+        and scanner.scope_link_href.startswith("https://beatarxiv.org/contributors/")
+    ):
+        edits.append(
+            (
+                scanner.scope_link_span.start,
+                scanner.scope_link_span.end,
+                f'<a class="lab-scope-link" href="{ONEBETTER_URL}contributors/{quote(slug, safe="")}/" '
+                'rel="noopener noreferrer">OneBetter Lab &rarr;</a>',
+            )
+        )
+    if scanner.passport_span is not None:
+        edits.append(
+            (
+                scanner.passport_span.start,
+                scanner.passport_span.end,
+                passport_html.lstrip("\n "),
+            )
+        )
+    else:
+        edits.append((scanner.hero_close_pos, scanner.hero_close_pos, passport_html))
+    if portfolio_html:
+        portfolio_pos = (
+            scanner.roster_close_pos
+            if scanner.roster_close_pos is not None
+            else (scanner.passport_span.end if scanner.passport_span is not None else scanner.hero_close_pos)
+        )
+        # Merge adjacent insertion if passport and portfolio land at the exact same offset.
+        merged = False
+        for idx, (s, e, rep) in enumerate(edits):
+            if s == e == portfolio_pos:
+                edits[idx] = (s, e, rep + portfolio_html)
+                merged = True
+                break
+            if e == portfolio_pos and scanner.passport_span is not None and s == scanner.passport_span.start:
+                edits[idx] = (s, e, rep + portfolio_html)
+                merged = True
+                break
+        if not merged:
+            edits.append((portfolio_pos, portfolio_pos, portfolio_html))
     return _apply_replacements(source, edits)
 
 
@@ -1282,8 +1536,8 @@ def _extract_external_contributor_details(
     slug: str,
     summaries: Sequence[ProjectSummary],
     profiles_by_slug: dict[str, tuple[str, dict[str, Any]]],
-) -> tuple[str, str, dict[str, Any], str | None, tuple[str, ...]]:
-    """Return `(handle, display_name, profile, profile_stem, toolchains)` for an external-only contributor."""
+) -> tuple[str, str, dict[str, Any], str | None, tuple[str, ...], tuple[tuple[str, int], ...]]:
+    """Return `(handle, display_name, profile, profile_stem, toolchains, toolchain_counts)`."""
     profile_stem: str | None = None
     profile: dict[str, Any] = {}
     handle = slug
@@ -1316,7 +1570,8 @@ def _extract_external_contributor_details(
     tools = sorted(tool_counts.keys(), key=lambda m: (m.casefold(), m))
     tools.sort(key=lambda m: tool_latest.get(m, ""), reverse=True)
     tools.sort(key=lambda m: tool_counts[m], reverse=True)
-    return handle, display_name, profile, profile_stem, tuple(tools)
+    ordered_counts = tuple((m, tool_counts[m]) for m in tools)
+    return handle, display_name, profile, profile_stem, tuple(tools), ordered_counts
 
 
 def apply_cross_project_portfolios(
@@ -1326,7 +1581,7 @@ def apply_cross_project_portfolios(
     fetch_feeds: bool = False,
     fetcher: Callable[[str, str], bytes] | None = None,
 ) -> dict[str, list[ProjectSummary]]:
-    """Enrich multi-project contributor pages, generate external-only hub pages, and update hub `profiles.json`."""
+    """Enrich hub contributor Lab pages with Project Passports, portfolios, external-only pages, and `profiles.json`."""
     feeds = load_hub_feeds(root, site_dir, fetch_feeds=fetch_feeds, fetcher=fetcher)
     all_portfolios = aggregate_all_authenticated_portfolios(feeds)
     if not all_portfolios:
@@ -1347,20 +1602,40 @@ def apply_cross_project_portfolios(
     for slug in sorted(all_portfolios.keys()):
         summaries = all_portfolios[slug]
         page_path = contributors_dir / slug / "index.html"
-        # Someone with only a post and Seed42 credits has a page here without a board history.
+        profile_for_slug = profiles_by_slug[slug][1] if slug in profiles_by_slug else {}
+        # Someone with only a post and external credits has a page here without a board history.
         if page_path.is_file() and 'id="history"' in page_path.read_text(encoding="utf-8"):
             if len(summaries) > 1:
-                updated = enrich_contributor_page(page_path.read_text(encoding="utf-8"), summaries)
+                updated = enrich_contributor_page(
+                    page_path.read_text(encoding="utf-8"),
+                    summaries,
+                    slug=slug,
+                    profile=profile_for_slug,
+                    include_portfolio=True,
+                )
                 page_path.write_text(updated, encoding="utf-8")
                 multi_project_portfolios[slug] = summaries
                 updated_portfolios[slug] = summaries
+            elif fetch_feeds:
+                updated = enrich_contributor_page(
+                    page_path.read_text(encoding="utf-8"),
+                    summaries,
+                    slug=slug,
+                    profile=profile_for_slug,
+                    include_portfolio=False,
+                )
+                page_path.write_text(updated, encoding="utf-8")
+                updated_portfolios[slug] = summaries
             continue
 
-        # External-only authenticated contributor (e.g., Seed42-only): generate full hub portfolio page.
-        handle, display_name, profile, profile_stem, toolchains = _extract_external_contributor_details(
+        # External-only authenticated contributor (e.g., Seed42-only, dropin-only): generate full hub Lab page.
+        handle, display_name, profile, profile_stem, toolchains, toolchain_counts = _extract_external_contributor_details(
             slug, summaries, profiles_by_slug
         )
         strip_html = _render_project_pills_strip(summaries)
+        passport_html = render_project_passport_section(
+            slug, _build_passport_stamps(slug, summaries, profile=profile)
+        )
         page_html = render_hub_contributor_page(
             slug,
             handle,
@@ -1368,7 +1643,9 @@ def apply_cross_project_portfolios(
             profile,
             profile_stem=profile_stem,
             toolchains=toolchains,
+            toolchain_counts=toolchain_counts,
             hero_strip_html=strip_html,
+            passport_section_html=passport_html,
             portfolio_section_html=_render_portfolio_section(summaries),
             extra_css=HUB_PORTFOLIO_CSS,
             field_notes=notes_by_slug.get(slug),

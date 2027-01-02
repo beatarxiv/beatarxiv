@@ -124,6 +124,9 @@
         "artifact_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "highlight": {
+          "$ref": "#/$defs/highlight"
         }
       },
       "anyOf": [
@@ -143,6 +146,41 @@
           }
         }
       ]
+    },
+    "highlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric"],
+      "description": "Optional compact summary rendered in the shared BeatArXiv Hub Lab.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\r\\n\\x00-\\x1f\\x7f]+$"
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\r\\n\\x00-\\x1f\\x7f]+$"
+        },
+        "delta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\r\\n\\x00-\\x1f\\x7f]+$"
+        },
+        "visual_kind": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "link": {
+          "type": "string",
+          "pattern": "^https://\\S+$",
+          "maxLength": 500
+        }
+      }
     }
   }
 }
