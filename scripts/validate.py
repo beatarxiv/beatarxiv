@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Validate all BeatArXiv papers, SHA-256 baseline pins, verifier self-tests, and privacy rules.
 
+    python3 scripts/validate.py                    # every check except running the verifiers
+    python3 scripts/validate.py --verifiers <id>   # also replay one benchmark
+    python3 scripts/validate.py --verifiers        # also replay every benchmark, as CI does (minutes)
+
 Zero third-party dependencies (Python 3.10+ standard library only).
 """
 
@@ -1082,7 +1086,8 @@ def check_privacy_and_secrets(root: Path) -> list[str]:
     return errors
 
 
-def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[str]:
+def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False, only: str | None = None) -> list[str]:
+    """Return every problem found. `only` limits the verifier replays to one folder under papers/."""
     errors: list[str] = []
     schema_file = root / "schemas" / "paper.schema.json"
     if not schema_file.is_file():
@@ -1103,7 +1108,11 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 
     seen_ids: set[str] = set()
     loaded: dict[str, dict[str, Any]] = {}
-    for pdir in paper_dirs:
+    for index, pdir in enumerate(paper_dirs, start=1):
+        replay = run_verifiers and only in (None, pdir.name)
+        if replay:
+            position = f"[{index}/{len(paper_dirs)}] " if only is None else ""
+            print(f"{position}replaying {pdir.name}", file=sys.stderr, flush=True)
         pjson = pdir / "paper.json"
         readme = pdir / "README.md"
         if not pjson.is_file():
@@ -1136,7 +1145,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             vpath = _safe_relpath(vrel, pdir)
             if vpath is None or not vpath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing verifier {vrel}")
-            elif run_verifiers:
+            elif replay:
                 rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, ["--self-test"], timeout=30)
                 if timed_out:
                     errors.append(f"{vpath.relative_to(root)} --self-test timed out")
@@ -1159,7 +1168,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             wpath = _safe_relpath(wex, pdir)
             if wpath is None or not wpath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing witness_example {wex}")
-            elif run_verifiers and vpath is not None and vpath.is_file():
+            elif replay and vpath is not None and vpath.is_file():
                 rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, [*metric_args, str(wpath)], timeout=60)
                 _, parse_reason = parse_verifier_metric(stdout) if rc == 0 and not timed_out else (None, "")
                 if timed_out or rc != 0 or parse_reason:
@@ -1189,7 +1198,7 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
             if apath is None or not apath.is_file():
                 errors.append(f"{pdir.relative_to(root)}: missing verified artifact {art}")
                 continue
-            if not (run_verifiers and vpath is not None and vpath.is_file()):
+            if not (replay and vpath is not None and vpath.is_file()):
                 continue
             rc, stdout, stderr, timed_out = run_verifier(vpath, pdir, [*metric_args, str(apath)], timeout=60)
             if timed_out:
@@ -1277,10 +1286,18 @@ def validate_repo(root: Path = REPO_ROOT, run_verifiers: bool = False) -> list[s
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate BeatArXiv repository.")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--verifiers", action="store_true", help="Run `verify.py --self-test` under python -O.")
+    parser.add_argument(
+        "--verifiers", nargs="?", const=True, default=False, metavar="ID",
+        help="Run each `verify.py --self-test` and replay every recorded witness, or only those of benchmark ID.",
+    )
     args = parser.parse_args(argv)
 
-    errors = validate_repo(root=args.root, run_verifiers=args.verifiers)
+    only = None
+    if isinstance(args.verifiers, str):
+        only = resolve_paper_id(args.root, args.verifiers)
+        if only is None:
+            parser.error(f"no benchmark with id or former id {args.verifiers!r}")
+    errors = validate_repo(root=args.root, run_verifiers=bool(args.verifiers), only=only)
     if errors:
         print(f"VALIDATION FAILED ({len(errors)} error(s)):", file=sys.stderr)
         for err in errors:
@@ -1288,7 +1305,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     count = len([p for p in (args.root / "papers").iterdir() if p.is_dir()])
-    print(f"OK: validated {count} arXiv papers, SHA-256 pins, verifiers, and safety rules.")
+    replayed = f"verifier replay for {only}" if only else "verifier replays" if args.verifiers else "no verifier replays"
+    print(f"OK: validated {count} arXiv papers, SHA-256 pins, and safety rules ({replayed}).")
     return 0
 
 
